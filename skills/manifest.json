@@ -1,0 +1,1436 @@
+{
+  "installed": [
+    {
+      "path": "vendor/mapsynth/Cargo.lock",
+      "bytes": 35521,
+      "sha": "b9cbb388cec75a38"
+    },
+    {
+      "path": "vendor/mapsynth/Cargo.toml",
+      "bytes": 1590,
+      "sha": "3d0f098b8efea964"
+    },
+    {
+      "path": "vendor/mapsynth/LICENSE",
+      "bytes": 16727,
+      "sha": "66a3107d5ad6a058"
+    },
+    {
+      "path": "vendor/mapsynth/README.md",
+      "bytes": 26304,
+      "sha": "2373ee38223f532e"
+    },
+    {
+      "path": "vendor/mapsynth/build.rs",
+      "bytes": 1041,
+      "sha": "fb12b1ef2b24f721"
+    },
+    {
+      "path": "vendor/mapsynth/docs/DATASETS.md",
+      "bytes": 15643,
+      "sha": "67f3b481aeede7b5"
+    },
+    {
+      "path": "vendor/mapsynth/docs/METHOD.md",
+      "bytes": 3497,
+      "sha": "5249707cbf9c0dd8"
+    },
+    {
+      "path": "vendor/mapsynth/fits/bark.calib",
+      "bytes": 654,
+      "sha": "27c5c5c3b8851b4b"
+    },
+    {
+      "path": "vendor/mapsynth/fits/forest_floor.calib",
+      "bytes": 654,
+      "sha": "ba9c1b79539081d7"
+    },
+    {
+      "path": "vendor/mapsynth/fits/mud_leaves.calib",
+      "bytes": 652,
+      "sha": "3014e1678ac0d384"
+    },
+    {
+      "path": "vendor/mapsynth/fits/rock_face.calib",
+      "bytes": 654,
+      "sha": "2cc5cea065f18a25"
+    },
+    {
+      "path": "vendor/mapsynth/presets/asphalt_01.preset",
+      "bytes": 1236,
+      "sha": "7ae47f44e593c661"
+    },
+    {
+      "path": "vendor/mapsynth/presets/asphalt_03.preset",
+      "bytes": 1241,
+      "sha": "8de22dadfb9b4e8e"
+    },
+    {
+      "path": "vendor/mapsynth/presets/bark_bluegum.preset",
+      "bytes": 1318,
+      "sha": "5632e993a8451b0e"
+    },
+    {
+      "path": "vendor/mapsynth/presets/bark_brown_01.preset",
+      "bytes": 1295,
+      "sha": "9571e504f8535427"
+    },
+    {
+      "path": "vendor/mapsynth/presets/bark_brown_02.preset",
+      "bytes": 1502,
+      "sha": "436fcfce1271c842"
+    },
+    {
+      "path": "vendor/mapsynth/presets/bark_platanus.preset",
+      "bytes": 1307,
+      "sha": "2393aacc29cf93b1"
+    },
+    {
+      "path": "vendor/mapsynth/presets/bark_willow.preset",
+      "bytes": 1271,
+      "sha": "8e2bc6aad00455df"
+    },
+    {
+      "path": "vendor/mapsynth/presets/bark_willow_02.preset",
+      "bytes": 1308,
+      "sha": "74f54fdc737bd3c0"
+    },
+    {
+      "path": "vendor/mapsynth/presets/brown_mud.preset",
+      "bytes": 1473,
+      "sha": "20639ba41a36e615"
+    },
+    {
+      "path": "vendor/mapsynth/presets/brown_mud_02.preset",
+      "bytes": 1475,
+      "sha": "a8ae55705bfc87c9"
+    },
+    {
+      "path": "vendor/mapsynth/presets/brown_mud_03.preset",
+      "bytes": 1468,
+      "sha": "c69e6ba451c7d644"
+    },
+    {
+      "path": "vendor/mapsynth/presets/brown_mud_leaves_01.preset",
+      "bytes": 1390,
+      "sha": "689b1aa2fcdb1820"
+    },
+    {
+      "path": "vendor/mapsynth/presets/chinese_cedar_bark.preset",
+      "bytes": 1309,
+      "sha": "6999de5a885678dd"
+    },
+    {
+      "path": "vendor/mapsynth/presets/chinese_hackberry_bark.preset",
+      "bytes": 1320,
+      "sha": "abc2b637242d42c5"
+    },
+    {
+      "path": "vendor/mapsynth/presets/clean_pebbles.preset",
+      "bytes": 1470,
+      "sha": "1622470cd3a1add4"
+    },
+    {
+      "path": "vendor/mapsynth/presets/cliff_side.preset",
+      "bytes": 1254,
+      "sha": "b2f1ff70fa971151"
+    },
+    {
+      "path": "vendor/mapsynth/presets/coast_sand_01.preset",
+      "bytes": 1641,
+      "sha": "2eb6459b21c94505"
+    },
+    {
+      "path": "vendor/mapsynth/presets/cobblestone_01.preset",
+      "bytes": 1258,
+      "sha": "7f8534a7fd8c860d"
+    },
+    {
+      "path": "vendor/mapsynth/presets/cobblestone_02.preset",
+      "bytes": 1230,
+      "sha": "944bca65a8456ef5"
+    },
+    {
+      "path": "vendor/mapsynth/presets/cobblestone_floor_01.preset",
+      "bytes": 1234,
+      "sha": "aa252cde17f6c855"
+    },
+    {
+      "path": "vendor/mapsynth/presets/cobblestone_large_01.preset",
+      "bytes": 1262,
+      "sha": "197b12ca65df398b"
+    },
+    {
+      "path": "vendor/mapsynth/presets/cobblestone_square.preset",
+      "bytes": 1474,
+      "sha": "75d57809527a859e"
+    },
+    {
+      "path": "vendor/mapsynth/presets/dark_rock.preset",
+      "bytes": 1266,
+      "sha": "fdb5814a3bea1fdb"
+    },
+    {
+      "path": "vendor/mapsynth/presets/dirt_floor.preset",
+      "bytes": 1358,
+      "sha": "5217b4f5a360eb9c"
+    },
+    {
+      "path": "vendor/mapsynth/presets/dry_decay_leaves.preset",
+      "bytes": 1467,
+      "sha": "80d740db25977fbf"
+    },
+    {
+      "path": "vendor/mapsynth/presets/dry_river_pebbles.preset",
+      "bytes": 1479,
+      "sha": "676813306f7c1572"
+    },
+    {
+      "path": "vendor/mapsynth/presets/eucalyptus_bark.preset",
+      "bytes": 1312,
+      "sha": "2872b8969a18fb31"
+    },
+    {
+      "path": "vendor/mapsynth/presets/farm_soil.preset",
+      "bytes": 1481,
+      "sha": "af37b53cf3f43d67"
+    },
+    {
+      "path": "vendor/mapsynth/presets/fever_tree_bark.preset",
+      "bytes": 1317,
+      "sha": "2e2f17cc321369f2"
+    },
+    {
+      "path": "vendor/mapsynth/presets/forest_floor.preset",
+      "bytes": 1463,
+      "sha": "7243e44a3361a8df"
+    },
+    {
+      "path": "vendor/mapsynth/presets/forest_ground_04.preset",
+      "bytes": 1453,
+      "sha": "ac5b18cb521b7496"
+    },
+    {
+      "path": "vendor/mapsynth/presets/forest_ground_05.preset",
+      "bytes": 1364,
+      "sha": "12a619ab1341e3b2"
+    },
+    {
+      "path": "vendor/mapsynth/presets/forest_ground_06.preset",
+      "bytes": 1666,
+      "sha": "ba85183bd9e11e76"
+    },
+    {
+      "path": "vendor/mapsynth/presets/forest_leaves_03.preset",
+      "bytes": 1494,
+      "sha": "7af209ee305163d3"
+    },
+    {
+      "path": "vendor/mapsynth/presets/forest_leaves_04.preset",
+      "bytes": 1489,
+      "sha": "5f475c58682b8661"
+    },
+    {
+      "path": "vendor/mapsynth/presets/forrest_ground_01.preset",
+      "bytes": 1646,
+      "sha": "d429981c2ddc15e3"
+    },
+    {
+      "path": "vendor/mapsynth/presets/forrest_ground_03.preset",
+      "bytes": 1700,
+      "sha": "168f120626a2d105"
+    },
+    {
+      "path": "vendor/mapsynth/presets/grass_ground.preset",
+      "bytes": 1495,
+      "sha": "d91010f225af2868"
+    },
+    {
+      "path": "vendor/mapsynth/presets/grass_path_2.preset",
+      "bytes": 1462,
+      "sha": "6a480e546ea5e403"
+    },
+    {
+      "path": "vendor/mapsynth/presets/gravel_ground_01.preset",
+      "bytes": 1264,
+      "sha": "f859a3c2c3ebfddb"
+    },
+    {
+      "path": "vendor/mapsynth/presets/gravel_stones.preset",
+      "bytes": 1474,
+      "sha": "c91c5b50e15fec56"
+    },
+    {
+      "path": "vendor/mapsynth/presets/japanese_camphor_bark.preset",
+      "bytes": 1289,
+      "sha": "108b7f47a9219128"
+    },
+    {
+      "path": "vendor/mapsynth/presets/japanese_cedar_bark.preset",
+      "bytes": 1317,
+      "sha": "b4479a69ce9d30ad"
+    },
+    {
+      "path": "vendor/mapsynth/presets/japanese_hackberry_bark.preset",
+      "bytes": 1328,
+      "sha": "936885f38015cfd7"
+    },
+    {
+      "path": "vendor/mapsynth/presets/japanese_sycamore.preset",
+      "bytes": 1314,
+      "sha": "19a84fc6b44b6b0e"
+    },
+    {
+      "path": "vendor/mapsynth/presets/japanese_zelkova_bark.preset",
+      "bytes": 1326,
+      "sha": "2856f7842dc405b6"
+    },
+    {
+      "path": "vendor/mapsynth/presets/jolcham_oak_bark_01.preset",
+      "bytes": 1329,
+      "sha": "6c0d975b1bcbf2f0"
+    },
+    {
+      "path": "vendor/mapsynth/presets/knotted_pine_bark.preset",
+      "bytes": 1311,
+      "sha": "cafe925626f98f1d"
+    },
+    {
+      "path": "vendor/mapsynth/presets/large_sandstone_blocks.preset",
+      "bytes": 1227,
+      "sha": "4939b11e57eb6208"
+    },
+    {
+      "path": "vendor/mapsynth/presets/leaf_scattered_gravel.preset",
+      "bytes": 1645,
+      "sha": "cff29bc966052501"
+    },
+    {
+      "path": "vendor/mapsynth/presets/leaves_forest_ground.preset",
+      "bytes": 1503,
+      "sha": "c8dd1ab37f2b5221"
+    },
+    {
+      "path": "vendor/mapsynth/presets/marble_cliff_01.preset",
+      "bytes": 1270,
+      "sha": "c76c1b08d285a6ce"
+    },
+    {
+      "path": "vendor/mapsynth/presets/marble_cliff_02.preset",
+      "bytes": 1258,
+      "sha": "11a29373e519fb2c"
+    },
+    {
+      "path": "vendor/mapsynth/presets/marble_cliff_03.preset",
+      "bytes": 1276,
+      "sha": "26815d67b8a3fd80"
+    },
+    {
+      "path": "vendor/mapsynth/presets/marble_cliff_04.preset",
+      "bytes": 1247,
+      "sha": "643817b1e6c5c60a"
+    },
+    {
+      "path": "vendor/mapsynth/presets/marble_cliff_05.preset",
+      "bytes": 1285,
+      "sha": "afe0df94dda040d6"
+    },
+    {
+      "path": "vendor/mapsynth/presets/marble_cliff_06.preset",
+      "bytes": 1236,
+      "sha": "28d909cdebbce3ff"
+    },
+    {
+      "path": "vendor/mapsynth/presets/medieval_blocks_02.preset",
+      "bytes": 1260,
+      "sha": "0cf5b621d53318f3"
+    },
+    {
+      "path": "vendor/mapsynth/presets/medieval_blocks_05.preset",
+      "bytes": 1256,
+      "sha": "a6e1110978452ab7"
+    },
+    {
+      "path": "vendor/mapsynth/presets/metasequoia_bark.preset",
+      "bytes": 1317,
+      "sha": "d92a65faa3ab7ed0"
+    },
+    {
+      "path": "vendor/mapsynth/presets/mossy_cobblestone.preset",
+      "bytes": 1247,
+      "sha": "3121d1c9f3e8920d"
+    },
+    {
+      "path": "vendor/mapsynth/presets/mud_forest.preset",
+      "bytes": 1481,
+      "sha": "374bc3628c73828f"
+    },
+    {
+      "path": "vendor/mapsynth/presets/muddy_tracks.preset",
+      "bytes": 1456,
+      "sha": "da5216dfad088ee8"
+    },
+    {
+      "path": "vendor/mapsynth/presets/old_stone_wall.preset",
+      "bytes": 1238,
+      "sha": "7bedf8f3b347e6c4"
+    },
+    {
+      "path": "vendor/mapsynth/presets/park_dirt.preset",
+      "bytes": 1669,
+      "sha": "2b5c699c45f06d50"
+    },
+    {
+      "path": "vendor/mapsynth/presets/pebble_ground_01.preset",
+      "bytes": 1467,
+      "sha": "e7823bb08e8e9afb"
+    },
+    {
+      "path": "vendor/mapsynth/presets/pine_bark.preset",
+      "bytes": 1268,
+      "sha": "3f054f179f7e5e6c"
+    },
+    {
+      "path": "vendor/mapsynth/presets/plaster_stone_wall_01.preset",
+      "bytes": 1244,
+      "sha": "47b9f6f32ebde11b"
+    },
+    {
+      "path": "vendor/mapsynth/presets/plastered_stone_wall.preset",
+      "bytes": 1240,
+      "sha": "fdcbb8d21be0223a"
+    },
+    {
+      "path": "vendor/mapsynth/presets/quarry_wall.preset",
+      "bytes": 1265,
+      "sha": "1cc673c9a64e0a50"
+    },
+    {
+      "path": "vendor/mapsynth/presets/quarry_wall_02.preset",
+      "bytes": 1265,
+      "sha": "99a752beacb4917b"
+    },
+    {
+      "path": "vendor/mapsynth/presets/red_dirt_mud_01.preset",
+      "bytes": 1674,
+      "sha": "33855f393494a5a1"
+    },
+    {
+      "path": "vendor/mapsynth/presets/red_plaster_weathered.preset",
+      "bytes": 1228,
+      "sha": "641846de55ecb632"
+    },
+    {
+      "path": "vendor/mapsynth/presets/river_small_rocks.preset",
+      "bytes": 1478,
+      "sha": "05062571ba6a6fcb"
+    },
+    {
+      "path": "vendor/mapsynth/presets/road_damaged.preset",
+      "bytes": 1241,
+      "sha": "133a2f4f73e0a271"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_boulder_cracked.preset",
+      "bytes": 1286,
+      "sha": "bb691c9f85db5d2f"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_boulder_dry.preset",
+      "bytes": 1273,
+      "sha": "05990f7448a0959f"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_face.preset",
+      "bytes": 1270,
+      "sha": "c201c91f43459dbc"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_face_03.preset",
+      "bytes": 1277,
+      "sha": "f1e298d7d621da5a"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_face_04.preset",
+      "bytes": 1250,
+      "sha": "52947b0a4d0008d3"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_surface.preset",
+      "bytes": 1243,
+      "sha": "76ff35817be5a677"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_wall_02.preset",
+      "bytes": 1276,
+      "sha": "43254f3224ba30ec"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_wall_03.preset",
+      "bytes": 1267,
+      "sha": "1d3dfc96079161b7"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_wall_04.preset",
+      "bytes": 1280,
+      "sha": "d17a984e4c24f679"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_wall_05.preset",
+      "bytes": 1275,
+      "sha": "0c90ac508e600fd3"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_wall_06.preset",
+      "bytes": 1270,
+      "sha": "4245499ad5ea71e0"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_wall_07.preset",
+      "bytes": 1275,
+      "sha": "1ed217b8fd702e82"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_wall_08.preset",
+      "bytes": 1257,
+      "sha": "ce3c1cf0a499f2c9"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_wall_09.preset",
+      "bytes": 1276,
+      "sha": "e79179f55d826346"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_wall_10.preset",
+      "bytes": 1260,
+      "sha": "9679de8dc9cf9977"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_wall_11.preset",
+      "bytes": 1273,
+      "sha": "beefb944cfbb3782"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_wall_12.preset",
+      "bytes": 1242,
+      "sha": "64c10e3aaa56ba01"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_wall_13.preset",
+      "bytes": 1263,
+      "sha": "5174815acbd1c249"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_wall_14.preset",
+      "bytes": 1242,
+      "sha": "5e889c104e5f5493"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_wall_15.preset",
+      "bytes": 1254,
+      "sha": "563db54fbbd6d557"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_wall_16.preset",
+      "bytes": 1263,
+      "sha": "6a7c7bdfbf21a4c8"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rock_wall_17.preset",
+      "bytes": 1271,
+      "sha": "00c6521de385b373"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rocky_gravel.preset",
+      "bytes": 1333,
+      "sha": "1cf1aa8951e22062"
+    },
+    {
+      "path": "vendor/mapsynth/presets/rustic_stone_wall.preset",
+      "bytes": 1256,
+      "sha": "2863382a0d0c613b"
+    },
+    {
+      "path": "vendor/mapsynth/presets/sakura_bark.preset",
+      "bytes": 1300,
+      "sha": "ea3bf9dd66f3fae6"
+    },
+    {
+      "path": "vendor/mapsynth/presets/sand_01.preset",
+      "bytes": 1440,
+      "sha": "6927abc9e62c0e1e"
+    },
+    {
+      "path": "vendor/mapsynth/presets/sandstone_blocks_04.preset",
+      "bytes": 1257,
+      "sha": "d88882575bc9c3ce"
+    },
+    {
+      "path": "vendor/mapsynth/presets/sandstone_cracks.preset",
+      "bytes": 1247,
+      "sha": "1a0a4b4e639c4e8a"
+    },
+    {
+      "path": "vendor/mapsynth/presets/sparse_grass.preset",
+      "bytes": 1453,
+      "sha": "f30352f8a1c397e1"
+    },
+    {
+      "path": "vendor/mapsynth/presets/square_cobblestone.preset",
+      "bytes": 1242,
+      "sha": "3815f3b828321267"
+    },
+    {
+      "path": "vendor/mapsynth/presets/stacked_stone_wall.preset",
+      "bytes": 1216,
+      "sha": "3f58c71a7551a3ac"
+    },
+    {
+      "path": "vendor/mapsynth/presets/stone_wall.preset",
+      "bytes": 1236,
+      "sha": "4834bdd774367c0e"
+    },
+    {
+      "path": "vendor/mapsynth/presets/tarred_gravel.preset",
+      "bytes": 1245,
+      "sha": "4f9cda21c4b8bbd2"
+    },
+    {
+      "path": "vendor/mapsynth/presets/tiger_rock.preset",
+      "bytes": 1267,
+      "sha": "eb9fa3ee427ed8c9"
+    },
+    {
+      "path": "vendor/mapsynth/presets/tree_bark_03.preset",
+      "bytes": 1276,
+      "sha": "160bf4cfd77b3eb0"
+    },
+    {
+      "path": "vendor/mapsynth/presets/trident_maple_bark.preset",
+      "bytes": 1300,
+      "sha": "560fd16c15bbdc60"
+    },
+    {
+      "path": "vendor/mapsynth/presets/white_sandstone_blocks_02.preset",
+      "bytes": 1277,
+      "sha": "754bda6cf3835dd1"
+    },
+    {
+      "path": "vendor/mapsynth/presets/white_stucco.preset",
+      "bytes": 1234,
+      "sha": "5199e051713fd871"
+    },
+    {
+      "path": "vendor/mapsynth/presets/winter_leaves.preset",
+      "bytes": 1490,
+      "sha": "e7a561ba2c5b3be8"
+    },
+    {
+      "path": "vendor/mapsynth/presets/withered_grass.preset",
+      "bytes": 1469,
+      "sha": "385f1c9118683c2e"
+    },
+    {
+      "path": "vendor/mapsynth/presets/worn_asphalt.preset",
+      "bytes": 1242,
+      "sha": "112064c9ffae75f6"
+    },
+    {
+      "path": "vendor/mapsynth/presets/worn_cracked_plaster.preset",
+      "bytes": 1240,
+      "sha": "7cabc58fe0dba8a6"
+    },
+    {
+      "path": "vendor/mapsynth/presets/worn_plaster_wall.preset",
+      "bytes": 1249,
+      "sha": "7d14b1538814a0a2"
+    },
+    {
+      "path": "vendor/mapsynth/presets/worn_rock_natural_01.preset",
+      "bytes": 1306,
+      "sha": "fe12209bc87d9402"
+    },
+    {
+      "path": "vendor/mapsynth/presets/yellow_stone_wall.preset",
+      "bytes": 1239,
+      "sha": "80c7f35be1e9c307"
+    },
+    {
+      "path": "vendor/mapsynth/src/ab.rs",
+      "bytes": 12274,
+      "sha": "57303a3b3bcea5ec"
+    },
+    {
+      "path": "vendor/mapsynth/src/bark.rs",
+      "bytes": 32298,
+      "sha": "c4b511d8181864b7"
+    },
+    {
+      "path": "vendor/mapsynth/src/bas.rs",
+      "bytes": 24330,
+      "sha": "6e65b9bf22a72220"
+    },
+    {
+      "path": "vendor/mapsynth/src/bin/mapsynth.rs",
+      "bytes": 46726,
+      "sha": "2a62ef83d22b922f"
+    },
+    {
+      "path": "vendor/mapsynth/src/bin/mapsynth_events.rs",
+      "bytes": 10154,
+      "sha": "32606f9afc572c10"
+    },
+    {
+      "path": "vendor/mapsynth/src/bin/mapsynth_object.rs",
+      "bytes": 22993,
+      "sha": "3b9db756d4fc53ad"
+    },
+    {
+      "path": "vendor/mapsynth/src/bvh.rs",
+      "bytes": 9787,
+      "sha": "695ac8e20597ebaf"
+    },
+    {
+      "path": "vendor/mapsynth/src/calib.rs",
+      "bytes": 5712,
+      "sha": "133e10a7a948bc6e"
+    },
+    {
+      "path": "vendor/mapsynth/src/cards.rs",
+      "bytes": 10638,
+      "sha": "d99d02635447fa20"
+    },
+    {
+      "path": "vendor/mapsynth/src/carpet.rs",
+      "bytes": 42420,
+      "sha": "41423a61d88f03b3"
+    },
+    {
+      "path": "vendor/mapsynth/src/cartoon.rs",
+      "bytes": 24639,
+      "sha": "335ac35c27028d87"
+    },
+    {
+      "path": "vendor/mapsynth/src/carve.rs",
+      "bytes": 15859,
+      "sha": "6b4044071a8d2dc5"
+    },
+    {
+      "path": "vendor/mapsynth/src/ceiling.rs",
+      "bytes": 19245,
+      "sha": "bf6710b09b291b4a"
+    },
+    {
+      "path": "vendor/mapsynth/src/chamber.rs",
+      "bytes": 26511,
+      "sha": "24f41b9f586daaeb"
+    },
+    {
+      "path": "vendor/mapsynth/src/clock.rs",
+      "bytes": 13168,
+      "sha": "6d27028234e3a868"
+    },
+    {
+      "path": "vendor/mapsynth/src/cloth.rs",
+      "bytes": 44506,
+      "sha": "798806bc4ea75709"
+    },
+    {
+      "path": "vendor/mapsynth/src/crystal.rs",
+      "bytes": 48680,
+      "sha": "950a5fc7b1c30fa4"
+    },
+    {
+      "path": "vendor/mapsynth/src/distill.rs",
+      "bytes": 31093,
+      "sha": "066246b16d5aae7d"
+    },
+    {
+      "path": "vendor/mapsynth/src/distill/batch.rs",
+      "bytes": 20057,
+      "sha": "bf17e3df87e236a6"
+    },
+    {
+      "path": "vendor/mapsynth/src/distill/cli.rs",
+      "bytes": 11198,
+      "sha": "1e0488558f6f2149"
+    },
+    {
+      "path": "vendor/mapsynth/src/distill/demo.rs",
+      "bytes": 3663,
+      "sha": "e89c919bd7d12a08"
+    },
+    {
+      "path": "vendor/mapsynth/src/distill/json.rs",
+      "bytes": 5432,
+      "sha": "5618c791cc7ea942"
+    },
+    {
+      "path": "vendor/mapsynth/src/distill/read.rs",
+      "bytes": 27470,
+      "sha": "c5652443c68d79fd"
+    },
+    {
+      "path": "vendor/mapsynth/src/earth.rs",
+      "bytes": 17395,
+      "sha": "d76505e8d6e03674"
+    },
+    {
+      "path": "vendor/mapsynth/src/events.rs",
+      "bytes": 60164,
+      "sha": "adf212d14345f433"
+    },
+    {
+      "path": "vendor/mapsynth/src/field.rs",
+      "bytes": 12316,
+      "sha": "9d3cd2db9a4212f5"
+    },
+    {
+      "path": "vendor/mapsynth/src/fit.rs",
+      "bytes": 29276,
+      "sha": "91c1dfd6464fb9f5"
+    },
+    {
+      "path": "vendor/mapsynth/src/grist_bridge.rs",
+      "bytes": 18877,
+      "sha": "3cedc8ff3c30ad2c"
+    },
+    {
+      "path": "vendor/mapsynth/src/ground.rs",
+      "bytes": 25583,
+      "sha": "75dc90e4e12ea43a"
+    },
+    {
+      "path": "vendor/mapsynth/src/hall.rs",
+      "bytes": 22404,
+      "sha": "69a52e603e086e8a"
+    },
+    {
+      "path": "vendor/mapsynth/src/hide.rs",
+      "bytes": 4302,
+      "sha": "be63e803fb3705d5"
+    },
+    {
+      "path": "vendor/mapsynth/src/holo.rs",
+      "bytes": 9587,
+      "sha": "a2d9ae83580be603"
+    },
+    {
+      "path": "vendor/mapsynth/src/holo_fit.rs",
+      "bytes": 24551,
+      "sha": "5b321bf93e7bfcaa"
+    },
+    {
+      "path": "vendor/mapsynth/src/horizon.rs",
+      "bytes": 7484,
+      "sha": "e07359689a45a6e6"
+    },
+    {
+      "path": "vendor/mapsynth/src/horizon_gpu.rs",
+      "bytes": 5198,
+      "sha": "22b3d496a6b650d1"
+    },
+    {
+      "path": "vendor/mapsynth/src/knit.rs",
+      "bytes": 12636,
+      "sha": "3f8626b5dd1a9bc2"
+    },
+    {
+      "path": "vendor/mapsynth/src/lib.rs",
+      "bytes": 5040,
+      "sha": "1c676d0901757eba"
+    },
+    {
+      "path": "vendor/mapsynth/src/light.rs",
+      "bytes": 7025,
+      "sha": "409dfb8cd2257425"
+    },
+    {
+      "path": "vendor/mapsynth/src/lost.rs",
+      "bytes": 14013,
+      "sha": "b390c02d32b779a4"
+    },
+    {
+      "path": "vendor/mapsynth/src/marks.rs",
+      "bytes": 7698,
+      "sha": "a14ce638ee129fcd"
+    },
+    {
+      "path": "vendor/mapsynth/src/masonry.rs",
+      "bytes": 14118,
+      "sha": "59633412a4f2ad74"
+    },
+    {
+      "path": "vendor/mapsynth/src/material.rs",
+      "bytes": 15585,
+      "sha": "64f392a9358e7a4c"
+    },
+    {
+      "path": "vendor/mapsynth/src/mesh.rs",
+      "bytes": 21784,
+      "sha": "dba8eb8673598839"
+    },
+    {
+      "path": "vendor/mapsynth/src/micro_stats.rs",
+      "bytes": 29028,
+      "sha": "bdb44107112d2799"
+    },
+    {
+      "path": "vendor/mapsynth/src/micromesh.rs",
+      "bytes": 12842,
+      "sha": "39249fc2c1171f4d"
+    },
+    {
+      "path": "vendor/mapsynth/src/mural.rs",
+      "bytes": 38874,
+      "sha": "62c317a42758f5e9"
+    },
+    {
+      "path": "vendor/mapsynth/src/noise.rs",
+      "bytes": 4898,
+      "sha": "305201f6176247c8"
+    },
+    {
+      "path": "vendor/mapsynth/src/object.rs",
+      "bytes": 51109,
+      "sha": "6a2a3a0a92262504"
+    },
+    {
+      "path": "vendor/mapsynth/src/optics.rs",
+      "bytes": 17331,
+      "sha": "00db6dfc6af36aab"
+    },
+    {
+      "path": "vendor/mapsynth/src/passage.rs",
+      "bytes": 16419,
+      "sha": "b4f8a8819a0c3c86"
+    },
+    {
+      "path": "vendor/mapsynth/src/pcb.rs",
+      "bytes": 50855,
+      "sha": "613f84456becbecd"
+    },
+    {
+      "path": "vendor/mapsynth/src/people.rs",
+      "bytes": 30043,
+      "sha": "0fcb75c2d0b9cfe2"
+    },
+    {
+      "path": "vendor/mapsynth/src/pile.rs",
+      "bytes": 7147,
+      "sha": "8824a4582a2b030e"
+    },
+    {
+      "path": "vendor/mapsynth/src/preset.rs",
+      "bytes": 24978,
+      "sha": "53a2b0fc1146cfea"
+    },
+    {
+      "path": "vendor/mapsynth/src/presets.rs",
+      "bytes": 681,
+      "sha": "8ef03c4e4144f133"
+    },
+    {
+      "path": "vendor/mapsynth/src/relief_proof.rs",
+      "bytes": 11513,
+      "sha": "4729e8c16fe9bfc3"
+    },
+    {
+      "path": "vendor/mapsynth/src/rng.rs",
+      "bytes": 1886,
+      "sha": "6b74ba4a4ff903b4"
+    },
+    {
+      "path": "vendor/mapsynth/src/rock.rs",
+      "bytes": 14325,
+      "sha": "50bbd09aaa458879"
+    },
+    {
+      "path": "vendor/mapsynth/src/scenes.rs",
+      "bytes": 24848,
+      "sha": "cd9812334bf28a9a"
+    },
+    {
+      "path": "vendor/mapsynth/src/script.rs",
+      "bytes": 9132,
+      "sha": "71e4bb265afbd46c"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/cloth.wgsl",
+      "bytes": 25621,
+      "sha": "593fde5ecd5b7b00"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/crystal.wgsl",
+      "bytes": 38784,
+      "sha": "9c64c4921ba4a984"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/crystal_holo3d.wgsl",
+      "bytes": 51844,
+      "sha": "1352c5357c29c0f0"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/earth.wgsl",
+      "bytes": 12921,
+      "sha": "d3d708ec318c93ed"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/grist_crystal_draw.wgsl",
+      "bytes": 10005,
+      "sha": "ddaf5d4353a8b6f1"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/grist_crystal_pack.wgsl",
+      "bytes": 6105,
+      "sha": "c02baa8a9cf39b0b"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/hide.wgsl",
+      "bytes": 1802,
+      "sha": "578bdf9a314c2c43"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/horizon_bake.wgsl",
+      "bytes": 2113,
+      "sha": "04de7fc499152514"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/horizon_sun.wgsl",
+      "bytes": 867,
+      "sha": "83fb4ebbaf81b731"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/knit.wgsl",
+      "bytes": 8872,
+      "sha": "b82c8947892ffc1e"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/optics.wgsl",
+      "bytes": 13155,
+      "sha": "2fb472963fc8588c"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/pcb.wgsl",
+      "bytes": 36045,
+      "sha": "c6bfb74b10914140"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/pile.wgsl",
+      "bytes": 2704,
+      "sha": "899a7eb782f2fa3d"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/snow.wgsl",
+      "bytes": 6663,
+      "sha": "94ad0bf86e82b90c"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/solid.wgsl",
+      "bytes": 50943,
+      "sha": "990d5ab114f9ebce"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/terrain_micro.wgsl",
+      "bytes": 31686,
+      "sha": "9ce09dbba9140429"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/tools.wgsl",
+      "bytes": 2466,
+      "sha": "6f088818c41632dd"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/trace.wgsl",
+      "bytes": 16781,
+      "sha": "a3c2d59c581152c7"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/trace_bake.wgsl",
+      "bytes": 2569,
+      "sha": "1f50035f4a471929"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/trace_mips.wgsl",
+      "bytes": 1045,
+      "sha": "2dcfe89ffef833bc"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/trace_squeeze.wgsl",
+      "bytes": 4546,
+      "sha": "00c1b1ddb6faba7e"
+    },
+    {
+      "path": "vendor/mapsynth/src/shaders/weave_micro.wgsl",
+      "bytes": 27738,
+      "sha": "8c189db4a28b48e7"
+    },
+    {
+      "path": "vendor/mapsynth/src/signs.rs",
+      "bytes": 32215,
+      "sha": "67a85a9a26f70b24"
+    },
+    {
+      "path": "vendor/mapsynth/src/sketch.rs",
+      "bytes": 33107,
+      "sha": "286e1c05cb7a9c4c"
+    },
+    {
+      "path": "vendor/mapsynth/src/snow.rs",
+      "bytes": 12393,
+      "sha": "c8399fb368e6f2a3"
+    },
+    {
+      "path": "vendor/mapsynth/src/solid.rs",
+      "bytes": 46086,
+      "sha": "97bd1d5461fa09d1"
+    },
+    {
+      "path": "vendor/mapsynth/src/solid/fittings.rs",
+      "bytes": 16229,
+      "sha": "7853d1b12da388d0"
+    },
+    {
+      "path": "vendor/mapsynth/src/solid/worn.rs",
+      "bytes": 6854,
+      "sha": "4575647268f9108b"
+    },
+    {
+      "path": "vendor/mapsynth/src/stack.rs",
+      "bytes": 11491,
+      "sha": "fb3cdddc04a42a02"
+    },
+    {
+      "path": "vendor/mapsynth/src/strand.rs",
+      "bytes": 9516,
+      "sha": "c3ef3b675e33b434"
+    },
+    {
+      "path": "vendor/mapsynth/src/terrain_micro.rs",
+      "bytes": 45068,
+      "sha": "48d59c0bdf84e71a"
+    },
+    {
+      "path": "vendor/mapsynth/src/tomb.rs",
+      "bytes": 43257,
+      "sha": "3a8eca81115ab308"
+    },
+    {
+      "path": "vendor/mapsynth/src/trace.rs",
+      "bytes": 50426,
+      "sha": "ee693ae56b389efd"
+    },
+    {
+      "path": "vendor/mapsynth/src/trace_gpu.rs",
+      "bytes": 18786,
+      "sha": "84b0501c1767bf7f"
+    },
+    {
+      "path": "vendor/mapsynth/src/weave_micro.rs",
+      "bytes": 32356,
+      "sha": "3d5eac4009e9383a"
+    },
+    {
+      "path": "skills/level-atmosphere/CHANGELOG.md",
+      "bytes": 680,
+      "sha": "40372cd197f0a50a"
+    },
+    {
+      "path": "skills/level-atmosphere/LICENSE",
+      "bytes": 1067,
+      "sha": "d31f5ec32f01c9b1"
+    },
+    {
+      "path": "skills/level-atmosphere/README.md",
+      "bytes": 6351,
+      "sha": "3198658168a6050d"
+    },
+    {
+      "path": "skills/level-atmosphere/LICENSE",
+      "bytes": 1067,
+      "sha": "d31f5ec32f01c9b1"
+    },
+    {
+      "path": "skills/level-atmosphere/SKILL.md",
+      "bytes": 2560,
+      "sha": "ee81ad159b7726ee"
+    },
+    {
+      "path": "skills/level-atmosphere/agents/openai.yaml",
+      "bytes": 309,
+      "sha": "322a2db721c6c4bb"
+    },
+    {
+      "path": "skills/level-atmosphere/assets/worksheet.md",
+      "bytes": 3619,
+      "sha": "174f161bb99f0d5f"
+    },
+    {
+      "path": "skills/level-atmosphere/references/examples.md",
+      "bytes": 5050,
+      "sha": "95f2dcf07a4ae818"
+    },
+    {
+      "path": "skills/level-atmosphere/references/method.md",
+      "bytes": 14360,
+      "sha": "1eed55c4c9c4c431"
+    },
+    {
+      "path": "skills/level-atmosphere/references/ownership.md",
+      "bytes": 6753,
+      "sha": "739628db55c1e54d"
+    },
+    {
+      "path": "skills/level-atmosphere/references/sources.md",
+      "bytes": 41326,
+      "sha": "d61ee9b0058221f7"
+    },
+    {
+      "path": "skills/level-atmosphere/references/techniques-01-objects.md",
+      "bytes": 5968,
+      "sha": "fc73790117f383fb"
+    },
+    {
+      "path": "skills/level-atmosphere/references/techniques-02-depth.md",
+      "bytes": 6730,
+      "sha": "d7fc3637842639e8"
+    },
+    {
+      "path": "skills/level-atmosphere/references/techniques-03-light.md",
+      "bytes": 4212,
+      "sha": "3eb4ae00d4a2539f"
+    },
+    {
+      "path": "skills/level-atmosphere/references/techniques-04-flow.md",
+      "bytes": 4141,
+      "sha": "0e8ba9db772c250e"
+    },
+    {
+      "path": "skills/level-atmosphere/references/techniques-05-weather.md",
+      "bytes": 4563,
+      "sha": "a64a7b9e4e30ba5f"
+    },
+    {
+      "path": "skills/level-atmosphere/references/techniques-06-residents.md",
+      "bytes": 6733,
+      "sha": "1438f85262f5bba1"
+    },
+    {
+      "path": "skills/level-atmosphere/references/techniques-07-sound.md",
+      "bytes": 4053,
+      "sha": "eb63ea1ac84e6e4d"
+    },
+    {
+      "path": "skills/level-atmosphere/references/techniques-08-processes.md",
+      "bytes": 4486,
+      "sha": "4550b21607bb7cfe"
+    },
+    {
+      "path": "skills/level-atmosphere/references/techniques-09-finish.md",
+      "bytes": 5276,
+      "sha": "ed14b8f49dcd08c2"
+    },
+    {
+      "path": "skills/level-atmosphere/references/validation.md",
+      "bytes": 12061,
+      "sha": "f37f98f11bc76def"
+    },
+    {
+      "path": "skills/game-design-tokens/LICENSE",
+      "bytes": 1070,
+      "sha": "1463440bcc09e413"
+    },
+    {
+      "path": "skills/game-design-tokens/README.md",
+      "bytes": 4826,
+      "sha": "c03cc6f96fd4569f"
+    },
+    {
+      "path": "skills/game-design-tokens/SKILL.md",
+      "bytes": 9425,
+      "sha": "c0ccc635f5c08fb2"
+    },
+    {
+      "path": "skills/game-design-tokens/references/authoring-screens-and-concepts.md",
+      "bytes": 6171,
+      "sha": "8b3c67a82715987e"
+    },
+    {
+      "path": "skills/game-design-tokens/references/custom-widgets-and-screens.md",
+      "bytes": 2875,
+      "sha": "c68f3b523dc9dc9f"
+    },
+    {
+      "path": "skills/game-design-tokens/references/implementation-guide.md",
+      "bytes": 5414,
+      "sha": "45c69c6705b45226"
+    },
+    {
+      "path": "skills/game-design-tokens/references/portable.md",
+      "bytes": 7377,
+      "sha": "00aa455ccc5aab3b"
+    },
+    {
+      "path": "skills/game-design-tokens/references/token-reference-files.md",
+      "bytes": 2153,
+      "sha": "dd511dff79444445"
+    },
+    {
+      "path": "skills/game-design-tokens/references/token-taxonomy.md",
+      "bytes": 4942,
+      "sha": "513faf8be678983b"
+    },
+    {
+      "path": "skills/gamedev/LICENSE",
+      "bytes": 1079,
+      "sha": "b7fa629b3872681b"
+    },
+    {
+      "path": "skills/gamedev/README.md",
+      "bytes": 12752,
+      "sha": "ecdc2f817b767e30"
+    },
+    {
+      "path": "skills/gamedev/SKILL.md",
+      "bytes": 8897,
+      "sha": "da1a0b514cf24334"
+    },
+    {
+      "path": "skills/gamedev/references/animation.md",
+      "bytes": 4177,
+      "sha": "7a93e26ae9f7e6b6"
+    },
+    {
+      "path": "skills/gamedev/references/art-direction.md",
+      "bytes": 1881,
+      "sha": "54c9f841f628edb9"
+    },
+    {
+      "path": "skills/gamedev/references/design.md",
+      "bytes": 7022,
+      "sha": "3f6740b853116cd1"
+    },
+    {
+      "path": "skills/gamedev/references/graphics-2d.md",
+      "bytes": 2653,
+      "sha": "ab7d5fa8765d5c8d"
+    },
+    {
+      "path": "skills/gamedev/references/graphics.md",
+      "bytes": 14068,
+      "sha": "87742c410e834c94"
+    },
+    {
+      "path": "skills/gamedev/references/objects.md",
+      "bytes": 5347,
+      "sha": "6abd56beb2e4834b"
+    },
+    {
+      "path": "skills/gamedev/references/optimization.md",
+      "bytes": 15204,
+      "sha": "067124a3f016259f"
+    },
+    {
+      "path": "skills/gamedev/references/quality-levels.md",
+      "bytes": 5243,
+      "sha": "d586f8c2c3d6a16e"
+    },
+    {
+      "path": "skills/gamedev/references/recipes.md",
+      "bytes": 11242,
+      "sha": "94868f2f8d465032"
+    },
+    {
+      "path": "skills/gamedev/references/sound.md",
+      "bytes": 6149,
+      "sha": "dd0cdced5d7bd2ce"
+    },
+    {
+      "path": "skills/gamedev/references/worlds.md",
+      "bytes": 2066,
+      "sha": "7e2a6e5de78b531d"
+    },
+    {
+      "path": "skills/gamedev/scripts/compare.py",
+      "bytes": 5102,
+      "sha": "76f54e9d5b681e79"
+    },
+    {
+      "path": "skills/gamedev/scripts/fetch_refs.py",
+      "bytes": 5186,
+      "sha": "b4193cfc77fe6635"
+    },
+    {
+      "path": "skills/gamedev/scripts/godot/bake_lightmaps/plugin.cfg",
+      "bytes": 161,
+      "sha": "6d934cbf24e8503d"
+    },
+    {
+      "path": "skills/gamedev/scripts/godot/bake_lightmaps/plugin.gd",
+      "bytes": 3153,
+      "sha": "8b99dd42193b74a7"
+    },
+    {
+      "path": "skills/gamedev/scripts/godot/bake_lightmaps/prepare.gd",
+      "bytes": 3505,
+      "sha": "01b9bc42c6727801"
+    },
+    {
+      "path": "skills/gamedev/scripts/godot/fixed_shots.gd",
+      "bytes": 4220,
+      "sha": "19ef8add5f5e1757"
+    },
+    {
+      "path": "skills/gamedev/scripts/godot/graphics_settings.gd",
+      "bytes": 5419,
+      "sha": "8e383d751091e2e4"
+    },
+    {
+      "path": "skills/gamedev/scripts/grid.py",
+      "bytes": 2325,
+      "sha": "e5fde42157ba3fa2"
+    },
+    {
+      "path": "skills/gamedev/scripts/sound_check.py",
+      "bytes": 7012,
+      "sha": "d7c4da25b579708c"
+    },
+    {
+      "path": "skills/gamedev/scripts/unity/FixedShots.cs",
+      "bytes": 4868,
+      "sha": "fc3d5bed9d0a5231"
+    },
+    {
+      "path": "skills/mapsynth/SKILL.md",
+      "bytes": 987,
+      "sha": "ae2462eee1cd7aa3"
+    }
+  ],
+  "repos": {
+    "mapsynth": {
+      "repo": "xirtus/Mapsynth",
+      "ref": "main",
+      "files": 226,
+      "bytes": 2166292
+    },
+    "level-atmosphere": {
+      "repo": "LordRasier/level-atmosphere",
+      "ref": "main",
+      "files": 21,
+      "bytes": 141365
+    },
+    "game-design-tokens": {
+      "repo": "Imeamangryang/GameDesignTokens",
+      "ref": "main",
+      "files": 9,
+      "bytes": 44253
+    },
+    "gamedev": {
+      "repo": "Serion89/gamedev",
+      "ref": "main",
+      "files": 24,
+      "bytes": 138731
+    }
+  },
+  "generated": "2026-12-30T22:44:45.132Z"
+}

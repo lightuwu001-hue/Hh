@@ -221,21 +221,28 @@ function buildWorldData(quality = 1) {
   const quad = buildParticleQuad();
   const stat = staticWorld(layout);
   const inst = makeInstances(layout);
-  const treeGeos = [0, 1, 2, 3, 4].map((k) => buildTreeMesh(k));
-  const rockGeos = [0, 1, 2].map((k) => buildRockMesh(k));
+  // Three LOD bands per species: near (full), mid (simplified), far (impostor).
+  const treeLOD = [0, 1, 2].map((l) => [0, 1, 2, 3, 4].map((k) => buildTreeMesh(k, l)));
+  const rockLOD = [0, 1].map((l) => [0, 1, 2].map((k) => buildRockMesh(k, l)));
+  const grassLOD = [0, 1, 2].map((l) => buildGrassMesh(l));
+  const flowerLOD = [0, 1].map((l) => buildFlowerMesh(l));
+  const treeGeos = treeLOD[0];
+  const rockGeos = rockLOD[0];
   const partGeos = { box: buildBoxGeom(), blob: buildBlobGeom(), cyl: buildCylGeom(), sword: buildSwordGeom() };
   const misc = {
-    grass: buildGrassMesh(), flower: buildFlowerMesh(), chest: buildChestMesh(),
+    grass: grassLOD[0], flower: flowerLOD[0], chest: buildChestMesh(),
     bird: buildBirdMesh(), petal: buildPetalMesh(), tent: buildTentMesh(),
     bridge: buildBridgeMesh(), torii: buildToriiMesh(),
   };
   return {
     quality: q, layout, terrain, far, water, sky, quad, static: stat.geom, propGeos: stat.propGeos,
-    treeGeos, rockGeos, lanternGeos: inst.lanternGeoKinds, partGeos, misc, groups: inst.groups,
+    treeGeos, rockGeos, treeLOD, rockLOD, grassLOD, flowerLOD,
+    lanternGeos: inst.lanternGeoKinds, partGeos, misc, groups: inst.groups,
     stats: {
       trees: inst.groups.trees.length, rocks: inst.groups.rocks.length,
       grass: inst.groups.grass.length, bamboo: inst.groups.bamboo.length,
       terrainVerts: terrain.verts, staticVerts: stat.geom.verts,
+      lodTris: treeLOD.map((arr) => arr.reduce((a, g) => a + g.tris, 0)),
     },
   };
 }

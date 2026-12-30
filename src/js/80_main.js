@@ -20,8 +20,8 @@
       try { if (document.exitPointerLock) document.exitPointerLock(); } catch (e) {}
     },
     onQuality(q) {
-      APP.quality = q;
-      if (APP.R) APP.R.resize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight, q >= 2 ? 1.5 : (q >= 1 ? 1 : 0.75));
+      APP.quality = clamp(q | 0, 0, QUALITY_PRESETS.length - 1);
+      if (APP.R) APP.R.resize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight, QUALITY_PRESETS[clamp(q | 0, 0, 2)].dpr);
     },
   };
 
@@ -32,12 +32,12 @@
   };
 
   const BOOT_STEPS = [
-    ['正在推演山川地势…', 8],
-    ['正在生成草木屋宇…', 30],
-    ['正在渲染水墨着色…', 52],
-    ['正在唤醒江湖人物…', 74],
-    ['正在调弄丝竹天籁…', 90],
-    ['江湖已开，请入…', 100],
+    ['กำลังคำนวณขุนเขาและสายน้ำ…', 8],
+    ['กำลังสร้างต้นไม้ ใบหญ้า และบ้านเรือน…', 30],
+    ['กำลังแต่งแสงเงาแบบหมึกจีน…', 52],
+    ['กำลังปลุกผู้คนในยุทธภพ…', 74],
+    ['กำลังตั้งเสียงดนตรี…', 90],
+    ['ยุทธภพเปิดแล้ว เชิญเข้าสู่…', 100],
   ];
   function progress(i) {
     const s = BOOT_STEPS[Math.min(i, BOOT_STEPS.length - 1)];
@@ -53,53 +53,72 @@
   const camRight = v3(), camUp = v3();
 
   function cullDist(name) {
-    const q = APP.quality;
-    if (name === 'grass' || name === 'flower') return q >= 2 ? 105 : (q >= 1 ? 72 : 45);
-    if (name === 'trees' || name === 'rocks') return q >= 2 ? 330 : (q >= 1 ? 260 : 190);
-    return q >= 1 ? 180 : 120;
+    const q = QUALITY_PRESETS[clamp(APP.quality | 0, 0, QUALITY_PRESETS.length - 1)];
+    if (name === 'grass' || name === 'flower') return q.grassDist;
+    if (name === 'trees' || name === 'rocks') return q.treeDist;
+    return q.treeDist * 0.7;
   }
 
   function gatherProps(g, R, cam) {
     const W = g.world, L = W.groups;
     const cp = cam.pos;
-    // Static geometry: one identity instance.
-    R.batches.static.reset().add(IDENTITY);
-    // Trees / rocks by kind
-    for (const name of ['trees', 'rocks']) {
-      const arr = R.batches[name], insts = L[name], lim = cullDist(name);
-      for (const b of arr) b.reset();
-      for (const t of insts) {
-        const dx = t.x - cp.x, dz = t.z - cp.z;
-        if (dx * dx + dz * dz > lim * lim) continue;
-        const b = arr[t.kind];
-        if (!b) continue;
-        b.addTRS(t.x, t.y, t.z, 0, t.rot, 0, t.s, t.s, t.s, [t.tint, t.tint, t.tint], 0, 1, 1, tmpM);
-      }
+    // Camera forward on the ground plane, for conservative frustum culling.
+    let fx = cam.target.x - cp.x, fz = cam.target.z - cp.z;
+    const fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl;
+    const visible = (x, z) => ((x - cp.x) * fx + (z - cp.z) * fz) > -14;
+    for (const k of ['trees','trees1','trees2','rocks','rocks1','grass','grass1','grass2','flower','flower1']) {
+      const v = R.batches[k];
+      if (Array.isArray(v)) for (const b of v) b.reset(); else v.reset();
     }
-    // Bamboo uses tree geometry kind 3
+    R.batches.static.reset().add(IDENTITY, WHITE3, 0, 1, 0);
+    const treeLim = cullDist('trees');
+    const addTree = (t, band, mat) => {
+      const arr = R.batches[band];
+      const b = arr[t.kind];
+      if (b) b.addTRS(t.x, t.y, t.z, 0, t.rot, 0, t.s, t.s, t.s, [t.tint, t.tint, t.tint], 0, 1, mat, tmpM);
+    };
+    // Thousands of trees in ONE instanced draw call per (species, LOD band).
+    for (const t of L.trees) {
+      const dx = t.x - cp.x, dz = t.z - cp.z, d2 = dx * dx + dz * dz;
+      if (d2 > treeLim * treeLim || !visible(t.x, t.z)) continue;
+      const d = Math.sqrt(d2);
+      if (d < 85) { addTree(t, 'trees', 1); R.stats.lodNear++; }
+      else if (d < 190) addTree(t, 'trees1', 1);
+      else { addTree(t, 'trees2', 1); R.stats.lodFar++; }
+    }
+    for (const t of L.rocks) {
+      const dx = t.x - cp.x, dz = t.z - cp.z, d2 = dx * dx + dz * dz;
+      if (d2 > treeLim * treeLim * 0.8 || !visible(t.x, t.z)) continue;
+      const arr = R.batches[d2 > 10000 ? 'rocks1' : 'rocks'];
+      const b = arr[t.kind];
+      if (b) b.addTRS(t.x, t.y, t.z, 0, t.rot, 0, t.s, t.s, t.s, [t.tint, t.tint, t.tint], 0, 1, 2, tmpM);
+    }
     for (const t of L.bamboo) {
-      const dx = t.x - cp.x, dz = t.z - cp.z;
-      if (dx * dx + dz * dz > cullDist('trees') ** 2) continue;
-      R.batches.trees[3].addTRS(t.x, t.y, t.z, 0, t.rot, 0, t.s, t.s, t.s, [t.tint, t.tint, t.tint], 0, 1, 1, tmpM);
+      const dx = t.x - cp.x, dz = t.z - cp.z, d2 = dx * dx + dz * dz;
+      if (d2 > treeLim * treeLim || !visible(t.x, t.z)) continue;
+      const band = d2 < 85 * 85 ? 'trees' : (d2 < 190 * 190 ? 'trees1' : 'trees2');
+      addTree(t, band, 1);
     }
-    // Grass/flowers/reeds: cheap, add with sway rotation
+    // Grass / reeds / flowers: cheap LOD + tight distance culling.
     const sway = Math.sin(g.state.t * 1.3) * 0.06;
-    const gb = R.batches.grass.reset(), fb = R.batches.flower.reset();
     const glim = cullDist('grass');
     for (const t of L.grass) {
-      const dx = t.x - cp.x, dz = t.z - cp.z;
-      if (dx * dx + dz * dz > glim * glim) continue;
-      gb.addTRS(t.x, t.y, t.z, sway, t.rot, 0, t.s, t.s, t.s, [t.tint, t.tint, t.tint], 0, 1, 1, tmpM);
+      const dx = t.x - cp.x, dz = t.z - cp.z, d2 = dx * dx + dz * dz;
+      if (d2 > glim * glim || !visible(t.x, t.z)) continue;
+      const b = R.batches[d2 < 45 * 45 ? 'grass' : (d2 < 85 * 85 ? 'grass1' : 'grass2')];
+      b.addTRS(t.x, t.y, t.z, sway, t.rot, 0, t.s, t.s, t.s, [t.tint, t.tint, t.tint], 0, 1, 3, tmpM);
     }
     for (const t of L.reeds) {
-      const dx = t.x - cp.x, dz = t.z - cp.z;
-      if (dx * dx + dz * dz > glim * glim) continue;
-      gb.addTRS(t.x, t.y, t.z, sway, t.rot, 0, t.s, t.s * 1.5, t.s, [0.6, 0.75, 0.52], 0, 1, 1, tmpM);
+      const dx = t.x - cp.x, dz = t.z - cp.z, d2 = dx * dx + dz * dz;
+      if (d2 > glim * glim || !visible(t.x, t.z)) continue;
+      const b = R.batches[d2 < 45 * 45 ? 'grass' : (d2 < 85 * 85 ? 'grass1' : 'grass2')];
+      b.addTRS(t.x, t.y, t.z, sway, t.rot, 0, t.s, t.s * 1.5, t.s, [0.6, 0.75, 0.52], 0, 1, 3, tmpM);
     }
     for (const t of L.flowers) {
-      const dx = t.x - cp.x, dz = t.z - cp.z;
-      if (dx * dx + dz * dz > glim * glim) continue;
-      fb.addTRS(t.x, t.y, t.z, 0, t.rot, 0, t.s, t.s, t.s, [t.tint, t.tint * 0.9, t.tint], 0, 1, 1, tmpM);
+      const dx = t.x - cp.x, dz = t.z - cp.z, d2 = dx * dx + dz * dz;
+      if (d2 > glim * glim || !visible(t.x, t.z)) continue;
+      const b = R.batches[d2 < 45 * 45 ? 'flower' : 'flower1'];
+      b.addTRS(t.x, t.y, t.z, 0, t.rot, 0, t.s, t.s, t.s, [t.tint, t.tint * 0.9, t.tint], 0, 1, 3, tmpM);
     }
     // Lanterns (emissive paper glow)
     for (let k = 0; k < R.batches.lanterns.length; k++) R.batches.lanterns[k].reset();
@@ -107,7 +126,7 @@
       const dx = l.x - cp.x, dz = l.z - cp.z;
       if (dx * dx + dz * dz > 160 ** 2) continue;
       const flicker = 0.55 + 0.12 * Math.sin(g.state.t * 7 + l.x);
-      R.batches.lanterns[l.kind].addTRS(l.x, l.y, l.z, 0, 0, 0, l.s, l.s, l.s, [1, 0.92, 0.84], flicker, 1, 1, tmpM);
+      R.batches.lanterns[l.kind].addTRS(l.x, l.y, l.z, 0, 0, 0, l.s, l.s, l.s, [1, 0.92, 0.84], flicker, 1, 0, tmpM);
     }
     // Chests
     R.batches.chest.reset();
@@ -115,7 +134,7 @@
       if (c.opened) continue;
       const dx = c.x - cp.x, dz = c.z - cp.z;
       if (dx * dx + dz * dz > 140 ** 2) continue;
-      R.batches.chest.addTRS(c.x, c.y, c.z, 0, c.rot, 0, 1, 1, 1, [1, 1, 1], 0.10, 1, 1, tmpM);
+      R.batches.chest.addTRS(c.x, c.y, c.z, 0, c.rot, 0, 1, 1, 1, [1, 1, 1], 0.10, 1, 0, tmpM);
     }
     // Birds circling above landmarks (procedural animation)
     R.batches.bird.reset();
@@ -124,7 +143,7 @@
       const cx = [0, 268, 185, -100, 215, 0, 300][i], cz = [0, 210, -215, 60, 95, -320, 110][i];
       const x = cx + Math.cos(a) * (24 + i * 3), z = cz + Math.sin(a) * (24 + i * 3);
       const y = terrainY(x, z) + 24 + Math.sin(a * 2) * 3;
-      R.batches.bird.addTRS(x, y, z, 0, -a + PI / 2, Math.sin(a * 6) * 0.25, 1.6, 1.6, 1.6, [0.75, 0.78, 0.80], 0, 1, 1, tmpM);
+      R.batches.bird.addTRS(x, y, z, 0, -a + PI / 2, Math.sin(a * 6) * 0.25, 1.6, 1.6, 1.6, [0.75, 0.78, 0.80], 0, 1, 0, tmpM);
     }
   }
 
@@ -147,15 +166,15 @@
     // Projectiles: a small blade-like quad for arrows and a glowing wave
     for (const p of g.projectiles) {
       if (p.friendly) {
-        B.sword.addTRS(p.x, p.y, p.z, 0, Math.atan2(p.vx, p.vz), PI / 2, 2.6, 2.6, 2.6, [0.5, 0.95, 1.0], 0.75, 1, 1, tmpM);
+        B.sword.addTRS(p.x, p.y, p.z, 0, Math.atan2(p.vx, p.vz), PI / 2, 2.6, 2.6, 2.6, [0.5, 0.95, 1.0], 0.75, 1, 0, tmpM);
       } else {
-        B.sword.addTRS(p.x, p.y, p.z, 0, Math.atan2(p.vx, p.vz), PI / 2, 0.55, 0.55, 0.55, [0.62, 0.54, 0.40], 0, 1, 1, tmpM);
+        B.sword.addTRS(p.x, p.y, p.z, 0, Math.atan2(p.vx, p.vz), PI / 2, 0.55, 0.55, 0.55, [0.62, 0.54, 0.40], 0, 1, 0, tmpM);
       }
     }
     // Pickups as small floating gems
     for (const p of g.pickups) {
       const y = p.y + Math.sin(g.state.t * 3 + p.x) * 0.14;
-      B.blob.addTRS(p.x, y, p.z, 0, g.state.t * 1.6, 0, 0.34, 0.34, 0.34, [0.92, 0.76, 0.36], 0.55, 1, 1, tmpM);
+      B.blob.addTRS(p.x, y, p.z, 0, g.state.t * 1.6, 0, 0.34, 0.34, 0.34, [0.92, 0.76, 0.36], 0.55, 1, 0, tmpM);
     }
   }
 
@@ -169,9 +188,10 @@
     }
   }
 
-  const ALL_BATCHES = ['static','trees','rocks','lanterns','grass','flower','chest','bird','box','blob','cyl','sword'];
+  const ALL_BATCHES = ['static','trees','trees1','trees2','rocks','rocks1','lanterns',
+    'grass','grass1','grass2','flower','flower1','chest','bird','box','blob','cyl','sword'];
   // Small or translucent detail need not cast shadows.
-  const SHADOW_BATCHES = ['static','trees','rocks','lanterns','chest','box','blob','cyl','sword'];
+  const SHADOW_BATCHES = ['static','trees','trees1','trees2','rocks','rocks1','lanterns','chest','box','blob','cyl','sword'];
 
   function setupCommon(g, R) {
     const s = g.state, cam = g.camera;
@@ -192,6 +212,9 @@
       uSunDir: [sd.x, sd.y, sd.z], uSunCol: s.sunCol, uAmbient: s.ambient,
       uFogCol: s.fogCol, uFogDensity: s.fogDensity,
       uSkyTop: s.skyTop, uSkyHorizon: s.skyHorizon, uCloud: s.cloud,
+      uResolution: [R.w, R.h], uWaveAmp: s.weather === 'rain' ? 1.5 : 1.0,
+      uDetail: QUALITY_PRESETS[clamp(APP.quality | 0, 0, 2)].detail,
+      uSSS: 1, uFogHeight: 0.0022,
       uExposure: 1.08 + s.night * 0.22, uBloomAmt: 0.62 + s.night * 0.3,
       uVignette: 0.82, uTint: [1, 1, 1], uNearFade: 0.4,
     });
@@ -207,6 +230,7 @@
     R.drawFar();
     R.drawTerrain();
     R.drawBatches(ALL_BATCHES);
+    R.captureRefraction();
     R.drawWater();
     // Particle passes
     if (!R.pAdd) { R.pAdd = new PBatch(R.meshes.quad, 3000); R.pAlpha = new PBatch(R.meshes.quad, 3000); R.pRain = new PBatch(R.meshes.quad, 1000); }
@@ -331,7 +355,7 @@
     canvasEl.addEventListener('touchcancel', endTouch, touchOpts);
 
     window.addEventListener('resize', () => {
-      if (R()) R().resize(window.innerWidth, window.innerHeight, A.quality >= 2 ? 1.5 : (A.quality >= 1 ? 1 : 0.75));
+      if (R()) R().resize(window.innerWidth, window.innerHeight, QUALITY_PRESETS[clamp(A.quality | 0, 0, 2)].dpr);
     });
     function R() { return A.R; }
   }
@@ -367,7 +391,7 @@
     try {
       R = new Renderer(canvas, world, { dpr: 1, shadowSize: 1024 });
     } catch (err) {
-      bootMsg.textContent = '需要支持 WebGL2 的浏览器才能踏入江湖（请更新浏览器或开启硬件加速）';
+      bootMsg.textContent = 'ต้องใช้เบราว์เซอร์ที่รองรับ WebGL2 จึงจะเข้าสู่ยุทธภพได้ (โปรดอัปเดตเบราว์เซอร์หรือเปิดเร่งฮาร์ดแวร์)';
       bootBar.style.width = '100%';
       console.error('[wuxia] WebGL2 unavailable:', err);
       return;
@@ -391,6 +415,7 @@
     // Debug hook for automated smoke tests / tinkering.
     window.__wuxia = {
       game: g, ui, R, world, audio, input, keys: input.keys,
+      SKILLS: skillSummary(), STAGES, QUALITY_PRESETS,
       get fps() { return APP.fps; },
       start(load = false) { ui.startGame(load); },
       APP,

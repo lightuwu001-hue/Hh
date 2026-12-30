@@ -53,39 +53,12 @@ function svgIcon(name, size = 20, cls = '') {
   return `<svg class="ic ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 }
 
+// ภาษาเดียวในเกมคือภาษาไทย (แปลข้อความทั้งหมดแล้ว)
 const I18N = {
-  zh: {
-    title: '侠', subtitle: '开放世界 · 武侠', start: '踏入江湖', continue: '继续旅程',
-    hp: '气血', qi: '真气', sta: '气力', level: '境界', coin: '银两',
-    interact: '交谈 / 开启', attack: '攻击', dodge: '闪身', jump: '轻跃', sprint: '疾行',
-    inventory: '行囊', skills: '武学', quests: '任务', map: '山河图', opts: '设置', help: '指引', shop: '商行',
-    resume: '继续', save: '存档', load: '读档', title2: '返回标题', quit: '关闭',
-    death: '气绝', respawn: '重生', dialogueHint: '空格 / 点击继续',
-    quality: '画质', volume: '音量', music: '乐曲', lang: '语言',
-    time: '时辰', weather: '天候', clear: '晴', rain: '雨', snow: '雪',
-    hint: 'WASD 移动 · 鼠标视角 · 左键出招 · 空格轻跃 · Shift 疾行 · Ctrl 闪身 · E 交互 · 1-4 武学 · Tab 行囊',
-    questTracker: '当前任务', noQuest: '暂无任务', ready: '可复命',
-    buy: '购买', use: '使用', equip: '装备', equipped: '已装备',
-    camp: '黑风寨', village: '青溪村', shrine: '云顶寺',
-  },
-  en: {
-    title: 'WUXIA', subtitle: 'An Open-World Martial Odyssey', start: 'Enter the Jianghu', continue: 'Continue',
-    hp: 'Health', qi: 'Qi', sta: 'Stamina', level: 'Realm', coin: 'Silver',
-    interact: 'Talk / Open', attack: 'Attack', dodge: 'Dodge', jump: 'Jump', sprint: 'Sprint',
-    inventory: 'Inventory', skills: 'Skills', quests: 'Quests', map: 'Map', opts: 'Settings', help: 'Guide', shop: 'Shop',
-    resume: 'Resume', save: 'Save', load: 'Load', title2: 'Title', quit: 'Close',
-    death: 'Fallen', respawn: 'Respawn', dialogueHint: 'Space / click to continue',
-    quality: 'Quality', volume: 'Volume', music: 'Music', lang: 'Language',
-    time: 'Hour', weather: 'Weather', clear: 'Clear', rain: 'Rain', snow: 'Snow',
-    hint: 'WASD move · Mouse look · LMB attack · Space jump · Shift sprint · Ctrl dodge · E interact · 1-4 skills · Tab inventory',
-    questTracker: 'Active Quests', noQuest: 'No active quests', ready: 'Turn in',
-    buy: 'Buy', use: 'Use', equip: 'Equip', equipped: 'Equipped',
-    camp: 'Blackwind Camp', village: 'Qingxi', shrine: 'Cloudtop',
-  },
   th: {
-    title: '侠', subtitle: 'โลกเปิด · กำลังภายใน', start: 'เข้าสู่ยุทธภพ', continue: 'เดินทางต่อ',
-    hp: 'พลังชีวิต', qi: 'ชี่', sta: 'กำลัง', level: 'ขั้น', coin: 'เงิน',
-    interact: 'คุย / เปิด', attack: 'โจมตี', dodge: 'หลบ', jump: 'กระโดด', sprint: 'วิ่ง',
+    title: 'ยุทธ์', subtitle: 'โลกเปิด · กำลังภายใน', start: 'เข้าสู่ยุทธภพ', continue: 'เดินทางต่อ',
+    hp: 'พลังชีวิต', qi: 'ชี่', sta: 'กำลังกาย', level: 'ขั้น', coin: 'เงินตำลึง',
+    interact: 'คุย / เปิด', attack: 'โจมตี', dodge: 'หลบเร็ว', jump: 'กระโดด', sprint: 'วิ่งเร็ว',
     inventory: 'ถุงผ้า', skills: 'วิชา', quests: 'ภารกิจ', map: 'แผนที่', opts: 'ตั้งค่า', help: 'คู่มือ', shop: 'ร้านค้า',
     resume: 'เล่นต่อ', save: 'บันทึก', load: 'โหลด', title2: 'หน้าหลัก', quit: 'ปิด',
     death: 'สิ้นลม', respawn: 'ฟื้นคืน', dialogueHint: 'Space / คลิกเพื่อต่อ',
@@ -124,11 +97,11 @@ class UI {
     this.curPanel = null;
     this.t = 0;
     this.mmT = 0;
-    this.lang = game.state.lang || 'zh';
+    this.lang = 'th';
     this.build();
     this.updateAll();
   }
-  T(k) { return (I18N[this.lang] || I18N.zh)[k] || k; }
+  T(k) { return (I18N[this.lang] || I18N.th)[k] || k; }
 
   /* ------------------------------------------------------------ build -- */
   build() {
@@ -137,23 +110,23 @@ class UI {
     const hud = el('div', 'hud');
     hud.innerHTML = `
       <div class="hud-left">
-        <div class="portrait"><span class="portrait-seal">侠</span></div>
+        <div class="portrait"><span class="portrait-seal">ยุทธ์</span></div>
         <div class="vitals">
-          <div class="vital-name"><span class="pv-name">无名侠客</span><span class="pv-level">境界 1</span></div>
-          <div class="bar bar-hp"><i class="fill-hp"></i><span class="bar-txt">气血</span></div>
-          <div class="bar bar-qi"><i class="fill-qi"></i><span class="bar-txt">真气</span></div>
-          <div class="bar bar-sta"><i class="fill-sta"></i><span class="bar-txt">气力</span></div>
+          <div class="vital-name"><span class="pv-name">ยุทธ์นิรนาม</span><span class="pv-level">ขั้น 1</span></div>
+          <div class="bar bar-hp"><i class="fill-hp"></i><span class="bar-txt">พลังชีวิต</span></div>
+          <div class="bar bar-qi"><i class="fill-qi"></i><span class="bar-txt">ชี่</span></div>
+          <div class="bar bar-sta"><i class="fill-sta"></i><span class="bar-txt">กำลังกาย</span></div>
         </div>
       </div>
       <div class="hud-right">
         <div class="minimap-wrap">
           <canvas class="minimap" width="220" height="220"></canvas>
           <div class="minimap-ring"></div>
-          <div class="mm-n">北</div>
+          <div class="mm-n">น.</div>
         </div>
-        <div class="place-line"><span class="place-name">青溪村</span><span class="place-time">辰时 · 晴</span></div>
+        <div class="place-line"><span class="place-name">หมู่บ้านชิงซี</span><span class="place-time">ยามเช้า · แจ่มใส</span></div>
       </div>
-      <div class="hud-tracker"><div class="tracker-head">当前任务</div><div class="tracker-body"></div></div>
+      <div class="hud-tracker"><div class="tracker-head">ภารกิจปัจจุบัน</div><div class="tracker-body"></div></div>
       <div class="hud-skills"></div>
       <div class="hud-hint"></div>
       <div class="hud-prompt"></div>
@@ -179,7 +152,7 @@ class UI {
         <div class="slot-name">${SKILLS[k].name}</div>
       </div>`).join('') + `
       <div class="slot slot-atk" data-skill="attack">
-        <div class="slot-ico">${svgIcon('sword', 26)}</div><div class="slot-key">LMB</div><div class="slot-name">${this.T('attack')}</div>
+        <div class="slot-ico">${svgIcon('sword', 26)}</div><div class="slot-key">คลิกซ้าย</div><div class="slot-name">${this.T('attack')}</div>
       </div>`;
     sb.addEventListener('click', (e) => {
       const s = e.target.closest('.slot');
@@ -224,16 +197,16 @@ class UI {
     // Title / pause / death
     const title = el('div', 'screen title-screen');
     title.innerHTML = `<div class="title-inner">
-      <div class="title-seal">侠</div>
-      <div class="title-main">侠 · WUXIA</div>
-      <div class="title-sub">开放世界武侠 · 一剑入江湖</div>
+      <div class="title-seal">ยุทธ์</div>
+      <div class="title-main">ยุทธ์ · วู่เซี่ย</div>
+      <div class="title-sub">โลกเปิดยุทธภพ · ดาบเดียวสู่แผ่นดิน</div>
       <div class="title-menu">
         <button class="btn btn-primary" data-act="start">${this.T('start')}</button>
         <button class="btn" data-act="continue">${this.T('continue')}</button>
         <button class="btn btn-ghost" data-act="help">${this.T('help')}</button>
       </div>
       <div class="title-hint">${this.T('hint')}</div>
-      <div class="title-credit">纯代码生成的山川 · 无外部素材</div>
+      <div class="title-credit">ขุนเขาสร้างจากโค้ดล้วน · ไม่ใช้สื่อภายนอก</div>
     </div>`;
     R.appendChild(title); this.title = title;
     title.addEventListener('click', (e) => {
@@ -246,7 +219,7 @@ class UI {
 
     const pause = el('div', 'screen pause-screen');
     pause.innerHTML = `<div class="pause-inner">
-      <div class="pause-title">歇 · 息</div>
+      <div class="pause-title">พัก · หายใจ</div>
       <button class="btn btn-primary" data-act="resume">${this.T('resume')}</button>
       <button class="btn" data-act="save">${this.T('save')}</button>
       <button class="btn" data-act="load">${this.T('load')}</button>
@@ -265,8 +238,8 @@ class UI {
     });
 
     const death = el('div', 'screen death-screen');
-    death.innerHTML = `<div class="death-inner"><div class="death-title">气 绝</div>
-      <div class="death-sub">山河依旧，侠路未终</div>
+    death.innerHTML = `<div class="death-inner"><div class="death-title">สิ้น ลม</div>
+      <div class="death-sub">ขุนเขายังคงอยู่ ทางยุทธ์ยังไม่จบ</div>
       <button class="btn btn-primary" data-act="respawn">${this.T('respawn')}</button></div>`;
     R.appendChild(death); this.death = death;
     death.addEventListener('click', (e) => { if (e.target.closest('[data-act="respawn"]')) this.g.respawn(); });
@@ -279,7 +252,7 @@ class UI {
     this.g.state.paused = false;
     this.g.state.dead = false;
     if (load) this.g.load();
-    this.toast(load ? this.T('load') : '踏入江湖 · 青溪村', 'good');
+    this.toast(load ? this.T('load') : 'เข้าสู่ยุทธภพ · หมู่บ้านชิงซี', 'good');
     if (this.g.audio && this.g.audio.resume) this.g.audio.resume();
   }
   togglePause() {
@@ -354,13 +327,13 @@ class UI {
   renderInv(b) {
     const inv = this.g.player.inventory;
     const ids = Object.keys(inv).filter((k) => inv[k] > 0);
-    if (!ids.length) b.innerHTML = `<div class="empty">行囊空空如也</div>`;
+    if (!ids.length) b.innerHTML = `<div class="empty">ถุงผ้าว่างเปล่า</div>`;
     else b.innerHTML = `<div class="item-grid">` + ids.map((id) => {
       const it = ITEMS[id] || WEAPONS[id] || { name: id, desc: '', icon: 'gem' };
       return `<div class="item" data-item="${id}">
         <div class="item-ico">${svgIcon(it.icon || 'gem', 28)}</div>
         <div class="item-n">${it.name}</div><div class="item-c">×${inv[id]}</div>
-        <div class="item-d">${it.desc || ('伤害 ' + (it.dmg || ''))}</div></div>`;
+        <div class="item-d">${it.desc || ('ความเสียหาย ' + (it.dmg || ''))}</div></div>`;
     }).join('') + `</div>`;
     b.onclick = (e) => {
       const it = e.target.closest('.item'); if (!it) return;
@@ -376,10 +349,10 @@ class UI {
         <div class="skill-ico">${svgIcon(s.icon, 32)}</div>
         <div class="skill-n">${s.name}</div>
         <div class="skill-d">${s.desc}</div>
-        <div class="skill-meta">真气 ${s.qi} · ${s.cd}s</div>
-        <div class="skill-level">已习得</div>
+        <div class="skill-meta">ชี่ ${s.qi} · ${s.cd} วินาที</div>
+        <div class="skill-level">เรียนรู้แล้ว</div>
       </div>`).join('') + `</div>
-      <div class="section-title">兵器</div>
+      <div class="section-title">ศาสตรา</div>
       <div class="weapon-row">` + Object.entries(WEAPONS).map(([k, w]) => `
         <div class="weapon ${p.weapon === k ? 'on' : ''}" data-weapon="${k}">${svgIcon('sword', 22)}<span>${w.name}</span><small>${w.dmg}</small></div>`).join('') + `</div>`;
   }
@@ -392,7 +365,7 @@ class UI {
         <div class="q-main"><div class="q-name">${q.name}<small>${q.en}</small></div>
         <div class="q-desc">${q.desc}</div>
         <div class="q-prog"><i style="width:${pct(st.progress / q.target)}"></i></div>
-        <div class="q-meta">${st.done ? '已完成' : (st.ready ? this.T('ready') : `${st.progress} / ${q.target}`)} · ${q.reward.coin || 0} 银 · ${q.reward.xp || 0} 修为</div>
+        <div class="q-meta">${st.done ? 'เสร็จแล้ว' : (st.ready ? this.T('ready') : `${st.progress} / ${q.target}`)} · ${q.reward.coin || 0} ตำลึง · ${q.reward.xp || 0} ค่าประสบการณ์</div>
         </div></div>`;
     }).join('') + `</div>`;
   }
@@ -404,12 +377,12 @@ class UI {
   }
   renderShop(b) {
     const ids = ['herb', 'qi_pill', 'elixir', 'jade_sword', 'wind_saber'];
-    b.innerHTML = `<div class="shop-head">行商 · 赵三 <span>银两 ${this.g.player.coin}</span></div><div class="item-grid">` +
+    b.innerHTML = `<div class="shop-head">พ่อค้า · จ้าวซาน <span>เงินตำลึง ${this.g.player.coin}</span></div><div class="item-grid">` +
       ids.map((id) => {
         const it = ITEMS[id] || WEAPONS[id];
         return `<div class="item shop-item" data-buy="${id}">
           <div class="item-ico">${svgIcon(it.icon || 'sword', 28)}</div>
-          <div class="item-n">${it.name}</div><div class="item-d">${it.desc || ('伤害 ' + it.dmg)}</div>
+          <div class="item-n">${it.name}</div><div class="item-d">${it.desc || ('ความเสียหาย ' + it.dmg)}</div>
           <div class="item-price">${svgIcon('coin', 14)} ${it.price}</div></div>`;
       }).join('') + `</div>`;
     b.onclick = (e) => {
@@ -422,9 +395,9 @@ class UI {
     const s = this.g.state;
     b.innerHTML = `
       <div class="opt-row"><label>${this.T('lang')}</label><div class="seg" data-opt="lang">
-        ${['zh','en','th'].map((l) => `<button data-v="${l}" class="${s.lang === l ? 'on' : ''}">${l.toUpperCase()}</button>`).join('')}</div></div>
+        <button data-v="th" class="on">ภาษาไทย</button></div></div>
       <div class="opt-row"><label>${this.T('quality')}</label><div class="seg" data-opt="quality">
-        ${[0,1,2].map((q) => `<button data-v="${q}" class="${s.quality === q ? 'on' : ''}">${['低','中','高'][q]}</button>`).join('')}</div></div>
+        ${[0,1,2].map((q) => `<button data-v="${q}" class="${s.quality === q ? 'on' : ''}">${['ต่ำ','กลาง','สูง'][q]}</button>`).join('')}</div></div>
       <div class="opt-row"><label>${this.T('volume')}</label><input type="range" class="rng" data-opt="volume" min="0" max="1" step="0.05" value="${s.volume}"></div>
       <div class="opt-row"><label>${this.T('music')}</label><button class="sw ${s.music ? 'on' : ''}" data-opt="music"><i></i></button></div>
       <div class="opt-row"><label>${this.T('save')}</label><button class="btn small" data-act="save">${svgIcon('save', 16)} ${this.T('save')}</button></div>
@@ -452,14 +425,18 @@ class UI {
   }
   renderHelp(b) {
     const rows = [
-      ['W A S D', '移动 / 行走'], ['鼠标', '环视 / 视角'], ['左键 / F', '出招（三连击）'],
-      ['右键', '重击'], ['空格', '轻跃（可二段）'], ['Shift', '疾行'], ['Ctrl / Alt', '闪身'],
-      ['E', '交谈 / 开启宝箱'], ['1 2 3 4', '剑气 / 踏风 / 推山掌 / 吐纳'],
-      ['Tab', '行囊'], ['K', '武学'], ['J', '任务'], ['M', '山河图'], ['O', '商行'],
-      ['Esc', '暂停 / 关闭'], ['H', '隐藏界面'],
+      ['W A S D', 'เดิน / เคลื่อนที่'], ['เมาส์', 'มองรอบ / กล้อง'], ['คลิกซ้าย / F', 'ฟัน (คอมโบสามชั้น)'],
+      ['คลิกขวา', 'ฟันหนัก'], ['Space', 'กระโดด (ได้สองชั้น)'], ['Shift', 'วิ่งเร็ว'], ['Ctrl / Alt', 'หลบเร็ว'],
+      ['E', 'คุย / เปิดหีบ'], ['1 2 3 4', 'คลื่นดาบ / ก้าวลม / ฝ่ามือเขย่าภู / ลมหายใจใน'],
+      ['Tab', 'ถุงผ้า'], ['K', 'วิชา'], ['J', 'ภารกิจ'], ['M', 'แผนที่'], ['O', 'ร้านค้า'],
+      ['Esc', 'หยุดชั่วคราว / ปิด'], ['H', 'ซ่อนหน้าจอ'],
     ];
     b.innerHTML = `<div class="help-grid">${rows.map(([k, v]) => `<div class="help-k">${k}</div><div class="help-v">${v}</div>`).join('')}</div>
-      <div class="help-note">天地山川、屋宇人物、草木云雾皆由代码即时生成，未使用任何外部图片或字体。</div>`;
+      <div class="section-title">ห้าขั้นของการแต่งภาพ</div>
+      <div class="help-grid">${STAGES.map((x) => `<div class="help-k">${x.name}</div><div class="help-v">${x.detail}</div>`).join('')}</div>
+      <div class="section-title">ชุดสกิลที่ฝังไว้ในเกม (${SKILL_MANIFEST.totalFiles} ไฟล์)</div>
+      <div class="help-grid">${SKILL_MANIFEST.packs.map((x) => `<div class="help-k">${x.name}</div><div class="help-v">${x.files} ไฟล์${x.techniques ? ' · ' + x.techniques + ' เทคนิค' : ''}</div>`).join('')}</div>
+      <div class="help-note">ฟ้าดิน ขุนเขา บ้านเรือน ผู้คน ต้นหญ้า หมอกเมฆ ล้วนสร้างจากโค้ดทันที ไม่ใช้ภาพหรือฟอนต์ภายนอก</div>`;
   }
   rebuildLabels() {
     this.panelTabs.innerHTML = PANELS.map((p) => `<div class="ptab" data-panel="${p.id}" title="${this.T(p.label)}">${svgIcon(p.icon, 19)}<span>${this.T(p.label)}</span></div>`).join('');
@@ -493,7 +470,7 @@ class UI {
     if (this.g.dialogue) pr.innerHTML = '';
     else if (this.g.nearby) {
       const n = this.g.nearby;
-      const txt = n.type === 'npc' ? `E · ${n.obj.name}` : 'E · 开启宝箱';
+      const txt = n.type === 'npc' ? `E · ${n.obj.name}` : 'E · เปิดหีบสมบัติ';
       pr.innerHTML = `<span class="key">E</span> ${txt.replace('E · ', '')}`;
       pr.classList.add('on');
     } else { pr.innerHTML = ''; pr.classList.remove('on'); }
@@ -505,11 +482,11 @@ class UI {
   updateClock() {
     const s = this.g.state;
     const h = Math.floor(s.time), m = Math.floor((s.time - h) * 60);
-    const zodiac = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'][Math.floor(((h + 1) % 24) / 2)];
+    const zodiac = ['ชวด','ฉลู','ขาล','เถาะ','มะโรง','มะเส็ง','มะเมีย','มะแม','วอก','ระกา','จอ','กุน'][Math.floor(((h + 1) % 24) / 2)];
     const w = this.T(s.weather);
     const ico = s.weather === 'rain' ? 'rain' : (s.weather === 'snow' ? 'snow' : (s.night > 0.6 ? 'moon' : 'sun'));
-    this.q('.place-time').innerHTML = `${svgIcon(ico, 14)} ${zodiac}时 ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')} · ${w}`;
-    let place = '山野';
+    this.q('.place-time').innerHTML = `${svgIcon(ico, 14)} ยาม${zodiac} ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')} · ${w}`;
+    let place = 'ป่าเขา';
     let bd = 1e9;
     for (const pl of PLACES) {
       const d = Math.hypot(pl.x - this.g.player.pos.x, pl.z - this.g.player.pos.z);
@@ -547,7 +524,7 @@ class UI {
       const px = (cx * 0.5 + 0.5) * 100, py = (-cy * 0.5 + 0.5) * 100;
       if (px < -10 || px > 110 || py < -10 || py > 110) continue;
       const a = clamp01(1 - d.t / d.life);
-      html += `<div class="dnum ${d.crit ? 'crit' : ''}" style="left:${px.toFixed(2)}%;top:${py.toFixed(2)}%;opacity:${a.toFixed(2)}">${d.n}${d.crit ? '<small>暴击</small>' : ''}</div>`;
+      html += `<div class="dnum ${d.crit ? 'crit' : ''}" style="left:${px.toFixed(2)}%;top:${py.toFixed(2)}%;opacity:${a.toFixed(2)}">${d.n}${d.crit ? '<small>ฟันวิกฤต</small>' : ''}</div>`;
     }
     layer.innerHTML = html;
   }

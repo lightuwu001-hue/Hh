@@ -8,17 +8,20 @@
     "pine_bark_rough.png",
     "pine_bark_disp.png",
     "stone_ground.png",
-    "stone_ground_nor_gl.png"
+    "stone_ground_nor_gl.png",
+    "stone_ground_512.png"
   ],
   "seam_albedo": 7,
   "seam_normal": 62,
   "seam_stone": 1,
+  "seam_normal_mean": 1.6,
   "files": {
     "pine_bark.png": 1571238,
     "pine_bark_nor_gl.png": 2627103,
     "pine_bark_rough.png": 103474,
     "pine_bark_disp.png": 1091567,
     "stone_ground.png": 1396006,
-    "stone_ground_nor_gl.png": 3559031
+    "stone_ground_nor_gl.png": 3559031,
+    "stone_ground_512.png": 177898
   }
 }

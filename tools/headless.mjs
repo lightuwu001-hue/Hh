@@ -245,6 +245,16 @@ for (let i = 0; i < 12; i++) { g.state.time += 1.7; await frames(20); }
 key('KeyW', false); key('ShiftLeft', false);
 check(g.state.fps > 0, 'fps reported');
 console.log('soak done. pos', p.pos.x.toFixed(1), p.pos.z.toFixed(1), 'particles', g.particles.n, 'fps', X.fps);
+// ---- stage-by-stage runtime verification (real numbers from the renderer) ----
+const st = X.R.stats, sm = X.SKILLS;
+console.log(`stage 1 รูปทรง: terrainVerts=${X.world.stats.terrainVerts} staticVerts=${X.world.stats.staticVerts} lodTris=${X.world.stats.lodTris.join('/')} textures=${X.R.textureReady}/2`);
+console.log(`stage 2 แสง: detail=${X.R.common.uDetail.toFixed(2)} sss=${X.R.common.uSSS} shadow=${X.R.shadow.size}`);
+console.log(`stage 3 น้ำ: sceneCopy=${!!X.R.refract} wave=${X.R.common.uWaveAmp} res=${X.R.common.uResolution.join('x')}`);
+console.log(`stage 4 ต้นไม้: trees=${X.world.stats.trees} grass=${X.world.stats.grass} instances=${st.instances} near=${st.lodNear} far=${st.lodFar} draws=${st.drawCalls}`);
+console.log(`stage 5 แต่งภาพรวม: fog=${g.state.fogDensity} exposure=${X.R.common.uExposure.toFixed(2)} bloom=${X.R.common.uBloomAmt.toFixed(2)} packs=${sm.packs.length} files=${sm.totalFiles}`);
+check(st.instances > 100, 'GPU instancing active');
+check(sm.packs.length === 4 && sm.totalFiles > 200, '4 skill packs embedded');
+check(X.world.stats.lodTris[0] > X.world.stats.lodTris[2], 'LOD reduces geometry');
 
 console.log(`=== errors: ${errors.length} / failed checks: ${failed.length} ===`);
 if (failed.length) console.log('FAILED: ' + failed.join(', '));

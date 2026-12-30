@@ -22,16 +22,38 @@ float fbm2(vec2 p){
   for(int i=0;i<4;i++){ s+=a*noise2(p); p*=2.03; a*=0.5; }
   return s;
 }
+float fbm3(vec2 p){
+  float s=0.0, a=0.5, n=0.0;
+  for(int i=0;i<3;i++){ s+=a*noise2(p); n+=a; p*=2.07; a*=0.5; }
+  return s/n;
+}
 `;
 
 const FOG_UTIL = `
+// Exponential-squared distance fog with a warm sun in-scattering lobe.
 vec3 applyFog(vec3 col, float dist, vec3 fogCol, float density){
   float f = 1.0 - exp(-pow(dist*density, 2.0));
   return mix(col, fogCol, clamp(f,0.0,0.94));
 }
-vec3 aces(vec3 x){
-  const float a=2.51,b=0.03,c=2.43,d=0.59,e=0.14;
-  return clamp((x*(a*x+b))/(x*(c*x+d)+e),0.0,1.0);
+// Full ACES filmic RRT + ODT fit (Stephen Hill / ACEScg colour matrices).
+vec3 acesInputMat(vec3 v){
+  mat3 m = mat3(0.59719,0.07600,0.02840, 0.35458,0.90834,0.13383, 0.04823,0.01566,0.83777);
+  return m*v;
+}
+vec3 acesOutputMat(vec3 v){
+  mat3 m = mat3(1.60475,-0.10208,-0.00327, -0.53108,1.10813,-0.07276, -0.07367,-0.00605,1.07602);
+  return m*v;
+}
+vec3 rrtOdtFit(vec3 v){
+  vec3 a = v*(v+0.0245786)-0.000090537;
+  vec3 b = v*(0.983729*v+0.4329510)+0.238081;
+  return a/b;
+}
+vec3 acesFilmic(vec3 x){
+  x = acesInputMat(x)*0.6;
+  x = rrtOdtFit(x);
+  x = acesOutputMat(x);
+  return clamp(x,0.0,1.0);
 }
 `;
 
@@ -107,12 +129,54 @@ in vec2 vUV;
 in vec3 vParams;
 in vec4 vLight;
 uniform float uNearFade;
+uniform float uDetail;
+uniform float uSSS;
+uniform sampler2D uBarkTex;
+uniform sampler2D uStoneTex;
 out vec4 outColor;
+// Fractal relief: the derivative of 3-octave FBM bends the normal, so ground
+// and rock never read as smooth plastic.
+vec3 fractalBump(vec3 n, vec3 wp, float amount){
+  vec2 p = wp.xz*0.62 + vec2(wp.y*0.21, wp.y*0.17);
+  float e = 0.055;
+  float hx = fbm3(p+vec2(e,0.0))-fbm3(p-vec2(e,0.0));
+  float hz = fbm3(p+vec2(0.0,e))-fbm3(p-vec2(0.0,e));
+  return normalize(n + vec3(-hx, 0.0, -hz)*amount);
+}
+vec3 triplanar(sampler2D t, vec3 wp, vec3 n, float sc){
+  vec3 w = pow(abs(n), vec3(4.0)); w /= max(w.x+w.y+w.z, 0.001);
+  return texture(t, wp.zy*sc).rgb*w.x + texture(t, wp.xz*sc).rgb*w.y + texture(t, wp.xy*sc).rgb*w.z;
+}
 void main(){
   vec3 n = normalize(vNormal);
+  n = fractalBump(n, vWorld, uDetail*(0.55+0.65*(1.0-n.y)));
+  float mat = vParams.z;
+  float vert = 1.0 - abs(n.y);
   float ndl = max(dot(n,uSunDir),0.0);
   float sh = shadowAt(vWorld,n);
   vec3 lit = vCol*(uAmbient + uSunCol*ndl*sh);
+  // Code-grown PBR detail maps (MapSynth preset pine_bark + FBM stone ground).
+  if(mat > 0.5 && mat < 1.5){
+    vec2 buv = vec2(atan(n.z,n.x)*0.15915 + vWorld.x*0.013, vWorld.y*0.46);
+    vec3 bark = pow(texture(uBarkTex, buv).rgb, vec3(1.7));
+    lit *= mix(1.0, 0.52 + 1.30*bark, vert*0.88);
+  } else if(mat > 1.5 && mat < 2.5){
+    vec3 stone = triplanar(uStoneTex, vWorld, n, 0.11);
+    lit *= 0.62 + 1.05*stone;
+  }
+  // Subsurface scattering: light through leaves, petals and character hair.
+  float sss = 0.0;
+  if(mat > 0.5 && mat < 1.5) sss = (1.0-vert)*0.62;      // tree canopy
+  if(mat > 2.5 && mat < 3.5) sss = 1.0;                  // grass / petals
+  if(mat > 3.5 && mat < 4.5) sss = 0.72;                 // hair / fur
+  if(uSSS > 0.5 && sss > 0.0){
+    vec3 V = normalize(uCamPos-vWorld);
+    float wrap = clamp((dot(n,uSunDir)+0.55)/1.55, 0.0, 1.0);
+    float back = pow(max(dot(V,-uSunDir),0.0), 2.6);
+    vec3 trans = uSunCol*(wrap*0.42 + back*0.80)*(0.35+0.65*sh);
+    lit = mix(lit, vCol*(uAmbient + trans) + lit*0.38, sss*0.72);
+    lit += vCol*vec3(0.34,0.55,0.22)*back*sss*0.16;
+  }
   // Hemisphere bounce + rim light for an ink-wash silhouette.
   lit += vCol*vec3(0.05,0.07,0.09)*max(-n.y,0.0);
   vec3 V = normalize(uCamPos-vWorld);
@@ -128,7 +192,7 @@ void main(){
   float fade = clamp((dist-uNearFade)*0.35,0.0,1.0);
   outColor = vec4(lit, vParams.y*fade);
 }`,
-    uniforms: ['uVP','uLightVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uShadowMap','uNearFade'],
+    uniforms: ['uVP','uLightVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uShadowMap','uNearFade','uDetail','uSSS','uBarkTex','uStoneTex'],
   },
 
   /* ------------------------------------------------------- terrain ---- */
@@ -152,15 +216,29 @@ in vec3 vWorld;
 in vec3 vNormal;
 in vec3 vCol;
 in vec2 vUV;
+uniform float uDetail;
+uniform sampler2D uStoneTex;
 out vec4 outColor;
+vec3 triStone(){
+  vec3 w = pow(abs(normalize(vNormal)), vec3(4.0)); w /= max(w.x+w.y+w.z,0.001);
+  return texture(uStoneTex, vWorld.zy*0.10).rgb*w.x
+       + texture(uStoneTex, vWorld.xz*0.10).rgb*w.y
+       + texture(uStoneTex, vWorld.xy*0.10).rgb*w.z;
+}
 void main(){
   vec3 n = normalize(vNormal);
+  vec2 tp = vWorld.xz*0.62;
+  float e = 0.055;
+  float hx = fbm3(tp+vec2(e,0.0))-fbm3(tp-vec2(e,0.0));
+  float hz = fbm3(tp+vec2(0.0,e))-fbm3(tp-vec2(0.0,e));
+  n = normalize(n + vec3(-hx,0.0,-hz)*uDetail*1.15);
   float ndl = max(dot(n,uSunDir),0.0);
   float sh = shadowAt(vWorld,n);
   // Fine-scale ink texture, stronger on slopes.
   float fine = fbm2(vWorld.xz*0.55)*0.16 + noise2(vWorld.xz*2.6)*0.07;
   float slope = 1.0-n.y;
-  vec3 base = vCol*(0.90+fine)*(1.0+slope*0.18);
+  vec3 detail = triStone();
+  vec3 base = vCol*(0.90+fine)*(1.0+slope*0.18)*(0.72+0.62*detail);
   float speck = step(0.982, hash21(floor(vWorld.xz*7.0)))*0.10;
   base += speck*vec3(0.9,0.85,0.7);
   vec3 lit = base*(uAmbient + uSunCol*ndl*sh);
@@ -172,7 +250,7 @@ void main(){
   lit = mix(lit, uFogCol, clamp(dist/900.0,0.0,0.72));
   outColor = vec4(lit,1.0);
 }`,
-    uniforms: ['uVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uLightVP','uShadowMap'],
+    uniforms: ['uVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uLightVP','uShadowMap','uDetail','uStoneTex'],
   },
 
   /* --------------------------------------------------------- water ---- */
@@ -184,12 +262,36 @@ layout(location=2) in vec3 aCol;
 layout(location=3) in vec2 aUV;
 uniform mat4 uVP;
 uniform float uTime;
+uniform float uWaveAmp;
 out vec3 vWorld;
 out vec2 vUV;
 out vec3 vCol;
+out vec3 vWaveN;
+out float vCrest;
+// Four directional Gerstner-ish waves; analytic derivatives give the normal.
 void main(){
   vec3 p = aPos;
-  p.y += sin(p.x*0.19+uTime*1.6)*0.075 + sin(p.z*0.27-uTime*1.1)*0.06;
+  vec2 q = p.xz;
+  float t = uTime;
+  float h = 0.0;
+  vec2 d = vec2(0.0);
+  float amp[4]; float freq[4]; float spd[4];
+  amp[0]=0.26; amp[1]=0.15; amp[2]=0.085; amp[3]=0.045;
+  freq[0]=0.115; freq[1]=0.235; freq[2]=0.51; freq[3]=1.07;
+  spd[0]=1.05; spd[1]=1.55; spd[2]=2.4; spd[3]=3.3;
+  vec2 dir[4];
+  dir[0]=normalize(vec2(0.86,0.51)); dir[1]=normalize(vec2(-0.36,0.93));
+  dir[2]=normalize(vec2(0.62,-0.78)); dir[3]=normalize(vec2(-0.91,-0.41));
+  for(int i=0;i<4;i++){
+    float ph = dot(dir[i],q)*freq[i] + t*spd[i];
+    float a = amp[i]*uWaveAmp;
+    h += sin(ph)*a;
+    d += dir[i]*cos(ph)*a*freq[i];
+    p.xz += dir[i]*cos(ph)*a*0.32;
+  }
+  p.y += h;
+  vWaveN = normalize(vec3(-d.x,1.0,-d.y));
+  vCrest = clamp(h*1.15+0.5,0.0,1.0);
   vWorld = p; vUV = aUV; vCol = aCol;
   gl_Position = uVP*vec4(p,1.0);
 }`,
@@ -197,26 +299,50 @@ void main(){
 in vec3 vWorld;
 in vec2 vUV;
 in vec3 vCol;
+in vec3 vWaveN;
+in float vCrest;
+uniform sampler2D uSceneTex;   // opaque scene copied before the water pass
+uniform vec2 uResolution;
+uniform float uWaveAmp;
 out vec4 outColor;
 void main(){
-  vec2 q = vWorld.xz;
-  float w1 = sin(q.x*0.55+uTime*1.7+sin(q.y*0.31))*0.5+0.5;
-  float w2 = sin(q.y*0.72-uTime*1.3+sin(q.x*0.23))*0.5+0.5;
-  float rip = fbm2(q*0.16+vec2(uTime*0.09,-uTime*0.06));
+  vec2 uv = gl_FragCoord.xy/uResolution;
+  vec3 n = normalize(vWaveN);
+  // Fine capillary ripples on top of the Gerstner normal (FBM derivatives).
+  vec2 rp = vWorld.xz*0.42 + vec2(uTime*0.24,-uTime*0.17);
+  float e = 0.06;
+  float rx = fbm3(rp+vec2(e,0.0))-fbm3(rp-vec2(e,0.0));
+  float rz = fbm3(rp+vec2(0.0,e))-fbm3(rp-vec2(0.0,e));
+  n = normalize(n + vec3(-rx*1.7,0.0,-rz*1.7));
   vec3 V = normalize(uCamPos-vWorld);
-  vec3 n = normalize(vec3((w1-0.5)*0.20, 1.0, (w2-0.5)*0.20));
-  float fres = pow(1.0-max(dot(n,V),0.0),2.6);
-  vec3 skyRef = mix(uFogCol, uSunCol*0.9+vec3(0.16,0.20,0.24), fres);
-  vec3 col = mix(vCol*1.4, skyRef, clamp(fres*0.85+0.10,0.0,0.85));
-  col += uSunCol*pow(max(dot(reflect(-uSunDir,n),V),0.0),48.0)*0.65;
-  col += vec3(0.10,0.16,0.17)*rip*0.55;
-  float foam = smoothstep(0.80,0.98,rip)*0.16;
-  col += foam;
+  float fres = pow(1.0-max(dot(n,V),0.0), 3.4);
+  fres = clamp(0.035 + 0.965*fres, 0.0, 1.0);
+  // --- Refraction: bend the screen-space lookup with the wave normal. -----
+  vec2 off = n.xz*0.026*(0.6+0.4*uWaveAmp);
+  vec3 refr = texture(uSceneTex, clamp(uv+off,0.001,0.999)).rgb;
+  vec2 tuv = clamp(uv+off*1.6,0.001,0.999);
+  float caust = pow(max(0.0, fbm2(vWorld.xz*0.28+uTime*0.09)), 2.2);
+  vec3 deep = vCol*1.55 + vec3(0.02,0.07,0.08);
+  vec3 waterBody = mix(refr*0.72 + deep*0.55, deep, 0.34);
+  waterBody += uSunCol*caust*0.13*max(uSunDir.y,0.0);
+  // --- Reflection: mirrored screen copy + procedural sky. ----------------
+  vec2 ruv = vec2(uv.x + n.x*0.055, 1.0-uv.y + n.z*0.045);
+  vec3 sceneRefl = texture(uSceneTex, clamp(ruv,0.001,0.999)).rgb;
+  vec3 skyRefl = mix(uFogCol, uSunCol*0.9+vec3(0.16,0.20,0.24), 0.45);
+  vec3 refl = mix(sceneRefl, skyRefl, 0.58);
+  vec3 H = normalize(uSunDir+V);
+  float spec = pow(max(dot(n,H),0.0), 210.0)*1.7;
+  float glint = pow(max(dot(reflect(-uSunDir,n),V),0.0), 64.0)*0.7;
+  vec3 col = mix(waterBody, refl, fres*0.86);
+  col += uSunCol*(spec+glint)*max(uSunDir.y,0.0);
+  // Foam at crests and near the shore (where the copied scene is dark).
+  float foam = smoothstep(0.82,0.99,vCrest)*0.12 + step(0.86,caust)*0.05;
+  col += vec3(0.82,0.88,0.86)*foam;
   float dist = length(uCamPos-vWorld);
-  col = applyFog(col,dist,uFogCol,uFogDensity*0.8);
-  outColor = vec4(col, 0.86);
+  col = applyFog(col,dist,uFogCol,uFogDensity*0.85);
+  outColor = vec4(col, 0.93);
 }`,
-    uniforms: ['uVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uLightVP','uShadowMap'],
+    uniforms: ['uVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uLightVP','uShadowMap','uSceneTex','uResolution','uWaveAmp'],
   },
 
   /* ----------------------------------------------------------- sky ---- */
@@ -396,7 +522,7 @@ layout(location=0) in vec3 aPos;
 layout(location=3) in vec2 aUV;
 out vec2 vUV;
 void main(){ vUV=aUV; gl_Position=vec4(aPos.xy,0.0,1.0); }`,
-    frag: GLSL_HEAD + COMMON_NOISE + `
+    frag: GLSL_HEAD + COMMON_NOISE + FOG_UTIL + `
 in vec2 vUV;
 uniform sampler2D uScene;
 uniform sampler2D uBloom;
@@ -406,10 +532,7 @@ uniform float uVignette;
 uniform float uTime;
 uniform vec3 uTint;
 out vec4 outColor;
-vec3 acesTone(vec3 x){
-  const float a=2.51,b=0.03,c=2.43,d=0.59,e=0.14;
-  return clamp((x*(a*x+b))/(x*(c*x+d)+e),0.0,1.0);
-}
+vec3 acesTone(vec3 x){ return acesFilmic(x); }
 void main(){
   vec3 c = texture(uScene,vUV).rgb + texture(uBloom,vUV).rgb*uBloomAmt;
   c *= uExposure;

@@ -134,7 +134,7 @@ class MeshBuilder {
     return this;
   }
 
-  // Flat ribbon/quad strip; used for roads, water, banners, roofs,水面.
+  // Flat ribbon/quad strip; used for roads, water, banners, roofs,ผิวน้ำ.
   ribbon(points, col, opts = {}) {
     const { width = 1, yOffset = 0, doubleSided = false, uScale = 1, vScale = 1 } = opts;
     const base = this.vertexCount;
@@ -353,7 +353,7 @@ function buildSkyMesh(seg = 32, rings = 16) {
 
 /* ----------------------------------------------------- Specific models -- */
 // Pine / broadleaf / willow / bamboo / blossom trees share a builder.
-function buildTreeMesh(kind = 0) {
+function buildTreeMesh(kind = 0, lod = 0) {
   const mb = new MeshBuilder();
   const bark = kind === 1 ? [0.30, 0.24, 0.19] : (kind === 3 ? [0.38, 0.42, 0.26] : [0.26, 0.22, 0.18]);
   const leaf = [
@@ -361,37 +361,41 @@ function buildTreeMesh(kind = 0) {
     [0.34, 0.52, 0.26], [0.72, 0.48, 0.56],
   ][kind] || [0.18, 0.34, 0.17];
   const h = kind === 3 ? 9.5 : (kind === 4 ? 5.6 : 7.2);
-  mb.cyl(0, 0, 0, 0.35, 0.17, h, 7, bark, { capBottom: false });
-  // Roots
-  for (let i = 0; i < 4; i++) {
+  const seg = lod === 0 ? 8 : (lod === 1 ? 6 : 4);
+  const low = lod === 2;
+  mb.cyl(0, 0, 0, 0.35, 0.17, h, seg, bark, { capBottom: false });
+  if (lod === 0) for (let i = 0; i < 4; i++) {
     const a = i * TAU / 4;
     mb.cyl(Math.cos(a) * 0.32, 0, Math.sin(a) * 0.32, 0.16, 0.05, 0.55, 4, shadeColor(bark, 0.85), { tilt: 0.5, phase: a });
   }
   if (kind === 0 || kind === 1) {  // conifer layers
-    for (let i = 0; i < 4; i++) {
-      const y = h * 0.34 + i * h * 0.19;
-      const r = 2.5 - i * 0.48;
-      mb.cyl(0, y, 0, r, 0.05, h * 0.36, 8, leaf, { capBottom: false, phase: i * 0.4, shade: true });
-      mb.cyl(0, y + h * 0.05, 0, r * 0.82, 0.02, h * 0.3, 8, shadeColor(leaf, 1.12), { capBottom: false, phase: i * 0.4 + 0.2 });
+    const layers = low ? 2 : (lod === 1 ? 3 : 4);
+    for (let i = 0; i < layers; i++) {
+      const y = h * 0.34 + i * h * (4 / layers) * 0.19;
+      const r = 2.5 - i * (1.5 / layers);
+      mb.cyl(0, y, 0, r, 0.05, h * 0.36, seg, leaf, { capBottom: false, phase: i * 0.4 });
+      if (lod === 0) mb.cyl(0, y + h * 0.05, 0, r * 0.82, 0.02, h * 0.3, seg, shadeColor(leaf, 1.12), { capBottom: false, phase: i * 0.4 + 0.2 });
     }
   } else if (kind === 3) {       // bamboo: segmented stalk + sparse leaves
-    for (let i = 0; i < 8; i++) mb.cyl(0, 0.7 + i * 1.15, 0, 0.12, 0.10, 1.12, 6, shadeColor(leaf, 1 + i * 0.01), {});
-    for (let i = 0; i < 9; i++) {
+    const n = low ? 3 : (lod === 1 ? 5 : 8);
+    for (let i = 0; i < n; i++) mb.cyl(0, 0.7 + i * (8 / n) * 1.15, 0, 0.12, 0.10, 1.4, seg === 4 ? 4 : 6, shadeColor(leaf, 1 + i * 0.01), {});
+    const leaves = low ? 0 : (lod === 1 ? 4 : 9);
+    for (let i = 0; i < leaves; i++) {
       const a = i * 2.4, y = 3.2 + i * 0.7;
       const len = 1.5 + (i % 3) * 0.4;
       mb.blob(Math.cos(a) * len * 0.6, y, Math.sin(a) * len * 0.6, len * 0.55, 0.14, 0.34, 6, 3,
         shadeColor(leaf, 0.9 + (i % 3) * 0.09), { phase: a, squash: 0.4 });
     }
   } else {                       // broadleaf / blossom canopy
-    const lumps = kind === 4 ? 6 : 5;
+    const lumps = low ? 1 : (lod === 1 ? 3 : (kind === 4 ? 6 : 5));
     for (let i = 0; i < lumps; i++) {
       const a = i * TAU / lumps + 0.4;
       const rr = i === 0 ? 0 : 1.5;
       mb.blob(Math.cos(a) * rr, h * 0.88 + (i % 3) * 0.55, Math.sin(a) * rr,
-        2.0 + (i % 2) * 0.4, 1.55 + (i % 3) * 0.3, 2.0 + (i % 2) * 0.35,
-        8, 5, shadeColor(leaf, 0.88 + (i % 4) * 0.09), { seed: 91 + i, jitter: 0.16, squash: 0.12 });
+        low ? 2.6 : 2.0 + (i % 2) * 0.4, low ? 1.9 : 1.55 + (i % 3) * 0.3, low ? 2.5 : 2.0 + (i % 2) * 0.35,
+        seg, lod === 0 ? 5 : 4, shadeColor(leaf, 0.88 + (i % 4) * 0.09), { seed: 91 + i, jitter: 0.16, squash: 0.12 });
     }
-    if (kind === 4) for (let i = 0; i < 14; i++) {
+    if (kind === 4 && lod === 0) for (let i = 0; i < 14; i++) {
       const a = i * 2.4, y = h * 0.6 + (i % 5) * 0.7;
       mb.blob(Math.cos(a) * 2.2, y, Math.sin(a) * 2.2, 0.22, 0.22, 0.22, 5, 3, [0.86, 0.64, 0.70], { shade: false });
     }
@@ -399,13 +403,22 @@ function buildTreeMesh(kind = 0) {
   return mb.build();
 }
 
-function buildRockMesh(kind = 0) {
+function buildRockMesh(kind = 0, lod = 0) {
   const mb = new MeshBuilder();
   const col = kind === 0 ? [0.38, 0.39, 0.38] : (kind === 1 ? [0.46, 0.42, 0.37] : [0.30, 0.33, 0.35]);
-  mb.blob(0, 0.72, 0, 1.25, 0.95, 1.1, 9, 5, col, { seed: 17 + kind, jitter: 0.34, squash: 0.22 });
-  mb.blob(0.75, 0.42, 0.5, 0.6, 0.5, 0.62, 7, 4, shadeColor(col, 0.84), { seed: 44 + kind, jitter: 0.3 });
-  if (kind === 2) mb.blob(-0.6, 0.55, -0.4, 0.55, 0.72, 0.5, 7, 4, shadeColor(col, 1.12), { seed: 88, jitter: 0.25 });
-  return mb.build();
+  mb.blob(0, 0.72, 0, 1.25, 0.95, 1.1, lod ? 6 : 9, lod ? 4 : 5, col, { seed: 17 + kind, jitter: 0.34, squash: 0.22 });
+  if (!lod) mb.blob(0.75, 0.42, 0.5, 0.6, 0.5, 0.62, 7, 4, shadeColor(col, 0.84), { seed: 44 + kind, jitter: 0.3 });
+  if (kind === 2 && !lod) mb.blob(-0.6, 0.55, -0.4, 0.55, 0.72, 0.5, 7, 4, shadeColor(col, 1.12), { seed: 88, jitter: 0.25 });
+  // Fractal relief on the actual mesh (not only in the shader): every vertex
+  // is pushed along its normal by multi-octave FBM, so silhouettes are rough.
+  const g = mb.build();
+  for (let k = 0; k < g.v.length; k += VERT_FLOATS) {
+    const x = g.v[k], y = g.v[k + 1], z = g.v[k + 2];
+    const d = (NOISE.fbm(x * 3.1 + 5, z * 3.1 + y * 1.7, 4) - 0.5) * 0.34
+      + (NOISE.n(x * 11 + 2, z * 11 + y * 7)) * 0.055;
+    g.v[k] += g.v[k + 3] * d; g.v[k + 1] += g.v[k + 4] * d; g.v[k + 2] += g.v[k + 5] * d;
+  }
+  return g;
 }
 
 function buildLanternMesh(kind = 0) {
@@ -511,22 +524,22 @@ function buildChestMesh() {
   return mb.build();
 }
 
-function buildFlowerMesh() {
+function buildFlowerMesh(lod = 0) {
   const mb = new MeshBuilder();
   const stem = [0.24, 0.40, 0.19];
   mb.cyl(0, 0, 0, 0.022, 0.014, 0.55, 4, stem, { capBottom: false, capTop: false });
-  for (let i = 0; i < 5; i++) {
-    const a = i * TAU / 5;
+  for (let i = 0; i < (lod ? 3 : 5); i++) {
+    const a = i * TAU / (lod ? 3 : 5);
     mb.blob(Math.cos(a) * 0.1, 0.58, Math.sin(a) * 0.1, 0.085, 0.035, 0.085, 5, 3, [0.86, 0.72, 0.78], { shade: false });
   }
   mb.blob(0, 0.6, 0, 0.055, 0.055, 0.055, 5, 3, [0.95, 0.82, 0.38], { shade: false });
   return mb.build();
 }
 
-function buildGrassMesh() {
+function buildGrassMesh(lod = 0) {
   const mb = new MeshBuilder();
   const c0 = [0.22, 0.36, 0.18], c1 = [0.42, 0.50, 0.24];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < (lod === 2 ? 2 : (lod === 1 ? 3 : 5)); i++) {
     const a = i * 2.4, r = 0.08 + (i % 3) * 0.04;
     const x = Math.cos(a) * r, z = Math.sin(a) * r;
     const h = 0.5 + (i % 3) * 0.18;

@@ -5,7 +5,7 @@
   --ink:#111a1c; --ink2:#1b2628; --paper:#e8dfc8; --paper2:#d8ccb0;
   --gold:#c9a45c; --gold2:#e6c98c; --jade:#79b8a2; --red:#b4493c;
   --line:rgba(214,196,158,.28); --dim:rgba(232,223,200,.62);
-  --font: "Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong","SimSun",Georgia,serif;
+  --font: "Noto Sans Thai","Leelawadee UI","Sarabun","Tahoma","Noto Serif Thai",sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b1113;color:var(--paper);font-family:var(--font)}

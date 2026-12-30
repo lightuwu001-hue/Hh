@@ -66,6 +66,7 @@ class Mesh {
   constructor(gl, geom, opts = {}) {
     this.gl = gl;
     this.geom = geom;
+    this.stats = opts.stats || null;
     this.count = geom.i.length;
     this.vao = gl.createVertexArray();
     gl.bindVertexArray(this.vao);
@@ -112,6 +113,7 @@ class Mesh {
     const gl = this.gl;
     if (this.instanced) gl.drawElementsInstanced(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0, this.instances);
     else gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0);
+    if (this.stats) { this.stats.drawCalls++; this.stats.instances += this.instances || 1; }
   }
 }
 
@@ -224,23 +226,30 @@ class Renderer {
       alpha: false, antialias: false, depth: true, stencil: false,
       powerPreference: 'high-performance', preserveDrawingBuffer: false,
     });
-    if (!gl) throw new Error('WebGL2 is required');
+    if (!gl) throw new Error('ต้องใช้เบราว์เซอร์ที่รองรับ WebGL2');
     this.gl = gl;
     this.floatOK = !!gl.getExtension('EXT_color_buffer_float');
+    this.stats = { drawCalls: 0, instances: 0, lodNear: 0, lodFar: 0 };
     this.progs = {};
     for (const name of SHADER_ORDER) this.progs[name] = new Prog(gl, { name, ...SHADERS[name] });
 
     // Geometry
     const M = (g, inst = false, stride = INST_FLOATS, attrs = INST_ATTRS) =>
-      new Mesh(gl, g, { instanced: inst, stride, attrs });
+      new Mesh(gl, g, { instanced: inst, stride, attrs, stats: this.stats });
     this.meshes = {
       terrain: M(world.terrain), far: M(world.far), water: M(world.water), sky: M(world.sky),
       static: M(world.static, true),
       trees: world.treeGeos.map((g) => M(g, true)),
+      trees1: world.treeLOD[1].map((g) => M(g, true)),
+      trees2: world.treeLOD[2].map((g) => M(g, true)),
       rocks: world.rockGeos.map((g) => M(g, true)),
+      rocks1: world.rockLOD[1].map((g) => M(g, true)),
       lanterns: world.lanternGeos.map((g) => M(g, true)),
       grass: M(world.misc.grass, true),
+      grass1: M(world.grassLOD[1], true),
+      grass2: M(world.grassLOD[2], true),
       flower: M(world.misc.flower, true),
+      flower1: M(world.flowerLOD[1], true),
       chest: M(world.misc.chest, true),
       bird: M(world.misc.bird, true),
       box: M(world.partGeos.box, true),
@@ -260,7 +269,10 @@ class Renderer {
     // Shadow map
     this.shadowSize = opts.shadowSize || 1024;
     this.shadow = this.makeShadow(this.shadowSize);
-    this.hdr = null; this.bloomA = null; this.bloomB = null;
+    // Code-grown textures (base64 PNGs made by tools/make-textures.py).
+    this.textures = { bark: this.loadTexture(TEX.bark, [110, 84, 62]), stone: this.loadTexture(TEX.stone, [100, 98, 92]) };
+    this.textureReady = 0;
+    this.hdr = null; this.bloomA = null; this.bloomB = null; this.refract = null;
     this.w = 0; this.h = 0; this.dpr = 1;
 
     this.common = {
@@ -270,6 +282,8 @@ class Renderer {
       uSkyTop: [0.18, 0.32, 0.48], uSkyHorizon: [0.72, 0.76, 0.74], uCloud: 0.65,
       uExposure: 1.12, uBloomAmt: 0.72, uVignette: 0.85, uTint: [1, 1, 1], uNearFade: 0.4,
       uCamRight: [1, 0, 0], uCamUp: [0, 1, 0],
+      uDetail: 0.85, uSSS: 1, uResolution: [1280, 720], uWaveAmp: 1,
+      uFogHeight: 0.0022,
     };
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
@@ -277,6 +291,46 @@ class Renderer {
     gl.cullFace(gl.BACK);
     gl.frontFace(gl.CCW);
     this.resize(canvas.clientWidth || 1280, canvas.clientHeight || 720, opts.dpr || 1);
+  }
+
+  // Upload a 1x1 placeholder immediately, then replace it when the browser
+  // decodes the embedded PNG. Falls back gracefully in headless environments.
+  loadTexture(uri, rgb) {
+    const gl = this.gl;
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE,
+      new Uint8Array([rgb[0], rgb[1], rgb[2], 255]));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    if (typeof Image !== 'undefined' && uri && uri.length > 128) {
+      try {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+            gl.generateMipmap(gl.TEXTURE_2D);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+            this.textureReady++;
+            if (gl.getError && gl.getError() !== gl.NO_ERROR) console.warn('[wuxia] texture upload');
+          } catch (e) { console.warn('[wuxia] texture decode:', e); }
+        };
+        img.onerror = () => console.warn('[wuxia] embedded PNG failed to decode');
+        img.src = uri;
+      } catch (e) { /* no DOM image support: procedural detail still works */ }
+    }
+    return tex;
+  }
+
+  bindTextures(p) {
+    p.tex('uShadowMap', 0, this.shadow.tex);
+    p.tex('uBarkTex', 2, this.textures.bark);
+    p.tex('uStoneTex', 3, this.textures.stone);
+    return p;
   }
 
   makeShadow(size) {
@@ -311,6 +365,8 @@ class Renderer {
     const bw = Math.max(2, w >> 2), bh = Math.max(2, h >> 2);
     this.bloomA = makeTarget(gl, bw, bh, { float: flt });
     this.bloomB = makeTarget(gl, bw, bh, { float: flt });
+    if (this.refract) disposeTarget(gl, this.refract);
+    this.refract = makeTarget(gl, Math.max(2, w >> 1), Math.max(2, h >> 1), { float: flt });
   }
 
   setCommon(obj) { Object.assign(this.common, obj); }
@@ -364,32 +420,42 @@ class Renderer {
     this.meshes.far.bind().draw();
   }
   drawTerrain() {
-    const p = this.progs.terrain.use(); this.applyCommon(p); p.tex('uShadowMap', 0, this.shadow.tex);
+    const p = this.progs.terrain.use(); this.applyCommon(p); this.bindTextures(p);
     this.meshes.terrain.bind().draw();
   }
   drawStatic() {
-    const p = this.progs.main.use(); this.applyCommon(p); p.tex('uShadowMap', 0, this.shadow.tex);
+    const p = this.progs.main.use(); this.applyCommon(p); this.bindTextures(p);
     this.batches.static.flush(false);
   }
   drawBatchGroup(name, kind) {
-    const p = this.progs.main.use(); this.applyCommon(p); p.tex('uShadowMap', 0, this.shadow.tex);
+    const p = this.progs.main.use(); this.applyCommon(p); this.bindTextures(p);
     const b = this.batches[name];
     if (kind === undefined) b.flush(false);
     else b[kind].flush(false);
   }
   drawBatches(names) {
-    const p = this.progs.main.use(); this.applyCommon(p); p.tex('uShadowMap', 0, this.shadow.tex);
+    const p = this.progs.main.use(); this.applyCommon(p); this.bindTextures(p);
     for (const n of names) {
       const b = this.batches[n];
       if (Array.isArray(b)) for (const x of b) x.flush(false);
       else b.flush(false);
     }
   }
+  // Copy the opaque scene for the water's refraction/reflection lookups.
+  captureRefraction() {
+    const gl = this.gl;
+    this.drawQuad(this.refract, this.hdr.tex, { dir: [0, 0], threshold: 0 });
+    // Restore the HDR framebuffer: the water and particle passes must keep
+    // drawing into the scene, not into the copy we just made.
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.hdr.fb);
+    gl.viewport(0, 0, this.w, this.h);
+  }
   drawWater() {
     const gl = this.gl;
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
     const p = this.progs.water.use(); this.applyCommon(p);
+    p.tex('uSceneTex', 4, this.refract.tex);
     this.meshes.water.bind().draw();
     gl.depthMask(true); gl.disable(gl.BLEND);
   }

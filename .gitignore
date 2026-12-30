@@ -5,3 +5,4 @@ dist/
 .venv/
 .cache/
 .research/
+__pycache__/

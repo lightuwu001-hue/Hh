@@ -4,68 +4,68 @@
 'use strict';
 
 const WEAPONS = {
-  iron_sword:  { name: '铁剑', en: 'Iron Sword', dmg: 16, reach: 2.7, arc: 1.25, col: [0.74, 0.78, 0.82], price: 0 },
-  jade_sword:  { name: '青玉剑', en: 'Jade Sword', dmg: 26, reach: 3.0, arc: 1.35, col: [0.48, 0.82, 0.72], price: 320 },
-  wind_saber:  { name: '风吟刀', en: 'Wind Saber', dmg: 34, reach: 3.1, arc: 1.5, col: [0.86, 0.88, 0.78], price: 620 },
-  star_blade:  { name: '星陨', en: 'Starfall Blade', dmg: 48, reach: 3.4, arc: 1.6, col: [0.70, 0.78, 1.0], price: 1400 },
+  iron_sword:  { name: 'ดาบเหล็ก', en: 'ดาบเหล็ก · ศาสตราเริ่มต้น', dmg: 16, reach: 2.7, arc: 1.25, col: [0.74, 0.78, 0.82], price: 0 },
+  jade_sword:  { name: 'ดาบหยกเขียว', en: 'ดาบหยกเขียว · คมเย็น', dmg: 26, reach: 3.0, arc: 1.35, col: [0.48, 0.82, 0.72], price: 320 },
+  wind_saber:  { name: 'ดาบขับลม', en: 'ดาบขับลม · คมเร็ว', dmg: 34, reach: 3.1, arc: 1.5, col: [0.86, 0.88, 0.78], price: 620 },
+  star_blade:  { name: 'ดาวตก', en: 'ดาบดาวตก · คมสวรรค์', dmg: 48, reach: 3.4, arc: 1.6, col: [0.70, 0.78, 1.0], price: 1400 },
 };
 const ITEMS = {
-  herb:      { name: '草药', en: 'Herb', price: 24, desc: '恢复 35 气血', icon: 'herb' },
-  qi_pill:   { name: '聚气丹', en: 'Qi Pill', price: 60, desc: '恢复 45 真气', icon: 'pill' },
-  coin:      { name: '银两', en: 'Silver', price: 0, desc: '通用货币', icon: 'coin' },
-  scroll:    { name: '残卷', en: 'Scroll', price: 90, desc: '记载失传招式', icon: 'scroll' },
-  sword_jade:{ name: '剑玉', en: 'Sword Jade', price: 180, desc: '打造青玉剑所需', icon: 'gem' },
-  elixir:    { name: '九转丹', en: 'Elixir', price: 130, desc: '恢复全部气血', icon: 'pill' },
+  herb:      { name: 'สมุนไพร', en: 'สมุนไพร', price: 24, desc: 'ฟื้นพลังชีวิต 35', icon: 'herb' },
+  qi_pill:   { name: 'ยาเติมชี่', en: 'ยาเติมชี่', price: 60, desc: 'ฟื้นชี่ 45', icon: 'pill' },
+  coin:      { name: 'เงินตำลึง', en: 'เงินตำลึง', price: 0, desc: 'เงินตราใช้ซื้อขาย', icon: 'coin' },
+  scroll:    { name: 'คัมภีร์เก่า', en: 'คัมภีร์เก่า', price: 90, desc: 'จดบันทึกวิชาที่สาบสูญ', icon: 'scroll' },
+  sword_jade:{ name: 'หยกดาบ', en: 'หยกดาบ', price: 180, desc: 'วัสดุสำหรับตีดาบหยกเขียว', icon: 'gem' },
+  elixir:    { name: 'ยาเก้าหมุน', en: 'ยาเก้าหมุน', price: 130, desc: 'ฟื้นพลังชีวิตทั้งหมด', icon: 'pill' },
 };
 const SKILLS = {
-  wave: { name: '剑气', en: 'Sword Wave', qi: 18, cd: 3.2, dmg: 30, icon: 'wave', desc: '向前斩出一道剑气' },
-  dash: { name: '踏风', en: 'Windstep', qi: 12, cd: 2.0, dmg: 18, icon: 'dash', desc: '瞬身突进并伤敌' },
-  palm: { name: '推山掌', en: 'Mountain Palm', qi: 24, cd: 5.0, dmg: 42, icon: 'palm', desc: '震退周围敌人' },
-  heal: { name: '吐纳', en: 'Inner Breath', qi: 0, cd: 9.0, dmg: 0, icon: 'heal', desc: '缓慢回复气血' },
+  wave: { name: 'คลื่นดาบ', en: 'คลื่นดาบ', qi: 18, cd: 3.2, dmg: 30, icon: 'wave', desc: 'ฟันคลื่นดาบพุ่งไปข้างหน้า' },
+  dash: { name: 'ก้าวลม', en: 'ก้าวลม', qi: 12, cd: 2.0, dmg: 18, icon: 'dash', desc: 'พุ่งกายเร็วและสร้างความเสียหาย' },
+  palm: { name: 'ฝ่ามือเขย่าภู', en: 'ฝ่ามือเขย่าภู', qi: 24, cd: 5.0, dmg: 42, icon: 'palm', desc: 'สะบัดศัตรูรอบกายถอยไป' },
+  heal: { name: 'ลมหายใจใน', en: 'ลมหายใจใน', qi: 0, cd: 9.0, dmg: 0, icon: 'heal', desc: 'ค่อย ๆ ฟื้นพลังชีวิต' },
 };
 
 const QUESTS = [
-  { id: 'first', name: '初入江湖', en: 'First Steps', desc: '与村长墨翁交谈，了解青溪村近况。',
+  { id: 'first', name: 'ก้าวแรกสู่ยุทธภพ', en: 'ยุทธภพ · ตอนที่ ๑', desc: 'คุยกับผู้เฒ่าหม่อว์เก่า เพื่อฟังข่าวคราวของหมู่บ้านชิงซี',
     objective: 'talk:elder', target: 1, reward: { coin: 40, xp: 20 }, next: 'bandits', giver: 'elder' },
-  { id: 'bandits', name: '黑风之患', en: 'Blackwind Menace', desc: '击退黑风寨的匪徒（0/3）。',
+  { id: 'bandits', name: 'ภัยค่ายลมดำ', en: 'ยุทธภพ · ตอนที่ ๒', desc: 'ขับไล่โจรจากค่ายลมดำ (0/3)',
     objective: 'kill:bandit', target: 3, reward: { coin: 90, xp: 50 }, next: 'herbs', giver: 'elder' },
-  { id: 'herbs', name: '采药救人', en: 'Gathering Herbs', desc: '为药娘青萝收集草药（0/2）。',
+  { id: 'herbs', name: 'เก็บยาช่วยชีวิต', en: 'ยุทธภพ · ตอนที่ ๓', desc: 'เก็บสมุนไพรให้หมอยาชิงหลัว (0/2)',
     objective: 'have:herb', target: 2, reward: { coin: 60, xp: 45 }, next: 'shrine', giver: 'herbal' },
-  { id: 'shrine', name: '云顶之约', en: 'Cloudtop Promise', desc: '前往云顶寺与无尘交谈。',
+  { id: 'shrine', name: 'นัดหมายยอดเมฆ', en: 'ยุทธภพ · ตอนที่ ๔', desc: 'เดินทางไปวัดยอดเมฆเพื่อคุยกับอู๋เฉิน',
     objective: 'talk:monk', target: 1, reward: { coin: 120, xp: 70 }, next: 'boss', giver: 'monk' },
-  { id: 'boss', name: '斩首', en: 'Decapitation', desc: '击败黑风寨主「赤面阎罗」。',
+  { id: 'boss', name: 'ปราบหัวหน้าโจร', en: 'ยุทธภพ · ตอนที่ ๕', desc: 'ปราบหัวหน้าค่ายลมดำ «ยมราชหน้าแดง»',
     objective: 'kill:boss', target: 1, reward: { coin: 300, xp: 180, item: 'wind_saber' }, next: null, giver: 'elder' },
-  { id: 'wander', name: '山水有清音', en: 'Wandering Poet', desc: '寻访书生白玉，听他讲竹海的故事。',
+  { id: 'wander', name: 'เสียงใสแห่งขุนเขา', en: 'ยุทธภพ · ตอนพิเศษ', desc: 'ไปหาบัณฑิตไป๋ยู่ ฟังเรื่องเล่าทะเลไผ่',
     objective: 'talk:scholar', target: 1, reward: { coin: 50, xp: 30 }, next: null, giver: 'scholar' },
 ];
 const QMAP = Object.fromEntries(QUESTS.map((q) => [q.id, q]));
 
 const DIALOGUE = {
   elder: [
-    '少侠来得正好。近来黑风寨的山贼越发猖獗，村外的商路已被截断。',
-    '我观你气度不凡，身怀武艺。若能替青溪村除此一患，村民必不忘恩。',
-    '江湖路远，先修己身。按住 Shift 可疾行，空格轻跃，Ctrl 闪身。',
+    'มาได้จังหวะพอดี ระยะนี้โจรค่ายลมดำยิ่งกำเริบ เส้นทางการค้านอกหมู่บ้านถูกตัดขาดแล้ว',
+    'ข้าเห็นท่าทีของท่านไม่ธรรมดา มีวิชาติดตัว หากช่วยหมู่บ้านชิงซีกำจัดภัยนี้ ชาวบ้านจะไม่ลืมบุญคุณ',
+    'ทางยุทธภพยังไกล จงฝึกตนก่อน กด Shift ค้างเพื่อวิ่ง, Space กระโดด, Ctrl หลบ',
   ],
   smith: [
-    '炉火不熄，好剑自出。想打造新兵器，去商行看看，或自己寻些材料。',
-    '青玉剑需剑玉，星陨更要机缘。剑在手，心要稳。',
+    'ไฟเตาไม่มอด ดาบดีย่อมกำเนิด อยากได้ศาสตราใหม่ ไปดูที่ร้านค้าหรือหาวัสดุเองก็ได้',
+    'ดาบหยกเขียวต้องใช้หยกดาบ ดาบดาวตกยิ่งต้องวาสนา ดาบอยู่ในมือ ใจต้องมั่น',
   ],
   herbal: [
-    '山间草药能活人。若你能采些回来，我可为你配一剂补气散。',
-    '宝箱与野地常藏着草药，仔细看看路边。',
+    'สมุนไพรเขาช่วยชีวิตได้ หากเก็บกลับมาบ้าง ข้าจะปรุงยาเติมชี่ให้สักชุด',
+    'หีบสมบัติและทุ่งหญ้ามักมีสมุนไพรซ่อนอยู่ ลองสังเกตข้างทางให้ดี',
   ],
   merchant: [
-    '南来北往，什么都缺，就是不缺故事。要买点什么？',
-    '银两攒够，好兵器自然有。',
+    'เดินเหนือล่องใต้ ขาดได้สารพัดยกเว้นเรื่องเล่า จะซื้ออะไรดี?',
+    'สะสมเงินตำลึงให้พอ ศาสตราดีย่อมมาเอง',
   ],
   monk: [
-    '风过竹林，声即是空。施主踏遍山河，所求为何？',
-    '黑风寨主曾是我师兄，一念之差堕入杀业。若遇他，莫要轻敌。',
+    'ลมพัดผ่านป่าไผ่ เสียงนั้นคือความว่าง โยมเดินทั่วขุนเขา แสวงหาสิ่งใด?',
+    'หัวหน้าค่ายลมดำเคยเป็นพี่ร่วมสำนัก ขาดสติเพียงวูบเดียวก็ตกสู่กรรมฆ่า หากพบเขา อย่าประมาท',
   ],
-  hunter: ['这一带的狼群夜间最凶，弓箭要带够。', '往东走是竹海，风景极好。'],
-  scholar: ['竹海听涛，落霞观瀑，此间山水皆可读。', '我在此写了半卷《清音录》，可惜还差一段结尾。'],
-  fisher: ['镜湖的鱼最肥，可惜近年湖上起了怪雾。', '湖心有座小塔，老人说那是前朝的观星台。'],
-  child: ['哥哥姐姐说你会飞檐走壁，是真的吗？', '我长大也要当大侠！'],
+  hunter: ['ฝูงหมาป่าแถวนี้ดุที่สุดตอนกลางคืน พกธนูให้พอ', 'เดินไปทางตะวันออกคือทะเลไผ่ ทิวทัศน์งามยิ่ง'],
+  scholar: ['ฟังคลื่นไผ่ ชมน้ำตกแสงสนธยา ขุนเขาสายน้ำนี้อ่านได้ทุกบท', 'ข้าเขียน «จดหมายเสียงใส» ได้ครึ่งม้วน เสียดายยังขาดตอนจบอีกบท'],
+  fisher: ['ปลาในทะเลสาบกระจกอ้วนที่สุด แต่สองสามปีมานี้มีหมอกประหลาดเหนือผิวน้ำ', 'กลางทะเลสาบมีเจดีย์เล็ก ๆ คนเฒ่าเล่าว่าเป็นหอดูดาวของราชวงศ์ก่อน'],
+  child: ['พี่ ๆ บอกว่าท่านเดินบนหลังคาได้จริงเหรอ?', 'โตขึ้นหนูจะเป็นยอดยุทธ์เหมือนกัน!'],
 };
 
 /* --------------------------------------------------------------- Camera -- */
@@ -139,7 +139,7 @@ class Game {
       sunDir: v3(0.4, 0.8, 0.3), sunCol: [1.0, 0.92, 0.78],
       ambient: [0.36, 0.40, 0.46], fogCol: [0.62, 0.68, 0.70], fogDensity: 0.0016,
       skyTop: [0.18, 0.32, 0.48], skyHorizon: [0.72, 0.76, 0.74], cloud: 0.65,
-      t: 0, fps: 60, quality: 1, lang: 'zh', volume: 0.7, music: true,
+      t: 0, fps: 60, quality: 1, lang: 'th', volume: 0.7, music: true,
       paused: false, started: false, dead: false, curPanel: null,
       showHints: true, shadowSize: 1024,
     };
@@ -189,7 +189,7 @@ class Game {
       this.player.maxHp += 12; this.player.hp = this.player.maxHp;
       this.player.maxQi += 6; this.player.qi = this.player.maxQi;
       this.player.maxStamina += 4; this.player.stamina = this.player.maxStamina;
-      this.toast(`境界突破 · ${this.player.level} 重`, 'good');
+      this.toast(`เลื่อนขั้น · ${this.player.level} ขั้น`, 'good');
       this.play('levelup');
       this.particles.burst(PK.GOLD, this.player.pos.x, this.player.pos.y + 1, this.player.pos.z, 34, { speed: 4, size: 0.13, life: 1.3 });
     }
@@ -227,7 +227,7 @@ class Game {
       const next = r < 0.16 ? 'rain' : (r < 0.28 ? 'snow' : 'clear');
       if (next !== s.weather) {
         s.weather = next; this.particles.weather = next;
-        this.toast(next === 'rain' ? '山雨欲来' : (next === 'snow' ? '落雪无声' : '云开雾散'), 'info');
+        this.toast(next === 'rain' ? 'ฝนขุนเขากำลังมา' : (next === 'snow' ? 'หิมะโปรยเงียบ' : 'หมอกจางฟ้าสาง'), 'info');
         if (this.ui && this.ui.updateWeather) this.ui.updateWeather(next);
       }
     }
@@ -325,13 +325,13 @@ class Game {
     this.xp(st.xp);
     this.player.coin += st.coin;
     this.player.qi = clamp(this.player.qi + 8, 0, this.player.maxQi);
-    this.toast(`击败 ${e.name || this.enemyName(e)}  +${st.xp} 修为`, 'good');
+    this.toast(`ปราบ ${e.name || this.enemyName(e)}  +${st.xp} ค่าประสบการณ์`, 'good');
     this.particles.burst(PK.QI, e.pos.x, e.pos.y + 1, e.pos.z, 22, { speed: 3, size: 0.14, life: 1.1 });
     this.questEvent('kill', e.type);
     if (Math.random() < 0.4) this.dropItem(e.pos.x, e.pos.z, Math.random() < 0.75 ? 'herb' : 'qi_pill');
   }
   enemyName(e) {
-    return ({ bandit: '山贼', archer: '弓匪', wolf: '野狼', shade: '山魈', captain: '黑风护法', boss: '赤面阎罗' })[e.type] || '敌人';
+    return ({ bandit: 'โจรภูเขา', archer: 'โจรธนู', wolf: 'หมาป่า', shade: 'ภูตเขา', captain: 'องครักษ์ลมดำ', boss: 'ยมราชหน้าแดง' })[e.type] || 'ศัตรู';
   }
   enemyStrike(e, dist) {
     if (this.player.dead) return;
@@ -445,8 +445,8 @@ class Game {
       const [o, a] = q.objective.split(':');
       if (o === type && (a === undefined || a === arg || (a === 'bandit' && (arg === 'bandit' || arg === 'archer')))) {
         st.progress = Math.min(q.target, st.progress + 1);
-        this.toast(`任务 · ${q.name}  ${st.progress}/${q.target}`, 'quest');
-        if (st.progress >= q.target) { st.ready = true; this.toast('任务完成，回去复命', 'good'); this.play('quest'); }
+        this.toast(`ภารกิจ · ${q.name}  ${st.progress}/${q.target}`, 'quest');
+        if (st.progress >= q.target) { st.ready = true; this.toast('ภารกิจสำเร็จ กลับไปรายงาน', 'good'); this.play('quest'); }
       } else if (o === 'have' && type === 'item') {
         st.progress = Math.min(q.target, this.player.inventory[a] || 0);
         if (st.progress >= q.target) st.ready = true;
@@ -458,7 +458,7 @@ class Game {
     const q = QMAP[id], st = this.quests[id];
     if (!q || !st || st.active || st.done) return false;
     st.active = true; st.progress = 0; st.ready = false;
-    this.toast(`接取任务 · ${q.name}`, 'quest');
+    this.toast(`รับภารกิจ · ${q.name}`, 'quest');
     this.play('quest');
     if (q.objective.startsWith('have:')) this.questEvent('item', q.objective.split(':')[1]);
     if (this.ui && this.ui.updateTracker) this.ui.updateTracker();
@@ -471,7 +471,7 @@ class Game {
     if (q.reward.coin) this.player.coin += q.reward.coin;
     if (q.reward.xp) this.xp(q.reward.xp);
     if (q.reward.item) this.addItem(q.reward.item, 1);
-    this.toast(`完成 · ${q.name}  +${q.reward.coin || 0} 银`, 'good');
+    this.toast(`สำเร็จ · ${q.name}  +${q.reward.coin || 0} ตำลึง`, 'good');
     this.play('quest');
     if (q.next && this.quests[q.next]) this.acceptQuest(q.next);
     if (this.ui && this.ui.updateTracker) this.ui.updateTracker();
@@ -485,9 +485,9 @@ class Game {
     if (id === 'wind_saber' || id === 'jade_sword' || id === 'star_blade' || WEAPONS[id]) {
       this.player.weapon = id;
       this.player.tags.sword = true;
-      this.toast(`装备 · ${WEAPONS[id].name}`, 'good');
+      this.toast(`สวมใส่ · ${WEAPONS[id].name}`, 'good');
     } else {
-      this.toast(`获得 · ${(ITEMS[id] && ITEMS[id].name) || id} ×${n}`, 'good');
+      this.toast(`ได้รับ · ${(ITEMS[id] && ITEMS[id].name) || id} ×${n}`, 'good');
     }
     this.questEvent('item', id);
     if (this.ui && this.ui.updateInventory) this.ui.updateInventory();
@@ -495,9 +495,9 @@ class Game {
   useItem(id) {
     const p = this.player, inv = p.inventory;
     if (!inv[id]) return false;
-    if (id === 'herb') { p.hp = Math.min(p.maxHp, p.hp + 35); this.toast('气血 +35', 'good'); }
-    else if (id === 'qi_pill') { p.qi = Math.min(p.maxQi, p.qi + 45); this.toast('真气 +45', 'good'); }
-    else if (id === 'elixir') { p.hp = p.maxHp; this.toast('气血全满', 'good'); }
+    if (id === 'herb') { p.hp = Math.min(p.maxHp, p.hp + 35); this.toast('พลังชีวิต +35', 'good'); }
+    else if (id === 'qi_pill') { p.qi = Math.min(p.maxQi, p.qi + 45); this.toast('ชี่ +45', 'good'); }
+    else if (id === 'elixir') { p.hp = p.maxHp; this.toast('พลังชีวิตเต็ม', 'good'); }
     else return false;
     inv[id]--; if (!inv[id]) delete inv[id];
     this.play('heal');
@@ -505,9 +505,9 @@ class Game {
     return true;
   }
   buy(id) {
-    const it = ITEMS[id] || (WEAPONS[id] ? { ...WEAPONS[id], desc: `伤害 ${WEAPONS[id].dmg}` } : null);
+    const it = ITEMS[id] || (WEAPONS[id] ? { ...WEAPONS[id], desc: `ความเสียหาย ${WEAPONS[id].dmg}` } : null);
     if (!it || !it.price) return false;
-    if (this.player.coin < it.price) { this.toast('银两不足', 'bad'); return false; }
+    if (this.player.coin < it.price) { this.toast('เงินตำลึงไม่พอ', 'bad'); return false; }
     this.player.coin -= it.price;
     this.addItem(id, 1);
     this.play('coin');
@@ -531,12 +531,12 @@ class Game {
   interact() {
     if (this.dialogue) { this.advanceDialogue(); return; }
     const n = this.findNearby();
-    if (!n) { this.toast('附近没有可交互之物', 'info'); return; }
+    if (!n) { this.toast('ไม่มีสิ่งให้กระทำใกล้ ๆ', 'info'); return; }
     if (n.type === 'chest') {
       const c = n.obj; c.opened = true;
       if (c.loot === 'coin') {
         this.player.coin += 45;
-        this.toast('获得 · 银两 ×45', 'good');
+        this.toast('ได้รับ · เงินตำลึง ×45', 'good');
       } else this.addItem(c.loot, 1);
       this.particles.burst(PK.GOLD, c.x, c.y + 0.6, c.z, 22, { speed: 3, size: 0.12, life: 1.0 });
       this.play('chest');
@@ -590,7 +590,7 @@ class Game {
     p.yaw = SPAWN.yaw; p.airborne = false; p.state = 'idle'; p.invuln = 2;
     this.state.dead = false;
     if (this.ui && this.ui.hideDeath) this.ui.hideDeath();
-    this.toast('在青溪村醒来', 'info');
+    this.toast('ตื่นขึ้นที่หมู่บ้านชิงซี', 'info');
   }
 
   /* ---------------------------------------------------------- save/load - */
@@ -605,9 +605,9 @@ class Game {
         lang: this.state.lang, quality: this.state.quality, volume: this.state.volume, music: this.state.music,
       };
       localStorage.setItem('wuxia_save_v1', JSON.stringify(data));
-      this.toast('已存档', 'good');
+      this.toast('บันทึกแล้ว', 'good');
       return true;
-    } catch (e) { this.toast('存档失败', 'bad'); return false; }
+    } catch (e) { this.toast('บันทึกไม่สำเร็จ', 'bad'); return false; }
   }
   hasSave() { try { return !!localStorage.getItem('wuxia_save_v1'); } catch (e) { return false; } }
   load() {
@@ -628,11 +628,11 @@ class Game {
       if (d.enemies) d.enemies.forEach((o, i) => { if (this.enemies[i]) { this.enemies[i].dead = !!o; this.enemies[i].state = o ? 'dead' : 'idle'; } });
       if (d.lang) this.state.lang = d.lang;
       this.camera.smooth = v3(p.pos.x, p.pos.y + 4, p.pos.z + 7);
-      this.toast('读档成功', 'good');
+      this.toast('โหลดสำเร็จ', 'good');
       this.updateSky(0);
       if (this.ui && this.ui.updateAll) this.ui.updateAll();
       return true;
-    } catch (e) { this.toast('读档失败', 'bad'); return false; }
+    } catch (e) { this.toast('โหลดไม่สำเร็จ', 'bad'); return false; }
   }
 
   /* ------------------------------------------------------------ update -- */

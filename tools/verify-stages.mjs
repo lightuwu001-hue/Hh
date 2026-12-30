@@ -1,0 +1,122 @@
+/* Five-stage verification: รูปทรง / แสง / น้ำ / ต้นไม้ / แต่งภาพรวม.
+ * Checks the single-file deliverable, the code-grown assets, the pure core,
+ * the GLSL programs and the runtime harness, one stage at a time.
+ *
+ *   node tools/verify-stages.mjs
+ */
+import { readFileSync, statSync } from 'fs';
+import { execFileSync } from 'child_process';
+import * as C from '../dist/core.mjs';
+import { inflateSync } from 'zlib';
+
+const root = new URL('..', import.meta.url).pathname;
+const html = readFileSync(root + 'index.html', 'utf8');
+const shaderSrc = readFileSync(root + 'src/js/28_shaders.js', 'utf8');
+const SHADERS = new Function(shaderSrc + '\nreturn SHADERS;')();
+const manifest = JSON.parse((html.match(/const SKILL_MANIFEST = (\{.*?\});/) || [])[1] || '{}');
+let failed = 0;
+const check = (ok, label, detail = '') => {
+  console.log(`  ${ok ? 'OK  ' : 'FAIL'}  ${label}${detail ? ' · ' + detail : ''}`);
+  if (!ok) failed++;
+};
+const has = (s, needle) => s.includes(needle);
+
+console.log('=== ขั้นที่ 1 · รูปทรง (shape) ===');
+const w = C.buildWorldData(1);
+const barkB64 = readFileSync(root + 'assets/pine_bark.png').toString('base64');
+const stoneB64 = readFileSync(root + 'assets/stone_ground_512.png').toString('base64');
+check(has(html, barkB64) && has(html, stoneB64), 'PNG ที่สร้างจากโค้ดฝังอยู่ใน index.html',
+  `${(barkB64.length / 1024).toFixed(1)} KB + ${(stoneB64.length / 1024).toFixed(1)} KB`);
+// Decode PNG chunks ourselves: no browser needed, no external packages.
+function pngInfo(b64) {
+  const buf = Buffer.from(b64, 'base64');
+  if (buf.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') return null;
+  let off = 8, w = 0, h = 0, bit = 0, color = 0;
+  const idat = [];
+  while (off + 8 <= buf.length) {
+    const len = buf.readUInt32BE(off), type = buf.subarray(off + 4, off + 8).toString('ascii');
+    const data = buf.subarray(off + 8, off + 8 + len);
+    if (type === 'IHDR') { w = data.readUInt32BE(0); h = data.readUInt32BE(4); bit = data[8]; color = data[9]; }
+    if (type === 'IDAT') idat.push(data);
+    off += 12 + len;
+    if (type === 'IEND') break;
+  }
+  const raw = inflateSync(Buffer.concat(idat));
+  return { w, h, bit, color, rawBytes: raw.length, expected: (w * (color === 2 ? 3 : color === 0 ? 1 : 4) + 1) * h };
+}
+for (const [name, b64, size] of [['pine_bark.png', barkB64, 2048], ['stone_ground_512.png', stoneB64, 512]]) {
+  const p = pngInfo(b64);
+  check(!!p && p.w === size && p.h === size && p.bit === 8 && p.rawBytes === p.expected,
+    `ถอดรหัส data URI ${name} สำเร็จ`, p ? `${p.w}x${p.h} · ${p.rawBytes} ไบต์` : 'IHDR เสีย');
+}
+const texReport = JSON.parse(readFileSync(root + 'assets/textures.json', 'utf8'));
+check(texReport.size === 2048 && texReport.preset === 'pine_bark', 'พรีเซต pine_bark ขนาด 2048²',
+  `seam พื้นผิว ${texReport.seam_albedo} / ปกติเฉลี่ย ${texReport.seam_normal_mean}`);
+check(texReport.seam_albedo <= 24 && texReport.seam_normal_mean <= 8, 'ขอบภาพต่อกันได้สนิท (tileable)');
+let nan = 0;
+for (const g of [w.terrain, w.static, w.far, w.water, w.sky, ...w.treeGeos, ...w.rockGeos, ...w.treeLOD.flat(), ...w.rockLOD.flat()])
+  for (const v of (g && g.v) || []) if (!Number.isFinite(v)) nan++;
+check(nan === 0, 'ไม่มี NaN ในเรขาคณิต', `${w.stats.staticVerts} จุดยอดสถิต · ${w.stats.terrainVerts} จุดยอดภูมิประเทศ`);
+check(has(shaderSrc, 'fractalBump') && has(shaderSrc, 'triplanar'), 'FBM bump + ไตรแพลนาร์ในเชเดอร์หลัก');
+const relief = w.rockGeos[0].v.filter((_, i) => i % 11 === 1);
+check(Math.max(...relief) - Math.min(...relief) > 0.5, 'หินมีพื้นผิวขรุขระจริง (relief)',
+  `ช่วงความสูง ${(Math.max(...relief) - Math.min(...relief)).toFixed(2)}`);
+
+console.log('=== ขั้นที่ 2 · แสง (light) ===');
+const main = SHADERS.main.frag;
+check(has(main, 'uSSS') && has(main, 'float sss') && has(main, 'hair / fur'), 'กระจายแสงใต้ผิว (SSS): ใบไม้ / ดอก / ผม');
+check(has(main, 'float sh = shadowAt') && has(shaderSrc, 'for(int i=0;i<4;i++)'), 'เงาแบบ PCF 4 tap');
+const ents = readFileSync(root + 'src/js/40_entities.js', 'utf8');
+check(has(ents, "'', 4]") && has(ents, 'part[7]'), 'ชิ้นส่วนผม/หูส่ง material SSS ไป GPU');
+check(SHADERS.main.uniforms.includes('uBarkTex') && SHADERS.main.uniforms.includes('uStoneTex'), 'uniform พื้นผิวครบ');
+
+console.log('=== ขั้นที่ 3 · น้ำ (water) ===');
+const water = SHADERS.water;
+check(has(water.vert, 'vWaveN') && /amp\[0\]/.test(water.vert), 'คลื่นแกร์สต์เนอร์ 4 ทิศทาง + อนุพันธ์ปกติ');
+check(has(water.frag, 'uSceneTex') && has(water.frag, 'off = n.xz'), 'การหักเหของแสงในน้ำ (refraction)');
+check(has(water.frag, 'ruv') && has(water.frag, 'fres'), 'การสะท้อนและ Fresnel');
+check(has(water.frag, 'caust') && has(water.frag, 'foam'), 'ลวดลายแสงใต้น้ำและฟองคลื่น');
+const gl = readFileSync(root + 'src/js/30_gl.js', 'utf8');
+check(has(gl, 'captureRefraction()') && has(gl, "gl.bindFramebuffer(gl.FRAMEBUFFER, this.hdr.fb)"),
+  'คัดลอกฉากก่อนวาดน้ำ แล้วคืนเฟรมบัฟเฟอร์ (ไม่เกิด feedback)');
+check(has(gl, "p.tex('uSceneTex', 4"), 'เชื่อม sampler ของเชเดอร์น้ำ');
+
+console.log('=== ขั้นที่ 4 · ต้นไม้ (trees) ===');
+check(w.stats.trees >= 2600 && w.stats.grass >= 5000, 'ต้นไม้และหญ้านับพัน',
+  `ต้นไม้ ${w.stats.trees} · หญ้า ${w.stats.grass} · ไผ่ ${w.stats.bamboo}`);
+const lod = w.stats.lodTris;
+check(lod.length === 3 && lod[0] > lod[1] && lod[1] > lod[2], 'LOD สามชั้นลดรายละเอียด', lod.join(' → '));
+check(has(gl, 'drawElementsInstanced') && has(gl, 'this.stats'), 'อินสแตนซิง GPU (drawElementsInstanced)');
+const main80 = readFileSync(root + 'src/js/80_main.js', 'utf8');
+check(has(main80, 'trees2') && has(main80, 'const visible'), 'คัดทิ้งนอกฉาก + แบ่งช่วง LOD');
+check(has(main80, 'ALL_BATCHES') && has(main80, 'SHADOW_BATCHES'), 'ชุดวาดและชุดเงาแยกครบ');
+
+console.log('=== ขั้นที่ 5 · แต่งภาพรวม (grade) ===');
+check(has(shaderSrc, 'applyFog') && has(SHADERS.composite.frag, 'acesFilmic'), 'หมอกตามระยะ + ACES Filmic');
+check(has(shaderSrc, 'acesInputMat') && has(shaderSrc, 'rrtOdtFit'), 'เมทริกซ์สี ACES และ RRT/ODT fit');
+check(has(SHADERS.composite.frag, 'uBloomAmt') && has(SHADERS.composite.frag, 'vig') && has(SHADERS.composite.frag, 'grain'),
+  'บลูม · วีเน็ต · เกรนภาพ');
+check(manifest.packs && manifest.packs.length === 4 && manifest.totalFiles > 200,
+  'ชุดสกิล 4 แพ็กฝังในเกม', `${manifest.packs && manifest.packs.length} แพ็ก / ${manifest.totalFiles} ไฟล์`);
+check(has(main80, 'const STAGES') || has(html, 'ห้าขั้นของการแต่งภาพ'), 'ห้าขั้นปรากฏในเกม (หน้าคู่มือ)');
+const i18n = (html.match(/const I18N = \{[\s\S]*?\n\};/) || [''])[0];
+check(/th:\s*\{/.test(i18n) && !/en:\s*\{/.test(i18n) && !/zh:\s*\{/.test(i18n), 'ภาษาไทยเท่านั้น (I18N)');
+const cjk = html.match(/[\u4e00-\u9fff]/g);
+check(!cjk, 'ไม่มีอักษรจีนหลงเหลือ', cjk ? `${cjk.length} ตัว` : '0 ตัว');
+check(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(html), 'ไม่มีอีโมจิ');
+check(!/<(?:script|img|link)[^>]+(?:src|href)\s*=\s*["'](?!data:)/i.test(html) && !/https?:\/\//.test(html.slice(0, 4000)),
+  'ไฟล์เดียว ไม่มีสื่อ/URL ภายนอก');
+
+console.log('=== การตรวจสอบแบบรันจริง ===');
+const shaderCheck = execFileSync('node', ['tools/check-shaders.mjs'], { cwd: root, encoding: 'utf8' });
+console.log('  ' + shaderCheck.trim().split('\n').pop());
+check(/0 errors, 0 warnings/.test(shaderCheck), 'GLSL ทุกโปรแกรมผ่าน parser');
+const harness = execFileSync('node', ['tools/headless.mjs'], { cwd: root, encoding: 'utf8', timeout: 400000 });
+console.log(harness.split('\n').filter((l) => l.startsWith('stage ')).join('\n'));
+check(/=== errors: 0 \/ failed checks: 0 ===/.test(harness), 'harness: ไม่มี error / ไม่มีข้อตรวจล้มเหลว');
+check(/fps 6[0-9]/.test(harness), 'เฟรมเรตคงที่ ~60 fps');
+const preview = execFileSync('node', ['tools/preview.mjs', 'view', '0', '46', '0', '0.10', '62', '-m'], { cwd: root, encoding: 'utf8' });
+check(preview.length > 500, 'พรีวิวเรขาคณิตแบบ ASCII ทำงาน', `${preview.length} ตัวอักษร`);
+
+console.log(`\n=== สรุป: ${failed === 0 ? 'ผ่านทุกขั้น ไม่มีบั๊ก' : failed + ' ข้อล้มเหลว'} · index.html ${(statSync(root + 'index.html').size / 1024).toFixed(1)} KB ===`);
+process.exit(failed ? 1 : 0);

@@ -39,8 +39,8 @@ const PARTS = [
   [B.TORSO, 'box', [0, 0.44, 0], [0, 0, 0], [0.56, 0.10, 0.32], 5, ''],   // collar
   [B.HEAD, 'blob', [0, 0.12, 0], [0, 0, 0], [0.36, 0.40, 0.34], 2, ''],   // head
   [B.HEAD, 'box', [0, 0.10, 0.145], [0, 0, 0], [0.24, 0.045, 0.06], 6, ''],// brow/eyes
-  [B.HAIR, 'blob', [0, 0.05, -0.02], [0, 0, 0], [0.37, 0.26, 0.35], 3, ''],
-  [B.HAIR, 'cyl', [0, 0.20, 0], [0, 0, 0], [0.16, 0.30, 0.16], 3, 'topknot'],
+  [B.HAIR, 'blob', [0, 0.05, -0.02], [0, 0, 0], [0.37, 0.26, 0.35], 3, '', 4],
+  [B.HAIR, 'cyl', [0, 0.20, 0], [0, 0, 0], [0.16, 0.30, 0.16], 3, 'topknot', 4],
   [B.ARML, 'cyl', [0, -0.17, 0], [0, 0, 0], [0.20, 0.40, 0.20], 1, ''],
   [B.FOREL, 'cyl', [0, -0.16, 0], [0, 0, 0], [0.16, 0.36, 0.16], 4, ''],
   [B.HANDL, 'blob', [0, -0.03, 0], [0, 0, 0], [0.13, 0.14, 0.13], 2, ''],
@@ -58,7 +58,7 @@ const PARTS = [
   [B.TORSO, 'box', [0, 0.18, -0.17], [0, 0, 0], [0.36, 0.44, 0.07], 5, 'cape'],
   [B.HEAD, 'cyl', [0, 0.38, 0], [0, 0, 0], [0.90, 0.05, 0.90], 5, 'hat'],
   [B.HEAD, 'cyl', [0, 0.27, 0], [0, 0, 0], [0.34, 0.24, 0.34], 5, 'hat'],
-  [B.HEAD, 'blob', [0, 0.34, -0.10], [0, 0, 0], [0.18, 0.28, 0.16], 3, 'ears'],
+  [B.HEAD, 'blob', [0, 0.34, -0.10], [0, 0, 0], [0.18, 0.28, 0.16], 3, 'ears', 4],
 ];
 
 const DEFAULT_PALETTE = [
@@ -133,7 +133,8 @@ class Character {
       const c = this.palette[ci];
       const col = flash > 0 ? [Math.min(1, c[0] + flash), Math.min(1, c[1] + flash * 0.4), Math.min(1, c[2] + flash * 0.3)]
         : (tint === 1 ? c : [c[0] * tint, c[1] * tint, c[2] * tint]);
-      batch.add(this.tmpB, col, em, alpha, tint);
+      const mat = part[7] !== undefined ? part[7] : (opts.mat || 0);
+      batch.add(this.tmpB, col, em, alpha, mat);
     }
   }
   setPalette(i, c) { this.palette[i] = c.slice(); }

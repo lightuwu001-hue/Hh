@@ -152,6 +152,8 @@ function rawHeight(x, z) {
   }
   // Micro detail (kept small so collision and visuals agree).
   h += 1.35 * NOISE.fbm(x * 0.016, z * 0.016, 3);
+  h += 0.95 * NOISE.fbm(x * 0.062, z * 0.062, 4);   // FBM ความขรุขระ
+  h += 0.32 * NOISE.fbm(x * 0.21, z * 0.21, 3);
   h += 0.45 * NOISE.n(x * 0.075, z * 0.075);
   return h;
 }
@@ -358,15 +360,15 @@ function buildBridges() {
 
 /* ------------------------------------------------------------ Quests --- */
 const NPC_DEFS = [
-  { id: 'elder', name: '村长 · 墨翁', x: 3, z: 8, role: 'elder', color: [0.44, 0.36, 0.30], robe: [0.36, 0.32, 0.30] },
-  { id: 'smith', name: '铁匠 · 雷九', x: -25, z: 7, role: 'smith', color: [0.32, 0.29, 0.28], robe: [0.30, 0.25, 0.22] },
-  { id: 'herbal', name: '药娘 · 青萝', x: 16, z: -10, role: 'herbal', color: [0.30, 0.45, 0.36], robe: [0.35, 0.48, 0.40] },
-  { id: 'merchant', name: '行商 · 赵三', x: 10, z: 4, role: 'merchant', color: [0.50, 0.40, 0.26], robe: [0.48, 0.38, 0.26] },
-  { id: 'monk', name: '云游僧 · 无尘', x: SHRINE.x + 6, z: SHRINE.z + 8, role: 'monk', color: [0.62, 0.38, 0.20], robe: [0.60, 0.36, 0.18] },
-  { id: 'hunter', name: '猎户 · 阿岚', x: 126, z: 52, role: 'hunter', color: [0.34, 0.36, 0.28], robe: [0.32, 0.34, 0.26] },
-  { id: 'scholar', name: '书生 · 白玉', x: 215, z: 95, role: 'scholar', color: [0.82, 0.82, 0.80], robe: [0.78, 0.79, 0.78] },
-  { id: 'fisher', name: '渔叟 · 江伯', x: 24, z: -268, role: 'fisher', color: [0.36, 0.42, 0.40], robe: [0.34, 0.40, 0.38] },
-  { id: 'child', name: '小童 · 阿宝', x: -10, z: 18, role: 'child', color: [0.62, 0.42, 0.32], robe: [0.60, 0.40, 0.30], scale: 0.78 },
+  { id: 'elder', name: 'ผู้เฒ่า · หม่อว์เก่า', x: 3, z: 8, role: 'elder', color: [0.44, 0.36, 0.30], robe: [0.36, 0.32, 0.30] },
+  { id: 'smith', name: 'ช่างตีเหล็ก · เล่ย์จิ่ว', x: -25, z: 7, role: 'smith', color: [0.32, 0.29, 0.28], robe: [0.30, 0.25, 0.22] },
+  { id: 'herbal', name: 'หมอยา · ชิงหลัว', x: 16, z: -10, role: 'herbal', color: [0.30, 0.45, 0.36], robe: [0.35, 0.48, 0.40] },
+  { id: 'merchant', name: 'พ่อค้า · จ้าวซาน', x: 10, z: 4, role: 'merchant', color: [0.50, 0.40, 0.26], robe: [0.48, 0.38, 0.26] },
+  { id: 'monk', name: 'สมณะจาริก · อู๋เฉิน', x: SHRINE.x + 6, z: SHRINE.z + 8, role: 'monk', color: [0.62, 0.38, 0.20], robe: [0.60, 0.36, 0.18] },
+  { id: 'hunter', name: 'พรานป่า · อาหลาน', x: 126, z: 52, role: 'hunter', color: [0.34, 0.36, 0.28], robe: [0.32, 0.34, 0.26] },
+  { id: 'scholar', name: 'บัณฑิต · ไป๋ยู่', x: 215, z: 95, role: 'scholar', color: [0.82, 0.82, 0.80], robe: [0.78, 0.79, 0.78] },
+  { id: 'fisher', name: 'ชาวประมง · ลุงเจียง', x: 24, z: -268, role: 'fisher', color: [0.36, 0.42, 0.40], robe: [0.34, 0.40, 0.38] },
+  { id: 'child', name: 'เด็กน้อย · อาป่า', x: -10, z: 18, role: 'child', color: [0.62, 0.42, 0.32], robe: [0.60, 0.40, 0.30], scale: 0.78 },
 ];
 
 const ENEMY_DEFS = [
@@ -453,10 +455,10 @@ function insideWorld(x, z) { return Math.hypot(x, z) < WORLD_R; }
 
 // Landmark names for the map / minimap.
 const PLACES = [
-  { name: '青溪村', en: 'Qingxi Village', x: VILLAGE.x, z: VILLAGE.z, r: 50, icon: 'village' },
-  { name: '黑风寨', en: 'Blackwind Camp', x: CAMP.x, z: CAMP.z, r: 40, icon: 'camp' },
-  { name: '云顶寺', en: 'Cloudtop Shrine', x: SHRINE.x, z: SHRINE.z, r: 40, icon: 'shrine' },
-  { name: '镜湖', en: 'Mirror Lake', x: LAKE.x, z: LAKE.z, r: LAKE.r, icon: 'lake' },
-  { name: '竹海', en: 'Bamboo Sea', x: BAMBOO.x, z: BAMBOO.z, r: 45, icon: 'bamboo' },
-  { name: '落霞瀑', en: 'Sunset Falls', x: FALLS.x, z: FALLS.z + 28, r: 40, icon: 'falls' },
+  { name: 'หมู่บ้านชิงซี', en: 'หมู่บ้านชิงซี · บ้านเกิด', x: VILLAGE.x, z: VILLAGE.z, r: 50, icon: 'village' },
+  { name: 'ค่ายลมดำ', en: 'ค่ายลมดำ · รังโจร', x: CAMP.x, z: CAMP.z, r: 40, icon: 'camp' },
+  { name: 'วัดยอดเมฆ', en: 'วัดยอดเมฆ · ที่พำนักสมณะ', x: SHRINE.x, z: SHRINE.z, r: 40, icon: 'shrine' },
+  { name: 'ทะเลสาบกระจก', en: 'ทะเลสาบกระจก · สายน้ำนิ่ง', x: LAKE.x, z: LAKE.z, r: LAKE.r, icon: 'lake' },
+  { name: 'ทะเลไผ่', en: 'ทะเลไผ่ · ป่าไผ้เขียว', x: BAMBOO.x, z: BAMBOO.z, r: 45, icon: 'bamboo' },
+  { name: 'น้ำตกแสงสนธยา', en: 'น้ำตกแสงสนธยา · สายน้ำตก', x: FALLS.x, z: FALLS.z + 28, r: 40, icon: 'falls' },
 ];

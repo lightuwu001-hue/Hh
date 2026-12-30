@@ -6,7 +6,222 @@
 <meta name="theme-color" content="#0d1116">
 <title>侠 · WUXIA — 开放世界武侠</title>
 <style>
-/* placeholder */
+/* ============================================================================
+   WUXIA — ink-wash UI. All visuals are CSS/SVG/canvas generated at runtime.
+   ==========================================================================*/
+:root{
+  --ink:#111a1c; --ink2:#1b2628; --paper:#e8dfc8; --paper2:#d8ccb0;
+  --gold:#c9a45c; --gold2:#e6c98c; --jade:#79b8a2; --red:#b4493c;
+  --line:rgba(214,196,158,.28); --dim:rgba(232,223,200,.62);
+  --font: "Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong","SimSun",Georgia,serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b1113;color:var(--paper);font-family:var(--font)}
+button,input{font-family:inherit}
+#app{position:fixed;inset:0;overflow:hidden;background:#0b1113}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ui{position:absolute;inset:0;pointer-events:none;user-select:none;overflow:hidden;font-size:14px}
+#ui button,#ui .panel,#ui .screen,#ui .dialogue,#ui .slot,#ui .ptab,#ui .item,#ui .weapon,#ui .sw,#ui .rng{pointer-events:auto}
+.ic{display:inline-block;vertical-align:middle;flex:none}
+
+/* ------------------------------------------------------------------ boot */
+#boot{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#1d2b2c 0%,#0b1113 70%);z-index:50;display:flex;align-items:center;justify-content:center;transition:opacity .9s ease}
+#boot.off{opacity:0;pointer-events:none}
+.boot-inner{text-align:center;animation:fadein 1.1s ease}
+.boot-seal{width:96px;height:96px;line-height:96px;margin:0 auto 24px;border:2px solid var(--gold);color:var(--gold2);font-size:60px;border-radius:8px;box-shadow:0 0 42px rgba(201,164,92,.16),inset 0 0 24px rgba(201,164,92,.10);transform:rotate(-3deg)}
+.boot-title{font-size:44px;letter-spacing:.5em;color:var(--paper);text-indent:.5em}
+.boot-sub{font-size:13px;letter-spacing:.42em;color:var(--dim);margin-top:8px}
+.boot-bar{width:260px;height:2px;background:rgba(232,223,200,.14);margin:38px auto 12px;overflow:hidden}
+.boot-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .3s}
+.boot-msg{font-size:12px;color:var(--dim);letter-spacing:.14em}
+@keyframes fadein{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ------------------------------------------------------------------- HUD */
+.hud{position:absolute;inset:0}
+.hud-left{position:absolute;left:26px;top:22px;display:flex;gap:12px;align-items:flex-start;filter:drop-shadow(0 2px 8px rgba(0,0,0,.7))}
+.portrait{width:62px;height:62px;border:1px solid var(--line);background:linear-gradient(150deg,rgba(38,52,52,.88),rgba(16,24,26,.92));display:flex;align-items:center;justify-content:center;position:relative;clip-path:polygon(0 0,100% 0,100% 84%,84% 100%,0 100%)}
+.portrait:after{content:"";position:absolute;inset:5px;border:1px solid rgba(201,164,92,.35)}
+.portrait-seal{font-size:34px;color:var(--gold2);text-shadow:0 0 18px rgba(201,164,92,.4)}
+.vitals{width:212px}
+.vital-name{display:flex;justify-content:space-between;font-size:12px;color:var(--paper);margin-bottom:5px;letter-spacing:.08em}
+.pv-level{color:var(--gold2);font-size:11px}
+.bar{height:11px;background:rgba(10,16,18,.78);border:1px solid rgba(214,196,158,.24);margin-bottom:4px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;transition:width .18s ease}
+.bar-txt{position:absolute;inset:0;text-align:center;font-size:9px;line-height:10px;color:rgba(255,250,235,.9);letter-spacing:.2em;text-shadow:0 1px 2px #000}
+.fill-hp{background:linear-gradient(90deg,#8c2f2a,#c9584a)}
+.fill-qi{background:linear-gradient(90deg,#2c6e78,#60b6b6)}
+.fill-sta{background:linear-gradient(90deg,#7c6a34,#c6ab5c)}
+.hud-right{position:absolute;right:26px;top:22px;text-align:center;filter:drop-shadow(0 2px 10px rgba(0,0,0,.8))}
+.minimap-wrap{width:128px;height:128px;position:relative;border-radius:50%;overflow:hidden;border:1px solid rgba(201,164,92,.45);box-shadow:0 0 0 5px rgba(12,20,22,.6),0 0 26px rgba(0,0,0,.6)}
+.minimap{width:128px;height:128px;display:block;image-rendering:auto;transform:scale(1.78)}
+.minimap-ring{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 26px 10px rgba(8,14,16,.72);pointer-events:none}
+.mm-n{position:absolute;top:5px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--gold2);letter-spacing:.1em}
+.place-line{margin-top:12px;font-size:12px;letter-spacing:.12em;color:var(--paper)}
+.place-time{display:block;font-size:11px;color:var(--dim);margin-top:3px}
+.place-time .ic{margin-right:3px}
+.hud-tracker{position:absolute;right:26px;top:190px;width:230px;text-align:right;text-shadow:0 1px 5px #000}
+.tracker-head{font-size:11px;letter-spacing:.3em;color:var(--gold2);border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:8px}
+.tr{background:linear-gradient(90deg,transparent,rgba(12,20,22,.55));padding:6px 9px;margin-bottom:6px;border-right:2px solid rgba(201,164,92,.5)}
+.tr.ready{border-right-color:var(--jade)}
+.tr-n{font-size:13px;color:var(--paper)}
+.tr-o{font-size:11px;color:var(--dim);margin-top:2px}
+.tr-o b{color:var(--gold2)}
+.tr-ready{font-size:10px;color:var(--jade);letter-spacing:.2em}
+.tracker-empty{font-size:11px;color:var(--dim)}
+.hud-skills{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;gap:9px;filter:drop-shadow(0 3px 10px rgba(0,0,0,.7))}
+.slot{width:56px;height:56px;background:linear-gradient(160deg,rgba(34,46,46,.86),rgba(12,18,20,.9));border:1px solid rgba(201,164,92,.42);position:relative;display:flex;align-items:center;justify-content:center;color:var(--gold2);cursor:pointer;clip-path:polygon(0 0,100% 0,100% 84%,84% 100%,0 100%);transition:transform .12s,border-color .12s}
+.slot:hover{transform:translateY(-3px);border-color:var(--gold2)}
+.slot-ico{opacity:.92}
+.slot-key{position:absolute;top:2px;left:4px;font-size:9px;color:var(--dim)}
+.slot-name{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-size:10px;color:var(--dim);white-space:nowrap}
+.slot-cd{position:absolute;left:0;right:0;bottom:0;background:rgba(8,12,14,.75);height:0%;transition:height .1s;pointer-events:none}
+.slot.cooling{color:rgba(232,223,200,.35)}
+.slot.noqi{opacity:.6}
+.hud-hint{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:10.5px;color:rgba(232,223,200,.42);letter-spacing:.06em;white-space:nowrap;text-shadow:0 1px 4px #000}
+.hud-prompt{position:absolute;bottom:120px;left:50%;transform:translateX(-50%);background:rgba(12,20,22,.78);border:1px solid var(--line);padding:8px 16px;font-size:13px;letter-spacing:.1em;opacity:0;transition:opacity .2s;white-space:nowrap}
+.hud-prompt.on{opacity:1}
+.hud-prompt .key{display:inline-block;border:1px solid var(--gold);color:var(--gold2);padding:1px 6px;margin-right:8px;font-size:11px}
+.hud-coin{position:absolute;left:28px;bottom:26px;color:var(--gold2);font-size:13px;display:flex;gap:6px;align-items:center;text-shadow:0 1px 5px #000}
+.crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border:1px solid rgba(232,223,200,.45);border-radius:50%;opacity:.6}
+.toast-stack{position:absolute;left:50%;top:16%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;width:340px}
+.toast{background:linear-gradient(90deg,rgba(14,22,24,.12),rgba(14,22,24,.9) 18%,rgba(14,22,24,.9) 82%,rgba(14,22,24,.12));border-top:1px solid rgba(201,164,92,.3);border-bottom:1px solid rgba(201,164,92,.3);padding:7px 22px;font-size:12.5px;letter-spacing:.08em;display:flex;gap:9px;align-items:center;animation:tin .3s ease;white-space:nowrap}
+.toast.out{opacity:0;transform:translateY(-8px);transition:.5s}
+.toast-mark{color:var(--gold2)}
+.t-good{border-color:rgba(121,184,162,.5)}.t-good .toast-mark{color:var(--jade)}
+.t-bad{border-color:rgba(180,73,60,.55)}.t-bad .toast-mark{color:var(--red)}
+.t-quest{border-color:rgba(201,164,92,.65)}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.dmg-layer{position:absolute;inset:0;overflow:hidden}
+.dnum{position:absolute;font-size:19px;color:#f4e6c2;text-shadow:0 2px 4px #000,0 0 10px rgba(0,0,0,.8);transform:translate(-50%,-50%);font-weight:bold}
+.dnum.crit{font-size:27px;color:#ffd070}
+.dnum small{display:block;font-size:10px;letter-spacing:.2em;color:#ffb060}
+
+/* -------------------------------------------------------------- dialogue */
+.dialogue{position:absolute;left:0;right:0;bottom:0;height:230px;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transform:translateY(24px);transition:.3s;background:linear-gradient(0deg,rgba(6,10,12,.72),transparent)}
+.dialogue.on{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+.dia-paper{width:min(860px,88vw);margin-bottom:26px;padding:22px 30px 16px;background:linear-gradient(135deg,rgba(232,223,200,.96),rgba(214,202,176,.96));color:#242a28;position:relative;box-shadow:0 12px 40px rgba(0,0,0,.55);border:1px solid rgba(90,74,48,.5);clip-path:polygon(0 0,100% 0,100% 94%,98% 100%,2% 100%,0 94%)}
+.dia-paper:before{content:"";position:absolute;inset:7px;border:1px solid rgba(90,74,48,.28);pointer-events:none}
+.dia-name{font-size:15px;letter-spacing:.2em;color:#7c3327;border-bottom:1px solid rgba(90,74,48,.28);padding-bottom:8px;margin-bottom:12px}
+.dia-text{font-size:17px;line-height:1.9;min-height:60px;letter-spacing:.04em}
+.dia-foot{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#6d6552;margin-top:10px}
+.dia-dots{display:flex;gap:5px}
+.dia-dots i{width:6px;height:6px;background:rgba(90,74,48,.3);border-radius:50%}
+.dia-dots i.on{background:#7c3327}
+
+/* ---------------------------------------------------------------- panels */
+.panel-wrap{position:absolute;inset:0;background:rgba(6,10,12,.62);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s;backdrop-filter:blur(3px)}
+.panel-wrap.on{opacity:1}
+.panel{width:min(880px,92vw);height:min(620px,84vh);background:linear-gradient(150deg,rgba(26,36,38,.97),rgba(12,18,20,.98));border:1px solid var(--line);box-shadow:0 20px 70px rgba(0,0,0,.7),inset 0 0 80px rgba(0,0,0,.35);display:flex;flex-direction:column;position:relative}
+.panel:before,.panel:after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--gold);opacity:.55;pointer-events:none}
+.panel:before{left:-1px;top:-1px;border-right:0;border-bottom:0}
+.panel:after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--line)}
+.panel-title{font-size:18px;letter-spacing:.3em;color:var(--gold2)}
+.panel-close{color:var(--dim);cursor:pointer;padding:4px;transition:color .2s}
+.panel-close:hover{color:var(--gold2)}
+.panel-tabs{display:flex;gap:2px;padding:10px 22px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ptab{display:flex;align-items:center;gap:6px;padding:8px 13px;font-size:12px;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;transition:.15s}
+.ptab:hover{color:var(--paper)}
+.ptab.sel{color:var(--gold2);border-bottom-color:var(--gold)}
+.panel-body{flex:1;overflow:auto;padding:20px 24px;scrollbar-width:thin;scrollbar-color:var(--gold) transparent}
+.panel-body::-webkit-scrollbar{width:6px}.panel-body::-webkit-scrollbar-thumb{background:rgba(201,164,92,.5)}
+.panel-foot{padding:10px 24px;border-top:1px solid var(--line);font-size:11px;color:var(--dim);display:flex;justify-content:space-between;min-height:34px}
+.empty{color:var(--dim);text-align:center;padding:60px 0;letter-spacing:.2em}
+.item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:12px}
+.item{background:rgba(232,223,200,.045);border:1px solid var(--line);padding:14px 10px;text-align:center;cursor:pointer;transition:.15s;position:relative}
+.item:hover{background:rgba(201,164,92,.13);border-color:var(--gold);transform:translateY(-2px)}
+.item-ico{color:var(--gold2);margin-bottom:8px}
+.item-n{font-size:13px;color:var(--paper)}
+.item-c{position:absolute;right:8px;top:6px;font-size:11px;color:var(--gold2)}
+.item-d{font-size:10.5px;color:var(--dim);margin-top:5px;line-height:1.5}
+.item-price{color:var(--gold2);font-size:12px;margin-top:8px;display:flex;justify-content:center;gap:4px;align-items:center}
+.shop-head{font-size:14px;color:var(--gold2);margin-bottom:16px;display:flex;justify-content:space-between}
+.skill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.skill-card{border:1px solid var(--line);padding:16px 12px;text-align:center;background:rgba(232,223,200,.035)}
+.skill-ico{color:var(--gold2);margin-bottom:6px}
+.skill-n{font-size:15px;letter-spacing:.15em}
+.skill-d{font-size:11px;color:var(--dim);margin:8px 0;line-height:1.6}
+.skill-meta{font-size:10px;color:var(--gold)}
+.skill-level{font-size:10px;color:var(--jade);margin-top:8px;letter-spacing:.2em}
+.section-title{font-size:12px;letter-spacing:.25em;color:var(--gold2);margin:24px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.weapon-row{display:flex;gap:10px;flex-wrap:wrap}
+.weapon{display:flex;gap:8px;align-items:center;border:1px solid var(--line);padding:9px 13px;font-size:12px;color:var(--dim)}
+.weapon.on{border-color:var(--gold);color:var(--gold2)}
+.weapon small{color:var(--gold)}
+.quest-list{display:flex;flex-direction:column;gap:10px}
+.quest-card{display:flex;gap:14px;padding:14px;border:1px solid var(--line);background:rgba(232,223,200,.03)}
+.quest-card.locked{opacity:.38}.quest-card.done{opacity:.6;border-color:rgba(121,184,162,.4)}
+.quest-card.ready{border-color:var(--jade);background:rgba(121,184,162,.07)}
+.q-ico{color:var(--gold2);padding-top:3px}
+.q-main{flex:1}
+.q-name{font-size:15px;letter-spacing:.1em}
+.q-name small{font-size:10px;color:var(--dim);margin-left:10px;letter-spacing:0}
+.q-desc{font-size:11.5px;color:var(--dim);margin:6px 0}
+.q-prog{height:3px;background:rgba(232,223,200,.12);margin:8px 0}
+.q-prog i{display:block;height:100%;background:var(--gold)}
+.q-meta{font-size:10.5px;color:var(--gold)}
+.bigmap-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.bigmap{width:min(560px,100%);height:auto;border:1px solid var(--line);background:#0e1618}
+.map-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--dim)}
+.map-legend span{display:flex;gap:4px;align-items:center;color:var(--gold2)}
+.opt-row{display:flex;align-items:center;justify-content:space-between;padding:14px 4px;border-bottom:1px solid var(--line);font-size:13px}
+.opt-row label{letter-spacing:.14em;color:var(--dim)}
+.seg{display:flex;gap:0;border:1px solid var(--line)}
+.seg button{background:transparent;border:0;color:var(--dim);padding:6px 14px;cursor:pointer;font-size:12px}
+.seg button.on{background:rgba(201,164,92,.22);color:var(--gold2)}
+.rng{width:200px;accent-color:var(--gold)}
+.sw{width:46px;height:24px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.3);position:relative;cursor:pointer}
+.sw i{position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--dim);transition:.2s}
+.sw.on i{left:25px;background:var(--gold2)}
+.btn{background:rgba(232,223,200,.06);border:1px solid var(--line);color:var(--paper);padding:10px 24px;font-size:13px;letter-spacing:.2em;cursor:pointer;transition:.18s;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{background:rgba(201,164,92,.18);border-color:var(--gold);color:var(--gold2)}
+.btn-primary{background:rgba(201,164,92,.18);border-color:var(--gold);color:var(--gold2)}
+.btn-ghost{background:transparent;color:var(--dim)}
+.btn.small{padding:6px 14px;font-size:11px}
+.help-grid{display:grid;grid-template-columns:130px 1fr;gap:0;font-size:12.5px}
+.help-k,.help-v{padding:9px 10px;border-bottom:1px solid var(--line)}
+.help-k{color:var(--gold2);letter-spacing:.08em}
+.help-v{color:var(--dim)}
+.help-note{margin-top:20px;font-size:11px;color:var(--dim);line-height:1.9;border-left:2px solid var(--gold);padding-left:12px}
+
+/* -------------------------------------------------------------- screens */
+.screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,10,12,.78);opacity:0;pointer-events:none;transition:opacity .4s;backdrop-filter:blur(5px)}
+.screen.on{opacity:1}
+.title-screen{background:radial-gradient(circle at 50% 40%,rgba(26,42,44,.72),rgba(6,10,12,.92) 72%)}
+.title-screen.on{opacity:1;pointer-events:auto}
+.title-inner{text-align:center;animation:fadein 1s ease}
+.title-seal{width:110px;height:110px;line-height:110px;margin:0 auto 22px;border:2px solid var(--gold);font-size:68px;color:var(--gold2);transform:rotate(-3deg);box-shadow:0 0 60px rgba(201,164,92,.18),inset 0 0 30px rgba(201,164,92,.12)}
+.title-main{font-size:40px;letter-spacing:.42em;color:var(--paper);text-indent:.42em;text-shadow:0 2px 24px rgba(0,0,0,.9)}
+.title-sub{font-size:13px;letter-spacing:.4em;color:var(--dim);margin:14px 0 40px}
+.title-menu{display:flex;flex-direction:column;gap:12px;width:230px;margin:0 auto}
+.title-hint{font-size:11px;color:rgba(232,223,200,.5);margin-top:38px;max-width:640px;line-height:1.9}
+.title-credit{font-size:10px;color:rgba(232,223,200,.3);margin-top:14px;letter-spacing:.2em}
+.pause-inner,.death-inner{display:flex;flex-direction:column;gap:12px;width:230px;text-align:center}
+.pause-title{font-size:32px;letter-spacing:.5em;color:var(--gold2);margin-bottom:20px;text-indent:.5em}
+.death-screen{background:radial-gradient(circle,rgba(60,14,12,.6),rgba(6,8,10,.94))}
+.death-title{font-size:52px;letter-spacing:.6em;color:#c9584a;text-indent:.6em;text-shadow:0 0 40px rgba(180,60,50,.5)}
+.death-sub{font-size:12px;color:var(--dim);letter-spacing:.3em;margin-bottom:24px}
+
+/* -------------------------------------------------------------- mobile */
+@media (max-width:760px){
+  .hud-left{left:12px;top:12px;gap:8px;transform:scale(.82);transform-origin:top left}
+  .hud-right{right:12px;top:12px;transform:scale(.78);transform-origin:top right}
+  .hud-tracker{display:none}
+  .hud-skills{bottom:70px;gap:5px;transform:translateX(-50%) scale(.8)}
+  .hud-hint{display:none}
+  .hud-coin{left:14px;bottom:16px}
+  .hud-prompt{bottom:150px}
+  .panel{width:96vw;height:90vh}
+  .panel-tabs{padding:8px 10px 0}
+  .ptab{padding:7px 9px;font-size:11px}
+  .ptab span{display:none}
+  .panel-body{padding:14px}
+  .title-main{font-size:28px}
+  .title-seal{width:84px;height:84px;line-height:84px;font-size:50px}
+  .dia-paper{padding:16px 18px}
+  .dia-text{font-size:15px}
+  .toast-stack{width:90vw}
+}
 
 </style>
 </head>
@@ -2077,6 +2292,3218 @@ void main(){
 };
 
 const SHADER_ORDER = ['main','terrain','water','sky','far','part','shadow','blur','composite'];
+
+
+/* ===== 30_gl.js ===== */
+/* ============================================================================
+ * 30_gl.js — WebGL2 renderer: instanced batches, shadow map, HDR + bloom,
+ * ACES composite. Browser-only (uses `gl`, `document` via canvas).
+ * ==========================================================================*/
+'use strict';
+
+// mat4(16) + colour(3) + params(3: emissive, alpha, tint) = 22 floats.
+const INST_FLOATS = 22;
+const PART_FLOATS = 10;
+const WHITE3 = [1, 1, 1];
+
+class Prog {
+  constructor(gl, def) {
+    this.gl = gl; this.name = def.name;
+    this.p = gl.createProgram();
+    const vs = this.compile(gl.VERTEX_SHADER, def.vert);
+    const fs = this.compile(gl.FRAGMENT_SHADER, def.frag);
+    if (vs && fs) {
+      gl.attachShader(this.p, vs); gl.attachShader(this.p, fs);
+      gl.linkProgram(this.p);
+      if (!gl.getProgramParameter(this.p, gl.LINK_STATUS)) {
+        console.error(`[${this.name}] link:`, gl.getProgramInfoLog(this.p));
+      }
+      gl.deleteShader(vs); gl.deleteShader(fs);
+    }
+    this.u = {};
+    for (const n of def.uniforms || []) this.u[n] = gl.getUniformLocation(this.p, n);
+  }
+  compile(type, src) {
+    const gl = this.gl;
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      console.error(`[${this.name}] compile:`, gl.getShaderInfoLog(s));
+      gl.deleteShader(s); return null;
+    }
+    return s;
+  }
+  use() { this.gl.useProgram(this.p); return this; }
+  set(name, value) {
+    const gl = this.gl, loc = this.u[name];
+    if (loc === undefined || loc === null) return this;
+    if (typeof value === 'number') gl.uniform1f(loc, value);
+    else if (value instanceof Float32Array && value.length === 16) gl.uniformMatrix4fv(loc, false, value);
+    else if (Array.isArray(value) || value instanceof Float32Array) {
+      if (value.length === 2) gl.uniform2fv(loc, value);
+      else if (value.length === 3) gl.uniform3fv(loc, value);
+      else if (value.length === 4) gl.uniform4fv(loc, value);
+      else if (value.length === 16) gl.uniformMatrix4fv(loc, false, value);
+    }
+    return this;
+  }
+  tex(name, unit, texture) {
+    const gl = this.gl;
+    if (this.u[name] === undefined || this.u[name] === null) return this;
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.uniform1i(this.u[name], unit);
+    return this;
+  }
+}
+
+class Mesh {
+  // `instanced` adds an instance buffer with `stride` floats and `attrs`:
+  // [ [location, size, offset], ... ]
+  constructor(gl, geom, opts = {}) {
+    this.gl = gl;
+    this.geom = geom;
+    this.count = geom.i.length;
+    this.vao = gl.createVertexArray();
+    gl.bindVertexArray(this.vao);
+    this.vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, geom.v, gl.STATIC_DRAW);
+    const S = VERT_FLOATS * 4;
+    for (const [loc, size, off] of [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 2, 36]]) {
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, S, off);
+    }
+    this.ebo = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ebo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geom.i, gl.STATIC_DRAW);
+    this.instanced = !!opts.instanced;
+    if (this.instanced) {
+      this.stride = opts.stride || INST_FLOATS;
+      this.ibo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.ibo);
+      gl.bufferData(gl.ARRAY_BUFFER, this.stride * 4 * 4, gl.DYNAMIC_DRAW);
+      this.capacity = 4;
+      for (const [loc, size, off] of (opts.attrs || [])) {
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, size, gl.FLOAT, false, this.stride * 4, off * 4);
+        gl.vertexAttribDivisor(loc, 1);
+      }
+    }
+    gl.bindVertexArray(null);
+    this.instances = 0;
+  }
+  upload(data, count) {
+    const gl = this.gl;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.ibo);
+    if (count > this.capacity) {
+      this.capacity = Math.max(count, this.capacity * 2);
+      gl.bufferData(gl.ARRAY_BUFFER, this.capacity * this.stride * 4, gl.DYNAMIC_DRAW);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, count * this.stride);
+    } else gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, count * this.stride);
+    this.instances = count;
+  }
+  bind() { this.gl.bindVertexArray(this.vao); return this; }
+  draw() {
+    if (this.instanced && this.instances === 0) return;
+    const gl = this.gl;
+    if (this.instanced) gl.drawElementsInstanced(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0, this.instances);
+    else gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0);
+  }
+}
+
+// Accumulates instance matrices for one mesh, then uploads in one call.
+class Batch {
+  constructor(mesh, capacity = 512) {
+    this.mesh = mesh;
+    this.capacity = capacity;
+    this.data = new Float32Array(capacity * INST_FLOATS);
+    this.n = 0;
+  }
+  reset() { this.n = 0; return this; }
+  grow() {
+    const d = new Float32Array(this.capacity * 2 * INST_FLOATS);
+    d.set(this.data); this.data = d; this.capacity *= 2;
+  }
+  add(m, col = WHITE3, emissive = 0, alpha = 1, tint = 1) {
+    if (this.n >= this.capacity) this.grow();
+    let k = this.n * INST_FLOATS;
+    const d = this.data;
+    for (let i = 0; i < 16; i++) d[k + i] = m[i];
+    d[k + 16] = col[0]; d[k + 17] = col[1]; d[k + 18] = col[2];
+    d[k + 19] = emissive; d[k + 20] = alpha; d[k + 21] = tint;
+    this.n++;
+    return this;
+  }
+  // Convenience: build the matrix from position / rotation / scale.
+  addTRS(x, y, z, rx, ry, rz, sx, sy, sz, col, emissive, alpha, tint, out) {
+    const m = out || m4();
+    m4compose(m, x, y, z, rx, ry, rz, sx, sy, sz);
+    return this.add(m, col, emissive, alpha, tint);
+  }
+  flush(upload = true) {
+    if (!this.n) return;
+    if (upload) this.mesh.upload(this.data, this.n);
+    this.mesh.bind().draw();
+  }
+}
+
+// Per-particle instances: pos3 size rot alpha mode col3.
+class PBatch {
+  constructor(mesh, capacity = 2048) {
+    this.mesh = mesh;
+    this.capacity = capacity;
+    this.data = new Float32Array(capacity * PART_FLOATS);
+    this.n = 0;
+  }
+  reset() { this.n = 0; return this; }
+  grow() {
+    const d = new Float32Array(this.capacity * 2 * PART_FLOATS);
+    d.set(this.data); this.data = d; this.capacity *= 2;
+  }
+  add(x, y, z, size, rot, alpha, mode, col) {
+    if (this.n >= this.capacity) this.grow();
+    const k = this.n * PART_FLOATS, d = this.data;
+    d[k] = x; d[k + 1] = y; d[k + 2] = z;
+    d[k + 3] = size; d[k + 4] = rot; d[k + 5] = alpha; d[k + 6] = mode;
+    d[k + 7] = col[0]; d[k + 8] = col[1]; d[k + 9] = col[2];
+    this.n++;
+  }
+  flush() {
+    if (!this.n) return;
+    this.mesh.upload(this.data, this.n);
+    this.mesh.bind().draw();
+  }
+}
+
+const INST_ATTRS = [
+  [4, 4, 0], [5, 4, 4], [6, 4, 8], [7, 4, 12], [8, 3, 16], [9, 3, 19],
+];
+const PART_ATTRS = [
+  [4, 3, 0], [5, 1, 3], [6, 1, 4], [7, 1, 5], [8, 1, 6], [9, 3, 7],
+];
+
+function makeTarget(gl, w, h, opts = {}) {
+  const { depth = false, float = false, filter = gl.LINEAR } = opts;
+  const fb = gl.createFramebuffer();
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  const internal = float ? gl.RGBA16F : gl.RGBA8;
+  const type = float ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE;
+  gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, gl.RGBA, type, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  let rb = null;
+  if (depth) {
+    rb = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return { fb, tex, rb, w, h };
+}
+
+function disposeTarget(gl, t) {
+  if (!t) return;
+  gl.deleteFramebuffer(t.fb); gl.deleteTexture(t.tex);
+  if (t.rb) gl.deleteRenderbuffer(t.rb);
+}
+
+class Renderer {
+  constructor(canvas, world, opts = {}) {
+    this.canvas = canvas;
+    const gl = canvas.getContext('webgl2', {
+      alpha: false, antialias: false, depth: true, stencil: false,
+      powerPreference: 'high-performance', preserveDrawingBuffer: false,
+    });
+    if (!gl) throw new Error('WebGL2 is required');
+    this.gl = gl;
+    this.floatOK = !!gl.getExtension('EXT_color_buffer_float');
+    this.progs = {};
+    for (const name of SHADER_ORDER) this.progs[name] = new Prog(gl, { name, ...SHADERS[name] });
+
+    // Geometry
+    const M = (g, inst = false, stride = INST_FLOATS, attrs = INST_ATTRS) =>
+      new Mesh(gl, g, { instanced: inst, stride, attrs });
+    this.meshes = {
+      terrain: M(world.terrain), far: M(world.far), water: M(world.water), sky: M(world.sky),
+      static: M(world.static, true),
+      trees: world.treeGeos.map((g) => M(g, true)),
+      rocks: world.rockGeos.map((g) => M(g, true)),
+      lanterns: world.lanternGeos.map((g) => M(g, true)),
+      grass: M(world.misc.grass, true),
+      flower: M(world.misc.flower, true),
+      chest: M(world.misc.chest, true),
+      bird: M(world.misc.bird, true),
+      box: M(world.partGeos.box, true),
+      blob: M(world.partGeos.blob, true),
+      cyl: M(world.partGeos.cyl, true),
+      sword: M(world.partGeos.sword, true),
+      quad: M(world.quad, true, PART_FLOATS, PART_ATTRS),
+      screen: M(buildScreenQuad()),
+    };
+    this.batches = {};
+    for (const [k, m] of Object.entries(this.meshes)) {
+      if (Array.isArray(m)) this.batches[k] = m.map((x) => new Batch(x, 256));
+      else if (m.instanced && k !== 'quad') this.batches[k] = new Batch(m, 512);
+    }
+    this.pbatch = new PBatch(this.meshes.quad, 3000);
+
+    // Shadow map
+    this.shadowSize = opts.shadowSize || 1024;
+    this.shadow = this.makeShadow(this.shadowSize);
+    this.hdr = null; this.bloomA = null; this.bloomB = null;
+    this.w = 0; this.h = 0; this.dpr = 1;
+
+    this.common = {
+      uSunDir: [0.4, 0.8, 0.3], uSunCol: [1.0, 0.92, 0.78], uAmbient: [0.36, 0.40, 0.46],
+      uFogCol: [0.62, 0.68, 0.70], uFogDensity: 0.0016, uTime: 0,
+      uCamPos: [0, 20, 50], uVP: m4(), uLightVP: m4(),
+      uSkyTop: [0.18, 0.32, 0.48], uSkyHorizon: [0.72, 0.76, 0.74], uCloud: 0.65,
+      uExposure: 1.12, uBloomAmt: 0.72, uVignette: 0.85, uTint: [1, 1, 1], uNearFade: 0.4,
+      uCamRight: [1, 0, 0], uCamUp: [0, 1, 0],
+    };
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.BACK);
+    gl.frontFace(gl.CCW);
+    this.resize(canvas.clientWidth || 1280, canvas.clientHeight || 720, opts.dpr || 1);
+  }
+
+  makeShadow(size) {
+    const gl = this.gl;
+    const fb = gl.createFramebuffer();
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, size, size, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tex, 0);
+    gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { fb, tex, size };
+  }
+
+  resize(cw, ch, dpr = 1) {
+    const gl = this.gl;
+    dpr = clamp(dpr, 0.5, 2);
+    const w = Math.max(2, Math.floor(cw * dpr)), h = Math.max(2, Math.floor(ch * dpr));
+    if (w === this.w && h === this.h) return;
+    this.w = w; this.h = h; this.dpr = dpr;
+    this.canvas.width = w; this.canvas.height = h;
+    if (this.hdr) disposeTarget(gl, this.hdr);
+    if (this.bloomA) disposeTarget(gl, this.bloomA);
+    if (this.bloomB) disposeTarget(gl, this.bloomB);
+    const flt = this.floatOK;
+    this.hdr = makeTarget(gl, w, h, { depth: true, float: flt });
+    const bw = Math.max(2, w >> 2), bh = Math.max(2, h >> 2);
+    this.bloomA = makeTarget(gl, bw, bh, { float: flt });
+    this.bloomB = makeTarget(gl, bw, bh, { float: flt });
+  }
+
+  setCommon(obj) { Object.assign(this.common, obj); }
+  applyCommon(p) {
+    const c = this.common;
+    for (const n of Object.keys(p.u)) {
+      if (n === 'uShadowMap') continue;
+      if (c[n] !== undefined) p.set(n, c[n]);
+    }
+  }
+
+  // ---- shadow pass: all opaque instanced batches rendered from the sun -----
+  shadowPass(drawBatches) {
+    const gl = this.gl, s = this.shadow;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, s.fb);
+    gl.viewport(0, 0, s.size, s.size);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+    gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.FRONT);
+    const p = this.progs.shadow.use();
+    p.set('uLightVP', this.common.uLightVP);
+    drawBatches(p, true);
+    gl.cullFace(gl.BACK);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  beginScene() {
+    const gl = this.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.hdr.fb);
+    gl.viewport(0, 0, this.w, this.h);
+    gl.clearColor(this.common.uFogCol[0], this.common.uFogCol[1], this.common.uFogCol[2], 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+  }
+
+  drawSky() {
+    const gl = this.gl;
+    gl.disable(gl.CULL_FACE);
+    gl.depthMask(false);
+    const p = this.progs.sky.use();
+    this.applyCommon(p);
+    this.meshes.sky.bind().draw();
+    gl.depthMask(true);
+    gl.enable(gl.CULL_FACE);
+  }
+  drawFar() {
+    const p = this.progs.far.use(); this.applyCommon(p);
+    this.meshes.far.bind().draw();
+  }
+  drawTerrain() {
+    const p = this.progs.terrain.use(); this.applyCommon(p); p.tex('uShadowMap', 0, this.shadow.tex);
+    this.meshes.terrain.bind().draw();
+  }
+  drawStatic() {
+    const p = this.progs.main.use(); this.applyCommon(p); p.tex('uShadowMap', 0, this.shadow.tex);
+    this.batches.static.flush(false);
+  }
+  drawBatchGroup(name, kind) {
+    const p = this.progs.main.use(); this.applyCommon(p); p.tex('uShadowMap', 0, this.shadow.tex);
+    const b = this.batches[name];
+    if (kind === undefined) b.flush(false);
+    else b[kind].flush(false);
+  }
+  drawBatches(names) {
+    const p = this.progs.main.use(); this.applyCommon(p); p.tex('uShadowMap', 0, this.shadow.tex);
+    for (const n of names) {
+      const b = this.batches[n];
+      if (Array.isArray(b)) for (const x of b) x.flush(false);
+      else b.flush(false);
+    }
+  }
+  drawWater() {
+    const gl = this.gl;
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    const p = this.progs.water.use(); this.applyCommon(p);
+    this.meshes.water.bind().draw();
+    gl.depthMask(true); gl.disable(gl.BLEND);
+  }
+  // Additive/alpha particle passes: bAdd + bAlpha + rain/snow (alpha)
+  drawParticles(bAdd, bAlpha, bRain) {
+    const gl = this.gl;
+    const p = this.progs.part.use(); this.applyCommon(p);
+    gl.depthMask(false);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    bAdd.flush();
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    bAlpha.flush();
+    if (bRain) bRain.flush();
+    gl.disable(gl.BLEND);
+    gl.depthMask(true);
+  }
+  drawQuad(target, tex, opts = {}) {
+    const gl = this.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.fb : null);
+    const w = target ? target.w : this.w, h = target ? target.h : this.h;
+    gl.viewport(0, 0, w, h);
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+    const p = opts.prog || this.progs.blur;
+    p.use().tex(opts.texName || 'uTex', 0, tex);
+    if (opts.dir) p.set('uDir', opts.dir);
+    if (opts.threshold !== undefined) p.set('uThreshold', opts.threshold);
+    this.meshes.screen.bind().draw();
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+  }
+  post() {
+    const gl = this.gl, bw = this.bloomA.w, bh = this.bloomA.h;
+    // Bright extract + first blur
+    this.drawQuad(this.bloomA, this.hdr.tex, { dir: [1 / bw, 0], threshold: 0.78 });
+    this.drawQuad(this.bloomB, this.bloomA.tex, { dir: [1.4 / bw, 0], threshold: 0 });
+    this.drawQuad(this.bloomA, this.bloomB.tex, { dir: [0, 1.4 / bh], threshold: 0 });
+    // Final composite to screen
+    const p = this.progs.composite;
+    this.applyCommon(p);
+    p.use().tex('uScene', 0, this.hdr.tex).tex('uBloom', 1, this.bloomA.tex);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, this.w, this.h);
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+    this.meshes.screen.bind().draw();
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+  }
+  resetBatches() {
+    for (const b of Object.values(this.batches)) {
+      if (Array.isArray(b)) for (const x of b) x.reset(); else b.reset();
+    }
+    this.pbatch.reset();
+    this.pAdd && this.pAdd.reset();
+    this.pAlpha && this.pAlpha.reset();
+  }
+}
+
+function buildScreenQuad() {
+  const mb = new MeshBuilder();
+  const b = mb.vertexCount;
+  mb.vert(-1, -1, 0, 0, 0, 1, [1, 1, 1], 0, 0);
+  mb.vert(1, -1, 0, 0, 0, 1, [1, 1, 1], 1, 0);
+  mb.vert(1, 1, 0, 0, 0, 1, [1, 1, 1], 1, 1);
+  mb.vert(-1, 1, 0, 0, 0, 1, [1, 1, 1], 0, 1);
+  mb.quad(b, b + 1, b + 2, b + 3);
+  return mb.build();
+}
+
+function resetAllBatches(R) {
+  for (const b of Object.values(R.batches)) {
+    if (Array.isArray(b)) for (const x of b) x.reset(); else b.reset();
+  }
+}
+
+
+/* ===== 40_entities.js ===== */
+/* ============================================================================
+ * 40_entities.js — skeletal character rig, procedural animations, player,
+ * NPCs and enemy AI. Pure module (runs in Node too).
+ * ==========================================================================*/
+'use strict';
+
+/* ------------------------------------------------------------ skeleton -- */
+// Bone: [parent, offsetX, offsetY, offsetZ]. Root sits at the feet.
+const BONES = [
+  [-1, 0, 0, 0],        // 0 root
+  [0, 0, 0.93, 0],      // 1 hips
+  [1, 0, 0.22, 0],      // 2 torso
+  [2, 0, 0.53, 0],      // 3 head/neck
+  [2, -0.28, 0.42, 0],  // 4 upper arm L
+  [4, -0.02, -0.36, 0], // 5 forearm L
+  [5, 0, -0.34, 0],     // 6 hand L
+  [2, 0.28, 0.42, 0],   // 7 upper arm R
+  [7, 0.02, -0.36, 0],  // 8 forearm R
+  [8, 0, -0.34, 0],     // 9 hand R
+  [1, -0.14, -0.06, 0], // 10 thigh L
+  [10, 0, -0.44, 0],    // 11 shin L
+  [11, 0, -0.42, 0],    // 12 foot L
+  [1, 0.14, -0.06, 0],  // 13 thigh R
+  [13, 0, -0.44, 0],    // 14 shin R
+  [14, 0, -0.42, 0],    // 15 foot R
+  [9, 0.02, -0.16, 0],  // 16 sword grip
+  [3, 0, 0.14, 0],      // 17 hair/topknot
+  [1, 0, -0.18, 0],     // 18 robe hem
+];
+const B = { ROOT: 0, HIPS: 1, TORSO: 2, HEAD: 3, ARML: 4, FOREL: 5, HANDL: 6,
+  ARMR: 7, FORER: 8, HANDR: 9, LEGL: 10, SHINL: 11, FOOTL: 12, LEGR: 13,
+  SHINR: 14, FOOTR: 15, SWORD: 16, HAIR: 17, ROBE: 18 };
+const NB = BONES.length;
+
+// Part: [bone, geometry key, offset, rotation, scale, colour index, tag]
+const PARTS = [
+  [B.HIPS, 'box', [0, 0, 0], [0, 0, 0], [0.38, 0.24, 0.24], 1, ''],
+  [B.TORSO, 'box', [0, 0.20, 0], [0, 0, 0], [0.50, 0.54, 0.29], 1, ''],
+  [B.TORSO, 'box', [0, 0.44, 0], [0, 0, 0], [0.56, 0.10, 0.32], 5, ''],   // collar
+  [B.HEAD, 'blob', [0, 0.12, 0], [0, 0, 0], [0.36, 0.40, 0.34], 2, ''],   // head
+  [B.HEAD, 'box', [0, 0.10, 0.145], [0, 0, 0], [0.24, 0.045, 0.06], 6, ''],// brow/eyes
+  [B.HAIR, 'blob', [0, 0.05, -0.02], [0, 0, 0], [0.37, 0.26, 0.35], 3, ''],
+  [B.HAIR, 'cyl', [0, 0.20, 0], [0, 0, 0], [0.16, 0.30, 0.16], 3, 'topknot'],
+  [B.ARML, 'cyl', [0, -0.17, 0], [0, 0, 0], [0.20, 0.40, 0.20], 1, ''],
+  [B.FOREL, 'cyl', [0, -0.16, 0], [0, 0, 0], [0.16, 0.36, 0.16], 4, ''],
+  [B.HANDL, 'blob', [0, -0.03, 0], [0, 0, 0], [0.13, 0.14, 0.13], 2, ''],
+  [B.ARMR, 'cyl', [0, -0.17, 0], [0, 0, 0], [0.20, 0.40, 0.20], 1, ''],
+  [B.FORER, 'cyl', [0, -0.16, 0], [0, 0, 0], [0.16, 0.36, 0.16], 4, ''],
+  [B.HANDR, 'blob', [0, -0.03, 0], [0, 0, 0], [0.13, 0.14, 0.13], 2, ''],
+  [B.LEGL, 'cyl', [0, -0.21, 0], [0, 0, 0], [0.23, 0.46, 0.23], 1, ''],
+  [B.SHINL, 'cyl', [0, -0.20, 0], [0, 0, 0], [0.19, 0.44, 0.19], 4, ''],
+  [B.FOOTL, 'box', [0, -0.02, 0.07], [0, 0, 0], [0.22, 0.12, 0.36], 6, ''],
+  [B.LEGR, 'cyl', [0, -0.21, 0], [0, 0, 0], [0.23, 0.46, 0.23], 1, ''],
+  [B.SHINR, 'cyl', [0, -0.20, 0], [0, 0, 0], [0.19, 0.44, 0.19], 4, ''],
+  [B.FOOTR, 'box', [0, -0.02, 0.07], [0, 0, 0], [0.22, 0.12, 0.36], 6, ''],
+  [B.ROBE, 'cyl', [0, -0.18, 0], [0, 0, 0], [0.62, 0.52, 0.62], 1, 'robe'],
+  [B.SWORD, 'sword', [0, 0, 0], [0, 0, 0], [1, 1, 1], 7, 'sword'],
+  [B.TORSO, 'box', [0, 0.18, -0.17], [0, 0, 0], [0.36, 0.44, 0.07], 5, 'cape'],
+  [B.HEAD, 'cyl', [0, 0.38, 0], [0, 0, 0], [0.90, 0.05, 0.90], 5, 'hat'],
+  [B.HEAD, 'cyl', [0, 0.27, 0], [0, 0, 0], [0.34, 0.24, 0.34], 5, 'hat'],
+  [B.HEAD, 'blob', [0, 0.34, -0.10], [0, 0, 0], [0.18, 0.28, 0.16], 3, 'ears'],
+];
+
+const DEFAULT_PALETTE = [
+  [0.82, 0.78, 0.68], // 0 skin/light
+  [0.30, 0.42, 0.52], // 1 robe main
+  [0.86, 0.72, 0.58], // 2 skin
+  [0.16, 0.15, 0.16], // 3 hair
+  [0.24, 0.32, 0.42], // 4 sleeves
+  [0.70, 0.56, 0.30], // 5 trim/gold
+  [0.18, 0.18, 0.20], // 6 boots/dark
+  [0.76, 0.80, 0.84], // 7 blade
+];
+
+class Character {
+  constructor(opts = {}) {
+    this.pos = v3(opts.x || 0, opts.y || 0, opts.z || 0);
+    this.vel = v3();
+    this.yaw = opts.yaw || 0;
+    this.scale = opts.scale || 1;
+    this.pose = new Float32Array(NB * 3);
+    this.mats = [];
+    for (let i = 0; i < NB; i++) this.mats.push(m4());
+    this.tmpA = m4(); this.tmpB = m4(); this.tmpC = m4();
+    this.palette = (opts.palette || DEFAULT_PALETTE).map((c) => c.slice());
+    this.tags = opts.tags || { robe: true, topknot: true, sword: false };
+    this.state = 'idle';
+    this.animT = Math.random() * 10;
+    this.stateT = 0;
+    this.groundY = this.pos.y;
+    this.hp = opts.hp || 100; this.maxHp = this.hp;
+    this.dead = false;
+    this.hitFlash = 0;
+    this.alpha = 1;
+    this.emissive = 0;
+    this.name = opts.name || '';
+    this.id = opts.id || '';
+    this.speed = 0;
+    this.moving = false;
+  }
+  poseSet(i, rx = 0, ry = 0, rz = 0) {
+    const k = i * 3; this.pose[k] = rx; this.pose[k + 1] = ry; this.pose[k + 2] = rz;
+  }
+  poseAdd(i, rx = 0, ry = 0, rz = 0) {
+    const k = i * 3; this.pose[k] += rx; this.pose[k + 1] += ry; this.pose[k + 2] += rz;
+  }
+  clearPose() { this.pose.fill(0); }
+  computeBones() {
+    const root = m4compose(this.tmpA, this.pos.x, this.pos.y, this.pos.z, 0, this.yaw, 0, this.scale, this.scale, this.scale);
+    for (let i = 0; i < NB; i++) {
+      const b = BONES[i], p = this.pose;
+      const rx = p[i * 3], ry = p[i * 3 + 1], rz = p[i * 3 + 2];
+      const local = m4compose(this.tmpB, b[1], b[2], b[3], rx, ry, rz, 1, 1, 1);
+      const par = b[0] < 0 ? root : this.mats[b[0]];
+      m4mul(this.mats[i], par, local);
+    }
+    return this.mats;
+  }
+  // `batches` maps 'box'|'blob'|'cyl'|'sword' to a Batch-like accumulator.
+  emit(batches, opts = {}) {
+    const tint = opts.tint === undefined ? 1 : opts.tint;
+    const alpha = opts.alpha === undefined ? this.alpha : opts.alpha;
+    const em = opts.emissive === undefined ? this.emissive : opts.emissive;
+    this.computeBones();
+    const flash = this.hitFlash > 0 ? Math.min(1, this.hitFlash * 4) : 0;
+    for (const part of PARTS) {
+      if (part[6] && !this.tags[part[6]]) continue;
+      const [bone, g, off, rot, sc, ci] = part;
+      const batch = batches[g];
+      if (!batch) continue;
+      const local = m4compose(this.tmpC, off[0], off[1], off[2], rot[0], rot[1], rot[2], sc[0], sc[1], sc[2]);
+      m4mul(this.tmpB, this.mats[bone], local);
+      const c = this.palette[ci];
+      const col = flash > 0 ? [Math.min(1, c[0] + flash), Math.min(1, c[1] + flash * 0.4), Math.min(1, c[2] + flash * 0.3)]
+        : (tint === 1 ? c : [c[0] * tint, c[1] * tint, c[2] * tint]);
+      batch.add(this.tmpB, col, em, alpha, tint);
+    }
+  }
+  setPalette(i, c) { this.palette[i] = c.slice(); }
+  faceTo(x, z, dt = 1, rate = 8) {
+    const a = Math.atan2(x - this.pos.x, z - this.pos.z);
+    let d = mod(a - this.yaw + PI, TAU) - PI;
+    this.yaw += clamp(d, -rate * dt, rate * dt);
+  }
+  tickCommon(dt) {
+    this.animT += dt;
+    this.stateT += dt;
+    if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt);
+  }
+}
+
+/* ------------------------------------------------------- animations ---- */
+// All poses are procedural: no keyframe data, no imported animation files.
+function sampleAnim(ch, state, t, speed = 1) {
+  ch.clearPose();
+  const w = t * speed;
+  const bob = Math.sin(w * 2);
+  switch (state) {
+    case 'idle': {
+      ch.poseSet(B.HIPS, 0, 0, 0.012 * Math.sin(w * 0.7));
+      ch.poseSet(B.TORSO, 0.03 + 0.02 * Math.sin(w * 0.8), 0.02 * Math.sin(w * 0.5), 0);
+      ch.poseSet(B.HEAD, 0, 0.10 * Math.sin(w * 0.35), 0.02 * Math.sin(w * 0.6));
+      ch.poseSet(B.ARML, 0.10, 0, 0.10 + 0.03 * bob);
+      ch.poseSet(B.ARMR, 0.10, 0, -0.10 - 0.03 * bob);
+      ch.poseSet(B.FOREL, -0.18, 0, 0.04); ch.poseSet(B.FORER, -0.18, 0, -0.04);
+      break;
+    }
+    case 'walk': case 'run': {
+      const run = state === 'run';
+      const f = w * (run ? 11 : 7.2);
+      const amp = run ? 0.85 : 0.55;
+      ch.poseSet(B.HIPS, run ? 0.14 : 0.04, 0, 0.04 * Math.sin(f));
+      ch.poseAdd(B.HIPS, 0, 0, 0);
+      ch.poseSet(B.TORSO, run ? 0.20 : 0.07, -0.05 * Math.sin(f), 0);
+      ch.poseSet(B.HEAD, -0.05, 0.02 * Math.sin(f * 0.5), 0);
+      ch.poseSet(B.LEGL, Math.sin(f) * amp, 0, 0);
+      ch.poseSet(B.LEGR, -Math.sin(f) * amp, 0, 0);
+      ch.poseSet(B.SHINL, Math.max(0, -Math.sin(f)) * amp * 0.85, 0, 0);
+      ch.poseSet(B.SHINR, Math.max(0, Math.sin(f)) * amp * 0.85, 0, 0);
+      ch.poseSet(B.ARML, -Math.sin(f) * amp * 0.85, 0, 0.09);
+      ch.poseSet(B.ARMR, Math.sin(f) * amp * 0.85, 0, -0.09);
+      ch.poseSet(B.FOREL, -0.25, 0, 0); ch.poseSet(B.FORER, -0.25, 0, 0);
+      break;
+    }
+    case 'air': {
+      ch.poseSet(B.HIPS, 0.05, 0, 0);
+      ch.poseSet(B.LEGL, -0.55, 0, 0.12); ch.poseSet(B.LEGR, 0.35, 0, -0.12);
+      ch.poseSet(B.SHINL, 0.85, 0, 0); ch.poseSet(B.SHINR, 0.40, 0, 0);
+      ch.poseSet(B.ARML, -1.0, 0, 0.5); ch.poseSet(B.ARMR, -1.0, 0, -0.5);
+      ch.poseSet(B.TORSO, -0.12, 0, 0);
+      break;
+    }
+    case 'dodge': {
+      const k = Math.sin(Math.min(1, t / 0.42) * PI);
+      ch.poseSet(B.HIPS, 0.75 * k, 0, 0.3 * k);
+      ch.poseSet(B.TORSO, 0.6 * k, 0, 0);
+      ch.poseSet(B.LEGL, -0.9 * k, 0, 0); ch.poseSet(B.LEGR, 0.7 * k, 0, 0);
+      ch.poseSet(B.ARML, -1.2 * k, 0, 0.6); ch.poseSet(B.ARMR, -0.8 * k, 0, -0.6);
+      break;
+    }
+    case 'meditate': {
+      ch.poseSet(B.HIPS, 0, 0, 0);
+      ch.poseSet(B.LEGL, -1.35, 0, 0.72); ch.poseSet(B.LEGR, -1.35, 0, -0.72);
+      ch.poseSet(B.SHINL, 2.1, 0, 0); ch.poseSet(B.SHINR, 2.1, 0, 0);
+      ch.poseSet(B.ARML, -0.5, 0, 0.9); ch.poseSet(B.ARMR, -0.5, 0, -0.9);
+      ch.poseSet(B.FOREL, -0.9, 0, 0); ch.poseSet(B.FORER, -0.9, 0, 0);
+      ch.poseSet(B.TORSO, 0.03 * bob, 0, 0);
+      break;
+    }
+    case 'sit': {
+      ch.poseSet(B.HIPS, 0, 0, 0);
+      ch.poseSet(B.LEGL, -1.45, 0, 0.12); ch.poseSet(B.LEGR, -1.45, 0, -0.12);
+      ch.poseSet(B.SHINL, 1.45, 0, 0); ch.poseSet(B.SHINR, 1.45, 0, 0);
+      ch.poseSet(B.ARML, -0.15, 0, 0.16); ch.poseSet(B.ARMR, -0.15, 0, -0.16);
+      break;
+    }
+    case 'hit': {
+      const k = Math.max(0, 1 - t / 0.32);
+      ch.poseSet(B.TORSO, -0.42 * k, 0, 0.1 * k);
+      ch.poseSet(B.HEAD, -0.3 * k, 0, 0);
+      ch.poseSet(B.ARML, -0.8 * k, 0, 0.5); ch.poseSet(B.ARMR, -0.7 * k, 0, -0.5);
+      break;
+    }
+    case 'dead': {
+      const k = Math.min(1, t / 0.6);
+      ch.poseSet(B.HIPS, 0, 0, 1.45 * k);
+      ch.poseSet(B.TORSO, 0.2 * k, 0, 0);
+      ch.poseSet(B.LEGL, 0.3 * k, 0, 0.2); ch.poseSet(B.LEGR, -0.2 * k, 0, -0.2);
+      ch.poseSet(B.ARML, -0.7 * k, 0, 1.1); ch.poseSet(B.ARMR, -0.5 * k, 0, -1.0);
+      break;
+    }
+    case 'talk': {
+      ch.poseSet(B.HEAD, 0, 0.10 * Math.sin(w * 1.6), 0);
+      ch.poseSet(B.ARMR, -0.35 + 0.18 * Math.sin(w * 2.4), 0, -0.2);
+      ch.poseSet(B.FORER, -0.85, 0, 0);
+      ch.poseSet(B.ARML, 0.08, 0, 0.12);
+      break;
+    }
+    default: sampleAnim(ch, 'idle', t, speed);
+  }
+}
+
+const ATK_KEYS = ['slash1', 'slash2', 'slash3', 'heavy', 'cast'];
+const ATK_DUR = { slash1: 0.52, slash2: 0.50, slash3: 0.62, heavy: 0.82, cast: 0.72 };
+const ATK_DMG = { slash1: 1.0, slash2: 1.15, slash3: 1.45, heavy: 1.95, cast: 1.25 };
+
+function sampleAttack(ch, key, t) {
+  const d = ATK_DUR[key] || 0.5;
+  const u = clamp01(t / d);
+  ch.clearPose();
+  const wind = easeOutCubic(clamp01(u / 0.30));
+  const strike = clamp01((u - 0.24) / 0.30);
+  const recover = easeOutCubic(clamp01((u - 0.54) / 0.46));
+  const sw = Math.sin(strike * PI);
+  switch (key) {
+    case 'slash1': {
+      ch.poseSet(B.TORSO, 0.12 - 0.25 * sw, -0.55 * wind + 1.05 * strike - 0.5 * recover, 0);
+      ch.poseSet(B.ARMR, -1.9 * wind + 1.1 * strike, 0, -0.9 + 1.5 * sw);
+      ch.poseSet(B.FORER, -0.5 - 0.5 * sw, 0, 0);
+      ch.poseSet(B.ARML, -0.5, 0, 0.5);
+      ch.poseSet(B.HIPS, 0, 0.30 * wind - 0.45 * strike, 0);
+      break;
+    }
+    case 'slash2': {
+      ch.poseSet(B.TORSO, 0.10 - 0.2 * sw, 0.55 * wind - 1.0 * strike + 0.45 * recover, 0);
+      ch.poseSet(B.ARMR, -2.1 * wind + 1.4 * strike, 0, 0.9 - 1.7 * sw);
+      ch.poseSet(B.FORER, -0.6 - 0.4 * sw, 0, 0);
+      ch.poseSet(B.ARML, -0.4, 0, 0.4);
+      break;
+    }
+    case 'slash3': {
+      ch.poseSet(B.TORSO, -0.3 * sw, 0.4 * Math.sin(u * PI * 2), 0.18 * sw);
+      ch.poseSet(B.ARMR, -2.7 * wind + 0.6 * recover, 0, -0.4);
+      ch.poseSet(B.FORER, -0.5, 0, 0);
+      ch.poseSet(B.HIPS, 0, 0.8 * u, 0);
+      ch.poseSet(B.LEGL, 0.45 * sw, 0, 0); ch.poseSet(B.LEGR, -0.3 * sw, 0, 0);
+      break;
+    }
+    case 'heavy': {
+      ch.poseSet(B.TORSO, -0.35 * wind + 0.65 * strike, 0.2 * wind, 0);
+      ch.poseSet(B.ARMR, -2.8 * wind + 2.9 * strike - 0.8 * recover, 0, 0.2);
+      ch.poseSet(B.ARML, -1.6 * wind, 0, 0.3);
+      ch.poseSet(B.FORER, -0.9 + 0.8 * strike, 0, 0);
+      ch.poseSet(B.HIPS, 0.12, 0, 0);
+      ch.poseSet(B.LEGL, -0.35 * sw, 0, 0); ch.poseSet(B.LEGR, 0.3 * sw, 0, 0);
+      break;
+    }
+    case 'cast': {
+      ch.poseSet(B.TORSO, -0.12, 0.1 * Math.sin(u * PI), 0);
+      ch.poseSet(B.ARMR, -1.55, 0, -0.25);
+      ch.poseSet(B.FORER, -1.15, 0, 0);
+      ch.poseSet(B.ARML, -1.35, 0, 0.3);
+      ch.poseSet(B.FOREL, -1.0, 0, 0);
+      ch.poseSet(B.HIPS, 0, 0, 0.05 * Math.sin(u * PI * 3));
+      break;
+    }
+  }
+  // Lower body stance blends with locomotion.
+  ch.poseAdd(B.LEGL, 0.16, 0, 0.05); ch.poseAdd(B.LEGR, -0.16, 0, -0.05);
+}
+
+/* ------------------------------------------------------------ Player ---- */
+class Player extends Character {
+  constructor(opts = {}) {
+    super({ ...opts, tags: { robe: true, topknot: true, sword: true, cape: false }, hp: 120 });
+    this.stamina = 100; this.maxStamina = 100;
+    this.qi = 60; this.maxQi = 60;
+    this.coin = 80; this.level = 1; this.xp = 0;
+    this.combo = 0; this.comboT = 0;
+    this.attackKey = 'slash1'; this.attackT = 0; this.hitDone = false;
+    this.dodgeT = 0; this.dodgeCD = 0;
+    this.jumpV = 0; this.airborne = false;
+    this.skillCD = { wave: 0, dash: 0, palm: 0, heal: 0 };
+    this.gcd = 0;
+    this.invuln = 0;
+    this.speed = 4.7;
+    this.weapon = 'iron_sword';
+    this.inventory = {};
+    this.kills = 0;
+    this.tags.sword = true;
+  }
+  setState(s, t = 0) { if (this.state !== s) { this.state = s; this.stateT = 0; } }
+  update(dt, game) {
+    this.tickCommon(dt);
+    this.dodgeCD = Math.max(0, this.dodgeCD - dt);
+    this.gcd = Math.max(0, this.gcd - dt);
+    this.invuln = Math.max(0, this.invuln - dt);
+    this.comboT = Math.max(0, this.comboT - dt);
+    if (this.comboT === 0) this.combo = 0;
+    for (const k in this.skillCD) this.skillCD[k] = Math.max(0, this.skillCD[k] - dt);
+    // Regen
+    const idleRegen = this.state === 'idle' || this.state === 'walk';
+    this.stamina = clamp(this.stamina + dt * (idleRegen ? 19 : 8), 0, this.maxStamina);
+    this.qi = clamp(this.qi + dt * (this.state === 'meditate' ? 9 : 1.7), 0, this.maxQi);
+
+    if (this.dead) { sampleAnim(this, 'dead', this.stateT, 1); return; }
+    if (this.state === 'attack') {
+      this.attackT += dt;
+      sampleAttack(this, this.attackKey, this.attackT);
+      if (!this.hitDone && this.attackT > ATK_DUR[this.attackKey] * 0.34) {
+        this.hitDone = true;
+        if (game) game.playerHit(this.attackKey);
+      }
+      if (this.attackT >= ATK_DUR[this.attackKey]) { this.state = 'idle'; this.stateT = 0; }
+    } else if (this.state === 'dodge') {
+      this.dodgeT += dt;
+      sampleAnim(this, 'dodge', this.dodgeT, 1);
+      if (this.dodgeT >= 0.42) { this.state = 'idle'; this.stateT = 0; }
+    } else if (this.state === 'hit') {
+      sampleAnim(this, 'hit', this.stateT, 1);
+      if (this.stateT > 0.32) this.state = 'idle';
+    } else if (this.state === 'cast') {
+      sampleAnim(this, 'cast', this.stateT, 1);
+      if (this.stateT > 0.72) this.state = 'idle';
+    } else if (this.state === 'meditate') {
+      sampleAnim(this, 'meditate', this.animT, 1);
+    } else if (this.state === 'dead') {
+      sampleAnim(this, 'dead', this.stateT, 1);
+    } else if (this.airborne) {
+      sampleAnim(this, 'air', this.animT, 1);
+    } else {
+      sampleAnim(this, this.moving ? (this.sprinting ? 'run' : 'walk') : 'idle', this.animT, this.sprinting ? 1 : 1);
+    }
+  }
+  canAct() { return !this.dead && this.state !== 'attack' && this.state !== 'dodge' && this.state !== 'hit' && this.gcd <= 0; }
+  attack(key = null) {
+    if (!this.canAct()) return false;
+    if (this.stamina < (key === 'heavy' ? 22 : 12)) return false;
+    if (!key) {
+      const chain = ['slash1', 'slash2', 'slash3'];
+      key = chain[this.combo % 3];
+    }
+    this.attackKey = key; this.attackT = 0; this.hitDone = false;
+    this.state = 'attack'; this.stateT = 0;
+    this.combo++; this.comboT = 1.05;
+    this.stamina -= (key === 'heavy' ? 22 : 12);
+    this.gcd = 0.12;
+    return true;
+  }
+  dodge() {
+    if (!this.canAct() || this.dodgeCD > 0 || this.stamina < 25) return false;
+    this.state = 'dodge'; this.dodgeT = 0; this.stateT = 0;
+    this.stamina -= 25; this.dodgeCD = 0.62; this.invuln = 0.4;
+    return true;
+  }
+  jump() {
+    if (this.airborne || this.state === 'dodge' || this.stamina < 12) return false;
+    this.airborne = true; this.jumpV = 7.6;
+    this.stamina -= 12;
+    return true;
+  }
+  hurt(dmg, from) {
+    if (this.invuln > 0 || this.dead) return false;
+    this.hp = Math.max(0, this.hp - dmg);
+    this.hitFlash = 0.25;
+    this.invuln = 0.45;
+    this.state = 'hit'; this.stateT = 0;
+    if (this.hp <= 0) { this.dead = true; this.state = 'dead'; this.stateT = 0; }
+    return true;
+  }
+}
+
+/* --------------------------------------------------------------- NPC ---- */
+class NPC extends Character {
+  constructor(def) {
+    const y = terrainY(def.x, def.z);
+    super({ ...def, y, hp: 100, tags: { robe: true, topknot: def.role !== 'monk', sword: false, hat: def.role === 'fisher' || def.role === 'elder', cape: def.role === 'monk' } });
+    this.def = def; this.home = v3(def.x, y, def.z);
+    this.role = def.role;
+    this.wanderT = Math.random() * 3;
+    this.target = null;
+    this.talking = false;
+    this.speed = 1.2;
+    const robe = def.robe || [0.4, 0.4, 0.4];
+    this.setPalette(1, robe);
+    this.setPalette(4, shadeColor(robe, 0.8));
+    this.setPalette(5, shadeColor(def.color || robe, 1.3));
+    this.setPalette(3, [0.13, 0.12, 0.12]);
+  }
+  update(dt, game) {
+    this.tickCommon(dt);
+    if (this.talking) { sampleAnim(this, 'talk', this.animT, 1); return; }
+    this.wanderT -= dt;
+    if (this.wanderT <= 0) {
+      this.wanderT = 2 + Math.random() * 5;
+      const a = Math.random() * TAU, r = Math.random() * 6;
+      const tx = this.home.x + Math.cos(a) * r, tz = this.home.z + Math.sin(a) * r;
+      this.target = canWalk(tx, tz) ? { x: tx, z: tz } : null;
+      if (!this.target && Math.random() < 0.3) this.state = 'sit'; else this.state = 'idle';
+    }
+    if (this.target) {
+      const dx = this.target.x - this.pos.x, dz = this.target.z - this.pos.z;
+      const d = Math.hypot(dx, dz);
+      if (d < 0.5) { this.target = null; this.state = 'idle'; }
+      else {
+        const s = this.speed * dt;
+        const nx = this.pos.x + dx / d * s, nz = this.pos.z + dz / d * s;
+        if (canWalk(nx, nz)) { this.pos.x = nx; this.pos.z = nz; this.pos.y = terrainY(nx, nz); }
+        else this.target = null;
+        this.faceTo(this.target.x, this.target.z, dt, 5);
+        this.state = 'walk';
+      }
+    }
+    sampleAnim(this, this.state === 'walk' ? 'walk' : (this.state === 'sit' ? 'sit' : 'idle'), this.animT, 1);
+  }
+}
+
+/* ------------------------------------------------------------- Enemy ---- */
+const ENEMY_STATS = {
+  bandit:  { hp: 46, dmg: 9,  speed: 3.4, range: 2.1, aggro: 24, xp: 14, coin: 12, scale: 1.0, sight: 26 },
+  archer:  { hp: 38, dmg: 7,  speed: 3.0, range: 16,  aggro: 30, xp: 16, coin: 14, scale: 0.98, sight: 34, ranged: true },
+  wolf:    { hp: 42, dmg: 11, speed: 5.4, range: 1.9, aggro: 26, xp: 15, coin: 4,  scale: 0.85, sight: 28 },
+  shade:   { hp: 62, dmg: 13, speed: 3.8, range: 2.3, aggro: 28, xp: 22, coin: 18, scale: 1.05, sight: 30 },
+  captain: { hp: 110, dmg: 17, speed: 3.6, range: 2.5, aggro: 34, xp: 40, coin: 45, scale: 1.12, sight: 36 },
+  boss:    { hp: 340, dmg: 24, speed: 3.3, range: 3.0, aggro: 40, xp: 120, coin: 140, scale: 1.36, sight: 44 },
+};
+const ENEMY_PALETTE = {
+  bandit:  [[0.82,0.72,0.60], [0.34,0.24,0.22], [0.84,0.70,0.56], [0.14,0.12,0.12], [0.28,0.20,0.19], [0.60,0.46,0.26], [0.16,0.15,0.15], [0.74,0.78,0.80]],
+  archer:  [[0.82,0.72,0.60], [0.28,0.32,0.24], [0.84,0.70,0.56], [0.14,0.12,0.12], [0.24,0.28,0.20], [0.56,0.48,0.28], [0.16,0.15,0.15], [0.74,0.78,0.80]],
+  wolf:    [[0.52,0.48,0.42], [0.38,0.36,0.34], [0.50,0.46,0.40], [0.24,0.22,0.20], [0.32,0.30,0.28], [0.48,0.44,0.38], [0.22,0.20,0.19], [0.74,0.78,0.80]],
+  shade:   [[0.62,0.68,0.72], [0.20,0.24,0.34], [0.66,0.70,0.74], [0.10,0.12,0.18], [0.18,0.22,0.30], [0.36,0.52,0.58], [0.12,0.14,0.20], [0.74,0.78,0.80]],
+  captain: [[0.84,0.72,0.58], [0.36,0.18,0.17], [0.84,0.70,0.56], [0.14,0.12,0.12], [0.30,0.15,0.14], [0.70,0.54,0.24], [0.16,0.15,0.15], [0.82,0.84,0.86]],
+  boss:    [[0.86,0.70,0.56], [0.24,0.12,0.14], [0.86,0.70,0.56], [0.10,0.08,0.09], [0.20,0.10,0.12], [0.76,0.56,0.20], [0.12,0.10,0.11], [0.88,0.90,0.92]],
+};
+
+class Enemy extends Character {
+  constructor(def) {
+    const st = ENEMY_STATS[def.type] || ENEMY_STATS.bandit;
+    const y = terrainY(def.x, def.z);
+    super({ ...def, y, hp: st.hp + (def.level || 1) * 6,
+      palette: ENEMY_PALETTE[def.type] || ENEMY_PALETTE.bandit,
+      tags: { robe: def.type !== 'wolf', topknot: true, sword: def.type !== 'wolf',
+        cape: def.type === 'boss' || def.type === 'captain', hat: false, ears: def.type === 'wolf' } });
+    this.type = def.type; this.st = st; this.level = def.level || 1;
+    this.home = v3(def.x, y, def.z);
+    this.patrol = def.patrol || 10;
+    this.aggro = st.aggro;
+    this.ai = 'idle'; this.aiT = 0;
+    this.cooldown = 0; this.attackT = 0; this.hitDone = false;
+    this.knock = v3();
+    this.lootGiven = false;
+    this.visible = true;
+    this.speed = st.speed;
+    this.scale = st.scale * (this.scale || 1);
+    this.hp = st.hp + (this.level - 1) * 7; this.maxHp = this.hp;
+    this.elite = def.type === 'boss' || def.type === 'captain';
+  }
+  update(dt, game) {
+    this.tickCommon(dt);
+    if (this.dead) {
+      this.state = 'dead';
+      sampleAnim(this, 'dead', this.stateT, 1);
+      return;
+    }
+    this.cooldown = Math.max(0, this.cooldown - dt);
+    this.aiT += dt;
+    const p = game ? game.player : null;
+    const dp = p ? Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z) : 1e9;
+    // Knockback slide
+    if (Math.abs(this.knock.x) + Math.abs(this.knock.z) > 0.01) {
+      const nx = this.pos.x + this.knock.x * dt, nz = this.pos.z + this.knock.z * dt;
+      if (canWalk(nx, nz)) { this.pos.x = nx; this.pos.z = nz; }
+      vscale(this.knock, this.knock, Math.exp(-6 * dt));
+    }
+    if (this.state === 'attack') {
+      this.attackT += dt;
+      sampleAttack(this, this.st.ranged ? 'cast' : (this.elite ? 'heavy' : 'slash1'), this.attackT);
+      if (!this.hitDone && this.attackT > 0.26) {
+        this.hitDone = true;
+        if (game) game.enemyStrike(this, dp);
+      }
+      if (this.attackT > (this.st.ranged ? 0.72 : 0.62)) { this.state = 'idle'; this.stateT = 0; }
+    } else if (this.state === 'hit') {
+      sampleAnim(this, 'hit', this.stateT, 1);
+      if (this.stateT > 0.32) this.state = 'idle';
+    } else {
+      let target = null, spd = this.st.speed;
+      if (p && !p.dead && dp < this.st.sight && (this.ai === 'chase' || dp < this.aggro)) {
+        this.ai = 'chase';
+        target = { x: p.pos.x, z: p.pos.z };
+        spd = this.st.speed * (this.elite ? 1.0 : 0.95);
+        if (dp > this.st.range * (this.st.ranged ? 0.8 : 0.85)) this.state = 'run';
+        else {
+          this.state = 'idle';
+          if (this.cooldown <= 0) {
+            this.state = 'attack'; this.attackT = 0; this.hitDone = false;
+            this.cooldown = this.st.ranged ? 2.2 : (this.elite ? 1.5 : 1.25);
+            this.faceTo(p.pos.x, p.pos.z, 1, 20);
+          }
+        }
+      } else {
+        if (this.ai === 'chase') { this.ai = 'idle'; this.aiT = 0; }
+        // Patrol around home.
+        if (this.aiT > 3.2) {
+          this.aiT = 0;
+          const a = Math.random() * TAU, r = Math.random() * this.patrol;
+          const tx = this.home.x + Math.cos(a) * r, tz = this.home.z + Math.sin(a) * r;
+          if (canWalk(tx, tz)) this.patrolTarget = { x: tx, z: tz };
+        }
+        target = this.patrolTarget || null;
+        spd = this.st.speed * 0.36;
+        this.state = target ? 'walk' : 'idle';
+      }
+      if (target && this.state !== 'idle') {
+        const dx = target.x - this.pos.x, dz = target.z - this.pos.z;
+        const d = Math.hypot(dx, dz);
+        if (d > 0.4) {
+          const nx = this.pos.x + dx / d * spd * dt, nz = this.pos.z + dz / d * spd * dt;
+          if (canWalk(nx, nz)) { this.pos.x = nx; this.pos.z = nz; }
+          this.pos.y = terrainY(this.pos.x, this.pos.z);
+          this.faceTo(target.x, target.z, dt, 6);
+        } else if (this.ai !== 'chase') this.patrolTarget = null;
+      }
+      if (this.state !== 'attack') sampleAnim(this, this.state === 'run' ? 'run' : (this.state === 'walk' ? 'walk' : 'idle'), this.animT, 1);
+    }
+  }
+  hurt(dmg, from, knock) {
+    if (this.dead) return false;
+    this.hp -= dmg;
+    this.hitFlash = 0.28;
+    this.ai = 'chase';
+    this.state = 'hit'; this.stateT = 0;
+    if (knock) {
+      const s = this.elite ? 2.0 : 5.0;
+      this.knock.x = knock.x * s; this.knock.z = knock.z * s;
+    }
+    if (this.hp <= 0) { this.hp = 0; this.dead = true; this.state = 'dead'; this.stateT = 0; return true; }
+    return false;
+  }
+}
+
+
+/* ===== 50_particles.js ===== */
+/* ============================================================================
+ * 50_particles.js — pooled particle system, procedural emitters & weather.
+ * Browser-friendly but DOM-free (pure JS, no gl calls).
+ * ==========================================================================*/
+'use strict';
+
+const PK = {
+  PETAL: 0, LEAF: 1, SPARK: 2, SLASH: 3, DUST: 4, SMOKE: 5, FIRE: 6,
+  FIREFLY: 7, RAIN: 8, SNOW: 9, SPLASH: 10, QI: 11, GOLD: 12, IMPACT: 13,
+};
+
+// kind -> [mode, additive, base colour, drag, gravity, spin]
+const PK_INFO = [
+  [2, false, [0.92, 0.66, 0.74], 0.55, -0.35, 1.4],   // petal
+  [2, false, [0.48, 0.56, 0.28], 0.6, -0.5, 1.1],    // leaf
+  [3, true, [1.0, 0.78, 0.36], 1.6, -3.0, 5],        // spark
+  [1, true, [0.72, 0.90, 1.0], 2.4, 0, 0],           // slash streak
+  [0, false, [0.66, 0.62, 0.54], 2.2, -0.4, 0],      // dust
+  [0, false, [0.30, 0.30, 0.32], 1.1, 0.35, 0.3],    // smoke
+  [0, true, [1.0, 0.54, 0.18], 1.4, 1.3, 0],         // fire
+  [0, true, [0.92, 0.92, 0.48], 0.4, 0.02, 0],       // firefly
+  [1, false, [0.66, 0.76, 0.84], 0.0, -24, 0],       // rain
+  [0, false, [0.92, 0.95, 0.98], 0.25, -0.6, 0.6],   // snow
+  [0, false, [0.62, 0.80, 0.86], 2.0, -3.2, 0],      // splash
+  [0, true, [0.42, 0.86, 0.92], 1.1, 0.15, 1.0],     // qi
+  [3, true, [1.0, 0.84, 0.38], 1.6, -1.2, 3],        // gold
+  [3, true, [1.0, 0.92, 0.74], 2.6, -1.0, 4],        // impact
+];
+
+class ParticleSystem {
+  constructor(max = 3600) {
+    this.max = max;
+    this.n = 0;
+    this.x = new Float32Array(max); this.y = new Float32Array(max); this.z = new Float32Array(max);
+    this.vx = new Float32Array(max); this.vy = new Float32Array(max); this.vz = new Float32Array(max);
+    this.life = new Float32Array(max); this.maxLife = new Float32Array(max);
+    this.size = new Float32Array(max); this.rot = new Float32Array(max); this.spin = new Float32Array(max);
+    this.kind = new Uint8Array(max);
+    this.cr = new Float32Array(max); this.cg = new Float32Array(max); this.cb = new Float32Array(max);
+    this.alpha = new Float32Array(max);
+    this.seed = new Float32Array(max);
+    this.emitAcc = 0; this.weatherAcc = 0;
+    this.weather = 'clear'; this.weatherT = 0;
+    this.windPhase = 0;
+    this.gather = { add: null, alpha: null, rain: null };
+  }
+  // Swap-remove keeps the active particles packed at the front.
+  kill(i) {
+    const j = --this.n;
+    if (i === j) return;
+    for (const a of [this.x,this.y,this.z,this.vx,this.vy,this.vz,this.life,this.maxLife,this.size,
+      this.rot,this.spin,this.kind,this.cr,this.cg,this.cb,this.alpha,this.seed]) a[i] = a[j];
+  }
+  spawn(kind, x, y, z, vx, vy, vz, life, size, col, rot = 0) {
+    if (this.n >= this.max) return -1;
+    const i = this.n++;
+    const info = PK_INFO[kind];
+    this.x[i] = x; this.y[i] = y; this.z[i] = z;
+    this.vx[i] = vx; this.vy[i] = vy; this.vz[i] = vz;
+    this.life[i] = life; this.maxLife[i] = life;
+    this.size[i] = size; this.rot[i] = rot; this.spin[i] = (Math.random() - 0.5) * info[5];
+    this.kind[i] = kind;
+    const c = col || info[2];
+    this.cr[i] = c[0]; this.cg[i] = c[1]; this.cb[i] = c[2];
+    this.alpha[i] = 1;
+    this.seed[i] = Math.random() * 100;
+    return i;
+  }
+  burst(kind, x, y, z, count = 12, opts = {}) {
+    const info = PK_INFO[kind];
+    const spd = opts.speed || 3.0;
+    const col = opts.col || info[2];
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * TAU, p = (Math.random() - 0.2) * PI * 0.5;
+      const s = spd * (0.35 + Math.random() * 0.9);
+      this.spawn(kind, x + (Math.random() - 0.5) * (opts.spread || 0.3),
+        y + (Math.random() - 0.5) * (opts.spread || 0.3),
+        z + (Math.random() - 0.5) * (opts.spread || 0.3),
+        Math.cos(a) * Math.cos(p) * s, Math.sin(p) * s + (opts.up || 0), Math.sin(a) * Math.cos(p) * s,
+        (opts.life || 0.9) * (0.6 + Math.random() * 0.8),
+        (opts.size || 0.16) * (0.6 + Math.random() * 0.9), col, Math.random() * TAU);
+    }
+  }
+  // Directional crescent of slash streaks for combat feedback.
+  slash(x, y, z, yaw, opts = {}) {
+    const n = opts.count || 12;
+    for (let i = 0; i < n; i++) {
+      const t = (i / (n - 1) - 0.5) * 2;
+      const a = yaw + t * 0.9;
+      const s = 6 + Math.random() * 5;
+      const idx = this.spawn(PK.SLASH, x + Math.sin(a) * 0.7, y + 0.9 + t * 0.35, z + Math.cos(a) * 0.7,
+        Math.sin(a) * s, 0.6 + t * 1.3, Math.cos(a) * s,
+        0.22 + Math.random() * 0.16, 0.30 + Math.random() * 0.25, opts.col || [0.78, 0.92, 1.0], a + PI / 2);
+      if (idx >= 0) this.spin[idx] = 0;
+    }
+  }
+
+  update(dt, game) {
+    dt = Math.min(dt, 0.05);
+    this.windPhase += dt;
+    const cam = game ? game.player.pos : v3();
+    const windX = Math.sin(this.windPhase * 0.27) * 0.7 + 0.35;
+    const windZ = Math.cos(this.windPhase * 0.19) * 0.5;
+    for (let i = 0; i < this.n; i++) {
+      const k = this.kind[i], info = PK_INFO[k];
+      this.life[i] -= dt;
+      if (this.life[i] <= 0) { this.kill(i); i--; continue; }
+      const drag = Math.exp(-info[3] * dt);
+      this.vx[i] *= drag; this.vy[i] *= drag; this.vz[i] *= drag;
+      this.vy[i] += info[4] * dt;
+      if (k === PK.PETAL || k === PK.LEAF || k === PK.SNOW || k === PK.FIREFLY) {
+        this.vx[i] += (windX + Math.sin(this.seed[i] + this.windPhase * 2) * 0.35) * dt;
+        this.vz[i] += (windZ + Math.cos(this.seed[i] * 1.3 + this.windPhase * 1.7) * 0.3) * dt;
+      }
+      if (k === PK.RAIN) { this.vx[i] = windX * 1.8; this.vz[i] = windZ * 1.8; this.vy[i] = -24; }
+      this.x[i] += this.vx[i] * dt; this.y[i] += this.vy[i] * dt; this.z[i] += this.vz[i] * dt;
+      this.rot[i] += this.spin[i] * dt;
+      const t = this.life[i] / this.maxLife[i];
+      this.alpha[i] = k === PK.SLASH ? Math.sin(t * PI) : (k === PK.FIRE || k === PK.SMOKE ? t * t : clamp01(t * 1.8));
+      if (k === PK.FIREFLY) this.alpha[i] *= 0.55 + 0.45 * Math.sin(this.windPhase * 3 + this.seed[i]);
+      // Ground collision for snow/petals: settle and fade.
+      if ((k === PK.SNOW || k === PK.PETAL) && this.y[i] < terrainY(this.x[i], this.z[i]) + 0.1) {
+        this.vx[i] *= 0.2; this.vz[i] *= 0.2; this.vy[i] = 0;
+        this.y[i] = terrainY(this.x[i], this.z[i]) + 0.1;
+        this.life[i] = Math.min(this.life[i], 0.5);
+      }
+    }
+    this.emitters(dt, game, cam);
+  }
+
+  emitters(dt, game, cam) {
+    this.emitAcc += dt;
+    const step = 0.075;
+    while (this.emitAcc >= step) {
+      this.emitAcc -= step;
+      // Ambient petals / leaves near the camera.
+      if (this.n < this.max * 0.82) {
+        for (let j = 0; j < 2; j++) {
+          const x = cam.x + (Math.random() - 0.5) * 70, z = cam.z + (Math.random() - 0.5) * 70;
+          const y = terrainY(x, z);
+          if (y < WATER_LEVEL + 2) continue;
+          const night = game ? game.state.night : 0;
+          if (night > 0.55 && Math.random() < 0.55) {
+            this.spawn(PK.FIREFLY, x, y + 0.6 + Math.random() * 2.4, z, 0, 0.05, 0,
+              3 + Math.random() * 3, 0.055 + Math.random() * 0.05);
+          } else if (Math.random() < 0.7) {
+            this.spawn(Math.random() < 0.75 ? PK.PETAL : PK.LEAF, x, y + 4 + Math.random() * 9, z,
+              (Math.random() - 0.5) * 1.2, -0.4, (Math.random() - 0.5) * 1.2,
+              5 + Math.random() * 5, 0.10 + Math.random() * 0.09);
+          }
+        }
+      }
+      // Torch and lantern flames (world-defined emitters).
+      if (game && game.world && game.world.groups) {
+        const L = game.world.groups;
+        for (const l of L.lanterns) {
+          const d = Math.hypot(l.x - cam.x, l.z - cam.z);
+          if (d > 90 || Math.random() > 0.35) continue;
+          const i = this.spawn(PK.FIRE, l.x + (Math.random() - 0.5) * 0.25, l.y + 2.85 * l.s, l.z + (Math.random() - 0.5) * 0.25,
+            (Math.random() - 0.5) * 0.3, 0.9 + Math.random() * 0.7, (Math.random() - 0.5) * 0.3,
+            0.45 + Math.random() * 0.4, 0.16 + Math.random() * 0.12);
+          if (i >= 0 && Math.random() < 0.3) this.spawn(PK.SMOKE, l.x, l.y + 3.2, l.z, 0, 0.6, 0, 1.2, 0.25, [0.24, 0.24, 0.26]);
+        }
+      }
+      // Forge sparks.
+      if (game && Math.random() < 0.22) {
+        const d = Math.hypot(FORGE.x - cam.x, FORGE.z - cam.z);
+        if (d < 60) this.burst(PK.SPARK, FORGE.x - 1, terrainY(FORGE.x, FORGE.z) + 1.3, FORGE.z, 3, { speed: 2.2, life: 0.6, size: 0.06 });
+      }
+    }
+    // Weather emission follows camera, so any location has weather.
+    this.weatherAcc += dt;
+    const wstep = 0.045;
+    while (this.weatherAcc >= wstep) {
+      this.weatherAcc -= wstep;
+      if (this.weather === 'rain' && this.n < this.max * 0.95) {
+        for (let i = 0; i < 3; i++) {
+          const x = cam.x + (Math.random() - 0.5) * 46, z = cam.z + (Math.random() - 0.5) * 46;
+          this.spawn(PK.RAIN, x, cam.y + 14 + Math.random() * 8, z, 0, -24, 0, 0.65, 0.10 + Math.random() * 0.07);
+        }
+      } else if (this.weather === 'snow' && this.n < this.max * 0.95) {
+        for (let i = 0; i < 2; i++) {
+          const x = cam.x + (Math.random() - 0.5) * 60, z = cam.z + (Math.random() - 0.5) * 60;
+          this.spawn(PK.SNOW, x, cam.y + 12 + Math.random() * 10, z,
+            (Math.random() - 0.5) * 0.6, -0.8, (Math.random() - 0.5) * 0.6, 7 + Math.random() * 4, 0.07 + Math.random() * 0.09);
+        }
+      }
+    }
+  }
+
+  // Render into three PBatches: additive, alpha, rain/snow.
+  render(bAdd, bAlpha, bRain) {
+    bAdd.reset(); bAlpha.reset(); bRain.reset();
+    for (let i = 0; i < this.n; i++) {
+      const k = this.kind[i], info = PK_INFO[k];
+      const b = k === PK.RAIN ? bRain : (info[1] ? bAdd : bAlpha);
+      let size = this.size[i];
+      if (k === PK.SLASH) size *= 1.0 + (1 - this.life[i] / this.maxLife[i]) * 0.7;
+      if (k === PK.FIRE) size *= 0.55 + 0.45 * (this.life[i] / this.maxLife[i]);
+      b.add(this.x[i], this.y[i], this.z[i], size, this.rot[i], this.alpha[i], info[0],
+        [this.cr[i], this.cg[i], this.cb[i]]);
+    }
+  }
+}
+
+
+/* ===== 55_game.js ===== */
+/* ============================================================================
+ * 55_game.js — camera, items, skills, quests and the game simulation.
+ * ==========================================================================*/
+'use strict';
+
+const WEAPONS = {
+  iron_sword:  { name: '铁剑', en: 'Iron Sword', dmg: 16, reach: 2.7, arc: 1.25, col: [0.74, 0.78, 0.82], price: 0 },
+  jade_sword:  { name: '青玉剑', en: 'Jade Sword', dmg: 26, reach: 3.0, arc: 1.35, col: [0.48, 0.82, 0.72], price: 320 },
+  wind_saber:  { name: '风吟刀', en: 'Wind Saber', dmg: 34, reach: 3.1, arc: 1.5, col: [0.86, 0.88, 0.78], price: 620 },
+  star_blade:  { name: '星陨', en: 'Starfall Blade', dmg: 48, reach: 3.4, arc: 1.6, col: [0.70, 0.78, 1.0], price: 1400 },
+};
+const ITEMS = {
+  herb:      { name: '草药', en: 'Herb', price: 24, desc: '恢复 35 气血', icon: 'herb' },
+  qi_pill:   { name: '聚气丹', en: 'Qi Pill', price: 60, desc: '恢复 45 真气', icon: 'pill' },
+  coin:      { name: '银两', en: 'Silver', price: 0, desc: '通用货币', icon: 'coin' },
+  scroll:    { name: '残卷', en: 'Scroll', price: 90, desc: '记载失传招式', icon: 'scroll' },
+  sword_jade:{ name: '剑玉', en: 'Sword Jade', price: 180, desc: '打造青玉剑所需', icon: 'gem' },
+  elixir:    { name: '九转丹', en: 'Elixir', price: 130, desc: '恢复全部气血', icon: 'pill' },
+};
+const SKILLS = {
+  wave: { name: '剑气', en: 'Sword Wave', qi: 18, cd: 3.2, dmg: 30, icon: 'wave', desc: '向前斩出一道剑气' },
+  dash: { name: '踏风', en: 'Windstep', qi: 12, cd: 2.0, dmg: 18, icon: 'dash', desc: '瞬身突进并伤敌' },
+  palm: { name: '推山掌', en: 'Mountain Palm', qi: 24, cd: 5.0, dmg: 42, icon: 'palm', desc: '震退周围敌人' },
+  heal: { name: '吐纳', en: 'Inner Breath', qi: 0, cd: 9.0, dmg: 0, icon: 'heal', desc: '缓慢回复气血' },
+};
+
+const QUESTS = [
+  { id: 'first', name: '初入江湖', en: 'First Steps', desc: '与村长墨翁交谈，了解青溪村近况。',
+    objective: 'talk:elder', target: 1, reward: { coin: 40, xp: 20 }, next: 'bandits', giver: 'elder' },
+  { id: 'bandits', name: '黑风之患', en: 'Blackwind Menace', desc: '击退黑风寨的匪徒（0/3）。',
+    objective: 'kill:bandit', target: 3, reward: { coin: 90, xp: 50 }, next: 'herbs', giver: 'elder' },
+  { id: 'herbs', name: '采药救人', en: 'Gathering Herbs', desc: '为药娘青萝收集草药（0/2）。',
+    objective: 'have:herb', target: 2, reward: { coin: 60, xp: 45 }, next: 'shrine', giver: 'herbal' },
+  { id: 'shrine', name: '云顶之约', en: 'Cloudtop Promise', desc: '前往云顶寺与无尘交谈。',
+    objective: 'talk:monk', target: 1, reward: { coin: 120, xp: 70 }, next: 'boss', giver: 'monk' },
+  { id: 'boss', name: '斩首', en: 'Decapitation', desc: '击败黑风寨主「赤面阎罗」。',
+    objective: 'kill:boss', target: 1, reward: { coin: 300, xp: 180, item: 'wind_saber' }, next: null, giver: 'elder' },
+  { id: 'wander', name: '山水有清音', en: 'Wandering Poet', desc: '寻访书生白玉，听他讲竹海的故事。',
+    objective: 'talk:scholar', target: 1, reward: { coin: 50, xp: 30 }, next: null, giver: 'scholar' },
+];
+const QMAP = Object.fromEntries(QUESTS.map((q) => [q.id, q]));
+
+const DIALOGUE = {
+  elder: [
+    '少侠来得正好。近来黑风寨的山贼越发猖獗，村外的商路已被截断。',
+    '我观你气度不凡，身怀武艺。若能替青溪村除此一患，村民必不忘恩。',
+    '江湖路远，先修己身。按住 Shift 可疾行，空格轻跃，Ctrl 闪身。',
+  ],
+  smith: [
+    '炉火不熄，好剑自出。想打造新兵器，去商行看看，或自己寻些材料。',
+    '青玉剑需剑玉，星陨更要机缘。剑在手，心要稳。',
+  ],
+  herbal: [
+    '山间草药能活人。若你能采些回来，我可为你配一剂补气散。',
+    '宝箱与野地常藏着草药，仔细看看路边。',
+  ],
+  merchant: [
+    '南来北往，什么都缺，就是不缺故事。要买点什么？',
+    '银两攒够，好兵器自然有。',
+  ],
+  monk: [
+    '风过竹林，声即是空。施主踏遍山河，所求为何？',
+    '黑风寨主曾是我师兄，一念之差堕入杀业。若遇他，莫要轻敌。',
+  ],
+  hunter: ['这一带的狼群夜间最凶，弓箭要带够。', '往东走是竹海，风景极好。'],
+  scholar: ['竹海听涛，落霞观瀑，此间山水皆可读。', '我在此写了半卷《清音录》，可惜还差一段结尾。'],
+  fisher: ['镜湖的鱼最肥，可惜近年湖上起了怪雾。', '湖心有座小塔，老人说那是前朝的观星台。'],
+  child: ['哥哥姐姐说你会飞檐走壁，是真的吗？', '我长大也要当大侠！'],
+};
+
+/* --------------------------------------------------------------- Camera -- */
+class Camera {
+  constructor() {
+    this.pos = v3(0, 20, 56);
+    this.target = v3(0, 13, 46);
+    this.yaw = 0; this.pitch = 0.28; this.dist = 7.4;
+    this.fov = 62 * DEG;
+    this.vp = m4(); this.proj = m4(); this.view = m4();
+    this.tmp = m4();
+    this.shake = 0; this.shakeT = 0;
+    this.smooth = v3(0, 20, 56);
+  }
+  update(dt, player, input) {
+    if (input && input.camYaw !== undefined) this.yaw += input.camYaw;
+    if (input && input.camPitch !== undefined) this.pitch = clamp(this.pitch + input.camPitch, -0.55, 1.25);
+    const pp = player.pos;
+    const look = v3(pp.x, pp.y + 1.35, pp.z);
+    const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    const dx = Math.sin(this.yaw) * cp, dy = sp, dz = Math.cos(this.yaw) * cp;
+    let dist = this.dist;
+    // Ray-march from the look point to the camera to avoid terrain clipping.
+    for (let t = 0.4; t <= dist; t += 0.35) {
+      const x = look.x + dx * t, y = look.y + dy * t, z = look.z + dz * t;
+      if (terrainY(x, z) > y - 0.35) { dist = Math.max(1.4, t - 0.45); break; }
+    }
+    const want = v3(look.x + dx * dist, look.y + dy * dist, look.z + dz * dist);
+    const k = 1 - Math.exp(-13 * dt);
+    this.smooth.x = lerp(this.smooth.x, want.x, k);
+    this.smooth.y = lerp(this.smooth.y, want.y, k);
+    this.smooth.z = lerp(this.smooth.z, want.z, k);
+    if (this.shake > 0) {
+      this.shakeT += dt * 42;
+      const s = this.shake;
+      this.pos.x = this.smooth.x + Math.sin(this.shakeT) * s;
+      this.pos.y = this.smooth.y + Math.sin(this.shakeT * 1.7) * s * 0.6;
+      this.pos.z = this.smooth.z + Math.cos(this.shakeT * 1.3) * s;
+      this.shake = Math.max(0, this.shake - dt * 1.8);
+    } else vcopy(this.pos, this.smooth);
+    vcopy(this.target, look);
+  }
+  getVP(aspect) {
+    m4perspective(this.proj, this.fov, aspect, 0.14, 1900);
+    m4lookAt(this.view, this.pos, this.target, v3(0, 1, 0));
+    return m4mul(this.vp, this.proj, this.view);
+  }
+  basis(right, up) {
+    // Camera basis for billboards.
+    const dx = this.target.x - this.pos.x, dy = this.target.y - this.pos.y, dz = this.target.z - this.pos.z;
+    const l = Math.hypot(dx, dy, dz) || 1;
+    const fx = dx / l, fy = dy / l, fz = dz / l;
+    let rx = -fz, ry = 0, rz = fx;
+    const rl = Math.hypot(rx, rz) || 1; rx /= rl; rz /= rl;
+    vset(right, rx, ry, rz);
+    vset(up, ry * fz - rz * fy, rz * fx - rx * fz, rx * fy - ry * fx);
+    vnorm(up, up);
+  }
+  kick(s) { this.shake = Math.max(this.shake, s); }
+}
+
+/* ---------------------------------------------------------------- Game -- */
+class Game {
+  constructor(world, R, audio) {
+    this.world = world; this.R = R; this.audio = audio;
+    this.state = {
+      time: 8.4,          // hours 0..24
+      night: 0,
+      weather: 'clear',
+      weatherTimer: 90,
+      sunDir: v3(0.4, 0.8, 0.3), sunCol: [1.0, 0.92, 0.78],
+      ambient: [0.36, 0.40, 0.46], fogCol: [0.62, 0.68, 0.70], fogDensity: 0.0016,
+      skyTop: [0.18, 0.32, 0.48], skyHorizon: [0.72, 0.76, 0.74], cloud: 0.65,
+      t: 0, fps: 60, quality: 1, lang: 'zh', volume: 0.7, music: true,
+      paused: false, started: false, dead: false, curPanel: null,
+      showHints: true, shadowSize: 1024,
+    };
+    this.player = new Player({ x: SPAWN.x, y: terrainY(SPAWN.x, SPAWN.z), z: SPAWN.z, yaw: SPAWN.yaw });
+    this.player.inventory = { herb: 1, qi_pill: 1 };
+    this.camera = new Camera();
+    this.camera.smooth = v3(SPAWN.x, terrainY(SPAWN.x, SPAWN.z) + 4, SPAWN.z + 7);
+    this.npcs = NPC_DEFS.map((d) => new NPC(d));
+    this.enemies = ENEMY_DEFS.map((d) => new Enemy(d));
+    this.particles = new ParticleSystem(3200);
+    this.projectiles = [];
+    this.damageNumbers = [];
+    this.pickups = [];
+    this.quests = {};
+    for (const q of QUESTS) this.quests[q.id] = { active: false, done: false, progress: 0, ready: false };
+    this.quests.first.active = true;
+    this.dialogue = null;
+    this.toasts = [];
+    this.nearby = null;
+    this.talkTarget = null;
+    this.chests = world.groups.chests.map((c, i) => ({ ...c, opened: false, id: 'ch' + i }));
+    this.ui = null; this.input = null;
+    this.kills = 0;
+    this.playTime = 0;
+    this.autosaveT = 0;
+    this.lastHitBy = null;
+    this.updateSky(0);
+  }
+
+  /* ---------------------------------------------------------- helpers -- */
+  toast(text, kind = 'info') {
+    this.toasts.push({ text, kind, t: 0, life: 3.2 });
+    if (this.toasts.length > 5) this.toasts.shift();
+    if (this.ui && this.ui.toast) this.ui.toast(text, kind);
+  }
+  play(name) { if (this.audio && this.audio.play) this.audio.play(name); }
+  addDamage(x, y, z, n, crit = false) {
+    this.damageNumbers.push({ x, y, z, n: Math.round(n), t: 0, life: 0.85, crit });
+    if (this.damageNumbers.length > 40) this.damageNumbers.shift();
+  }
+  xp(v) {
+    this.player.xp += v;
+    const need = () => 60 + (this.player.level - 1) * 55;
+    while (this.player.xp >= need()) {
+      this.player.xp -= need();
+      this.player.level++;
+      this.player.maxHp += 12; this.player.hp = this.player.maxHp;
+      this.player.maxQi += 6; this.player.qi = this.player.maxQi;
+      this.player.maxStamina += 4; this.player.stamina = this.player.maxStamina;
+      this.toast(`境界突破 · ${this.player.level} 重`, 'good');
+      this.play('levelup');
+      this.particles.burst(PK.GOLD, this.player.pos.x, this.player.pos.y + 1, this.player.pos.z, 34, { speed: 4, size: 0.13, life: 1.3 });
+    }
+  }
+
+  /* ------------------------------------------------------ sky / weather - */
+  updateSky(dt) {
+    const s = this.state;
+    s.t += dt;
+    s.time = mod(s.time + dt * (1 / 90), 24);  // 90 s per in-game hour-ish (24 min/day)
+    const h = s.time;
+    const sunAngle = ((h - 6) / 12) * PI;
+    const sy = Math.sin(sunAngle);
+    vset(s.sunDir, Math.cos(sunAngle) * 0.72 + 0.12, Math.max(-0.35, sy), 0.42);
+    vnorm(s.sunDir, s.sunDir);
+    const day = smoothstep(-0.12, 0.30, sy);
+    s.night = 1 - day;
+    const dawn = Math.exp(-Math.pow((h - 6.2) / 1.1, 2)) + Math.exp(-Math.pow((h - 18.0) / 1.1, 2));
+    s.sunCol = [lerp(0.36, 1.06, day) + dawn * 0.3, lerp(0.42, 0.94, day) + dawn * 0.02, lerp(0.72, 0.80, day) - dawn * 0.10];
+    s.ambient = [lerp(0.14, 0.42, day), lerp(0.17, 0.45, day), lerp(0.28, 0.48, day)];
+    s.skyTop = [lerp(0.035, 0.20, day), lerp(0.055, 0.36, day), lerp(0.13, 0.56, day)];
+    s.skyHorizon = [lerp(0.10, 0.76, day) + dawn * 0.28, lerp(0.13, 0.78, day) + dawn * 0.05, lerp(0.24, 0.78, day) - dawn * 0.06];
+    s.fogCol = [lerp(0.18, 0.68, day) + dawn * 0.14, lerp(0.22, 0.72, day) + dawn * 0.04, lerp(0.30, 0.74, day)];
+    s.cloud = 0.55 + 0.2 * Math.sin(s.t * 0.013);
+    if (s.weather === 'rain') { s.fogDensity = 0.0030; s.cloud = 0.95; s.fogCol = shadeColor(s.fogCol, 0.78); }
+    else if (s.weather === 'snow') { s.fogDensity = 0.0026; s.cloud = 0.9; s.fogCol = lerpColor(s.fogCol, [0.84, 0.87, 0.90], 0.35); }
+    else s.fogDensity = 0.0015 + s.night * 0.0006;
+  }
+  updateWeather(dt) {
+    const s = this.state;
+    s.weatherTimer -= dt;
+    if (s.weatherTimer <= 0) {
+      s.weatherTimer = 80 + Math.random() * 140;
+      const r = Math.random();
+      const next = r < 0.16 ? 'rain' : (r < 0.28 ? 'snow' : 'clear');
+      if (next !== s.weather) {
+        s.weather = next; this.particles.weather = next;
+        this.toast(next === 'rain' ? '山雨欲来' : (next === 'snow' ? '落雪无声' : '云开雾散'), 'info');
+        if (this.ui && this.ui.updateWeather) this.ui.updateWeather(next);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------ physics - */
+  movePlayer(dt, input) {
+    const p = this.player, cam = this.camera;
+    if (p.dead) return;
+    // Camera-relative input basis
+    let ix = 0, iz = 0;
+    if (input) {
+      if (input.keys['KeyW'] || input.keys['ArrowUp']) iz -= 1;
+      if (input.keys['KeyS'] || input.keys['ArrowDown']) iz += 1;
+      if (input.keys['KeyA'] || input.keys['ArrowLeft']) ix -= 1;
+      if (input.keys['KeyD'] || input.keys['ArrowRight']) ix += 1;
+      if (input.joyX || input.joyY) { ix += input.joyX; iz += input.joyY; }
+    }
+    const il = Math.hypot(ix, iz);
+    if (il > 1) { ix /= il; iz /= il; }
+    const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+    // forward = (-sin(yaw), -cos(yaw)) in XZ when camera is behind player
+    let wx = (-sy * -iz + cy * ix), wz = (-cy * -iz - sy * ix);
+    const sprint = input && (input.keys['ShiftLeft'] || input.keys['ShiftRight']) && (ix || iz) && p.stamina > 5;
+    p.sprinting = !!sprint;
+    let spd = sprint ? 8.2 : 4.7;
+    if (p.state === 'attack') spd *= 0.32;
+    if (p.state === 'dodge') spd = 12.5;
+    if (p.state === 'hit' || p.state === 'cast') spd *= 0.2;
+    if (p.state === 'meditate' || this.dialogue) { spd = 0; wx = 0; wz = 0; }
+    const moving = il > 0.05 && spd > 0;
+    p.moving = moving;
+    if (moving) {
+      p.yaw = damp(p.yaw, Math.atan2(wx, wz), 12, dt);
+      const nx = p.pos.x + wx * spd * dt, nz = p.pos.z + wz * spd * dt;
+      if (canWalk(nx, p.pos.z)) p.pos.x = nx;
+      if (canWalk(p.pos.x, nz)) p.pos.z = nz;
+      if (sprint) p.stamina = Math.max(0, p.stamina - dt * 13);
+    }
+    // Jump / gravity
+    if (p.airborne) {
+      p.jumpV -= 20 * dt;
+      p.pos.y += p.jumpV * dt;
+      const gy = terrainY(p.pos.x, p.pos.z);
+      if (p.pos.y <= gy) { p.pos.y = gy; p.airborne = false; p.jumpV = 0; this.particles.burst(PK.DUST, p.pos.x, gy + 0.1, p.pos.z, 6, { speed: 1.7, size: 0.18, life: 0.5 }); }
+    } else {
+      p.pos.y = damp(p.pos.y, terrainY(p.pos.x, p.pos.z), 18, dt);
+    }
+    // Swimming/water edge: gentle push back to shore
+    const gy = terrainY(p.pos.x, p.pos.z);
+    if (gy < WATER_LEVEL - 0.2) {
+      p.pos.y = Math.max(p.pos.y, WATER_LEVEL - 0.3);
+      this.particles.burst(PK.SPLASH, p.pos.x, WATER_LEVEL, p.pos.z, 2, { speed: 1.5, size: 0.14, life: 0.5 });
+    }
+  }
+
+  /* ------------------------------------------------------------ combat -- */
+  weapon() { return WEAPONS[this.player.weapon] || WEAPONS.iron_sword; }
+  playerHit(key) {
+    const p = this.player, w = this.weapon();
+    const mult = ATK_DMG[key] || 1;
+    const reach = w.reach * (key === 'heavy' ? 1.25 : 1);
+    const arc = w.arc * (key === 'slash3' || key === 'heavy' ? 1.5 : 1);
+    const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
+    this.play(key === 'heavy' ? 'heavy' : 'slash');
+    this.particles.slash(p.pos.x, p.pos.y, p.pos.z, p.yaw, { count: key === 'heavy' ? 20 : 12, col: w.col });
+    this.camera.kick(key === 'heavy' ? 0.16 : 0.07);
+    let hits = 0;
+    for (const e of this.enemies) {
+      if (e.dead) continue;
+      const dx = e.pos.x - p.pos.x, dz = e.pos.z - p.pos.z;
+      const d = Math.hypot(dx, dz);
+      if (d > reach + 0.7) continue;
+      const dot = (dx * fx + dz * fz) / (d || 1);
+      if (dot < Math.cos(arc)) continue;
+      const crit = Math.random() < 0.14 + p.combo * 0.02;
+      const dmg = (w.dmg * mult + p.level * 2.2 + Math.random() * 5) * (crit ? 1.7 : 1) * (1 + (p.combo - 1) * 0.06);
+      this.hitEnemy(e, dmg, crit, { x: dx / (d || 1), z: dz / (d || 1) }, key);
+      hits++;
+    }
+    if (hits === 0 && Math.random() < 0.4) this.particles.burst(PK.DUST, p.pos.x + fx * 1.4, p.pos.y + 0.1, p.pos.z + fz * 1.4, 3, { speed: 1.2, size: 0.2, life: 0.5 });
+  }
+  hitEnemy(e, dmg, crit, dir, key) {
+    const died = e.hurt(dmg, this.player, dir);
+    this.addDamage(e.pos.x, e.pos.y + 1.9, e.pos.z, dmg, crit);
+    this.particles.burst(crit ? PK.GOLD : PK.IMPACT, e.pos.x, e.pos.y + 1.1, e.pos.z, crit ? 16 : 10,
+      { speed: 4.2, size: 0.09, life: 0.45, spread: 0.5 });
+    this.particles.burst(PK.SPARK, e.pos.x, e.pos.y + 1.1, e.pos.z, 6, { speed: 3, size: 0.06, life: 0.4 });
+    this.play(died ? 'kill' : 'hit');
+    if (died) this.onKill(e);
+  }
+  onKill(e) {
+    this.kills++;
+    const st = e.st;
+    this.xp(st.xp);
+    this.player.coin += st.coin;
+    this.player.qi = clamp(this.player.qi + 8, 0, this.player.maxQi);
+    this.toast(`击败 ${e.name || this.enemyName(e)}  +${st.xp} 修为`, 'good');
+    this.particles.burst(PK.QI, e.pos.x, e.pos.y + 1, e.pos.z, 22, { speed: 3, size: 0.14, life: 1.1 });
+    this.questEvent('kill', e.type);
+    if (Math.random() < 0.4) this.dropItem(e.pos.x, e.pos.z, Math.random() < 0.75 ? 'herb' : 'qi_pill');
+  }
+  enemyName(e) {
+    return ({ bandit: '山贼', archer: '弓匪', wolf: '野狼', shade: '山魈', captain: '黑风护法', boss: '赤面阎罗' })[e.type] || '敌人';
+  }
+  enemyStrike(e, dist) {
+    if (this.player.dead) return;
+    if (e.st.ranged) {
+      const dx = this.player.pos.x - e.pos.x, dz = this.player.pos.z - e.pos.z;
+      const d = Math.hypot(dx, dz) || 1;
+      this.projectiles.push({ x: e.pos.x, y: e.pos.y + 1.4, z: e.pos.z,
+        vx: dx / d * 17, vy: 0.6, vz: dz / d * 17, life: 2.2, dmg: e.st.dmg + e.level * 1.5, from: e });
+      this.play('arrow');
+    } else if (dist < e.st.range + 0.6) {
+      const dmg = e.st.dmg + e.level * 1.6;
+      if (this.player.hurt(dmg, e)) {
+        this.play('hurt'); this.camera.kick(0.28);
+        this.particles.burst(PK.IMPACT, this.player.pos.x, this.player.pos.y + 1.1, this.player.pos.z, 12, { speed: 3.5, size: 0.10, life: 0.45, col: [0.9, 0.3, 0.24] });
+        this.addDamage(this.player.pos.x, this.player.pos.y + 2.1, this.player.pos.z, dmg, false);
+        if (this.player.dead) this.onDeath();
+      }
+    }
+    this.particles.slash(e.pos.x, e.pos.y, e.pos.z, e.yaw, { count: 6, col: [0.86, 0.52, 0.36] });
+  }
+  updateProjectiles(dt) {
+    for (let i = 0; i < this.projectiles.length; i++) {
+      const p = this.projectiles[i];
+      p.life -= dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+      p.vy -= 3 * dt;
+      const pl = this.player;
+      const d = Math.hypot(p.x - pl.pos.x, p.z - pl.pos.z);
+      if (d < 0.9 && Math.abs(p.y - (pl.pos.y + 1.1)) < 1.3) {
+        if (pl.hurt(p.dmg, p.from)) {
+          this.play('hurt'); this.camera.kick(0.2);
+          this.addDamage(pl.pos.x, pl.pos.y + 2.1, pl.pos.z, p.dmg);
+          if (pl.dead) this.onDeath();
+        }
+        p.life = 0;
+      }
+      if (p.y < terrainY(p.x, p.z) || p.life <= 0) { this.projectiles.splice(i--, 1); continue; }
+      if (Math.random() < 0.4) this.particles.spawn(PK.DUST, p.x, p.y, p.z, 0, 0, 0, 0.3, 0.05);
+    }
+    for (let i = 0; i < this.damageNumbers.length; i++) {
+      const d = this.damageNumbers[i]; d.t += dt; d.y += dt * 1.4;
+      if (d.t > d.life) this.damageNumbers.splice(i--, 1);
+    }
+    for (let i = 0; i < this.pickups.length; i++) {
+      const p = this.pickups[i]; p.t += dt;
+      const d = Math.hypot(p.x - this.player.pos.x, p.z - this.player.pos.z);
+      if (d < 1.6) {
+        this.addItem(p.item, 1); this.play('pickup');
+        this.particles.burst(PK.GOLD, p.x, p.y, p.z, 10, { speed: 2.4, size: 0.1, life: 0.7 });
+        this.pickups.splice(i--, 1);
+      } else if (p.t > 90) this.pickups.splice(i--, 1);
+    }
+    for (let i = 0; i < this.toasts.length; i++) {
+      this.toasts[i].t += dt;
+      if (this.toasts[i].t > this.toasts[i].life) this.toasts.splice(i--, 1);
+    }
+  }
+  dropItem(x, z, item) {
+    this.pickups.push({ x, z, y: terrainY(x, z) + 0.6, item, t: 0 });
+  }
+
+  /* ------------------------------------------------------------ skills -- */
+  useSkill(key) {
+    const p = this.player, sk = SKILLS[key];
+    if (!sk || p.skillCD[key] > 0 || p.qi < sk.qi || p.dead || this.dialogue) return false;
+    if (!p.canAct() && key !== 'dash') return false;
+    p.qi -= sk.qi; p.skillCD[key] = sk.cd;
+    this.play('skill');
+    this.toast(`「${sk.name}」`, 'skill');
+    const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
+    if (key === 'wave') {
+      p.state = 'cast'; p.stateT = 0;
+      this.projectiles.push({ x: p.pos.x + fx * 1.2, y: p.pos.y + 1.2, z: p.pos.z + fz * 1.2,
+        vx: fx * 22, vy: 0, vz: fz * 22, life: 1.1, dmg: sk.dmg + p.level * 3, from: p, friendly: true, wave: true });
+      this.particles.slash(p.pos.x, p.pos.y, p.pos.z, p.yaw, { count: 18, col: [0.52, 0.92, 1.0] });
+    } else if (key === 'dash') {
+      for (let i = 0; i < 3; i++) {
+        const nx = p.pos.x + fx * (i + 1) * 1.6, nz = p.pos.z + fz * (i + 1) * 1.6;
+        if (canWalk(nx, nz)) { p.pos.x = nx; p.pos.z = nz; p.pos.y = terrainY(nx, nz); }
+      }
+      p.invuln = 0.4;
+      this.camera.kick(0.22);
+      this.particles.burst(PK.QI, p.pos.x, p.pos.y + 1, p.pos.z, 26, { speed: 5, size: 0.14, life: 0.8 });
+      for (const e of this.enemies) {
+        if (e.dead) continue;
+        if (Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) < 3.4)
+          this.hitEnemy(e, sk.dmg + p.level * 2, false, { x: fx, z: fz }, 'dash');
+      }
+    } else if (key === 'palm') {
+      p.state = 'cast'; p.stateT = 0;
+      this.camera.kick(0.4);
+      this.particles.burst(PK.QI, p.pos.x, p.pos.y + 0.8, p.pos.z, 40, { speed: 8, size: 0.20, life: 0.9, col: [0.60, 0.88, 1.0] });
+      for (const e of this.enemies) {
+        if (e.dead) continue;
+        const dx = e.pos.x - p.pos.x, dz = e.pos.z - p.pos.z, d = Math.hypot(dx, dz);
+        if (d < 5.2) this.hitEnemy(e, sk.dmg + p.level * 3, false, { x: dx / (d || 1) * 2, z: dz / (d || 1) * 2 }, 'palm');
+      }
+    } else if (key === 'heal') {
+      p.state = 'meditate'; p.stateT = 0;
+      this.healT = 3.0;
+      this.particles.burst(PK.QI, p.pos.x, p.pos.y + 1, p.pos.z, 24, { speed: 2, size: 0.13, life: 1.5, col: [0.52, 0.94, 0.72] });
+    }
+    return true;
+  }
+
+  /* ------------------------------------------------------------ quests -- */
+  questEvent(type, arg) {
+    for (const q of QUESTS) {
+      const st = this.quests[q.id];
+      if (!st.active || st.done) continue;
+      const [o, a] = q.objective.split(':');
+      if (o === type && (a === undefined || a === arg || (a === 'bandit' && (arg === 'bandit' || arg === 'archer')))) {
+        st.progress = Math.min(q.target, st.progress + 1);
+        this.toast(`任务 · ${q.name}  ${st.progress}/${q.target}`, 'quest');
+        if (st.progress >= q.target) { st.ready = true; this.toast('任务完成，回去复命', 'good'); this.play('quest'); }
+      } else if (o === 'have' && type === 'item') {
+        st.progress = Math.min(q.target, this.player.inventory[a] || 0);
+        if (st.progress >= q.target) st.ready = true;
+      }
+    }
+    if (this.ui && this.ui.updateTracker) this.ui.updateTracker();
+  }
+  acceptQuest(id) {
+    const q = QMAP[id], st = this.quests[id];
+    if (!q || !st || st.active || st.done) return false;
+    st.active = true; st.progress = 0; st.ready = false;
+    this.toast(`接取任务 · ${q.name}`, 'quest');
+    this.play('quest');
+    if (q.objective.startsWith('have:')) this.questEvent('item', q.objective.split(':')[1]);
+    if (this.ui && this.ui.updateTracker) this.ui.updateTracker();
+    return true;
+  }
+  completeQuest(id) {
+    const q = QMAP[id], st = this.quests[id];
+    if (!q || !st || !st.active || st.done || !st.ready) return false;
+    st.done = true; st.active = false;
+    if (q.reward.coin) this.player.coin += q.reward.coin;
+    if (q.reward.xp) this.xp(q.reward.xp);
+    if (q.reward.item) this.addItem(q.reward.item, 1);
+    this.toast(`完成 · ${q.name}  +${q.reward.coin || 0} 银`, 'good');
+    this.play('quest');
+    if (q.next && this.quests[q.next]) this.acceptQuest(q.next);
+    if (this.ui && this.ui.updateTracker) this.ui.updateTracker();
+    return true;
+  }
+  activeQuests() { return QUESTS.filter((q) => this.quests[q.id].active); }
+
+  /* ------------------------------------------------------- interaction -- */
+  addItem(id, n = 1) {
+    this.player.inventory[id] = (this.player.inventory[id] || 0) + n;
+    if (id === 'wind_saber' || id === 'jade_sword' || id === 'star_blade' || WEAPONS[id]) {
+      this.player.weapon = id;
+      this.player.tags.sword = true;
+      this.toast(`装备 · ${WEAPONS[id].name}`, 'good');
+    } else {
+      this.toast(`获得 · ${(ITEMS[id] && ITEMS[id].name) || id} ×${n}`, 'good');
+    }
+    this.questEvent('item', id);
+    if (this.ui && this.ui.updateInventory) this.ui.updateInventory();
+  }
+  useItem(id) {
+    const p = this.player, inv = p.inventory;
+    if (!inv[id]) return false;
+    if (id === 'herb') { p.hp = Math.min(p.maxHp, p.hp + 35); this.toast('气血 +35', 'good'); }
+    else if (id === 'qi_pill') { p.qi = Math.min(p.maxQi, p.qi + 45); this.toast('真气 +45', 'good'); }
+    else if (id === 'elixir') { p.hp = p.maxHp; this.toast('气血全满', 'good'); }
+    else return false;
+    inv[id]--; if (!inv[id]) delete inv[id];
+    this.play('heal');
+    if (this.ui && this.ui.updateInventory) this.ui.updateInventory();
+    return true;
+  }
+  buy(id) {
+    const it = ITEMS[id] || (WEAPONS[id] ? { ...WEAPONS[id], desc: `伤害 ${WEAPONS[id].dmg}` } : null);
+    if (!it || !it.price) return false;
+    if (this.player.coin < it.price) { this.toast('银两不足', 'bad'); return false; }
+    this.player.coin -= it.price;
+    this.addItem(id, 1);
+    this.play('coin');
+    if (this.ui && this.ui.updateShop) this.ui.updateShop();
+    return true;
+  }
+  findNearby() {
+    const p = this.player;
+    let best = null, bd = 3.2;
+    for (const n of this.npcs) {
+      const d = Math.hypot(n.pos.x - p.pos.x, n.pos.z - p.pos.z);
+      if (d < bd) { bd = d; best = { type: 'npc', obj: n, d }; }
+    }
+    for (const c of this.chests) {
+      if (c.opened) continue;
+      const d = Math.hypot(c.x - p.pos.x, c.z - p.pos.z);
+      if (d < bd) { bd = d; best = { type: 'chest', obj: c, d }; }
+    }
+    return best;
+  }
+  interact() {
+    if (this.dialogue) { this.advanceDialogue(); return; }
+    const n = this.findNearby();
+    if (!n) { this.toast('附近没有可交互之物', 'info'); return; }
+    if (n.type === 'chest') {
+      const c = n.obj; c.opened = true;
+      this.addItem(c.loot, c.loot === 'coin' ? 45 : 1);
+      if (c.loot === 'coin') this.player.coin += 44;
+      this.particles.burst(PK.GOLD, c.x, c.y + 0.6, c.z, 22, { speed: 3, size: 0.12, life: 1.0 });
+      this.play('chest');
+      this.questEvent('chest', c.loot);
+    } else this.talk(n.obj);
+  }
+  talk(npc) {
+    const lines = DIALOGUE[npc.role] || ['……'];
+    this.dialogue = { npc, lines: lines.slice(), idx: 0 };
+    npc.talking = true;
+    this.talkTarget = npc;
+    this.play('talk');
+    this.questEvent('talk', npc.role);
+    // Offer / turn-in quests tied to this NPC.
+    const q = QUESTS.find((x) => x.giver === npc.role && this.quests[x.id].active);
+    this.dialogue.quest = q ? q.id : null;
+    if (this.ui && this.ui.showDialogue) this.ui.showDialogue(this.dialogue);
+  }
+  advanceDialogue() {
+    const d = this.dialogue;
+    if (!d) return;
+    // Handle quest turn-in / offer on finishing the lines.
+    if (d.idx >= d.lines.length - 1) {
+      if (d.quest && this.quests[d.quest].ready) this.completeQuest(d.quest);
+      else if (d.quest && d.quest === 'first') this.acceptQuest('bandits');
+      else {
+        const q = QUESTS.find((x) => x.giver === d.npc.role && !this.quests[x.id].active && !this.quests[x.id].done);
+        if (q && q.id !== 'first' && q.id !== 'bandits') this.acceptQuest(q.id);
+      }
+      this.closeDialogue();
+      return;
+    }
+    d.idx++;
+    if (this.ui && this.ui.showDialogue) this.ui.showDialogue(d);
+    this.play('talk');
+  }
+  closeDialogue() {
+    if (this.talkTarget) this.talkTarget.talking = false;
+    this.talkTarget = null; this.dialogue = null;
+    if (this.ui && this.ui.hideDialogue) this.ui.hideDialogue();
+  }
+  onDeath() {
+    this.state.dead = true;
+    this.play('death');
+    if (this.ui && this.ui.showDeath) this.ui.showDeath();
+  }
+  respawn() {
+    const p = this.player;
+    p.dead = false; p.hp = p.maxHp; p.qi = p.maxQi; p.stamina = p.maxStamina;
+    p.pos.x = SPAWN.x; p.pos.z = SPAWN.z; p.pos.y = terrainY(SPAWN.x, SPAWN.z);
+    p.yaw = SPAWN.yaw; p.airborne = false; p.state = 'idle'; p.invuln = 2;
+    this.state.dead = false;
+    if (this.ui && this.ui.hideDeath) this.ui.hideDeath();
+    this.toast('在青溪村醒来', 'info');
+  }
+
+  /* ---------------------------------------------------------- save/load - */
+  save() {
+    try {
+      const p = this.player;
+      const data = {
+        v: 1, x: p.pos.x, z: p.pos.z, yaw: p.yaw, hp: p.hp, qi: p.qi, stamina: p.stamina,
+        coin: p.coin, level: p.level, xp: p.xp, weapon: p.weapon, inventory: p.inventory,
+        kills: this.kills, quests: this.quests, time: this.state.time, playTime: this.playTime,
+        chests: this.chests.map((c) => c.opened), enemies: this.enemies.map((e) => (e.dead ? 1 : 0)),
+        lang: this.state.lang, quality: this.state.quality, volume: this.state.volume, music: this.state.music,
+      };
+      localStorage.setItem('wuxia_save_v1', JSON.stringify(data));
+      this.toast('已存档', 'good');
+      return true;
+    } catch (e) { this.toast('存档失败', 'bad'); return false; }
+  }
+  hasSave() { try { return !!localStorage.getItem('wuxia_save_v1'); } catch (e) { return false; } }
+  load() {
+    try {
+      const raw = localStorage.getItem('wuxia_save_v1');
+      if (!raw) return false;
+      const d = JSON.parse(raw), p = this.player;
+      p.pos.x = d.x || SPAWN.x; p.pos.z = d.z || SPAWN.z; p.yaw = d.yaw || 0;
+      p.pos.y = terrainY(p.pos.x, p.pos.z);
+      p.hp = d.hp || p.maxHp; p.qi = d.qi || 0; p.stamina = d.stamina || p.maxStamina;
+      p.coin = d.coin || 0; p.level = d.level || 1; p.xp = d.xp || 0;
+      p.weapon = d.weapon || 'iron_sword'; p.inventory = d.inventory || {};
+      p.dead = false; p.state = 'idle';
+      this.kills = d.kills || 0;
+      if (d.quests) for (const id in d.quests) if (this.quests[id]) Object.assign(this.quests[id], d.quests[id]);
+      this.state.time = d.time || 8.4; this.playTime = d.playTime || 0;
+      if (d.chests) d.chests.forEach((o, i) => { if (this.chests[i]) this.chests[i].opened = !!o; });
+      if (d.enemies) d.enemies.forEach((o, i) => { if (this.enemies[i]) { this.enemies[i].dead = !!o; this.enemies[i].state = o ? 'dead' : 'idle'; } });
+      if (d.lang) this.state.lang = d.lang;
+      this.camera.smooth = v3(p.pos.x, p.pos.y + 4, p.pos.z + 7);
+      this.toast('读档成功', 'good');
+      this.updateSky(0);
+      if (this.ui && this.ui.updateAll) this.ui.updateAll();
+      return true;
+    } catch (e) { this.toast('读档失败', 'bad'); return false; }
+  }
+
+  /* ------------------------------------------------------------ update -- */
+  update(dt) {
+    dt = clamp(dt, 0, 0.05);
+    if (!this.state.started || this.state.paused) return;
+    const p = this.player;
+    this.playTime += dt;
+    this.updateSky(dt);
+    this.updateWeather(dt);
+    this.camera.update(dt, p, this.input);
+    this.movePlayer(dt, this.input);
+    p.update(dt, this);
+    if (this.healT > 0) {
+      this.healT -= dt;
+      p.hp = Math.min(p.maxHp, p.hp + dt * 12);
+      if (this.healT <= 0 && p.state === 'meditate') p.state = 'idle';
+    }
+    for (const n of this.npcs) n.update(dt, this);
+    // Only update enemies within a reasonable radius (open-world LOD).
+    for (const e of this.enemies) {
+      const d = Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z);
+      if (e.dead && d < 90) { e.tickCommon(dt); sampleAnim(e, 'dead', e.stateT, 1); continue; }
+      if (d > 110) continue;
+      e.update(dt, this);
+    }
+    // Friendly wave projectile hits enemies.
+    for (const pr of this.projectiles) {
+      if (!pr.friendly) continue;
+      for (const e of this.enemies) {
+        if (e.dead || pr.life <= 0) continue;
+        if (Math.hypot(pr.x - e.pos.x, pr.z - e.pos.z) < 1.4 && Math.abs(pr.y - e.pos.y - 1) < 1.6) {
+          this.hitEnemy(e, pr.dmg, false, { x: pr.vx / 22, z: pr.vz / 22 }, 'wave');
+          pr.life = 0;
+          this.particles.burst(PK.QI, pr.x, pr.y, pr.z, 14, { speed: 4, size: 0.13, life: 0.6 });
+        }
+      }
+    }
+    this.updateProjectiles(dt);
+    this.particles.update(dt, this);
+    this.nearby = this.findNearby();
+    this.autosaveT += dt;
+    if (this.autosaveT > 60) { this.autosaveT = 0; this.save(); }
+    if (this.ui && this.ui.update) this.ui.update(dt);
+  }
+}
+
+
+/* ===== 60_ui.js ===== */
+/* ============================================================================
+ * 60_ui.js — icons (inline SVG paths), i18n, HUD, panels, maps, dialogue.
+ * All visuals are code-generated: no images, no icon fonts, no emoji.
+ * ==========================================================================*/
+'use strict';
+
+// Each icon is a hand-written SVG path set on a 24x24 grid.
+const ICON_PATHS = {
+  sword: '<path d="M12 2 L14 5 L13.4 15 L12 18 L10.6 15 L10 5 Z"/><path d="M8 15 H16 M12 18 V22 M10 22 H14"/>',
+  wave: '<path d="M2 15 C6 7 10 21 14 11 C16 6 18 9 22 5"/><path d="M2 19 C6 13 10 23 14 16 C17 11 19 13 22 10"/>',
+  dash: '<path d="M3 18 L13 8 M9 6 H20 V17"/><path d="M2 21 H8 M4 3 H10 M2 8 H7"/>',
+  palm: '<circle cx="12" cy="12" r="3"/><path d="M12 2 V6 M12 18 V22 M2 12 H6 M18 12 H22 M5 5 L8 8 M16 16 L19 19 M19 5 L16 8 M8 16 L5 19"/>',
+  heal: '<path d="M12 21 C5 16 3 11 6 7 C9 3 12 6 12 8 C12 6 15 3 18 7 C21 11 19 16 12 21 Z"/><path d="M12 10 V16 M9 13 H15"/>',
+  herb: '<path d="M12 21 V9"/><path d="M12 13 C6 13 4 9 5 5 C9 5 12 8 12 13 Z"/><path d="M12 11 C12 6 15 3 20 4 C20 9 17 11 12 11 Z"/>',
+  pill: '<rect x="3" y="9" width="18" height="7" rx="3.5"/><path d="M12 9 V16 M12 9 H16.5 A3.5 3.5 0 0 1 16.5 16 H12"/>',
+  coin: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6"/><rect x="10" y="10" width="4" height="4"/>',
+  scroll: '<path d="M6 3 H17 A2 2 0 0 1 19 5 V19 A2 2 0 0 1 17 21 H6 A2 2 0 0 1 4 19 V5 A2 2 0 0 1 6 3 Z"/><path d="M8 8 H15 M8 12 H15 M8 16 H13"/>',
+  gem: '<path d="M7 3 H17 L22 9 L12 22 L2 9 Z"/><path d="M2 9 H22 M7 3 L9 9 L12 22 L15 9 L17 3"/>',
+  bag: '<path d="M4 8 H20 L18 21 H6 Z"/><path d="M8 8 V5 A4 4 0 0 1 16 5 V8 M4 12 H20"/>',
+  skills: '<path d="M12 2 L15 8 L22 9 L17 14 L18 21 L12 18 L6 21 L7 14 L2 9 L9 8 Z"/>',
+  quest: '<path d="M5 3 H16 L20 7 V21 H5 Z"/><path d="M9 9 H16 M9 13 H16 M9 17 H13"/><path d="M16 3 V7 H20"/>',
+  map: '<path d="M3 5 L9 3 L15 5 L21 3 V19 L15 21 L9 19 L3 21 Z"/><path d="M9 3 V19 M15 5 V21"/>',
+  opts: '<circle cx="12" cy="12" r="3"/><path d="M12 2 V5 M12 19 V22 M2 12 H5 M19 12 H22 M5 5 L7 7 M17 17 L19 19 M19 5 L17 7 M7 17 L5 19"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9 A2.5 2.5 0 1 1 12 12 V14 M12 17 V17.5"/>',
+  shop: '<path d="M3 8 H21 L19 21 H5 Z"/><path d="M3 8 L5 3 H19 L21 8 M9 12 V16 M15 12 V16"/>',
+  close: '<path d="M5 5 L19 19 M19 5 L5 19"/>',
+  pause: '<path d="M8 4 V20 M16 4 V20"/>',
+  play: '<path d="M7 4 L20 12 L7 20 Z"/>',
+  heart: '<path d="M12 21 C5 16 3 11 6 7 C9 3 12 6 12 8 C12 6 15 3 18 7 C21 11 19 16 12 21 Z"/>',
+  qi: '<path d="M12 2 C16 7 19 10 19 14 A7 7 0 0 1 5 14 C5 10 8 7 12 2 Z"/><path d="M9 15 A3 3 0 0 0 12 18"/>',
+  bolt: '<path d="M13 2 L5 13 H11 L9 22 L19 9 H13 Z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2 V5 M12 19 V22 M2 12 H5 M19 12 H22 M5 5 L7 7 M17 17 L19 19 M19 5 L17 7 M7 17 L5 19"/>',
+  moon: '<path d="M20 14 A8 8 0 0 1 10 4 A8 8 0 1 0 20 14 Z"/>',
+  rain: '<path d="M6 14 A4 4 0 0 1 7 6 A6 6 0 0 1 18 8 A3.5 3.5 0 0 1 18 15 Z"/><path d="M8 18 L7 21 M12 18 L11 21 M16 18 L15 21"/>',
+  snow: '<path d="M12 2 V22 M3 7 L21 17 M21 7 L3 17"/><path d="M9 5 L12 2 L15 5 M9 19 L12 22 L15 19"/>',
+  marker: '<path d="M12 2 C7 2 4 6 4 10 C4 16 12 22 12 22 C12 22 20 16 20 10 C20 6 17 2 12 2 Z"/><circle cx="12" cy="10" r="3"/>',
+  village: '<path d="M3 11 L12 4 L21 11 M5 10 V20 H19 V20 V10"/><path d="M10 20 V14 H14 V20"/>',
+  camp: '<path d="M12 3 L21 20 H3 Z"/><path d="M12 3 V20 M7 14 H17"/>',
+  shrine: '<path d="M3 9 H21 M5 9 V20 H19 V9 M12 3 L21 7 H3 Z"/><path d="M9 20 V13 H15 V20"/>',
+  lake: '<path d="M2 14 C5 11 8 17 12 14 C16 11 19 17 22 14"/><path d="M2 19 C5 16 8 22 12 19 C16 16 19 22 22 19"/>',
+  bamboo: '<path d="M8 22 V4 M16 22 V8"/><path d="M8 8 H5 M8 14 H4 M16 12 H20 M16 17 H13"/>',
+  falls: '<path d="M4 3 H20 L18 12 H6 Z"/><path d="M8 12 V21 M12 12 V21 M16 12 V21"/>',
+  chevron: '<path d="M8 5 L15 12 L8 19"/>',
+  check: '<path d="M4 13 L9 18 L20 6"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10 V7 A4 4 0 0 1 16 7 V10"/>',
+  arrow: '<path d="M4 12 H20 M14 6 L20 12 L14 18"/>',
+  save: '<path d="M4 3 H17 L20 6 V21 H4 Z"/><path d="M8 3 V9 H16 V3 M8 21 V14 H16 V21"/>',
+  load: '<path d="M4 3 H20 V21 H4 Z"/><path d="M12 7 V15 M8 12 L12 16 L16 12"/>',
+};
+
+function svgIcon(name, size = 20, cls = '') {
+  const p = ICON_PATHS[name] || ICON_PATHS.help;
+  return `<svg class="ic ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+}
+
+const I18N = {
+  zh: {
+    title: '侠', subtitle: '开放世界 · 武侠', start: '踏入江湖', continue: '继续旅程',
+    hp: '气血', qi: '真气', sta: '气力', level: '境界', coin: '银两',
+    interact: '交谈 / 开启', attack: '攻击', dodge: '闪身', jump: '轻跃', sprint: '疾行',
+    inventory: '行囊', skills: '武学', quests: '任务', map: '山河图', opts: '设置', help: '指引', shop: '商行',
+    resume: '继续', save: '存档', load: '读档', title2: '返回标题', quit: '关闭',
+    death: '气绝', respawn: '重生', dialogueHint: '空格 / 点击继续',
+    quality: '画质', volume: '音量', music: '乐曲', lang: '语言',
+    time: '时辰', weather: '天候', clear: '晴', rain: '雨', snow: '雪',
+    hint: 'WASD 移动 · 鼠标视角 · 左键出招 · 空格轻跃 · Shift 疾行 · Ctrl 闪身 · E 交互 · 1-4 武学 · Tab 行囊',
+    questTracker: '当前任务', noQuest: '暂无任务', ready: '可复命',
+    buy: '购买', use: '使用', equip: '装备', equipped: '已装备',
+    camp: '黑风寨', village: '青溪村', shrine: '云顶寺',
+  },
+  en: {
+    title: 'WUXIA', subtitle: 'An Open-World Martial Odyssey', start: 'Enter the Jianghu', continue: 'Continue',
+    hp: 'Health', qi: 'Qi', sta: 'Stamina', level: 'Realm', coin: 'Silver',
+    interact: 'Talk / Open', attack: 'Attack', dodge: 'Dodge', jump: 'Jump', sprint: 'Sprint',
+    inventory: 'Inventory', skills: 'Skills', quests: 'Quests', map: 'Map', opts: 'Settings', help: 'Guide', shop: 'Shop',
+    resume: 'Resume', save: 'Save', load: 'Load', title2: 'Title', quit: 'Close',
+    death: 'Fallen', respawn: 'Respawn', dialogueHint: 'Space / click to continue',
+    quality: 'Quality', volume: 'Volume', music: 'Music', lang: 'Language',
+    time: 'Hour', weather: 'Weather', clear: 'Clear', rain: 'Rain', snow: 'Snow',
+    hint: 'WASD move · Mouse look · LMB attack · Space jump · Shift sprint · Ctrl dodge · E interact · 1-4 skills · Tab inventory',
+    questTracker: 'Active Quests', noQuest: 'No active quests', ready: 'Turn in',
+    buy: 'Buy', use: 'Use', equip: 'Equip', equipped: 'Equipped',
+    camp: 'Blackwind Camp', village: 'Qingxi', shrine: 'Cloudtop',
+  },
+  th: {
+    title: '侠', subtitle: 'โลกเปิด · กำลังภายใน', start: 'เข้าสู่ยุทธภพ', continue: 'เดินทางต่อ',
+    hp: 'พลังชีวิต', qi: 'ชี่', sta: 'กำลัง', level: 'ขั้น', coin: 'เงิน',
+    interact: 'คุย / เปิด', attack: 'โจมตี', dodge: 'หลบ', jump: 'กระโดด', sprint: 'วิ่ง',
+    inventory: 'ถุงผ้า', skills: 'วิชา', quests: 'ภารกิจ', map: 'แผนที่', opts: 'ตั้งค่า', help: 'คู่มือ', shop: 'ร้านค้า',
+    resume: 'เล่นต่อ', save: 'บันทึก', load: 'โหลด', title2: 'หน้าหลัก', quit: 'ปิด',
+    death: 'สิ้นลม', respawn: 'ฟื้นคืน', dialogueHint: 'Space / คลิกเพื่อต่อ',
+    quality: 'คุณภาพ', volume: 'เสียง', music: 'ดนตรี', lang: 'ภาษา',
+    time: 'เวลา', weather: 'อากาศ', clear: 'แจ่มใส', rain: 'ฝน', snow: 'หิมะ',
+    hint: 'WASD เคลื่อนที่ · เมาส์มอง · คลิกซ้ายฟัน · Space กระโดด · Shift วิ่ง · Ctrl หลบ · E คุย · 1-4 วิชา · Tab ถุงผ้า',
+    questTracker: 'ภารกิจปัจจุบัน', noQuest: 'ไม่มีภารกิจ', ready: 'ส่งภารกิจ',
+    buy: 'ซื้อ', use: 'ใช้', equip: 'สวม', equipped: 'สวมอยู่',
+    camp: 'ค่ายลมดำ', village: 'หมู่บ้านชิงซี', shrine: 'วัดยอดเมฆ',
+  },
+};
+
+const PANELS = [
+  { id: 'inv', icon: 'bag', label: 'inventory', key: 'Tab' },
+  { id: 'skills', icon: 'skills', label: 'skills', key: 'K' },
+  { id: 'quests', icon: 'quest', label: 'quests', key: 'J' },
+  { id: 'map', icon: 'map', label: 'map', key: 'M' },
+  { id: 'shop', icon: 'shop', label: 'shop', key: 'O' },
+  { id: 'opts', icon: 'opts', label: 'opts', key: '' },
+  { id: 'help', icon: 'help', label: 'help', key: '' },
+];
+
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+function pct(v) { return (clamp01(v) * 100).toFixed(1) + '%'; }
+
+class UI {
+  constructor(game) {
+    this.g = game; game.ui = this;
+    this.root = document.getElementById('ui');
+    this.root.innerHTML = '';
+    this.curPanel = null;
+    this.t = 0;
+    this.lang = game.state.lang || 'zh';
+    this.build();
+    this.updateAll();
+  }
+  T(k) { return (I18N[this.lang] || I18N.zh)[k] || k; }
+
+  /* ------------------------------------------------------------ build -- */
+  build() {
+    const R = this.root;
+    // HUD
+    const hud = el('div', 'hud');
+    hud.innerHTML = `
+      <div class="hud-left">
+        <div class="portrait"><span class="portrait-seal">侠</span></div>
+        <div class="vitals">
+          <div class="vital-name"><span class="pv-name">无名侠客</span><span class="pv-level">境界 1</span></div>
+          <div class="bar bar-hp"><i class="fill-hp"></i><span class="bar-txt">气血</span></div>
+          <div class="bar bar-qi"><i class="fill-qi"></i><span class="bar-txt">真气</span></div>
+          <div class="bar bar-sta"><i class="fill-sta"></i><span class="bar-txt">气力</span></div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="minimap-wrap">
+          <canvas class="minimap" width="220" height="220"></canvas>
+          <div class="minimap-ring"></div>
+          <div class="mm-n">北</div>
+        </div>
+        <div class="place-line"><span class="place-name">青溪村</span><span class="place-time">辰时 · 晴</span></div>
+      </div>
+      <div class="hud-tracker"><div class="tracker-head">当前任务</div><div class="tracker-body"></div></div>
+      <div class="hud-skills"></div>
+      <div class="hud-hint"></div>
+      <div class="hud-prompt"></div>
+      <div class="hud-coin">${svgIcon('coin', 16)}<span class="coin-n">80</span></div>
+      <div class="crosshair"></div>
+      <div class="toast-stack"></div>
+      <div class="dmg-layer"></div>`;
+    R.appendChild(hud);
+    this.hud = hud;
+    this.q = (s) => hud.querySelector(s);
+    this.mmCanvas = this.q('.minimap');
+    this.mmCtx = this.mmCanvas.getContext ? this.mmCanvas.getContext('2d') : null;
+
+    // Skill bar
+    const sb = this.q('.hud-skills');
+    const keys = ['1', '2', '3', '4'];
+    const sk = Object.keys(SKILLS);
+    sb.innerHTML = sk.map((k, i) => `
+      <div class="slot" data-skill="${k}">
+        <div class="slot-ico">${svgIcon(SKILLS[k].icon, 26)}</div>
+        <div class="slot-key">${keys[i]}</div>
+        <div class="slot-cd"></div>
+        <div class="slot-name">${SKILLS[k].name}</div>
+      </div>`).join('') + `
+      <div class="slot slot-atk" data-skill="attack">
+        <div class="slot-ico">${svgIcon('sword', 26)}</div><div class="slot-key">LMB</div><div class="slot-name">${this.T('attack')}</div>
+      </div>`;
+    sb.addEventListener('click', (e) => {
+      const s = e.target.closest('.slot');
+      if (!s) return;
+      const k = s.dataset.skill;
+      if (k && k !== 'attack') this.g.useSkill(k);
+    });
+
+    // Dialogue (rice paper)
+    const dia = el('div', 'dialogue');
+    dia.innerHTML = `
+      <div class="dia-paper">
+        <div class="dia-name"></div>
+        <div class="dia-text"></div>
+        <div class="dia-foot"><span class="dia-hint"></span><span class="dia-dots"></span></div>
+      </div>`;
+    R.appendChild(dia); this.dia = dia;
+    dia.addEventListener('click', () => this.g.advanceDialogue());
+
+    // Panels
+    const panel = el('div', 'panel-wrap');
+    panel.innerHTML = `<div class="panel">
+      <div class="panel-head"><div class="panel-title"></div><div class="panel-close">${svgIcon('close', 20)}</div></div>
+      <div class="panel-tabs"></div>
+      <div class="panel-body"></div>
+      <div class="panel-foot"></div>
+    </div>`;
+    R.appendChild(panel); this.panel = panel;
+    this.panelTabs = panel.querySelector('.panel-tabs');
+    this.panelBody = panel.querySelector('.panel-body');
+    this.panelTitle = panel.querySelector('.panel-title');
+    this.panelFoot = panel.querySelector('.panel-foot');
+    this.panelTabs.innerHTML = PANELS.map((p) => `<div class="ptab" data-panel="${p.id}" title="${this.T(p.label)}">${svgIcon(p.icon, 19)}<span>${this.T(p.label)}</span></div>`).join('');
+    panel.querySelector('.panel-close').addEventListener('click', () => this.closePanels());
+    this.panelTabs.addEventListener('click', (e) => {
+      const t = e.target.closest('.ptab'); if (t) this.openPanel(t.dataset.panel);
+    });
+    panel.addEventListener('click', (e) => {
+      if (e.target === panel) this.closePanels();
+    });
+
+    // Title / pause / death
+    const title = el('div', 'screen title-screen');
+    title.innerHTML = `<div class="title-inner">
+      <div class="title-seal">侠</div>
+      <div class="title-main">侠 · WUXIA</div>
+      <div class="title-sub">开放世界武侠 · 一剑入江湖</div>
+      <div class="title-menu">
+        <button class="btn btn-primary" data-act="start">${this.T('start')}</button>
+        <button class="btn" data-act="continue">${this.T('continue')}</button>
+        <button class="btn btn-ghost" data-act="help">${this.T('help')}</button>
+      </div>
+      <div class="title-hint">${this.T('hint')}</div>
+      <div class="title-credit">纯代码生成的山川 · 无外部素材</div>
+    </div>`;
+    R.appendChild(title); this.title = title;
+    title.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const a = b.dataset.act;
+      if (a === 'start') this.startGame(false);
+      else if (a === 'continue') this.startGame(true);
+      else if (a === 'help') this.openPanel('help');
+    });
+
+    const pause = el('div', 'screen pause-screen');
+    pause.innerHTML = `<div class="pause-inner">
+      <div class="pause-title">歇 · 息</div>
+      <button class="btn btn-primary" data-act="resume">${this.T('resume')}</button>
+      <button class="btn" data-act="save">${this.T('save')}</button>
+      <button class="btn" data-act="load">${this.T('load')}</button>
+      <button class="btn" data-act="opts">${this.T('opts')}</button>
+      <button class="btn btn-ghost" data-act="title">${this.T('title2')}</button>
+    </div>`;
+    R.appendChild(pause); this.pause = pause;
+    pause.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const a = b.dataset.act;
+      if (a === 'resume') this.togglePause();
+      else if (a === 'save') this.g.save();
+      else if (a === 'load') { this.g.load(); this.togglePause(); }
+      else if (a === 'opts') this.openPanel('opts');
+      else if (a === 'title') { this.g.state.started = false; this.title.classList.add('on'); this.pause.classList.remove('on'); }
+    });
+
+    const death = el('div', 'screen death-screen');
+    death.innerHTML = `<div class="death-inner"><div class="death-title">气 绝</div>
+      <div class="death-sub">山河依旧，侠路未终</div>
+      <button class="btn btn-primary" data-act="respawn">${this.T('respawn')}</button></div>`;
+    R.appendChild(death); this.death = death;
+    death.addEventListener('click', (e) => { if (e.target.closest('[data-act="respawn"]')) this.g.respawn(); });
+  }
+
+  /* ----------------------------------------------------- screen states - */
+  startGame(load) {
+    this.title.classList.remove('on');
+    this.g.state.started = true;
+    this.g.state.paused = false;
+    this.g.state.dead = false;
+    if (load) this.g.load();
+    this.toast(load ? this.T('load') : '踏入江湖 · 青溪村', 'good');
+    if (this.g.audio && this.g.audio.resume) this.g.audio.resume();
+  }
+  togglePause() {
+    const s = this.g.state;
+    if (this.curPanel) { this.closePanels(); return; }
+    s.paused = !s.paused;
+    this.pause.classList.toggle('on', s.paused && !this.curPanel);
+    if (this.g.input && this.g.input.exitLock) { if (s.paused) this.g.input.exitLock(); }
+  }
+  openPanel(name) {
+    const s = this.g.state;
+    this.curPanel = name;
+    s.curPanel = name;
+    s.paused = true;
+    this.pause.classList.remove('on');
+    this.panel.classList.add('on');
+    for (const t of this.panelTabs.children) t.classList.toggle('sel', t.dataset.panel === name);
+    const p = PANELS.find((x) => x.id === name);
+    this.panelTitle.textContent = p ? this.T(p.label) : name;
+    this.renderPanel(name);
+    if (this.g.input && this.g.input.exitLock) this.g.input.exitLock();
+  }
+  closePanels() {
+    this.curPanel = null;
+    this.g.state.curPanel = null;
+    this.g.state.paused = false;
+    this.panel.classList.remove('on');
+    this.pause.classList.remove('on');
+  }
+  togglePanel(name) { if (this.curPanel === name) this.closePanels(); else this.openPanel(name); }
+  showDeath() { this.death.classList.add('on'); }
+  hideDeath() { this.death.classList.remove('on'); }
+  showDialogue(d) {
+    this.dia.classList.add('on');
+    this.dia.querySelector('.dia-name').textContent = d.npc.name;
+    this.dia.querySelector('.dia-text').textContent = d.lines[d.idx];
+    this.dia.querySelector('.dia-hint').textContent = this.T('dialogueHint');
+    this.dia.querySelector('.dia-dots').innerHTML = d.lines.map((_, i) => `<i class="${i === d.idx ? 'on' : ''}"></i>`).join('');
+    this.g.state.paused = true;
+  }
+  hideDialogue() {
+    this.dia.classList.remove('on');
+    if (!this.curPanel) this.g.state.paused = false;
+  }
+  toast(text, kind = 'info') {
+    const stack = this.q('.toast-stack');
+    const t = el('div', 'toast t-' + kind, `<span class="toast-mark">${svgIcon(kind === 'good' ? 'check' : (kind === 'bad' ? 'close' : (kind === 'quest' ? 'quest' : 'chevron')), 15)}</span><span>${text}</span>`);
+    stack.appendChild(t);
+    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 500); }, 2900);
+    while (stack.children.length > 5) stack.firstChild.remove();
+  }
+  updateWeather(w) { this.updateClock(); }
+  updateAll() {
+    this.updateTracker(); this.updateInventory(); this.updateShop(); this.updateClock();
+    this.q('.pv-level').textContent = `${this.T('level')} ${this.g.player.level}`;
+    this.q('.coin-n').textContent = this.g.player.coin;
+  }
+
+  /* ----------------------------------------------------------- panels -- */
+  renderPanel(name) {
+    const b = this.panelBody;
+    b.innerHTML = '';
+    this.panelFoot.innerHTML = '';
+    if (name === 'inv') this.renderInv(b);
+    else if (name === 'skills') this.renderSkills(b);
+    else if (name === 'quests') this.renderQuests(b);
+    else if (name === 'map') this.renderBigMap(b);
+    else if (name === 'shop') this.renderShop(b);
+    else if (name === 'opts') this.renderOpts(b);
+    else if (name === 'help') this.renderHelp(b);
+  }
+  renderInv(b) {
+    const inv = this.g.player.inventory;
+    const ids = Object.keys(inv).filter((k) => inv[k] > 0);
+    if (!ids.length) b.innerHTML = `<div class="empty">行囊空空如也</div>`;
+    else b.innerHTML = `<div class="item-grid">` + ids.map((id) => {
+      const it = ITEMS[id] || WEAPONS[id] || { name: id, desc: '', icon: 'gem' };
+      return `<div class="item" data-item="${id}">
+        <div class="item-ico">${svgIcon(it.icon || 'gem', 28)}</div>
+        <div class="item-n">${it.name}</div><div class="item-c">×${inv[id]}</div>
+        <div class="item-d">${it.desc || ('伤害 ' + (it.dmg || ''))}</div></div>`;
+    }).join('') + `</div>`;
+    b.onclick = (e) => {
+      const it = e.target.closest('.item'); if (!it) return;
+      this.g.useItem(it.dataset.item);
+      this.renderInv(b); this.updateHUD();
+    };
+    this.panelFoot.innerHTML = `<span>${this.T('coin')} ${this.g.player.coin}</span><span>${this.g.weapon().name}</span>`;
+  }
+  renderSkills(b) {
+    const p = this.g.player;
+    b.innerHTML = `<div class="skill-grid">` + Object.entries(SKILLS).map(([k, s]) => `
+      <div class="skill-card">
+        <div class="skill-ico">${svgIcon(s.icon, 32)}</div>
+        <div class="skill-n">${s.name}</div>
+        <div class="skill-d">${s.desc}</div>
+        <div class="skill-meta">真气 ${s.qi} · ${s.cd}s</div>
+        <div class="skill-level">已习得</div>
+      </div>`).join('') + `</div>
+      <div class="section-title">兵器</div>
+      <div class="weapon-row">` + Object.entries(WEAPONS).map(([k, w]) => `
+        <div class="weapon ${p.weapon === k ? 'on' : ''}" data-weapon="${k}">${svgIcon('sword', 22)}<span>${w.name}</span><small>${w.dmg}</small></div>`).join('') + `</div>`;
+  }
+  renderQuests(b) {
+    b.innerHTML = `<div class="quest-list">` + QUESTS.map((q) => {
+      const st = this.g.quests[q.id];
+      const cls = st.done ? 'done' : (st.active ? (st.ready ? 'ready' : 'active') : 'locked');
+      return `<div class="quest-card ${cls}">
+        <div class="q-ico">${svgIcon(st.done ? 'check' : 'quest', 22)}</div>
+        <div class="q-main"><div class="q-name">${q.name}<small>${q.en}</small></div>
+        <div class="q-desc">${q.desc}</div>
+        <div class="q-prog"><i style="width:${pct(st.progress / q.target)}"></i></div>
+        <div class="q-meta">${st.done ? '已完成' : (st.ready ? this.T('ready') : `${st.progress} / ${q.target}`)} · ${q.reward.coin || 0} 银 · ${q.reward.xp || 0} 修为</div>
+        </div></div>`;
+    }).join('') + `</div>`;
+  }
+  renderBigMap(b) {
+    b.innerHTML = `<div class="bigmap-wrap"><canvas class="bigmap" width="720" height="720"></canvas>
+      <div class="map-legend">${PLACES.map((p) => `<span>${svgIcon(p.icon, 14)} ${p.name}</span>`).join('')}</div></div>`;
+    const c = b.querySelector('.bigmap');
+    if (c && c.getContext) this.drawBigMap(c);
+  }
+  renderShop(b) {
+    const ids = ['herb', 'qi_pill', 'elixir', 'jade_sword', 'wind_saber'];
+    b.innerHTML = `<div class="shop-head">行商 · 赵三 <span>银两 ${this.g.player.coin}</span></div><div class="item-grid">` +
+      ids.map((id) => {
+        const it = ITEMS[id] || WEAPONS[id];
+        return `<div class="item shop-item" data-buy="${id}">
+          <div class="item-ico">${svgIcon(it.icon || 'sword', 28)}</div>
+          <div class="item-n">${it.name}</div><div class="item-d">${it.desc || ('伤害 ' + it.dmg)}</div>
+          <div class="item-price">${svgIcon('coin', 14)} ${it.price}</div></div>`;
+      }).join('') + `</div>`;
+    b.onclick = (e) => {
+      const it = e.target.closest('[data-buy]'); if (!it) return;
+      if (this.g.buy(it.dataset.buy)) this.renderShop(b);
+    };
+    this.panelFoot.innerHTML = `<span>${this.T('buy')}</span>`;
+  }
+  renderOpts(b) {
+    const s = this.g.state;
+    b.innerHTML = `
+      <div class="opt-row"><label>${this.T('lang')}</label><div class="seg" data-opt="lang">
+        ${['zh','en','th'].map((l) => `<button data-v="${l}" class="${s.lang === l ? 'on' : ''}">${l.toUpperCase()}</button>`).join('')}</div></div>
+      <div class="opt-row"><label>${this.T('quality')}</label><div class="seg" data-opt="quality">
+        ${[0,1,2].map((q) => `<button data-v="${q}" class="${s.quality === q ? 'on' : ''}">${['低','中','高'][q]}</button>`).join('')}</div></div>
+      <div class="opt-row"><label>${this.T('volume')}</label><input type="range" class="rng" data-opt="volume" min="0" max="1" step="0.05" value="${s.volume}"></div>
+      <div class="opt-row"><label>${this.T('music')}</label><button class="sw ${s.music ? 'on' : ''}" data-opt="music"><i></i></button></div>
+      <div class="opt-row"><label>${this.T('save')}</label><button class="btn small" data-act="save">${svgIcon('save', 16)} ${this.T('save')}</button></div>
+      <div class="opt-row"><label>${this.T('load')}</label><button class="btn small" data-act="load">${svgIcon('load', 16)} ${this.T('load')}</button></div>`;
+    b.onclick = (e) => {
+      const seg = e.target.closest('.seg button');
+      if (seg) {
+        const opt = seg.parentElement.dataset.opt;
+        let v = seg.dataset.v;
+        if (opt === 'quality') v = +v;
+        s[opt] = v;
+        if (opt === 'lang') { this.lang = v; this.rebuildLabels(); }
+        if (opt === 'quality' && this.g.input && this.g.input.onQuality) this.g.input.onQuality(v);
+        for (const x of seg.parentElement.children) x.classList.toggle('on', x === seg);
+        return;
+      }
+      const sw = e.target.closest('.sw');
+      if (sw) { s.music = !s.music; sw.classList.toggle('on', s.music); if (this.g.audio) this.g.audio.setMusic(s.music); return; }
+      const btn = e.target.closest('[data-act]');
+      if (btn) { if (btn.dataset.act === 'save') this.g.save(); else { this.g.load(); this.closePanels(); } }
+    };
+    b.oninput = (e) => {
+      if (e.target.dataset.opt === 'volume') { s.volume = +e.target.value; if (this.g.audio) this.g.audio.setVolume(s.volume); }
+    };
+  }
+  renderHelp(b) {
+    const rows = [
+      ['W A S D', '移动 / 行走'], ['鼠标', '环视 / 视角'], ['左键 / F', '出招（三连击）'],
+      ['右键', '重击'], ['空格', '轻跃（可二段）'], ['Shift', '疾行'], ['Ctrl / Alt', '闪身'],
+      ['E', '交谈 / 开启宝箱'], ['1 2 3 4', '剑气 / 踏风 / 推山掌 / 吐纳'],
+      ['Tab', '行囊'], ['K', '武学'], ['J', '任务'], ['M', '山河图'], ['O', '商行'],
+      ['Esc', '暂停 / 关闭'], ['H', '隐藏界面'],
+    ];
+    b.innerHTML = `<div class="help-grid">${rows.map(([k, v]) => `<div class="help-k">${k}</div><div class="help-v">${v}</div>`).join('')}</div>
+      <div class="help-note">天地山川、屋宇人物、草木云雾皆由代码即时生成，未使用任何外部图片或字体。</div>`;
+  }
+  rebuildLabels() {
+    this.panelTabs.innerHTML = PANELS.map((p) => `<div class="ptab" data-panel="${p.id}" title="${this.T(p.label)}">${svgIcon(p.icon, 19)}<span>${this.T(p.label)}</span></div>`).join('');
+    for (const t of this.panelTabs.children) t.classList.toggle('sel', t.dataset.panel === this.curPanel);
+    const p = PANELS.find((x) => x.id === this.curPanel);
+    if (p) this.panelTitle.textContent = this.T(p.label);
+    this.q('.tracker-head').textContent = this.T('questTracker');
+    this.q('.hud-hint').textContent = this.T('hint');
+  }
+
+  /* ------------------------------------------------------------ HUD ---- */
+  updateHUD() {
+    const p = this.g.player, s = this.g.state;
+    this.q('.fill-hp').style.width = pct(p.hp / p.maxHp);
+    this.q('.fill-qi').style.width = pct(p.qi / p.maxQi);
+    this.q('.fill-sta').style.width = pct(p.stamina / p.maxStamina);
+    this.q('.pv-level').textContent = `${this.T('level')} ${p.level}`;
+    this.q('.coin-n').textContent = p.coin;
+    const slots = this.q('.hud-skills').children;
+    for (const sl of slots) {
+      const k = sl.dataset.skill;
+      if (!k || k === 'attack') continue;
+      const cd = p.skillCD[k] || 0, max = SKILLS[k].cd;
+      sl.classList.toggle('cooling', cd > 0);
+      sl.classList.toggle('noqi', p.qi < SKILLS[k].qi);
+      const cdel = sl.querySelector('.slot-cd');
+      if (cdel) cdel.style.height = pct(cd / max);
+    }
+    // Prompt
+    const pr = this.q('.hud-prompt');
+    if (this.g.dialogue) pr.innerHTML = '';
+    else if (this.g.nearby) {
+      const n = this.g.nearby;
+      const txt = n.type === 'npc' ? `E · ${n.obj.name}` : 'E · 开启宝箱';
+      pr.innerHTML = `<span class="key">E</span> ${txt.replace('E · ', '')}`;
+      pr.classList.add('on');
+    } else { pr.innerHTML = ''; pr.classList.remove('on'); }
+    this.q('.hud-hint').textContent = s.showHints ? this.T('hint') : '';
+    this.updateClock();
+    this.updateDamage();
+    this.drawMinimap();
+  }
+  updateClock() {
+    const s = this.g.state;
+    const h = Math.floor(s.time), m = Math.floor((s.time - h) * 60);
+    const zodiac = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'][Math.floor(((h + 1) % 24) / 2)];
+    const w = this.T(s.weather);
+    const ico = s.weather === 'rain' ? 'rain' : (s.weather === 'snow' ? 'snow' : (s.night > 0.6 ? 'moon' : 'sun'));
+    this.q('.place-time').innerHTML = `${svgIcon(ico, 14)} ${zodiac}时 ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')} · ${w}`;
+    let place = '山野';
+    let bd = 1e9;
+    for (const pl of PLACES) {
+      const d = Math.hypot(pl.x - this.g.player.pos.x, pl.z - this.g.player.pos.z);
+      if (d < pl.r * 1.6 && d < bd) { bd = d; place = pl.name; }
+    }
+    this.q('.place-name').textContent = place;
+  }
+  updateTracker() {
+    const b = this.q('.tracker-body');
+    const list = this.g.activeQuests();
+    if (!list.length) { b.innerHTML = `<div class="tracker-empty">${this.T('noQuest')}</div>`; return; }
+    b.innerHTML = list.slice(0, 4).map((q) => {
+      const st = this.g.quests[q.id];
+      return `<div class="tr ${st.ready ? 'ready' : ''}"><div class="tr-n">${q.name}</div>
+        <div class="tr-o">${q.desc} <b>${st.progress}/${q.target}</b></div>
+        ${st.ready ? `<div class="tr-ready">${this.T('ready')}</div>` : ''}</div>`;
+    }).join('');
+    this.q('.tracker-head').textContent = this.T('questTracker');
+  }
+  updateInventory() { if (this.curPanel === 'inv') this.renderPanel('inv'); }
+  updateShop() { if (this.curPanel === 'shop') this.renderPanel('shop'); }
+  updateDamage() {
+    const layer = this.q('.dmg-layer');
+    const nums = this.g.damageNumbers;
+    if (!nums.length) { if (layer.childNodes.length) layer.innerHTML = ''; return; }
+    const cam = this.g.camera, R = this.g.R;
+    let html = '';
+    for (const d of nums) {
+      const dx = d.x - cam.pos.x, dy = d.y - cam.pos.y, dz = d.z - cam.pos.z;
+      const vp = cam.vp;
+      const cw = vp[3] * dx + vp[7] * dy + vp[11] * dz + vp[15];
+      if (cw <= 0) continue;
+      const cx = (vp[0] * dx + vp[4] * dy + vp[8] * dz + vp[12]) / cw;
+      const cy = (vp[1] * dx + vp[5] * dy + vp[9] * dz + vp[13]) / cw;
+      const px = (cx * 0.5 + 0.5) * 100, py = (-cy * 0.5 + 0.5) * 100;
+      if (px < -10 || px > 110 || py < -10 || py > 110) continue;
+      const a = clamp01(1 - d.t / d.life);
+      html += `<div class="dnum ${d.crit ? 'crit' : ''}" style="left:${px.toFixed(2)}%;top:${py.toFixed(2)}%;opacity:${a.toFixed(2)}">${d.n}${d.crit ? '<small>暴击</small>' : ''}</div>`;
+    }
+    layer.innerHTML = html;
+  }
+  update(dt) {
+    this.t += dt;
+    this.updateHUD();
+    if (this.curPanel === 'map' && this.t % 0.4 < dt) {
+      const c = this.panelBody.querySelector('.bigmap');
+      if (c) this.drawBigMap(c);
+    }
+  }
+
+  /* ------------------------------------------------------------ maps --- */
+  // Terrain-coloured top-down minimap drawn with canvas arcs/pixels (no images).
+  drawMinimap() {
+    const c = this.mmCtx;
+    if (!c) return;
+    const W = this.mmCanvas.width, H = this.mmCanvas.height;
+    const p = this.g.player.pos;
+    const scale = 1.05;   // world units per pixel
+    c.clearRect(0, 0, W, H);
+    c.save();
+    c.beginPath(); c.arc(W / 2, H / 2, W / 2 - 2, 0, TAU); c.clip();
+    c.fillStyle = '#101a1c'; c.fillRect(0, 0, W, H);
+    const step = 4;
+    for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
+      const wx = p.x + (x - W / 2) * scale, wz = p.z + (y - H / 2) * scale;
+      const h = terrainY(wx, wz);
+      const col = biomeColor(wx, wz, h, biomeAt(wx, wz, h));
+      c.fillStyle = rgb2css(shadeColor(col, 0.72), 1);
+      c.fillRect(x, y, step, step);
+    }
+    // Roads
+    c.strokeStyle = 'rgba(214,190,140,0.45)'; c.lineWidth = 2;
+    for (const path of PATHS) {
+      c.beginPath();
+      for (let i = 0; i < path.length; i++) {
+        const x = W / 2 + (path[i][0] - p.x) / scale, y = H / 2 + (path[i][1] - p.z) / scale;
+        if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+      }
+      c.stroke();
+    }
+    // Landmark dots
+    for (const pl of PLACES) {
+      const x = W / 2 + (pl.x - p.x) / scale, y = H / 2 + (pl.z - p.z) / scale;
+      c.fillStyle = 'rgba(230,196,120,0.9)';
+      c.beginPath(); c.arc(x, y, 3, 0, TAU); c.fill();
+    }
+    for (const e of this.g.enemies) {
+      if (e.dead) continue;
+      const d = Math.hypot(e.pos.x - p.x, e.pos.z - p.z) / scale;
+      if (d > W / 2) continue;
+      const x = W / 2 + (e.pos.x - p.x) / scale, y = H / 2 + (e.pos.z - p.z) / scale;
+      c.fillStyle = e.elite ? '#e8a040' : '#d4553e';
+      c.beginPath(); c.arc(x, y, e.elite ? 4 : 2.6, 0, TAU); c.fill();
+    }
+    for (const n of this.g.npcs) {
+      const x = W / 2 + (n.pos.x - p.x) / scale, y = H / 2 + (n.pos.z - p.z) / scale;
+      if (Math.hypot(x - W / 2, y - H / 2) > W / 2) continue;
+      c.fillStyle = '#8fd0b0';
+      c.beginPath(); c.arc(x, y, 2.4, 0, TAU); c.fill();
+    }
+    // Player arrow
+    c.save(); c.translate(W / 2, H / 2); c.rotate(-this.g.player.yaw);
+    c.fillStyle = '#f4ecd6';
+    c.beginPath(); c.moveTo(0, -8); c.lineTo(5.5, 6); c.lineTo(0, 3); c.lineTo(-5.5, 6); c.closePath(); c.fill();
+    c.restore();
+    c.restore();
+  }
+  drawBigMap(c) {
+    const ctx = c.getContext ? c.getContext('2d') : null;
+    if (!ctx) return;
+    const W = c.width, H = c.height;
+    const R = TERRAIN_R;
+    const S = W / (R * 2);
+    ctx.fillStyle = '#0e1618'; ctx.fillRect(0, 0, W, H);
+    const img = ctx.createImageData ? ctx.createImageData(W, H) : null;
+    if (img) {
+      for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
+        const wx = (x / S) - R, wz = (y / S) - R;
+        const h = terrainY(wx, wz);
+        const col = biomeColor(wx, wz, h, biomeAt(wx, wz, h));
+        const c2 = shadeColor(col, 0.75 + 0.35 * clamp01(h / 80));
+        const r = Math.round(clamp01(c2[0]) * 255), g = Math.round(clamp01(c2[1]) * 255), b = Math.round(clamp01(c2[2]) * 255);
+        for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+          const k = ((y + dy) * W + (x + dx)) * 4;
+          if (k + 3 < img.data.length) { img.data[k] = r; img.data[k + 1] = g; img.data[k + 2] = b; img.data[k + 3] = 255; }
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+    const P = (x, z) => [W / 2 + x * S, H / 2 + z * S];
+    ctx.strokeStyle = 'rgba(226,204,152,0.55)'; ctx.lineWidth = 2;
+    for (const path of PATHS) {
+      ctx.beginPath();
+      for (let i = 0; i < path.length; i++) { const [x, y] = P(path[i][0], path[i][1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.stroke();
+    }
+    ctx.font = '13px serif';
+    for (const pl of PLACES) {
+      const [x, y] = P(pl.x, pl.z);
+      ctx.fillStyle = 'rgba(20,24,24,0.82)';
+      ctx.beginPath(); ctx.arc(x, y, 11, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#e4c07a'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#f2e6c8'; ctx.textAlign = 'center';
+      ctx.fillText(pl.name, x, y - 18);
+    }
+    const p = this.g.player.pos;
+    const [px, py] = P(p.x, p.z);
+    ctx.save(); ctx.translate(px, py); ctx.rotate(-p.yaw);
+    ctx.fillStyle = '#fff4d6'; ctx.strokeStyle = '#20282a'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(7, 8); ctx.lineTo(0, 4); ctx.lineTo(-7, 8); ctx.closePath();
+    ctx.fill(); ctx.stroke(); ctx.restore();
+    // Chests
+    ctx.fillStyle = '#d8b060';
+    for (const ch of this.g.chests) { if (ch.opened) continue; const [x, y] = P(ch.x, ch.z); ctx.fillRect(x - 2, y - 2, 4, 4); }
+  }
+}
+
+
+/* ===== 70_audio.js ===== */
+/* ============================================================================
+ * 70_audio.js — fully synthesised soundscape & SFX (Web Audio API).
+ * No audio files: every sound is generated by oscillators and noise buffers.
+ * ==========================================================================*/
+'use strict';
+
+class AudioEngine {
+  constructor() {
+    this.ok = false;
+    this.ctx = null;
+    this.master = null; this.musicGain = null; this.sfxGain = null; this.ambGain = null;
+    this.volume = 0.7; this.music = true;
+    this.noiseBuf = null;
+    this.nextNote = 0; this.noteIdx = 0;
+    this.schedT = 0;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.volume;
+      this.master.connect(this.ctx.destination);
+      this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = this.music ? 0.30 : 0;
+      this.sfxGain = this.ctx.createGain(); this.sfxGain.gain.value = 0.72;
+      this.ambGain = this.ctx.createGain(); this.ambGain.gain.value = 0.35;
+      this.musicGain.connect(this.master); this.sfxGain.connect(this.master); this.ambGain.connect(this.master);
+      this.noiseBuf = this.makeNoise(2.0);
+      this.ok = true;
+      this.startAmbience();
+    } catch (e) { this.ok = false; }
+  }
+  makeNoise(seconds) {
+    const n = Math.floor(this.ctx.sampleRate * seconds);
+    const buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+  resume() { if (this.ok && this.ctx.resume) this.ctx.resume().catch(() => {}); }
+  setVolume(v) { this.volume = clamp01(v); if (this.master) this.master.gain.value = this.volume; }
+  setMusic(on) { this.music = !!on; if (this.musicGain) this.musicGain.gain.value = on ? 0.30 : 0; }
+  now() { return this.ctx ? this.ctx.currentTime : 0; }
+
+  /* -------------------------------------------------------- primitives -- */
+  tone(freq, dur, opts = {}) {
+    if (!this.ok) return;
+    const c = this.ctx, t = this.now() + (opts.delay || 0);
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = opts.type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    if (opts.slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, opts.slide), t + dur);
+    if (opts.detune) o.detune.value = opts.detune;
+    const peak = (opts.gain || 0.2) * (opts.dest === 'music' ? 1 : 1);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + (opts.attack || 0.008));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(opts.dest === 'music' ? this.musicGain : (opts.dest === 'amb' ? this.ambGain : this.sfxGain));
+    o.start(t); o.stop(t + dur + 0.02);
+    return { o, g };
+  }
+  noise(dur, opts = {}) {
+    if (!this.ok) return;
+    const c = this.ctx, t = this.now() + (opts.delay || 0);
+    const s = c.createBufferSource(); s.buffer = this.noiseBuf;
+    const f = c.createBiquadFilter(); f.type = opts.filter || 'bandpass';
+    f.frequency.setValueAtTime(opts.freq || 900, t);
+    if (opts.freqEnd) f.frequency.exponentialRampToValueAtTime(Math.max(40, opts.freqEnd), t + dur);
+    f.Q.value = opts.q || 1.0;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, opts.gain || 0.15), t + (opts.attack || 0.01));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(opts.dest === 'amb' ? this.ambGain : this.sfxGain);
+    s.start(t); s.stop(t + dur + 0.02);
+  }
+  // Plucked string (guzheng-like): short noise transient + harmonic partials.
+  pluck(freq, dur = 1.5, gain = 0.16, delay = 0) {
+    if (!this.ok) return;
+    const c = this.ctx, t = this.now() + delay;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(freq * 8, t);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(200, freq * 2), t + dur);
+    g.connect(lp); lp.connect(this.musicGain);
+    const parts = [[1, 1], [2, 0.36], [3, 0.16], [4.2, 0.06]];
+    for (const [mul, amp] of parts) {
+      const o = c.createOscillator(); o.type = mul === 1 ? 'triangle' : 'sine';
+      o.frequency.value = freq * mul;
+      const og = c.createGain(); og.gain.value = amp;
+      o.connect(og); og.connect(g);
+      o.start(t); o.stop(t + dur + 0.02);
+    }
+    this.noise(0.05, { freq: freq * 5, q: 2, gain: 0.018, delay });
+  }
+
+  /* --------------------------------------------------------- ambience -- */
+  startAmbience() {
+    if (!this.ok) return;
+    // Wind: continuous filtered noise with slow LFO on the filter frequency.
+    const c = this.ctx;
+    const src = c.createBufferSource(); src.buffer = this.noiseBuf; src.loop = true;
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420; f.Q.value = 0.4;
+    const g = c.createGain(); g.gain.value = 0.10;
+    const lfo = c.createOscillator(); lfo.frequency.value = 0.07;
+    const lfoG = c.createGain(); lfoG.gain.value = 220;
+    lfo.connect(lfoG); lfoG.connect(f.frequency);
+    src.connect(f); f.connect(g); g.connect(this.ambGain);
+    try { src.start(); lfo.start(); } catch (e) {}
+    this.windGain = g;
+    this.windFilter = f;
+  }
+  // Bird chirps / crickets chosen by time of day.
+  ambienceTick(game) {
+    if (!this.ok) return;
+    const t = this.now();
+    const night = game ? game.state.night : 0;
+    if (this.windGain) this.windGain.gain.value = 0.07 + (game && game.state.weather === 'rain' ? 0.12 : 0) + Math.sin(t * 0.07) * 0.02;
+    if (t > (this.nextAmb || 0)) {
+      this.nextAmb = t + 2.5 + Math.random() * (night > 0.6 ? 5 : 8);
+      if (night > 0.6) {
+        // Crickets: rapid high chirps
+        for (let i = 0; i < 3; i++) this.tone(4200 + Math.random() * 600, 0.035, { type: 'sine', gain: 0.014, dest: 'amb', delay: i * 0.09 });
+      } else {
+        const f = 1500 + Math.random() * 900;
+        this.tone(f, 0.10, { type: 'sine', gain: 0.024, slide: f * 1.5, dest: 'amb' });
+        this.tone(f * 1.3, 0.08, { type: 'sine', gain: 0.018, slide: f * 0.9, dest: 'amb', delay: 0.14 });
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------ music -- */
+  // Pentatonic scale (D minor pentatonic-ish), scheduled in real time.
+  musicTick(game) {
+    if (!this.ok || !this.music) return;
+    const t = this.now();
+    if (this.nextNote < t) this.nextNote = t + 0.1;
+    const scale = [146.83, 174.61, 196.00, 220.00, 261.63, 293.66, 349.23, 392.00, 440.00];
+    const night = game ? game.state.night : 0;
+    const beat = night > 0.6 ? 0.86 : 0.72;
+    let guard = 0;
+    while (this.nextNote < t + 0.4 && guard++ < 8) {
+      const i = this.noteIdx++;
+      const d = this.nextNote - t;
+      // Melodic contour from a slow sine plus deterministic variation.
+      const contour = Math.sin(i * 0.31) * 3 + Math.sin(i * 0.11) * 2;
+      let k = Math.round(4 + contour + (hash2i(i, 7, 99) - 0.5) * 3);
+      k = clamp(k | 0, 0, scale.length - 1);
+      const f = scale[k];
+      this.pluck(f, 1.35 + Math.random() * 0.7, 0.11 + Math.random() * 0.05, Math.max(0, d));
+      if (i % 4 === 0) this.pluck(scale[Math.max(0, k - 3)] * 0.5, 2.1, 0.075, Math.max(0, d));
+      if (i % 8 === 3) this.pluck(scale[clamp(k + 2, 0, 8)], 0.9, 0.055, Math.max(0, d + beat * 0.5));
+      this.nextNote += beat * (i % 7 === 5 ? 1.5 : 1);
+    }
+  }
+  tick(game) { this.ambienceTick(game); this.musicTick(game); }
+
+  /* -------------------------------------------------------------- SFX -- */
+  play(name) {
+    if (!this.ok) return;
+    switch (name) {
+      case 'slash':
+        this.noise(0.20, { freq: 2600, freqEnd: 500, q: 0.8, gain: 0.20 });
+        this.tone(680, 0.14, { type: 'triangle', gain: 0.05, slide: 260 }); break;
+      case 'heavy':
+        this.noise(0.34, { freq: 1700, freqEnd: 260, q: 0.7, gain: 0.26 });
+        this.tone(220, 0.30, { type: 'sawtooth', gain: 0.07, slide: 70 }); break;
+      case 'hit':
+        this.noise(0.13, { freq: 900, freqEnd: 300, q: 1.6, gain: 0.22 });
+        this.tone(180, 0.12, { type: 'square', gain: 0.06, slide: 80 }); break;
+      case 'hurt':
+        this.noise(0.20, { freq: 500, freqEnd: 180, gain: 0.20 });
+        this.tone(140, 0.24, { type: 'sawtooth', gain: 0.08, slide: 60 }); break;
+      case 'kill':
+        this.pluck(392, 1.1, 0.10); this.pluck(523.25, 1.3, 0.08, 0.09);
+        this.noise(0.26, { freq: 1400, freqEnd: 300, gain: 0.16 }); break;
+      case 'skill':
+        this.tone(440, 0.38, { type: 'triangle', gain: 0.11, slide: 1100 });
+        this.tone(660, 0.42, { type: 'sine', gain: 0.07, slide: 1650, delay: 0.04 });
+        this.noise(0.35, { freq: 600, freqEnd: 3400, gain: 0.10 }); break;
+      case 'arrow':
+        this.noise(0.18, { freq: 3200, freqEnd: 1100, q: 2.4, gain: 0.11 }); break;
+      case 'jump':
+        this.noise(0.12, { freq: 700, freqEnd: 1900, gain: 0.08 }); break;
+      case 'dodge':
+        this.noise(0.22, { freq: 1600, freqEnd: 400, gain: 0.13 }); break;
+      case 'pickup': case 'coin': case 'chest':
+        this.pluck(659.25, 0.7, 0.10); this.pluck(880, 0.8, 0.07, 0.08); break;
+      case 'heal':
+        this.pluck(293.66, 1.5, 0.09); this.pluck(440, 1.6, 0.07, 0.12); break;
+      case 'quest':
+        this.pluck(392, 1.0, 0.11); this.pluck(523.25, 1.1, 0.10, 0.14); this.pluck(659.25, 1.3, 0.09, 0.28); break;
+      case 'levelup':
+        for (let i = 0; i < 5; i++) this.pluck([293.66, 349.23, 392, 523.25, 587.33][i], 1.4, 0.09, i * 0.11); break;
+      case 'talk':
+        this.tone(520 + Math.random() * 120, 0.055, { type: 'sine', gain: 0.026 }); break;
+      case 'death':
+        this.tone(196, 1.8, { type: 'sine', gain: 0.14, slide: 70 });
+        this.noise(1.3, { freq: 600, freqEnd: 90, gain: 0.12 }); break;
+      case 'ui':
+        this.tone(880, 0.07, { type: 'sine', gain: 0.04 }); break;
+      default: break;
+    }
+  }
+}
+
+
+/* ===== 80_main.js ===== */
+/* ============================================================================
+ * 80_main.js — boot, input, frame assembly, render loop.
+ * ==========================================================================*/
+'use strict';
+
+(function main() {
+  const canvas = document.getElementById('gl');
+  const boot = document.getElementById('boot');
+  const bootBar = document.getElementById('bootBar');
+  const bootMsg = document.getElementById('bootMsg');
+
+  const input = {
+    keys: Object.create(null),
+    locked: false,
+    camYaw: 0, camPitch: 0,
+    joyX: 0, joyY: 0,
+    dragging: false,
+    exitLock() {
+      this.locked = false;
+      try { if (document.exitPointerLock) document.exitPointerLock(); } catch (e) {}
+    },
+    onQuality(q) {
+      APP.quality = q;
+      if (APP.R) APP.R.resize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight, q >= 2 ? 1.5 : (q >= 1 ? 1 : 0.75));
+    },
+  };
+
+  const APP = {
+    world: null, R: null, game: null, ui: null, audio: null, input,
+    quality: 1, fps: 60, frames: 0, fpsT: 0, last: 0, hudHidden: false,
+    started: false,
+  };
+
+  const BOOT_STEPS = [
+    ['正在推演山川地势…', 8],
+    ['正在生成草木屋宇…', 30],
+    ['正在渲染水墨着色…', 52],
+    ['正在唤醒江湖人物…', 74],
+    ['正在调弄丝竹天籁…', 90],
+    ['江湖已开，请入…', 100],
+  ];
+  function progress(i) {
+    const s = BOOT_STEPS[Math.min(i, BOOT_STEPS.length - 1)];
+    bootMsg.textContent = s[0];
+    bootBar.style.width = s[1] + '%';
+  }
+  const nextFrame = () => new Promise((r) => (window.requestAnimationFrame ? requestAnimationFrame(r) : setTimeout(r, 16)));
+
+  /* --------------------------------------------------------- framing --- */
+  const tmpM = m4();
+  const lightProj = m4(), lightView = m4(), lightVP = m4();
+  const IDENTITY = m4();
+  const camRight = v3(), camUp = v3();
+
+  function cullDist(name) {
+    const q = APP.quality;
+    if (name === 'grass' || name === 'flower') return q >= 2 ? 105 : (q >= 1 ? 72 : 45);
+    if (name === 'trees' || name === 'rocks') return q >= 2 ? 330 : (q >= 1 ? 260 : 190);
+    return q >= 1 ? 180 : 120;
+  }
+
+  function gatherProps(g, R, cam) {
+    const W = g.world, L = W.groups;
+    const cp = cam.pos;
+    // Static geometry: one identity instance.
+    R.batches.static.reset().add(IDENTITY);
+    // Trees / rocks by kind
+    for (const name of ['trees', 'rocks']) {
+      const arr = R.batches[name], insts = L[name], lim = cullDist(name);
+      for (const b of arr) b.reset();
+      for (const t of insts) {
+        const dx = t.x - cp.x, dz = t.z - cp.z;
+        if (dx * dx + dz * dz > lim * lim) continue;
+        const b = arr[t.kind];
+        if (!b) continue;
+        b.addTRS(t.x, t.y, t.z, 0, t.rot, 0, t.s, t.s, t.s, [t.tint, t.tint, t.tint], 0, 1, 1, tmpM);
+      }
+    }
+    // Bamboo uses tree geometry kind 3
+    for (const t of L.bamboo) {
+      const dx = t.x - cp.x, dz = t.z - cp.z;
+      if (dx * dx + dz * dz > cullDist('trees') ** 2) continue;
+      R.batches.trees[3].addTRS(t.x, t.y, t.z, 0, t.rot, 0, t.s, t.s, t.s, [t.tint, t.tint, t.tint], 0, 1, 1, tmpM);
+    }
+    // Grass/flowers/reeds: cheap, add with sway rotation
+    const sway = Math.sin(g.state.t * 1.3) * 0.06;
+    const gb = R.batches.grass.reset(), fb = R.batches.flower.reset();
+    const glim = cullDist('grass');
+    for (const t of L.grass) {
+      const dx = t.x - cp.x, dz = t.z - cp.z;
+      if (dx * dx + dz * dz > glim * glim) continue;
+      gb.addTRS(t.x, t.y, t.z, sway, t.rot, 0, t.s, t.s, t.s, [t.tint, t.tint, t.tint], 0, 1, 1, tmpM);
+    }
+    for (const t of L.reeds) {
+      const dx = t.x - cp.x, dz = t.z - cp.z;
+      if (dx * dx + dz * dz > glim * glim) continue;
+      gb.addTRS(t.x, t.y, t.z, sway, t.rot, 0, t.s, t.s * 1.5, t.s, [0.6, 0.75, 0.52], 0, 1, 1, tmpM);
+    }
+    for (const t of L.flowers) {
+      const dx = t.x - cp.x, dz = t.z - cp.z;
+      if (dx * dx + dz * dz > glim * glim) continue;
+      fb.addTRS(t.x, t.y, t.z, 0, t.rot, 0, t.s, t.s, t.s, [t.tint, t.tint * 0.9, t.tint], 0, 1, 1, tmpM);
+    }
+    // Lanterns (emissive paper glow)
+    for (let k = 0; k < R.batches.lanterns.length; k++) R.batches.lanterns[k].reset();
+    for (const l of L.lanterns) {
+      const dx = l.x - cp.x, dz = l.z - cp.z;
+      if (dx * dx + dz * dz > 160 ** 2) continue;
+      const flicker = 0.55 + 0.12 * Math.sin(g.state.t * 7 + l.x);
+      R.batches.lanterns[l.kind].addTRS(l.x, l.y, l.z, 0, 0, 0, l.s, l.s, l.s, [1, 0.92, 0.84], flicker, 1, 1, tmpM);
+    }
+    // Chests
+    R.batches.chest.reset();
+    for (const c of g.chests) {
+      if (c.opened) continue;
+      const dx = c.x - cp.x, dz = c.z - cp.z;
+      if (dx * dx + dz * dz > 140 ** 2) continue;
+      R.batches.chest.addTRS(c.x, c.y, c.z, 0, c.rot, 0, 1, 1, 1, [1, 1, 1], 0.10, 1, 1, tmpM);
+    }
+    // Birds circling above landmarks (procedural animation)
+    R.batches.bird.reset();
+    for (let i = 0; i < 7; i++) {
+      const a = g.state.t * (0.16 + i * 0.012) + i * 1.7;
+      const cx = [0, 268, 185, -100, 215, 0, 300][i], cz = [0, 210, -215, 60, 95, -320, 110][i];
+      const x = cx + Math.cos(a) * (24 + i * 3), z = cz + Math.sin(a) * (24 + i * 3);
+      const y = terrainY(x, z) + 24 + Math.sin(a * 2) * 3;
+      R.batches.bird.addTRS(x, y, z, 0, -a + PI / 2, Math.sin(a * 6) * 0.25, 1.6, 1.6, 1.6, [0.75, 0.78, 0.80], 0, 1, 1, tmpM);
+    }
+  }
+
+  function gatherChars(g, R) {
+    const B = R.batches;
+    for (const k of ['box', 'blob', 'cyl', 'sword']) B[k].reset();
+    const cp = g.camera.pos;
+    // Player
+    g.player.emit(B, { tint: 1, alpha: 1, emissive: 0 });
+    for (const n of g.npcs) {
+      if ((n.pos.x - cp.x) ** 2 + (n.pos.z - cp.z) ** 2 > 150 ** 2) continue;
+      n.emit(B, { emissive: 0 });
+    }
+    for (const e of g.enemies) {
+      if ((e.pos.x - cp.x) ** 2 + (e.pos.z - cp.z) ** 2 > 170 ** 2) continue;
+      const fade = e.dead ? clamp(1 - (e.stateT - 5) / 3, 0, 1) : 1;
+      if (fade <= 0) continue;
+      e.emit(B, { emissive: e.type === 'shade' ? 0.16 : 0, alpha: fade });
+    }
+    // Projectiles: a small blade-like quad for arrows and a glowing wave
+    for (const p of g.projectiles) {
+      if (p.friendly) {
+        B.sword.addTRS(p.x, p.y, p.z, 0, Math.atan2(p.vx, p.vz), PI / 2, 2.6, 2.6, 2.6, [0.5, 0.95, 1.0], 0.75, 1, 1, tmpM);
+      } else {
+        B.sword.addTRS(p.x, p.y, p.z, 0, Math.atan2(p.vx, p.vz), PI / 2, 0.55, 0.55, 0.55, [0.62, 0.54, 0.40], 0, 1, 1, tmpM);
+      }
+    }
+    // Pickups as small floating gems
+    for (const p of g.pickups) {
+      const y = p.y + Math.sin(g.state.t * 3 + p.x) * 0.14;
+      B.blob.addTRS(p.x, y, p.z, 0, g.state.t * 1.6, 0, 0.34, 0.34, 0.34, [0.92, 0.76, 0.36], 0.55, 1, 1, tmpM);
+    }
+  }
+
+  function flushInstanced(R, names = null, upload = true) {
+    const list = names || Object.keys(R.batches);
+    for (const n of list) {
+      if (n === 'quad') continue;
+      const b = R.batches[n];
+      if (Array.isArray(b)) for (const x of b) x.flush(upload);
+      else b.flush(upload);
+    }
+  }
+
+  const ALL_BATCHES = ['static','trees','rocks','lanterns','grass','flower','chest','bird','box','blob','cyl','sword'];
+  // Small or translucent detail need not cast shadows.
+  const SHADOW_BATCHES = ['static','trees','rocks','lanterns','chest','box','blob','cyl','sword'];
+
+  function setupCommon(g, R) {
+    const s = g.state, cam = g.camera;
+    const aspect = R.w / Math.max(1, R.h);
+    const vp = cam.getVP(aspect);
+    // Light view follows the player.
+    const sd = s.sunDir;
+    const cx = g.player.pos.x, cy = g.player.pos.y, cz = g.player.pos.z;
+    m4ortho(lightProj, -70, 70, -70, 70, 1, 320);
+    m4lookAt(lightView, v3(cx + sd.x * 120, cy + sd.y * 120, cz + sd.z * 120), v3(cx, cy, cz), v3(0, 1, 0));
+    m4mul(lightVP, lightProj, lightView);
+    cam.basis(camRight, camUp);
+    R.setCommon({
+      uVP: vp, uLightVP: lightVP, uTime: s.t,
+      uCamPos: [cam.pos.x, cam.pos.y, cam.pos.z],
+      uCamRight: [camRight.x, camRight.y, camRight.z],
+      uCamUp: [camUp.x, camUp.y, camUp.z],
+      uSunDir: [sd.x, sd.y, sd.z], uSunCol: s.sunCol, uAmbient: s.ambient,
+      uFogCol: s.fogCol, uFogDensity: s.fogDensity,
+      uSkyTop: s.skyTop, uSkyHorizon: s.skyHorizon, uCloud: s.cloud,
+      uExposure: 1.08 + s.night * 0.22, uBloomAmt: 0.62 + s.night * 0.3,
+      uVignette: 0.82, uTint: [1, 1, 1], uNearFade: 0.4,
+    });
+  }
+
+  function renderFrame(g, R) {
+    gatherProps(g, R, g.camera);
+    gatherChars(g, R);
+    setupCommon(g, R);
+    R.shadowPass(() => flushInstanced(R, SHADOW_BATCHES, true));
+    R.beginScene();
+    R.drawSky();
+    R.drawFar();
+    R.drawTerrain();
+    R.drawBatches(ALL_BATCHES);
+    R.drawWater();
+    // Particle passes
+    if (!R.pAdd) { R.pAdd = new PBatch(R.meshes.quad, 3000); R.pAlpha = new PBatch(R.meshes.quad, 3000); R.pRain = new PBatch(R.meshes.quad, 1000); }
+    g.particles.render(R.pAdd, R.pAlpha, R.pRain);
+    R.drawParticles(R.pAdd, R.pAlpha, R.pRain);
+    R.post();
+  }
+
+  /* ------------------------------------------------------------ input -- */
+  const panelKey = { Tab: 'inv', KeyM: 'map', KeyJ: 'quests', KeyK: 'skills', KeyO: 'shop' };
+
+  function bindInput(g, ui) {
+    const canvasEl = canvas;
+    const A = APP;
+    g.input = input;
+
+    window.addEventListener('keydown', (e) => {
+      const c = e.code || e.key;
+      if (c === 'Tab' || c === 'Space' || c.startsWith('Arrow')) { if (e.preventDefault) e.preventDefault(); }
+      const wasDown = input.keys[c];
+      input.keys[c] = true;
+      if (wasDown) return;
+      const s = g.state;
+      // Escape cascade: dialogue -> panel -> pause
+      if (c === 'Escape') {
+        if (g.dialogue) g.closeDialogue();
+        else if (ui.curPanel) ui.closePanels();
+        else if (s.started) ui.togglePause();
+        return;
+      }
+      // Panel keys always work (even while paused) so they can be toggled closed.
+      if (panelKey[c]) { ui.togglePanel(panelKey[c]); A.audio && A.audio.play('ui'); return; }
+      // Dialogue is intentionally "paused", so it must be handled first.
+      if (g.dialogue) {
+        if (c === 'Space' || c === 'KeyE' || c === 'Enter') g.advanceDialogue();
+        return;
+      }
+      if (!s.started || s.paused || s.dead) return;
+      switch (c) {
+        case 'KeyE': g.interact(); break;
+        case 'KeyF': if (g.player.attack()) A.audio.play('slash'); break;
+        case 'KeyR': if (g.player.attack('heavy')) A.audio.play('heavy'); break;
+        case 'Space': if (g.player.jump()) A.audio.play('jump'); break;
+        case 'ControlLeft': case 'ControlRight': case 'AltLeft':
+          if (g.player.dodge()) { A.audio.play('dodge'); g.particles.burst(PK.DUST, g.player.pos.x, g.player.pos.y + 0.15, g.player.pos.z, 10, { speed: 2.6, size: 0.2, life: 0.55 }); }
+          break;
+        case 'Digit1': g.useSkill('wave'); break;
+        case 'Digit2': g.useSkill('dash'); break;
+        case 'Digit3': g.useSkill('palm'); break;
+        case 'Digit4': g.useSkill('heal'); break;
+        case 'KeyH':
+          A.hudHidden = !A.hudHidden;
+          ui.hud.style.display = A.hudHidden ? 'none' : '';
+          break;
+        case 'KeyP': ui.togglePause(); break;
+        default: break;
+      }
+    });
+    window.addEventListener('keyup', (e) => { input.keys[e.code || e.key] = false; });
+    window.addEventListener('blur', () => { for (const k in input.keys) input.keys[k] = false; input.joyX = input.joyY = 0; });
+
+    canvasEl.addEventListener('mousedown', (e) => {
+      if (!g.state.started || g.state.paused || g.state.dead) return;
+      if (g.dialogue) { g.advanceDialogue(); return; }
+      if (e.button === 0) { if (g.player.attack()) A.audio.play('slash'); }
+      else if (e.button === 2) { if (g.player.attack('heavy')) A.audio.play('heavy'); }
+      input.dragging = true;
+      if (!input.locked && canvasEl.requestPointerLock) {
+        try { const p = canvasEl.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (err) {}
+      }
+    });
+    window.addEventListener('mouseup', () => { input.dragging = false; });
+    window.addEventListener('contextmenu', (e) => { if (e.preventDefault) e.preventDefault(); });
+    window.addEventListener('mousemove', (e) => {
+      if (input.locked || input.dragging) {
+        input.camYaw -= (e.movementX || 0) * 0.0024;
+        input.camPitch -= (e.movementY || 0) * 0.0021;
+      }
+    });
+    if (document.addEventListener) document.addEventListener('pointerlockchange', () => {
+      input.locked = !!(document.pointerLockElement === canvasEl);
+    });
+
+    // Touch: left half = virtual joystick, right half = look + tap to attack.
+    let joyId = null, joyOx = 0, joyOy = 0, lookId = null, lookX = 0, lookY = 0;
+    const touchOpts = { passive: false };
+    canvasEl.addEventListener('touchstart', (e) => {
+      if (e.preventDefault) e.preventDefault();
+      for (const t of e.changedTouches) {
+        const x = t.clientX, y = t.clientY;
+        if (x < window.innerWidth * 0.45 && joyId === null) { joyId = t.identifier; joyOx = x; joyOy = y; }
+        else if (lookId === null) { lookId = t.identifier; lookX = x; lookY = y; }
+      }
+      if (!g.state.started) ui.startGame(false);
+    }, touchOpts);
+    canvasEl.addEventListener('touchmove', (e) => {
+      if (e.preventDefault) e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyId) {
+          input.joyX = clamp((t.clientX - joyOx) / 55, -1, 1);
+          input.joyY = clamp((t.clientY - joyOy) / 55, -1, 1);
+        } else if (t.identifier === lookId) {
+          input.camYaw -= (t.clientX - lookX) * 0.006;
+          input.camPitch -= (t.clientY - lookY) * 0.005;
+          lookX = t.clientX; lookY = t.clientY;
+        }
+      }
+    }, touchOpts);
+    const endTouch = (e) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyId) { joyId = null; input.joyX = input.joyY = 0; }
+        if (t.identifier === lookId) {
+          if (Math.abs(t.clientX - lookX) < 8 && Math.abs(t.clientY - lookY) < 8 && g.state.started && !g.state.paused) {
+            if (g.dialogue) g.advanceDialogue();
+            else if (g.player.attack()) A.audio.play('slash');
+          }
+          lookId = null;
+        }
+      }
+    };
+    canvasEl.addEventListener('touchend', endTouch, touchOpts);
+    canvasEl.addEventListener('touchcancel', endTouch, touchOpts);
+
+    window.addEventListener('resize', () => {
+      if (R()) R().resize(window.innerWidth, window.innerHeight, A.quality >= 2 ? 1.5 : (A.quality >= 1 ? 1 : 0.75));
+    });
+    function R() { return A.R; }
+  }
+
+  /* ------------------------------------------------------------- loop -- */
+  function loop(ts) {
+    const g = APP.game, R = APP.R;
+    if (!g || !R) return;
+    const dt = APP.last ? Math.min(0.05, (ts - APP.last) / 1000) : 1 / 60;
+    APP.last = ts;
+    APP.frames++; APP.fpsT += dt;
+    if (APP.fpsT >= 0.5) { APP.fps = Math.round(APP.frames / APP.fpsT); APP.frames = 0; APP.fpsT = 0; g.state.fps = APP.fps; }
+    try {
+      g.update(dt);
+      APP.audio.tick(g);
+      renderFrame(g, R);
+    } catch (err) {
+      console.error('[wuxia] frame error:', err && err.stack ? err.stack : err);
+    }
+    // Consume accumulated camera deltas once per frame.
+    input.camYaw = 0; input.camPitch = 0;
+    (window.requestAnimationFrame || ((f) => setTimeout(() => f(Date.now()), 16)))(loop);
+  }
+
+  /* ------------------------------------------------------------- boot -- */
+  async function bootGame() {
+    progress(0); await nextFrame();
+    const world = buildWorldData(1);
+    APP.world = world;
+    progress(1); await nextFrame();
+
+    const R = new Renderer(canvas, world, { dpr: 1, shadowSize: 1024 });
+    APP.R = R;
+    progress(2); await nextFrame();
+
+    const audio = new AudioEngine();
+    APP.audio = audio;
+    const g = new Game(world, R, audio);
+    APP.game = g;
+    progress(3); await nextFrame();
+
+    const ui = new UI(g);
+    APP.ui = ui;
+    bindInput(g, ui);
+    audio.setVolume(g.state.volume);
+    audio.setMusic(g.state.music);
+    progress(4); await nextFrame();
+
+    // Debug hook for automated smoke tests / tinkering.
+    window.__wuxia = {
+      game: g, ui, R, world, audio, input, keys: input.keys,
+      get fps() { return APP.fps; },
+      start(load = false) { ui.startGame(load); },
+      APP,
+    };
+    ui.title.classList.add('on');
+    progress(5);
+    setTimeout(() => boot.classList.add('off'), 240);
+    APP.last = 0;
+    (window.requestAnimationFrame || ((f) => setTimeout(() => f(Date.now()), 16)))(loop);
+  }
+
+  // Boot delay lets the boot screen paint first.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootGame, 60));
+  else setTimeout(bootGame, 60);
+})();
 
 </script>
 </body>

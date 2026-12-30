@@ -1,0 +1,679 @@
+/* ============================================================================
+ * 55_game.js — camera, items, skills, quests and the game simulation.
+ * ==========================================================================*/
+'use strict';
+
+const WEAPONS = {
+  iron_sword:  { name: '铁剑', en: 'Iron Sword', dmg: 16, reach: 2.7, arc: 1.25, col: [0.74, 0.78, 0.82], price: 0 },
+  jade_sword:  { name: '青玉剑', en: 'Jade Sword', dmg: 26, reach: 3.0, arc: 1.35, col: [0.48, 0.82, 0.72], price: 320 },
+  wind_saber:  { name: '风吟刀', en: 'Wind Saber', dmg: 34, reach: 3.1, arc: 1.5, col: [0.86, 0.88, 0.78], price: 620 },
+  star_blade:  { name: '星陨', en: 'Starfall Blade', dmg: 48, reach: 3.4, arc: 1.6, col: [0.70, 0.78, 1.0], price: 1400 },
+};
+const ITEMS = {
+  herb:      { name: '草药', en: 'Herb', price: 24, desc: '恢复 35 气血', icon: 'herb' },
+  qi_pill:   { name: '聚气丹', en: 'Qi Pill', price: 60, desc: '恢复 45 真气', icon: 'pill' },
+  coin:      { name: '银两', en: 'Silver', price: 0, desc: '通用货币', icon: 'coin' },
+  scroll:    { name: '残卷', en: 'Scroll', price: 90, desc: '记载失传招式', icon: 'scroll' },
+  sword_jade:{ name: '剑玉', en: 'Sword Jade', price: 180, desc: '打造青玉剑所需', icon: 'gem' },
+  elixir:    { name: '九转丹', en: 'Elixir', price: 130, desc: '恢复全部气血', icon: 'pill' },
+};
+const SKILLS = {
+  wave: { name: '剑气', en: 'Sword Wave', qi: 18, cd: 3.2, dmg: 30, icon: 'wave', desc: '向前斩出一道剑气' },
+  dash: { name: '踏风', en: 'Windstep', qi: 12, cd: 2.0, dmg: 18, icon: 'dash', desc: '瞬身突进并伤敌' },
+  palm: { name: '推山掌', en: 'Mountain Palm', qi: 24, cd: 5.0, dmg: 42, icon: 'palm', desc: '震退周围敌人' },
+  heal: { name: '吐纳', en: 'Inner Breath', qi: 0, cd: 9.0, dmg: 0, icon: 'heal', desc: '缓慢回复气血' },
+};
+
+const QUESTS = [
+  { id: 'first', name: '初入江湖', en: 'First Steps', desc: '与村长墨翁交谈，了解青溪村近况。',
+    objective: 'talk:elder', target: 1, reward: { coin: 40, xp: 20 }, next: 'bandits', giver: 'elder' },
+  { id: 'bandits', name: '黑风之患', en: 'Blackwind Menace', desc: '击退黑风寨的匪徒（0/3）。',
+    objective: 'kill:bandit', target: 3, reward: { coin: 90, xp: 50 }, next: 'herbs', giver: 'elder' },
+  { id: 'herbs', name: '采药救人', en: 'Gathering Herbs', desc: '为药娘青萝收集草药（0/2）。',
+    objective: 'have:herb', target: 2, reward: { coin: 60, xp: 45 }, next: 'shrine', giver: 'herbal' },
+  { id: 'shrine', name: '云顶之约', en: 'Cloudtop Promise', desc: '前往云顶寺与无尘交谈。',
+    objective: 'talk:monk', target: 1, reward: { coin: 120, xp: 70 }, next: 'boss', giver: 'monk' },
+  { id: 'boss', name: '斩首', en: 'Decapitation', desc: '击败黑风寨主「赤面阎罗」。',
+    objective: 'kill:boss', target: 1, reward: { coin: 300, xp: 180, item: 'wind_saber' }, next: null, giver: 'elder' },
+  { id: 'wander', name: '山水有清音', en: 'Wandering Poet', desc: '寻访书生白玉，听他讲竹海的故事。',
+    objective: 'talk:scholar', target: 1, reward: { coin: 50, xp: 30 }, next: null, giver: 'scholar' },
+];
+const QMAP = Object.fromEntries(QUESTS.map((q) => [q.id, q]));
+
+const DIALOGUE = {
+  elder: [
+    '少侠来得正好。近来黑风寨的山贼越发猖獗，村外的商路已被截断。',
+    '我观你气度不凡，身怀武艺。若能替青溪村除此一患，村民必不忘恩。',
+    '江湖路远，先修己身。按住 Shift 可疾行，空格轻跃，Ctrl 闪身。',
+  ],
+  smith: [
+    '炉火不熄，好剑自出。想打造新兵器，去商行看看，或自己寻些材料。',
+    '青玉剑需剑玉，星陨更要机缘。剑在手，心要稳。',
+  ],
+  herbal: [
+    '山间草药能活人。若你能采些回来，我可为你配一剂补气散。',
+    '宝箱与野地常藏着草药，仔细看看路边。',
+  ],
+  merchant: [
+    '南来北往，什么都缺，就是不缺故事。要买点什么？',
+    '银两攒够，好兵器自然有。',
+  ],
+  monk: [
+    '风过竹林，声即是空。施主踏遍山河，所求为何？',
+    '黑风寨主曾是我师兄，一念之差堕入杀业。若遇他，莫要轻敌。',
+  ],
+  hunter: ['这一带的狼群夜间最凶，弓箭要带够。', '往东走是竹海，风景极好。'],
+  scholar: ['竹海听涛，落霞观瀑，此间山水皆可读。', '我在此写了半卷《清音录》，可惜还差一段结尾。'],
+  fisher: ['镜湖的鱼最肥，可惜近年湖上起了怪雾。', '湖心有座小塔，老人说那是前朝的观星台。'],
+  child: ['哥哥姐姐说你会飞檐走壁，是真的吗？', '我长大也要当大侠！'],
+};
+
+/* --------------------------------------------------------------- Camera -- */
+class Camera {
+  constructor() {
+    this.pos = v3(0, 20, 56);
+    this.target = v3(0, 13, 46);
+    this.yaw = 0; this.pitch = 0.28; this.dist = 7.4;
+    this.fov = 62 * DEG;
+    this.vp = m4(); this.proj = m4(); this.view = m4();
+    this.tmp = m4();
+    this.shake = 0; this.shakeT = 0;
+    this.smooth = v3(0, 20, 56);
+  }
+  update(dt, player, input) {
+    if (input && input.camYaw !== undefined) this.yaw += input.camYaw;
+    if (input && input.camPitch !== undefined) this.pitch = clamp(this.pitch + input.camPitch, -0.55, 1.25);
+    const pp = player.pos;
+    const look = v3(pp.x, pp.y + 1.35, pp.z);
+    const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    const dx = Math.sin(this.yaw) * cp, dy = sp, dz = Math.cos(this.yaw) * cp;
+    let dist = this.dist;
+    // Ray-march from the look point to the camera to avoid terrain clipping.
+    for (let t = 0.4; t <= dist; t += 0.35) {
+      const x = look.x + dx * t, y = look.y + dy * t, z = look.z + dz * t;
+      if (terrainY(x, z) > y - 0.35) { dist = Math.max(1.4, t - 0.45); break; }
+    }
+    const want = v3(look.x + dx * dist, look.y + dy * dist, look.z + dz * dist);
+    const k = 1 - Math.exp(-13 * dt);
+    this.smooth.x = lerp(this.smooth.x, want.x, k);
+    this.smooth.y = lerp(this.smooth.y, want.y, k);
+    this.smooth.z = lerp(this.smooth.z, want.z, k);
+    if (this.shake > 0) {
+      this.shakeT += dt * 42;
+      const s = this.shake;
+      this.pos.x = this.smooth.x + Math.sin(this.shakeT) * s;
+      this.pos.y = this.smooth.y + Math.sin(this.shakeT * 1.7) * s * 0.6;
+      this.pos.z = this.smooth.z + Math.cos(this.shakeT * 1.3) * s;
+      this.shake = Math.max(0, this.shake - dt * 1.8);
+    } else vcopy(this.pos, this.smooth);
+    vcopy(this.target, look);
+  }
+  getVP(aspect) {
+    m4perspective(this.proj, this.fov, aspect, 0.14, 1900);
+    m4lookAt(this.view, this.pos, this.target, v3(0, 1, 0));
+    return m4mul(this.vp, this.proj, this.view);
+  }
+  basis(right, up) {
+    // Camera basis for billboards.
+    const dx = this.target.x - this.pos.x, dy = this.target.y - this.pos.y, dz = this.target.z - this.pos.z;
+    const l = Math.hypot(dx, dy, dz) || 1;
+    const fx = dx / l, fy = dy / l, fz = dz / l;
+    let rx = -fz, ry = 0, rz = fx;
+    const rl = Math.hypot(rx, rz) || 1; rx /= rl; rz /= rl;
+    vset(right, rx, ry, rz);
+    vset(up, ry * fz - rz * fy, rz * fx - rx * fz, rx * fy - ry * fx);
+    vnorm(up, up);
+  }
+  kick(s) { this.shake = Math.max(this.shake, s); }
+}
+
+/* ---------------------------------------------------------------- Game -- */
+class Game {
+  constructor(world, R, audio) {
+    this.world = world; this.R = R; this.audio = audio;
+    this.state = {
+      time: 8.4,          // hours 0..24
+      night: 0,
+      weather: 'clear',
+      weatherTimer: 90,
+      sunDir: v3(0.4, 0.8, 0.3), sunCol: [1.0, 0.92, 0.78],
+      ambient: [0.36, 0.40, 0.46], fogCol: [0.62, 0.68, 0.70], fogDensity: 0.0016,
+      skyTop: [0.18, 0.32, 0.48], skyHorizon: [0.72, 0.76, 0.74], cloud: 0.65,
+      t: 0, fps: 60, quality: 1, lang: 'zh', volume: 0.7, music: true,
+      paused: false, started: false, dead: false, curPanel: null,
+      showHints: true, shadowSize: 1024,
+    };
+    this.player = new Player({ x: SPAWN.x, y: terrainY(SPAWN.x, SPAWN.z), z: SPAWN.z, yaw: SPAWN.yaw });
+    this.player.inventory = { herb: 1, qi_pill: 1 };
+    this.camera = new Camera();
+    this.camera.smooth = v3(SPAWN.x, terrainY(SPAWN.x, SPAWN.z) + 4, SPAWN.z + 7);
+    this.npcs = NPC_DEFS.map((d) => new NPC(d));
+    this.enemies = ENEMY_DEFS.map((d) => new Enemy(d));
+    this.particles = new ParticleSystem(3200);
+    this.projectiles = [];
+    this.damageNumbers = [];
+    this.pickups = [];
+    this.quests = {};
+    for (const q of QUESTS) this.quests[q.id] = { active: false, done: false, progress: 0, ready: false };
+    this.quests.first.active = true;
+    this.dialogue = null;
+    this.toasts = [];
+    this.nearby = null;
+    this.talkTarget = null;
+    this.chests = world.groups.chests.map((c, i) => ({ ...c, opened: false, id: 'ch' + i }));
+    this.ui = null; this.input = null;
+    this.kills = 0;
+    this.playTime = 0;
+    this.autosaveT = 0;
+    this.lastHitBy = null;
+    this.updateSky(0);
+  }
+
+  /* ---------------------------------------------------------- helpers -- */
+  toast(text, kind = 'info') {
+    this.toasts.push({ text, kind, t: 0, life: 3.2 });
+    if (this.toasts.length > 5) this.toasts.shift();
+    if (this.ui && this.ui.toast) this.ui.toast(text, kind);
+  }
+  play(name) { if (this.audio && this.audio.play) this.audio.play(name); }
+  addDamage(x, y, z, n, crit = false) {
+    this.damageNumbers.push({ x, y, z, n: Math.round(n), t: 0, life: 0.85, crit });
+    if (this.damageNumbers.length > 40) this.damageNumbers.shift();
+  }
+  xp(v) {
+    this.player.xp += v;
+    const need = () => 60 + (this.player.level - 1) * 55;
+    while (this.player.xp >= need()) {
+      this.player.xp -= need();
+      this.player.level++;
+      this.player.maxHp += 12; this.player.hp = this.player.maxHp;
+      this.player.maxQi += 6; this.player.qi = this.player.maxQi;
+      this.player.maxStamina += 4; this.player.stamina = this.player.maxStamina;
+      this.toast(`境界突破 · ${this.player.level} 重`, 'good');
+      this.play('levelup');
+      this.particles.burst(PK.GOLD, this.player.pos.x, this.player.pos.y + 1, this.player.pos.z, 34, { speed: 4, size: 0.13, life: 1.3 });
+    }
+  }
+
+  /* ------------------------------------------------------ sky / weather - */
+  updateSky(dt) {
+    const s = this.state;
+    s.t += dt;
+    s.time = mod(s.time + dt * (1 / 90), 24);  // 90 s per in-game hour-ish (24 min/day)
+    const h = s.time;
+    const sunAngle = ((h - 6) / 12) * PI;
+    const sy = Math.sin(sunAngle);
+    vset(s.sunDir, Math.cos(sunAngle) * 0.72 + 0.12, Math.max(-0.35, sy), 0.42);
+    vnorm(s.sunDir, s.sunDir);
+    const day = smoothstep(-0.12, 0.30, sy);
+    s.night = 1 - day;
+    const dawn = Math.exp(-Math.pow((h - 6.2) / 1.1, 2)) + Math.exp(-Math.pow((h - 18.0) / 1.1, 2));
+    s.sunCol = [lerp(0.36, 1.06, day) + dawn * 0.3, lerp(0.42, 0.94, day) + dawn * 0.02, lerp(0.72, 0.80, day) - dawn * 0.10];
+    s.ambient = [lerp(0.14, 0.42, day), lerp(0.17, 0.45, day), lerp(0.28, 0.48, day)];
+    s.skyTop = [lerp(0.035, 0.20, day), lerp(0.055, 0.36, day), lerp(0.13, 0.56, day)];
+    s.skyHorizon = [lerp(0.10, 0.76, day) + dawn * 0.28, lerp(0.13, 0.78, day) + dawn * 0.05, lerp(0.24, 0.78, day) - dawn * 0.06];
+    s.fogCol = [lerp(0.18, 0.68, day) + dawn * 0.14, lerp(0.22, 0.72, day) + dawn * 0.04, lerp(0.30, 0.74, day)];
+    s.cloud = 0.55 + 0.2 * Math.sin(s.t * 0.013);
+    if (s.weather === 'rain') { s.fogDensity = 0.0030; s.cloud = 0.95; s.fogCol = shadeColor(s.fogCol, 0.78); }
+    else if (s.weather === 'snow') { s.fogDensity = 0.0026; s.cloud = 0.9; s.fogCol = lerpColor(s.fogCol, [0.84, 0.87, 0.90], 0.35); }
+    else s.fogDensity = 0.0015 + s.night * 0.0006;
+  }
+  updateWeather(dt) {
+    const s = this.state;
+    s.weatherTimer -= dt;
+    if (s.weatherTimer <= 0) {
+      s.weatherTimer = 80 + Math.random() * 140;
+      const r = Math.random();
+      const next = r < 0.16 ? 'rain' : (r < 0.28 ? 'snow' : 'clear');
+      if (next !== s.weather) {
+        s.weather = next; this.particles.weather = next;
+        this.toast(next === 'rain' ? '山雨欲来' : (next === 'snow' ? '落雪无声' : '云开雾散'), 'info');
+        if (this.ui && this.ui.updateWeather) this.ui.updateWeather(next);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------ physics - */
+  movePlayer(dt, input) {
+    const p = this.player, cam = this.camera;
+    if (p.dead) return;
+    // Camera-relative input basis
+    let ix = 0, iz = 0;
+    if (input) {
+      if (input.keys['KeyW'] || input.keys['ArrowUp']) iz -= 1;
+      if (input.keys['KeyS'] || input.keys['ArrowDown']) iz += 1;
+      if (input.keys['KeyA'] || input.keys['ArrowLeft']) ix -= 1;
+      if (input.keys['KeyD'] || input.keys['ArrowRight']) ix += 1;
+      if (input.joyX || input.joyY) { ix += input.joyX; iz += input.joyY; }
+    }
+    const il = Math.hypot(ix, iz);
+    if (il > 1) { ix /= il; iz /= il; }
+    const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+    // forward = (-sin(yaw), -cos(yaw)) in XZ when camera is behind player
+    let wx = (-sy * -iz + cy * ix), wz = (-cy * -iz - sy * ix);
+    const sprint = input && (input.keys['ShiftLeft'] || input.keys['ShiftRight']) && (ix || iz) && p.stamina > 5;
+    p.sprinting = !!sprint;
+    let spd = sprint ? 8.2 : 4.7;
+    if (p.state === 'attack') spd *= 0.32;
+    if (p.state === 'dodge') spd = 12.5;
+    if (p.state === 'hit' || p.state === 'cast') spd *= 0.2;
+    if (p.state === 'meditate' || this.dialogue) { spd = 0; wx = 0; wz = 0; }
+    const moving = il > 0.05 && spd > 0;
+    p.moving = moving;
+    if (moving) {
+      p.yaw = damp(p.yaw, Math.atan2(wx, wz), 12, dt);
+      const nx = p.pos.x + wx * spd * dt, nz = p.pos.z + wz * spd * dt;
+      if (canWalk(nx, p.pos.z)) p.pos.x = nx;
+      if (canWalk(p.pos.x, nz)) p.pos.z = nz;
+      if (sprint) p.stamina = Math.max(0, p.stamina - dt * 13);
+    }
+    // Jump / gravity
+    if (p.airborne) {
+      p.jumpV -= 20 * dt;
+      p.pos.y += p.jumpV * dt;
+      const gy = terrainY(p.pos.x, p.pos.z);
+      if (p.pos.y <= gy) { p.pos.y = gy; p.airborne = false; p.jumpV = 0; this.particles.burst(PK.DUST, p.pos.x, gy + 0.1, p.pos.z, 6, { speed: 1.7, size: 0.18, life: 0.5 }); }
+    } else {
+      p.pos.y = damp(p.pos.y, terrainY(p.pos.x, p.pos.z), 18, dt);
+    }
+    // Swimming/water edge: gentle push back to shore
+    const gy = terrainY(p.pos.x, p.pos.z);
+    if (gy < WATER_LEVEL - 0.2) {
+      p.pos.y = Math.max(p.pos.y, WATER_LEVEL - 0.3);
+      this.particles.burst(PK.SPLASH, p.pos.x, WATER_LEVEL, p.pos.z, 2, { speed: 1.5, size: 0.14, life: 0.5 });
+    }
+  }
+
+  /* ------------------------------------------------------------ combat -- */
+  weapon() { return WEAPONS[this.player.weapon] || WEAPONS.iron_sword; }
+  playerHit(key) {
+    const p = this.player, w = this.weapon();
+    const mult = ATK_DMG[key] || 1;
+    const reach = w.reach * (key === 'heavy' ? 1.25 : 1);
+    const arc = w.arc * (key === 'slash3' || key === 'heavy' ? 1.5 : 1);
+    const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
+    this.play(key === 'heavy' ? 'heavy' : 'slash');
+    this.particles.slash(p.pos.x, p.pos.y, p.pos.z, p.yaw, { count: key === 'heavy' ? 20 : 12, col: w.col });
+    this.camera.kick(key === 'heavy' ? 0.16 : 0.07);
+    let hits = 0;
+    for (const e of this.enemies) {
+      if (e.dead) continue;
+      const dx = e.pos.x - p.pos.x, dz = e.pos.z - p.pos.z;
+      const d = Math.hypot(dx, dz);
+      if (d > reach + 0.7) continue;
+      const dot = (dx * fx + dz * fz) / (d || 1);
+      if (dot < Math.cos(arc)) continue;
+      const crit = Math.random() < 0.14 + p.combo * 0.02;
+      const dmg = (w.dmg * mult + p.level * 2.2 + Math.random() * 5) * (crit ? 1.7 : 1) * (1 + (p.combo - 1) * 0.06);
+      this.hitEnemy(e, dmg, crit, { x: dx / (d || 1), z: dz / (d || 1) }, key);
+      hits++;
+    }
+    if (hits === 0 && Math.random() < 0.4) this.particles.burst(PK.DUST, p.pos.x + fx * 1.4, p.pos.y + 0.1, p.pos.z + fz * 1.4, 3, { speed: 1.2, size: 0.2, life: 0.5 });
+  }
+  hitEnemy(e, dmg, crit, dir, key) {
+    const died = e.hurt(dmg, this.player, dir);
+    this.addDamage(e.pos.x, e.pos.y + 1.9, e.pos.z, dmg, crit);
+    this.particles.burst(crit ? PK.GOLD : PK.IMPACT, e.pos.x, e.pos.y + 1.1, e.pos.z, crit ? 16 : 10,
+      { speed: 4.2, size: 0.09, life: 0.45, spread: 0.5 });
+    this.particles.burst(PK.SPARK, e.pos.x, e.pos.y + 1.1, e.pos.z, 6, { speed: 3, size: 0.06, life: 0.4 });
+    this.play(died ? 'kill' : 'hit');
+    if (died) this.onKill(e);
+  }
+  onKill(e) {
+    this.kills++;
+    const st = e.st;
+    this.xp(st.xp);
+    this.player.coin += st.coin;
+    this.player.qi = clamp(this.player.qi + 8, 0, this.player.maxQi);
+    this.toast(`击败 ${e.name || this.enemyName(e)}  +${st.xp} 修为`, 'good');
+    this.particles.burst(PK.QI, e.pos.x, e.pos.y + 1, e.pos.z, 22, { speed: 3, size: 0.14, life: 1.1 });
+    this.questEvent('kill', e.type);
+    if (Math.random() < 0.4) this.dropItem(e.pos.x, e.pos.z, Math.random() < 0.75 ? 'herb' : 'qi_pill');
+  }
+  enemyName(e) {
+    return ({ bandit: '山贼', archer: '弓匪', wolf: '野狼', shade: '山魈', captain: '黑风护法', boss: '赤面阎罗' })[e.type] || '敌人';
+  }
+  enemyStrike(e, dist) {
+    if (this.player.dead) return;
+    if (e.st.ranged) {
+      const dx = this.player.pos.x - e.pos.x, dz = this.player.pos.z - e.pos.z;
+      const d = Math.hypot(dx, dz) || 1;
+      this.projectiles.push({ x: e.pos.x, y: e.pos.y + 1.4, z: e.pos.z,
+        vx: dx / d * 17, vy: 0.6, vz: dz / d * 17, life: 2.2, dmg: e.st.dmg + e.level * 1.5, from: e });
+      this.play('arrow');
+    } else if (dist < e.st.range + 0.6) {
+      const dmg = e.st.dmg + e.level * 1.6;
+      if (this.player.hurt(dmg, e)) {
+        this.play('hurt'); this.camera.kick(0.28);
+        this.particles.burst(PK.IMPACT, this.player.pos.x, this.player.pos.y + 1.1, this.player.pos.z, 12, { speed: 3.5, size: 0.10, life: 0.45, col: [0.9, 0.3, 0.24] });
+        this.addDamage(this.player.pos.x, this.player.pos.y + 2.1, this.player.pos.z, dmg, false);
+        if (this.player.dead) this.onDeath();
+      }
+    }
+    this.particles.slash(e.pos.x, e.pos.y, e.pos.z, e.yaw, { count: 6, col: [0.86, 0.52, 0.36] });
+  }
+  updateProjectiles(dt) {
+    for (let i = 0; i < this.projectiles.length; i++) {
+      const p = this.projectiles[i];
+      p.life -= dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+      p.vy -= 3 * dt;
+      const pl = this.player;
+      const d = Math.hypot(p.x - pl.pos.x, p.z - pl.pos.z);
+      if (d < 0.9 && Math.abs(p.y - (pl.pos.y + 1.1)) < 1.3) {
+        if (pl.hurt(p.dmg, p.from)) {
+          this.play('hurt'); this.camera.kick(0.2);
+          this.addDamage(pl.pos.x, pl.pos.y + 2.1, pl.pos.z, p.dmg);
+          if (pl.dead) this.onDeath();
+        }
+        p.life = 0;
+      }
+      if (p.y < terrainY(p.x, p.z) || p.life <= 0) { this.projectiles.splice(i--, 1); continue; }
+      if (Math.random() < 0.4) this.particles.spawn(PK.DUST, p.x, p.y, p.z, 0, 0, 0, 0.3, 0.05);
+    }
+    for (let i = 0; i < this.damageNumbers.length; i++) {
+      const d = this.damageNumbers[i]; d.t += dt; d.y += dt * 1.4;
+      if (d.t > d.life) this.damageNumbers.splice(i--, 1);
+    }
+    for (let i = 0; i < this.pickups.length; i++) {
+      const p = this.pickups[i]; p.t += dt;
+      const d = Math.hypot(p.x - this.player.pos.x, p.z - this.player.pos.z);
+      if (d < 1.6) {
+        this.addItem(p.item, 1); this.play('pickup');
+        this.particles.burst(PK.GOLD, p.x, p.y, p.z, 10, { speed: 2.4, size: 0.1, life: 0.7 });
+        this.pickups.splice(i--, 1);
+      } else if (p.t > 90) this.pickups.splice(i--, 1);
+    }
+    for (let i = 0; i < this.toasts.length; i++) {
+      this.toasts[i].t += dt;
+      if (this.toasts[i].t > this.toasts[i].life) this.toasts.splice(i--, 1);
+    }
+  }
+  dropItem(x, z, item) {
+    this.pickups.push({ x, z, y: terrainY(x, z) + 0.6, item, t: 0 });
+  }
+
+  /* ------------------------------------------------------------ skills -- */
+  useSkill(key) {
+    const p = this.player, sk = SKILLS[key];
+    if (!sk || p.skillCD[key] > 0 || p.qi < sk.qi || p.dead || this.dialogue) return false;
+    if (!p.canAct() && key !== 'dash') return false;
+    p.qi -= sk.qi; p.skillCD[key] = sk.cd;
+    this.play('skill');
+    this.toast(`「${sk.name}」`, 'skill');
+    const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
+    if (key === 'wave') {
+      p.state = 'cast'; p.stateT = 0;
+      this.projectiles.push({ x: p.pos.x + fx * 1.2, y: p.pos.y + 1.2, z: p.pos.z + fz * 1.2,
+        vx: fx * 22, vy: 0, vz: fz * 22, life: 1.1, dmg: sk.dmg + p.level * 3, from: p, friendly: true, wave: true });
+      this.particles.slash(p.pos.x, p.pos.y, p.pos.z, p.yaw, { count: 18, col: [0.52, 0.92, 1.0] });
+    } else if (key === 'dash') {
+      for (let i = 0; i < 3; i++) {
+        const nx = p.pos.x + fx * (i + 1) * 1.6, nz = p.pos.z + fz * (i + 1) * 1.6;
+        if (canWalk(nx, nz)) { p.pos.x = nx; p.pos.z = nz; p.pos.y = terrainY(nx, nz); }
+      }
+      p.invuln = 0.4;
+      this.camera.kick(0.22);
+      this.particles.burst(PK.QI, p.pos.x, p.pos.y + 1, p.pos.z, 26, { speed: 5, size: 0.14, life: 0.8 });
+      for (const e of this.enemies) {
+        if (e.dead) continue;
+        if (Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) < 3.4)
+          this.hitEnemy(e, sk.dmg + p.level * 2, false, { x: fx, z: fz }, 'dash');
+      }
+    } else if (key === 'palm') {
+      p.state = 'cast'; p.stateT = 0;
+      this.camera.kick(0.4);
+      this.particles.burst(PK.QI, p.pos.x, p.pos.y + 0.8, p.pos.z, 40, { speed: 8, size: 0.20, life: 0.9, col: [0.60, 0.88, 1.0] });
+      for (const e of this.enemies) {
+        if (e.dead) continue;
+        const dx = e.pos.x - p.pos.x, dz = e.pos.z - p.pos.z, d = Math.hypot(dx, dz);
+        if (d < 5.2) this.hitEnemy(e, sk.dmg + p.level * 3, false, { x: dx / (d || 1) * 2, z: dz / (d || 1) * 2 }, 'palm');
+      }
+    } else if (key === 'heal') {
+      p.state = 'meditate'; p.stateT = 0;
+      this.healT = 3.0;
+      this.particles.burst(PK.QI, p.pos.x, p.pos.y + 1, p.pos.z, 24, { speed: 2, size: 0.13, life: 1.5, col: [0.52, 0.94, 0.72] });
+    }
+    return true;
+  }
+
+  /* ------------------------------------------------------------ quests -- */
+  questEvent(type, arg) {
+    for (const q of QUESTS) {
+      const st = this.quests[q.id];
+      if (!st.active || st.done) continue;
+      const [o, a] = q.objective.split(':');
+      if (o === type && (a === undefined || a === arg || (a === 'bandit' && (arg === 'bandit' || arg === 'archer')))) {
+        st.progress = Math.min(q.target, st.progress + 1);
+        this.toast(`任务 · ${q.name}  ${st.progress}/${q.target}`, 'quest');
+        if (st.progress >= q.target) { st.ready = true; this.toast('任务完成，回去复命', 'good'); this.play('quest'); }
+      } else if (o === 'have' && type === 'item') {
+        st.progress = Math.min(q.target, this.player.inventory[a] || 0);
+        if (st.progress >= q.target) st.ready = true;
+      }
+    }
+    if (this.ui && this.ui.updateTracker) this.ui.updateTracker();
+  }
+  acceptQuest(id) {
+    const q = QMAP[id], st = this.quests[id];
+    if (!q || !st || st.active || st.done) return false;
+    st.active = true; st.progress = 0; st.ready = false;
+    this.toast(`接取任务 · ${q.name}`, 'quest');
+    this.play('quest');
+    if (q.objective.startsWith('have:')) this.questEvent('item', q.objective.split(':')[1]);
+    if (this.ui && this.ui.updateTracker) this.ui.updateTracker();
+    return true;
+  }
+  completeQuest(id) {
+    const q = QMAP[id], st = this.quests[id];
+    if (!q || !st || !st.active || st.done || !st.ready) return false;
+    st.done = true; st.active = false;
+    if (q.reward.coin) this.player.coin += q.reward.coin;
+    if (q.reward.xp) this.xp(q.reward.xp);
+    if (q.reward.item) this.addItem(q.reward.item, 1);
+    this.toast(`完成 · ${q.name}  +${q.reward.coin || 0} 银`, 'good');
+    this.play('quest');
+    if (q.next && this.quests[q.next]) this.acceptQuest(q.next);
+    if (this.ui && this.ui.updateTracker) this.ui.updateTracker();
+    return true;
+  }
+  activeQuests() { return QUESTS.filter((q) => this.quests[q.id].active); }
+
+  /* ------------------------------------------------------- interaction -- */
+  addItem(id, n = 1) {
+    this.player.inventory[id] = (this.player.inventory[id] || 0) + n;
+    if (id === 'wind_saber' || id === 'jade_sword' || id === 'star_blade' || WEAPONS[id]) {
+      this.player.weapon = id;
+      this.player.tags.sword = true;
+      this.toast(`装备 · ${WEAPONS[id].name}`, 'good');
+    } else {
+      this.toast(`获得 · ${(ITEMS[id] && ITEMS[id].name) || id} ×${n}`, 'good');
+    }
+    this.questEvent('item', id);
+    if (this.ui && this.ui.updateInventory) this.ui.updateInventory();
+  }
+  useItem(id) {
+    const p = this.player, inv = p.inventory;
+    if (!inv[id]) return false;
+    if (id === 'herb') { p.hp = Math.min(p.maxHp, p.hp + 35); this.toast('气血 +35', 'good'); }
+    else if (id === 'qi_pill') { p.qi = Math.min(p.maxQi, p.qi + 45); this.toast('真气 +45', 'good'); }
+    else if (id === 'elixir') { p.hp = p.maxHp; this.toast('气血全满', 'good'); }
+    else return false;
+    inv[id]--; if (!inv[id]) delete inv[id];
+    this.play('heal');
+    if (this.ui && this.ui.updateInventory) this.ui.updateInventory();
+    return true;
+  }
+  buy(id) {
+    const it = ITEMS[id] || (WEAPONS[id] ? { ...WEAPONS[id], desc: `伤害 ${WEAPONS[id].dmg}` } : null);
+    if (!it || !it.price) return false;
+    if (this.player.coin < it.price) { this.toast('银两不足', 'bad'); return false; }
+    this.player.coin -= it.price;
+    this.addItem(id, 1);
+    this.play('coin');
+    if (this.ui && this.ui.updateShop) this.ui.updateShop();
+    return true;
+  }
+  findNearby() {
+    const p = this.player;
+    let best = null, bd = 3.2;
+    for (const n of this.npcs) {
+      const d = Math.hypot(n.pos.x - p.pos.x, n.pos.z - p.pos.z);
+      if (d < bd) { bd = d; best = { type: 'npc', obj: n, d }; }
+    }
+    for (const c of this.chests) {
+      if (c.opened) continue;
+      const d = Math.hypot(c.x - p.pos.x, c.z - p.pos.z);
+      if (d < bd) { bd = d; best = { type: 'chest', obj: c, d }; }
+    }
+    return best;
+  }
+  interact() {
+    if (this.dialogue) { this.advanceDialogue(); return; }
+    const n = this.findNearby();
+    if (!n) { this.toast('附近没有可交互之物', 'info'); return; }
+    if (n.type === 'chest') {
+      const c = n.obj; c.opened = true;
+      this.addItem(c.loot, c.loot === 'coin' ? 45 : 1);
+      if (c.loot === 'coin') this.player.coin += 44;
+      this.particles.burst(PK.GOLD, c.x, c.y + 0.6, c.z, 22, { speed: 3, size: 0.12, life: 1.0 });
+      this.play('chest');
+      this.questEvent('chest', c.loot);
+    } else this.talk(n.obj);
+  }
+  talk(npc) {
+    const lines = DIALOGUE[npc.role] || ['……'];
+    this.dialogue = { npc, lines: lines.slice(), idx: 0 };
+    npc.talking = true;
+    this.talkTarget = npc;
+    this.play('talk');
+    this.questEvent('talk', npc.role);
+    // Offer / turn-in quests tied to this NPC.
+    const q = QUESTS.find((x) => x.giver === npc.role && this.quests[x.id].active);
+    this.dialogue.quest = q ? q.id : null;
+    if (this.ui && this.ui.showDialogue) this.ui.showDialogue(this.dialogue);
+  }
+  advanceDialogue() {
+    const d = this.dialogue;
+    if (!d) return;
+    // Handle quest turn-in / offer on finishing the lines.
+    if (d.idx >= d.lines.length - 1) {
+      if (d.quest && this.quests[d.quest].ready) this.completeQuest(d.quest);
+      else if (d.quest && d.quest === 'first') this.acceptQuest('bandits');
+      else {
+        const q = QUESTS.find((x) => x.giver === d.npc.role && !this.quests[x.id].active && !this.quests[x.id].done);
+        if (q && q.id !== 'first' && q.id !== 'bandits') this.acceptQuest(q.id);
+      }
+      this.closeDialogue();
+      return;
+    }
+    d.idx++;
+    if (this.ui && this.ui.showDialogue) this.ui.showDialogue(d);
+    this.play('talk');
+  }
+  closeDialogue() {
+    if (this.talkTarget) this.talkTarget.talking = false;
+    this.talkTarget = null; this.dialogue = null;
+    if (this.ui && this.ui.hideDialogue) this.ui.hideDialogue();
+  }
+  onDeath() {
+    this.state.dead = true;
+    this.play('death');
+    if (this.ui && this.ui.showDeath) this.ui.showDeath();
+  }
+  respawn() {
+    const p = this.player;
+    p.dead = false; p.hp = p.maxHp; p.qi = p.maxQi; p.stamina = p.maxStamina;
+    p.pos.x = SPAWN.x; p.pos.z = SPAWN.z; p.pos.y = terrainY(SPAWN.x, SPAWN.z);
+    p.yaw = SPAWN.yaw; p.airborne = false; p.state = 'idle'; p.invuln = 2;
+    this.state.dead = false;
+    if (this.ui && this.ui.hideDeath) this.ui.hideDeath();
+    this.toast('在青溪村醒来', 'info');
+  }
+
+  /* ---------------------------------------------------------- save/load - */
+  save() {
+    try {
+      const p = this.player;
+      const data = {
+        v: 1, x: p.pos.x, z: p.pos.z, yaw: p.yaw, hp: p.hp, qi: p.qi, stamina: p.stamina,
+        coin: p.coin, level: p.level, xp: p.xp, weapon: p.weapon, inventory: p.inventory,
+        kills: this.kills, quests: this.quests, time: this.state.time, playTime: this.playTime,
+        chests: this.chests.map((c) => c.opened), enemies: this.enemies.map((e) => (e.dead ? 1 : 0)),
+        lang: this.state.lang, quality: this.state.quality, volume: this.state.volume, music: this.state.music,
+      };
+      localStorage.setItem('wuxia_save_v1', JSON.stringify(data));
+      this.toast('已存档', 'good');
+      return true;
+    } catch (e) { this.toast('存档失败', 'bad'); return false; }
+  }
+  hasSave() { try { return !!localStorage.getItem('wuxia_save_v1'); } catch (e) { return false; } }
+  load() {
+    try {
+      const raw = localStorage.getItem('wuxia_save_v1');
+      if (!raw) return false;
+      const d = JSON.parse(raw), p = this.player;
+      p.pos.x = d.x || SPAWN.x; p.pos.z = d.z || SPAWN.z; p.yaw = d.yaw || 0;
+      p.pos.y = terrainY(p.pos.x, p.pos.z);
+      p.hp = d.hp || p.maxHp; p.qi = d.qi || 0; p.stamina = d.stamina || p.maxStamina;
+      p.coin = d.coin || 0; p.level = d.level || 1; p.xp = d.xp || 0;
+      p.weapon = d.weapon || 'iron_sword'; p.inventory = d.inventory || {};
+      p.dead = false; p.state = 'idle';
+      this.kills = d.kills || 0;
+      if (d.quests) for (const id in d.quests) if (this.quests[id]) Object.assign(this.quests[id], d.quests[id]);
+      this.state.time = d.time || 8.4; this.playTime = d.playTime || 0;
+      if (d.chests) d.chests.forEach((o, i) => { if (this.chests[i]) this.chests[i].opened = !!o; });
+      if (d.enemies) d.enemies.forEach((o, i) => { if (this.enemies[i]) { this.enemies[i].dead = !!o; this.enemies[i].state = o ? 'dead' : 'idle'; } });
+      if (d.lang) this.state.lang = d.lang;
+      this.camera.smooth = v3(p.pos.x, p.pos.y + 4, p.pos.z + 7);
+      this.toast('读档成功', 'good');
+      this.updateSky(0);
+      if (this.ui && this.ui.updateAll) this.ui.updateAll();
+      return true;
+    } catch (e) { this.toast('读档失败', 'bad'); return false; }
+  }
+
+  /* ------------------------------------------------------------ update -- */
+  update(dt) {
+    dt = clamp(dt, 0, 0.05);
+    if (!this.state.started || this.state.paused) return;
+    const p = this.player;
+    this.playTime += dt;
+    this.updateSky(dt);
+    this.updateWeather(dt);
+    this.camera.update(dt, p, this.input);
+    this.movePlayer(dt, this.input);
+    p.update(dt, this);
+    if (this.healT > 0) {
+      this.healT -= dt;
+      p.hp = Math.min(p.maxHp, p.hp + dt * 12);
+      if (this.healT <= 0 && p.state === 'meditate') p.state = 'idle';
+    }
+    for (const n of this.npcs) n.update(dt, this);
+    // Only update enemies within a reasonable radius (open-world LOD).
+    for (const e of this.enemies) {
+      const d = Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z);
+      if (e.dead && d < 90) { e.tickCommon(dt); sampleAnim(e, 'dead', e.stateT, 1); continue; }
+      if (d > 110) continue;
+      e.update(dt, this);
+    }
+    // Friendly wave projectile hits enemies.
+    for (const pr of this.projectiles) {
+      if (!pr.friendly) continue;
+      for (const e of this.enemies) {
+        if (e.dead || pr.life <= 0) continue;
+        if (Math.hypot(pr.x - e.pos.x, pr.z - e.pos.z) < 1.4 && Math.abs(pr.y - e.pos.y - 1) < 1.6) {
+          this.hitEnemy(e, pr.dmg, false, { x: pr.vx / 22, z: pr.vz / 22 }, 'wave');
+          pr.life = 0;
+          this.particles.burst(PK.QI, pr.x, pr.y, pr.z, 14, { speed: 4, size: 0.13, life: 0.6 });
+        }
+      }
+    }
+    this.updateProjectiles(dt);
+    this.particles.update(dt, this);
+    this.nearby = this.findNearby();
+    this.autosaveT += dt;
+    if (this.autosaveT > 60) { this.autosaveT = 0; this.save(); }
+    if (this.ui && this.ui.update) this.ui.update(dt);
+  }
+}

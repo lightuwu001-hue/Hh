@@ -1,0 +1,250 @@
+/* Headless smoke test: JSDOM + mocked WebGL2 / 2D / Audio contexts.
+ * Evaluates the actual inline bundle from index.html, drives input, and
+ * reports any runtime errors. Run: node tools/headless.mjs
+ */
+import { readFileSync } from 'fs';
+import { JSDOM } from 'jsdom';
+
+const html = readFileSync('index.html', 'utf8');
+const match = html.match(/<script>([\s\S]*?)<\/script>/);
+if (!match) { console.error('no inline script found'); process.exit(1); }
+const bundle = match[1];
+
+const errors = [];
+const failed = [];
+function check(cond, label) { if (!cond) failed.push(label); }
+const dom = new JSDOM(html.replace(/<script>[\s\S]*?<\/script>/, '<script></script>'), {
+  runScripts: 'outside-only', pretendToBeVisual: false, url: 'https://local.test/',
+});
+const w = dom.window;
+w.addEventListener('error', (e) => errors.push('window error: ' + (e.error?.stack || e.message)));
+const origErr = console.error;
+console.error = (...a) => { errors.push('console.error: ' + a.map(String).join(' ')); origErr(...a); };
+
+// ---- mock WebGL2 -----------------------------------------------------------
+const glConstants = {
+  VERTEX_SHADER: 0x8B31, FRAGMENT_SHADER: 0x8B30, COMPILE_STATUS: 0x8B81, LINK_STATUS: 0x8B82,
+  ARRAY_BUFFER: 0x8892, ELEMENT_ARRAY_BUFFER: 0x8893, STATIC_DRAW: 0x88E4, DYNAMIC_DRAW: 0x88E8,
+  FLOAT: 0x1406, UNSIGNED_INT: 0x1405, UNSIGNED_BYTE: 0x1401, TRIANGLES: 4, TEXTURE_2D: 0x0DE1,
+  TEXTURE0: 0x84C0, RGBA: 0x1908, RGBA8: 0x8058, RGBA16F: 0x881A, HALF_FLOAT: 0x140B,
+  DEPTH_COMPONENT: 0x1902, DEPTH_COMPONENT24: 0x81A6, DEPTH_ATTACHMENT: 0x8D00,
+  COLOR_ATTACHMENT0: 0x8CE0, FRAMEBUFFER: 0x8D40, RENDERBUFFER: 0x8D41, NONE: 0,
+  TEXTURE_MIN_FILTER: 0x2801, TEXTURE_MAG_FILTER: 0x2800, LINEAR: 0x2601, NEAREST: 0x2600,
+  TEXTURE_WRAP_S: 0x2802, TEXTURE_WRAP_T: 0x2803, CLAMP_TO_EDGE: 0x812F,
+  DEPTH_TEST: 0x0B71, CULL_FACE: 0x0B44, BLEND: 0x0BE2, LEQUAL: 0x0203, BACK: 0x0405,
+  FRONT: 0x0404, CCW: 0x0901, COLOR_BUFFER_BIT: 0x4000, DEPTH_BUFFER_BIT: 0x100,
+  SRC_ALPHA: 0x0302, ONE_MINUS_SRC_ALPHA: 0x0303, ONE: 1,
+};
+let drawCalls = 0;
+const gl = new Proxy({}, {
+  get(t, k) {
+    if (k in glConstants) return glConstants[k];
+    if (k in t) return t[k];
+    const fn = (...args) => {
+      switch (k) {
+        case 'createProgram': case 'createShader': case 'createBuffer': case 'createVertexArray':
+        case 'createFramebuffer': case 'createTexture': case 'createRenderbuffer': return { id: k };
+        case 'getShaderParameter': case 'getProgramParameter': return true;
+        case 'getUniformLocation': return { id: 'uniform' };
+        case 'getShaderInfoLog': case 'getProgramInfoLog': return '';
+        case 'getExtension': return {};
+        case 'getParameter': return 4096;
+        case 'drawElements': case 'drawElementsInstanced': case 'drawArrays': drawCalls++; return undefined;
+        default: return undefined;
+      }
+    };
+    t[k] = fn;
+    return fn;
+  },
+  set(t, k, v) { t[k] = v; return true; },
+});
+
+// ---- mock 2D ---------------------------------------------------------------
+function mock2d() {
+  return new Proxy({}, {
+    get(t, k) {
+      if (k in t) return t[k];
+      const fn = (...a) => {
+        if (k === 'createImageData') return { data: new Uint8ClampedArray((a[0] || 1) * (a[1] || 1) * 4), width: a[0], height: a[1] };
+        if (k === 'measureText') return { width: 10 };
+        return undefined;
+      };
+      t[k] = fn; return fn;
+    },
+    set(t, k, v) { t[k] = v; return true; },
+  });
+}
+w.HTMLCanvasElement.prototype.getContext = function (kind) { return kind === 'webgl2' ? gl : mock2d(); };
+w.HTMLCanvasElement.prototype.requestPointerLock = function () { return Promise.resolve(); };
+
+// ---- mock Web Audio --------------------------------------------------------
+const param = () => ({ value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {}, linearRampToValueAtTime() {} });
+const node = () => ({ gain: param(), frequency: param(), Q: param(), detune: param(),
+  connect() {}, start() {}, stop() {}, loop: false, buffer: null, type: '' });
+class MockAudioContext {
+  constructor() { this.currentTime = 0; this.sampleRate = 44100; this.destination = node(); }
+  createGain() { return node(); }
+  createOscillator() { return node(); }
+  createBufferSource() { return node(); }
+  createBiquadFilter() { return node(); }
+  createBuffer(ch, n) { const d = new Float32Array(n); return { getChannelData: () => d }; }
+  resume() { return Promise.resolve(); }
+}
+w.AudioContext = MockAudioContext;
+
+// ---- controlled frame pump -------------------------------------------------
+let rafCb = null, clock = 0;
+w.requestAnimationFrame = (cb) => { rafCb = cb; return 1; };
+w.cancelAnimationFrame = () => {};
+let pendingTimers = [];
+const realSetTimeout = w.setTimeout.bind(w);
+w.setTimeout = (cb, ms) => { pendingTimers.push({ cb, t: clock + (ms || 0) }); return pendingTimers.length; };
+w.clearTimeout = () => {};
+function advance(ms) {
+  const target = clock + ms;
+  while (pendingTimers.length && pendingTimers[0].t <= target) {
+    const p = pendingTimers.shift(); clock = p.t;
+    try { p.cb(); } catch (e) { errors.push('timer: ' + (e.stack || e)); }
+  }
+  clock = target;
+}
+async function frame(ms = 16) {
+  clock += ms;
+  const cb = rafCb; rafCb = null;
+  if (cb) { try { cb(clock); } catch (e) { errors.push('frame: ' + (e.stack || e)); } }
+  advance(0);
+  await Promise.resolve();   // flush promise microtasks from boot waits
+}
+async function frames(n, ms = 16) { for (let i = 0; i < n; i++) await frame(ms); }
+
+// ---- eval the real bundle --------------------------------------------------
+try { w.eval(bundle); } catch (e) { errors.push('boot eval: ' + (e.stack || e)); }
+// Boot uses setTimeout(...,60) then awaits nextFrame() via rAF; pump until hook exists.
+for (let i = 0; i < 40 && !w.__wuxia; i++) { advance(20); await frames(3); await Promise.resolve(); }
+const X = w.__wuxia;
+if (!X) { console.log('FAILED TO BOOT'); console.log(errors.join('\n')); process.exit(1); }
+check(X.world.stats.trees > 2000 && X.game.npcs.length === 9 && X.game.enemies.length === 12, 'boot world');
+console.log(`booted. trees: ${X.world.stats.trees} npcs: ${X.game.npcs.length} enemies: ${X.game.enemies.length} drawCalls: ${drawCalls}`);
+
+function key(code, down = true) {
+  const E = new w.KeyboardEvent(down ? 'keydown' : 'keyup', { code, key: code, bubbles: true });
+  w.dispatchEvent(E);
+}
+async function tap(code) { key(code, true); await frames(2); key(code, false); await frames(2); }
+function click(btn = 0) {
+  const E = new w.MouseEvent('mousedown', { button: btn, bubbles: true });
+  w.document.getElementById('gl').dispatchEvent(E);
+  w.dispatchEvent(new w.MouseEvent('mouseup', { button: btn, bubbles: true }));
+}
+const g = X.game, ui = X.ui, p = g.player;
+X.ui.startGame(false);
+await frames(6);
+console.log(`idle hp=${p.hp.toFixed(0)} state=${p.state} fps=${X.fps}`);
+
+// movement
+key('KeyW'); await frames(40); key('KeyW', false);
+console.log(`walk W pos=(${p.pos.x.toFixed(1)},${p.pos.z.toFixed(1)}) state=${p.state}`);
+// combat
+click(0); await frames(4);
+console.log(`attack state=${p.state} attackKey=${p.attackKey}`); await frames(40);
+// jump + dodge
+await tap('Space'); await frames(3); await tap('ControlLeft'); await frames(30);
+console.log(`jump+dodge pos=(${p.pos.x.toFixed(1)},${p.pos.z.toFixed(1)}) state=${p.state}`);
+// skills
+await tap('Digit1'); await frames(4); console.log(`skill wave projectiles=${g.projectiles.length} qi=${p.qi.toFixed(0)}`);
+// panel toggles must fully close (no stuck pause)
+for (const c of ['Tab','KeyM','KeyJ','KeyK','KeyO']) {
+  await tap(c); const opened = ui.curPanel;
+  await tap(c);
+  check(!!opened && ui.curPanel === null && g.state.paused === false, `panel ${c} toggle`);
+  console.log(`panel ${c}: opened=${opened} closed=${ui.curPanel} paused=${g.state.paused}`);
+}
+await tap('Escape'); console.log(`esc pause=${g.state.paused} screen=${ui.pause.className}`);
+await tap('Escape');
+// save / load
+console.log(`save: ${g.save()} hasSave: ${g.hasSave()}`);
+p.hp = 50; console.log(`load: ${g.load()} hp after load: ${p.hp}`);
+
+// teleport to elder and talk
+p.pos.x = 3; p.pos.z = 8; p.pos.y = 0;
+await frames(2);
+console.log(`nearby: ${g.nearby ? g.nearby.type + ':' + (g.nearby.obj.name || g.nearby.obj.id) : 'none'}`);
+await tap('KeyE'); await frames(3);
+console.log(`dialogue: ${g.dialogue ? g.dialogue.npc.name + ' line ' + g.dialogue.idx : 'none'}`);
+if (g.dialogue) { for (let i = 0; i < 6; i++) await tap('Space'); }
+check(!g.dialogue && g.quests.bandits.active && !g.state.paused, 'dialogue quest chain');
+console.log(`after dialogue: dialogue=${!!g.dialogue} quests started=${g.activeQuests().map(q=>q.id).join(',')} paused=${g.state.paused}`);
+
+// kill a bandit at the camp to progress the quest
+p.pos.x = 268; p.pos.z = 210; p.yaw = 0;
+await frames(3);
+const target = g.enemies.find((e) => !e.dead && e.type === 'bandit');
+if (target) g.hitEnemy(target, 9999, false, { x: 0, z: 1 }, 'heavy');
+check(g.kills > 0 && g.quests.bandits.progress > 0, 'kill quest progress');
+console.log(`kills=${g.kills} banditProgress=${g.quests.bandits.progress} ready=${g.quests.bandits.ready}`);
+await frames(20);
+
+// ---- extended checks -------------------------------------------------------
+// quest chain
+console.log('quest chain:', ['bandits','herbs','shrine','boss'].map((id) => {
+  const q = g.quests[id];
+  if (!q.active) g.acceptQuest(id);
+  q.progress = q.target = { bandits: 3, herbs: 2, shrine: 1, boss: 1 }[id] || 1;
+  q.ready = true;
+  return id + ':' + g.completeQuest(id);
+}).join(' '));
+// shop + items + equipment
+p.coin = 5000;
+console.log('buy herb:', g.buy('herb'), 'buy jade_sword:', g.buy('jade_sword'), 'weapon:', p.weapon);
+g.addItem('elixir', 1); console.log('useItem elixir:', g.useItem('elixir'), 'hp:', p.hp);
+// chest interaction
+p.pos.x = -30; p.pos.z = -14; await frames(2);
+key('KeyE'); await frames(2); key('KeyE', false); await frames(2);
+console.log('chest opened:', g.chests[0].opened, 'coin:', p.coin);
+// enemy AI: place a live bandit right next to the player and let it attack
+const foe = g.enemies.find((e) => e.type === 'bandit' && !e.dead) || g.enemies[0];
+foe.dead = false; foe.hp = foe.maxHp; foe.state = 'idle';
+foe.pos.x = p.pos.x + 1.5; foe.pos.z = p.pos.z; foe.ai = 'chase';
+const hpBefore = p.hp;
+await frames(180);
+console.log('enemy AI:', foe.state, 'hp', p.hp.toFixed(0), '(before', hpBefore.toFixed(0) + ')', 'distance', Math.hypot(foe.pos.x-p.pos.x, foe.pos.z-p.pos.z).toFixed(1));
+// player attack actually damages an enemy
+foe.pos.x = p.pos.x; foe.pos.z = p.pos.z + 1.5; foe.hp = foe.maxHp; foe.dead = false;
+p.yaw = 0; p.state = 'idle'; p.stamina = 100;
+const foeHp = foe.hp;
+click(0); await frames(20);
+check(foe.hp < foeHp, 'player attack damages enemy');
+console.log('player attack damaged:', foe.hp < foeHp, 'foe hp', foe.hp.toFixed(0));
+// skills + death/respawn
+g.useSkill('palm'); await frames(10);
+p.hp = 1; p.invuln = 0; g.enemyStrike(foe, 1);
+console.log('death:', p.dead, 'deathScreen:', ui.death.className.includes('on'));
+g.respawn(); await frames(3);
+console.log('respawn:', !p.dead, 'hp', p.hp, 'pos', p.pos.x.toFixed(0), p.pos.z.toFixed(0));
+// day/night + weather
+g.state.time = 22; g.updateSky(0);
+console.log('night:', g.state.night.toFixed(2), 'sunCol', g.state.sunCol.map(v=>v.toFixed(2)).join(','));
+g.particles.weather = 'rain'; g.state.weather = 'rain'; await frames(30);
+console.log('rain particles:', g.particles.n);
+g.particles.weather = 'clear'; g.state.weather = 'clear';
+// panels render content
+for (const pn of ['inv','skills','quests','map','shop','opts','help']) {
+  ui.openPanel(pn); await frames(2);
+  console.log('panel', pn, 'body chars', ui.panelBody.innerHTML.length);
+}
+ui.closePanels();
+// language switch
+g.state.lang = 'th'; ui.lang = 'th'; ui.rebuildLabels();
+console.log('lang th start label:', ui.T('start'));
+g.state.lang = 'zh'; ui.lang = 'zh'; ui.rebuildLabels();
+// long soak with camera movement and varying time
+g.state.time = 8;
+X.input.camYaw = 0.02; key('KeyW'); key('ShiftLeft');
+for (let i = 0; i < 12; i++) { g.state.time += 1.7; await frames(20); }
+key('KeyW', false); key('ShiftLeft', false);
+check(g.state.fps > 0, 'fps reported');
+console.log('soak done. pos', p.pos.x.toFixed(1), p.pos.z.toFixed(1), 'particles', g.particles.n, 'fps', X.fps);
+
+console.log(`=== errors: ${errors.length} / failed checks: ${failed.length} ===`);
+if (failed.length) console.log('FAILED: ' + failed.join(', '));
+if (errors.length || failed.length) { console.log(errors.slice(0, 12).join('\n---\n')); process.exit(1); }

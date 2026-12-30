@@ -107,6 +107,18 @@ check(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(html), 'ไม่มีอ
 check(!/<(?:script|img|link)[^>]+(?:src|href)\s*=\s*["'](?!data:)/i.test(html) && !/https?:\/\//.test(html.slice(0, 4000)),
   'ไฟล์เดียว ไม่มีสื่อ/URL ภายนอก');
 
+console.log('=== การเริ่มเกมโดยไม่ต้องกด (แก้บั๊กหน้าเริ่ม) ===');
+const css = readFileSync(root + 'src/style.css', 'utf8');
+const uiSrc = readFileSync(root + 'src/js/60_ui.js', 'utf8');
+const mainSrc = readFileSync(root + 'src/js/80_main.js', 'utf8');
+const gameSrc = readFileSync(root + 'src/js/55_game.js', 'utf8');
+check(!has(html, 'title-screen') && !has(html, 'data-act="start"'), 'ไม่มีหน้าเริ่มเกม/ปุ่มเริ่มในไฟล์เดียว');
+check(has(gameSrc, 'started: true'), 'Game เริ่มทำงานทันทีหลังโหลด');
+check(!/#ui \.screen\b/.test(css), 'หน้าจอที่ซ่อนอยู่ไม่บล็อกคลิก (pointer-events)');
+check(has(uiSrc, 'data-act="restart"') && !has(uiSrc, 'data-act="title"'), 'เมนูหยุดชั่วคราวไม่พากลับไปหน้าเริ่ม');
+check(has(mainSrc, 'wakeAudio'), 'เสียงเริ่มหลังท่าทางแรกของผู้ใช้');
+check(!has(html, 'ui.title'), 'ไม่มีการอ้างอิงหน้าเริ่มเกมตกค้าง');
+
 console.log('=== การตรวจสอบแบบรันจริง ===');
 const shaderCheck = execFileSync('node', ['tools/check-shaders.mjs'], { cwd: root, encoding: 'utf8' });
 console.log('  ' + shaderCheck.trim().split('\n').pop());

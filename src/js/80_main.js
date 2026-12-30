@@ -324,7 +324,6 @@
         if (x < window.innerWidth * 0.45 && joyId === null) { joyId = t.identifier; joyOx = x; joyOy = y; }
         else if (lookId === null) { lookId = t.identifier; lookX = x; lookY = y; }
       }
-      if (!g.state.started) ui.startGame(false);
     }, touchOpts);
     canvasEl.addEventListener('touchmove', (e) => {
       if (e.preventDefault) e.preventDefault();
@@ -408,6 +407,14 @@
     const ui = new UI(g);
     APP.ui = ui;
     bindInput(g, ui);
+    // เบราว์เซอร์อนุญาตเสียงหลังผู้ใช้แตะ/กดครั้งแรกเท่านั้น (ไม่มีหน้าเริ่มเกมแล้ว)
+    const wakeAudio = () => {
+      audio.resume();
+      for (const ev of ['pointerdown', 'mousedown', 'keydown', 'touchstart'])
+        window.removeEventListener(ev, wakeAudio, true);
+    };
+    for (const ev of ['pointerdown', 'mousedown', 'keydown', 'touchstart'])
+      window.addEventListener(ev, wakeAudio, true);
     audio.setVolume(g.state.volume);
     audio.setMusic(g.state.music);
     progress(4); await nextFrame();
@@ -420,7 +427,7 @@
       start(load = false) { ui.startGame(load); },
       APP,
     };
-    ui.title.classList.add('on');
+    // ไม่มีหน้าเริ่มเกม: state.started = true ตั้งแต่สร้าง Game
     progress(5);
     setTimeout(() => boot.classList.add('off'), 240);
     APP.last = 0;

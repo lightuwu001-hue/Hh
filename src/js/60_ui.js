@@ -194,29 +194,7 @@ class UI {
       if (e.target === panel) this.closePanels();
     });
 
-    // Title / pause / death
-    const title = el('div', 'screen title-screen');
-    title.innerHTML = `<div class="title-inner">
-      <div class="title-seal">ยุทธ์</div>
-      <div class="title-main">ยุทธ์ · วู่เซี่ย</div>
-      <div class="title-sub">โลกเปิดยุทธภพ · ดาบเดียวสู่แผ่นดิน</div>
-      <div class="title-menu">
-        <button class="btn btn-primary" data-act="start">${this.T('start')}</button>
-        <button class="btn" data-act="continue">${this.T('continue')}</button>
-        <button class="btn btn-ghost" data-act="help">${this.T('help')}</button>
-      </div>
-      <div class="title-hint">${this.T('hint')}</div>
-      <div class="title-credit">ขุนเขาสร้างจากโค้ดล้วน · ไม่ใช้สื่อภายนอก</div>
-    </div>`;
-    R.appendChild(title); this.title = title;
-    title.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-act]'); if (!b) return;
-      const a = b.dataset.act;
-      if (a === 'start') this.startGame(false);
-      else if (a === 'continue') this.startGame(true);
-      else if (a === 'help') this.openPanel('help');
-    });
-
+    // ไม่มีหน้าเริ่มเกม: เข้าสู่โลกทันทีหลังโหลด (pause / death เท่านั้น)
     const pause = el('div', 'screen pause-screen');
     pause.innerHTML = `<div class="pause-inner">
       <div class="pause-title">พัก · หายใจ</div>
@@ -224,7 +202,7 @@ class UI {
       <button class="btn" data-act="save">${this.T('save')}</button>
       <button class="btn" data-act="load">${this.T('load')}</button>
       <button class="btn" data-act="opts">${this.T('opts')}</button>
-      <button class="btn btn-ghost" data-act="title">${this.T('title2')}</button>
+      <button class="btn btn-ghost" data-act="restart">เริ่มใหม่</button>
     </div>`;
     R.appendChild(pause); this.pause = pause;
     pause.addEventListener('click', (e) => {
@@ -234,7 +212,7 @@ class UI {
       else if (a === 'save') this.g.save();
       else if (a === 'load') { this.g.load(); this.togglePause(); }
       else if (a === 'opts') this.openPanel('opts');
-      else if (a === 'title') { this.g.state.started = false; this.title.classList.add('on'); this.pause.classList.remove('on'); }
+      else if (a === 'restart') { this.g.respawn(); this.g.state.paused = false; this.pause.classList.remove('on'); }
     });
 
     const death = el('div', 'screen death-screen');
@@ -246,13 +224,14 @@ class UI {
   }
 
   /* ----------------------------------------------------- screen states - */
+  // ยังเก็บไว้สำหรับ debug hook / touch fallback แต่ไม่มีหน้าต้องกดอีกต่อไป
   startGame(load) {
-    this.title.classList.remove('on');
     this.g.state.started = true;
     this.g.state.paused = false;
     this.g.state.dead = false;
     if (load) this.g.load();
-    this.toast(load ? this.T('load') : 'เข้าสู่ยุทธภพ · หมู่บ้านชิงซี', 'good');
+    if (load) this.toast(this.T('load'), 'good');
+    this.closePanels();
     if (this.g.audio && this.g.audio.resume) this.g.audio.resume();
   }
   togglePause() {

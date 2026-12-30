@@ -140,7 +140,7 @@ class Game {
       ambient: [0.36, 0.40, 0.46], fogCol: [0.62, 0.68, 0.70], fogDensity: 0.0016,
       skyTop: [0.18, 0.32, 0.48], skyHorizon: [0.72, 0.76, 0.74], cloud: 0.65,
       t: 0, fps: 60, quality: 1, lang: 'th', volume: 0.7, music: true,
-      paused: false, started: false, dead: false, curPanel: null,
+      paused: false, started: true, dead: false, curPanel: null,
       showHints: true, shadowSize: 1024,
     };
     this.player = new Player({ x: SPAWN.x, y: terrainY(SPAWN.x, SPAWN.z), z: SPAWN.z, yaw: SPAWN.yaw });

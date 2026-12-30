@@ -125,6 +125,13 @@ for (let i = 0; i < 40 && !w.__wuxia; i++) { advance(20); await frames(3); await
 const X = w.__wuxia;
 if (!X) { console.log('FAILED TO BOOT'); console.log(errors.join('\n')); process.exit(1); }
 check(X.world.stats.trees > 2000 && X.game.npcs.length === 9 && X.game.enemies.length === 12, 'boot world');
+check(X.game.state.started === true && !X.game.state.paused, 'auto-start without clicking');
+check(!w.document.querySelector('.title-screen') && !X.ui.title, 'title screen removed');
+check(!w.document.querySelector('[data-act="start"]') && !w.document.querySelector('[data-act="continue"]'), 'no start/continue button on screen');
+for (const sel of ['.panel-wrap', '.pause-screen', '.death-screen', '.dialogue']) {
+  const el = w.document.querySelector(sel);
+  check(!!el && w.getComputedStyle(el).pointerEvents === 'none', `hidden overlay ${sel} does not block clicks`);
+}
 console.log(`booted. trees: ${X.world.stats.trees} npcs: ${X.game.npcs.length} enemies: ${X.game.enemies.length} drawCalls: ${drawCalls}`);
 
 function key(code, down = true) {

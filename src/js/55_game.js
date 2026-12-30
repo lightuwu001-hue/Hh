@@ -534,8 +534,10 @@ class Game {
     if (!n) { this.toast('附近没有可交互之物', 'info'); return; }
     if (n.type === 'chest') {
       const c = n.obj; c.opened = true;
-      this.addItem(c.loot, c.loot === 'coin' ? 45 : 1);
-      if (c.loot === 'coin') this.player.coin += 44;
+      if (c.loot === 'coin') {
+        this.player.coin += 45;
+        this.toast('获得 · 银两 ×45', 'good');
+      } else this.addItem(c.loot, 1);
       this.particles.burst(PK.GOLD, c.x, c.y + 0.6, c.z, 22, { speed: 3, size: 0.12, life: 1.0 });
       this.play('chest');
       this.questEvent('chest', c.loot);

@@ -123,6 +123,7 @@ class UI {
     this.root.innerHTML = '';
     this.curPanel = null;
     this.t = 0;
+    this.mmT = 0;
     this.lang = game.state.lang || 'zh';
     this.build();
     this.updateAll();
@@ -499,7 +500,7 @@ class UI {
     this.q('.hud-hint').textContent = s.showHints ? this.T('hint') : '';
     this.updateClock();
     this.updateDamage();
-    this.drawMinimap();
+    if (this.t - (this.mmLast || -1) > 0.085) { this.mmLast = this.t; this.drawMinimap(); }
   }
   updateClock() {
     const s = this.g.state;
@@ -571,7 +572,7 @@ class UI {
     c.save();
     c.beginPath(); c.arc(W / 2, H / 2, W / 2 - 2, 0, TAU); c.clip();
     c.fillStyle = '#101a1c'; c.fillRect(0, 0, W, H);
-    const step = 4;
+    const step = 5;
     for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
       const wx = p.x + (x - W / 2) * scale, wz = p.z + (y - H / 2) * scale;
       const h = terrainY(wx, wz);

@@ -20,6 +20,7 @@ const w = dom.window;
 w.addEventListener('error', (e) => errors.push('window error: ' + (e.error?.stack || e.message)));
 const origErr = console.error;
 console.error = (...a) => { errors.push('console.error: ' + a.map(String).join(' ')); origErr(...a); };
+w.console.error = (...a) => { errors.push('console.error: ' + a.map(String).join(' ')); };
 
 // ---- mock WebGL2 -----------------------------------------------------------
 const glConstants = {

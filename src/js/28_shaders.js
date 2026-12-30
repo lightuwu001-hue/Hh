@@ -352,7 +352,8 @@ void main(){
   gl_Position = uLightVP*M*vec4(aPos,1.0);
 }`,
     frag: GLSL_HEAD + `
-void main(){}`,
+out vec4 outColor;
+void main(){ outColor = vec4(1.0); }`,
     uniforms: ['uLightVP'],
   },
 

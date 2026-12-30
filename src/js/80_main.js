@@ -363,7 +363,15 @@
     APP.world = world;
     progress(1); await nextFrame();
 
-    const R = new Renderer(canvas, world, { dpr: 1, shadowSize: 1024 });
+    let R;
+    try {
+      R = new Renderer(canvas, world, { dpr: 1, shadowSize: 1024 });
+    } catch (err) {
+      bootMsg.textContent = '需要支持 WebGL2 的浏览器才能踏入江湖（请更新浏览器或开启硬件加速）';
+      bootBar.style.width = '100%';
+      console.error('[wuxia] WebGL2 unavailable:', err);
+      return;
+    }
     APP.R = R;
     progress(2); await nextFrame();
 

@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gamedesigntokens.dev/schemas/compound.schema.json",
+  "title": "GDT Custom CompoundComponentDef",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "description",
+    "exposedProps",
+    "root"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "exposedProps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "root": {
+      "$id": "https://gamedesigntokens.dev/schemas/screen-node.schema.json",
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "SafeZone",
+            "Frame",
+            "Stack",
+            "Grid",
+            "ArcFan",
+            "RadialWheel",
+            "NodeGraph",
+            "PerspectiveTilt",
+            "AnchorSockets",
+            "WorldFloatingLayer",
+            "Text",
+            "Button",
+            "HoldButton",
+            "Card",
+            "ChoiceDeck",
+            "StatGauge",
+            "CurrencyRoller",
+            "Slot",
+            "Badge",
+            "DialogBox",
+            "CutinBanner",
+            "InputPrompt",
+            "Tabs",
+            "Slider",
+            "Toggle",
+            "SegmentedControl",
+            "Divider",
+            "VectorCrest",
+            "CompoundInstance"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "bindDataKey": {
+          "type": "string"
+        },
+        "overflowPolicy": {
+          "type": "string",
+          "enum": [
+            "ellipsis",
+            "wrap",
+            "autoShrink",
+            "marquee",
+            "clip"
+          ]
+        },
+        "layout": {
+          "type": "object",
+          "properties": {
+            "anchor": {
+              "type": "string",
+              "enum": [
+                "topStart",
+                "topCenter",
+                "topEnd",
+                "centerStart",
+                "center",
+                "centerEnd",
+                "bottomStart",
+                "bottomCenter",
+                "bottomEnd",
+                "stretch"
+              ]
+            },
+            "direction": {
+              "type": "string",
+              "enum": [
+                "horizontal",
+                "vertical"
+              ]
+            },
+            "gapToken": {
+              "type": "string",
+              "pattern": "^\\{[a-zA-Z0-9_.-]+\\}$",
+              "description": "Strict Game Design Token reference in {path.to.token} form (zero raw CSS/px/hex literals allowed)."
+            },
+            "paddingToken": {
+              "type": "string",
+              "pattern": "^\\{[a-zA-Z0-9_.-]+\\}$",
+              "description": "Strict Game Design Token reference in {path.to.token} form (zero raw CSS/px/hex literals allowed)."
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "tiltXDeg": {
+              "type": "number"
+            },
+            "tiltYDeg": {
+              "type": "number"
+            },
+            "arcSpreadDeg": {
+              "type": "number"
+            },
+            "arcRadiusPx": {
+              "type": "number"
+            },
+            "hoverLiftPx": {
+              "type": "number"
+            },
+            "innerDeadzonePx": {
+              "type": "number"
+            },
+            "outerRadiusPx": {
+              "type": "number"
+            }
+          }
+        },
+        "styleTokens": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^\\{[a-zA-Z0-9_.-]+\\}$",
+            "description": "Strict Game Design Token reference in {path.to.token} form (zero raw CSS/px/hex literals allowed)."
+          }
+        },
+        "props": {
+          "type": "object"
+        },
+        "interaction": {
+          "type": "object",
+          "properties": {
+            "focusable": {
+              "type": "boolean"
+            },
+            "focusOrder": {
+              "type": "integer"
+            },
+            "hoverRecipeId": {
+              "type": "string"
+            },
+            "pressRecipeId": {
+              "type": "string"
+            },
+            "confirmRecipeId": {
+              "type": "string"
+            },
+            "rejectRecipeId": {
+              "type": "string"
+            },
+            "nav": {
+              "type": "object",
+              "properties": {
+                "up": {
+                  "type": "string"
+                },
+                "down": {
+                  "type": "string"
+                },
+                "left": {
+                  "type": "string"
+                },
+                "right": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          }
+        }
+      }
+    }
+  }
+}

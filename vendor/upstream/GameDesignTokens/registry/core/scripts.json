@@ -1,0 +1,42 @@
+{
+  "latin": {
+    "id": "latin",
+    "name": "Latin / Western (EN, DE, FR, ES)",
+    "direction": "ltr",
+    "minFontPxOffset": 0,
+    "lineHeightMultiplier": 1.25,
+    "letterSpacingScale": 1,
+    "disableUppercase": false,
+    "expansionFactor": 1.8
+  },
+  "cjk": {
+    "id": "cjk",
+    "name": "CJK Ideographic (KO, JA, ZH)",
+    "direction": "ltr",
+    "minFontPxOffset": 2,
+    "lineHeightMultiplier": 1.42,
+    "letterSpacingScale": 0.35,
+    "disableUppercase": true,
+    "expansionFactor": 1
+  },
+  "tallScript": {
+    "id": "tallScript",
+    "name": "Tall Diacritic Scripts (TH, VI, HI)",
+    "direction": "ltr",
+    "minFontPxOffset": 2,
+    "lineHeightMultiplier": 1.62,
+    "letterSpacingScale": 0.5,
+    "disableUppercase": true,
+    "expansionFactor": 1.35
+  },
+  "rtl": {
+    "id": "rtl",
+    "name": "Right-to-Left Mirrored (AR, HE)",
+    "direction": "rtl",
+    "minFontPxOffset": 2,
+    "lineHeightMultiplier": 1.5,
+    "letterSpacingScale": 0,
+    "disableUppercase": true,
+    "expansionFactor": 1.3
+  }
+}

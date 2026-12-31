@@ -1,0 +1,281 @@
+/* Memo options, all-screens list, before/after review and the component lab composer */
+#gdt-feedback-layer {
+  font-size: 11.5px;
+  color: var(--st-ink);
+}
+
+.fb-seg {
+  display: inline-flex;
+  border: 1px solid var(--st-border-strong);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.fb-seg button {
+  border: none;
+  padding: 3px 8px;
+  background: var(--st-surface);
+  color: var(--st-ink-sub);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.fb-seg button + button {
+  border-left: 1px solid var(--st-border);
+}
+
+.fb-seg button.is-on {
+  background: var(--st-accent-soft);
+  color: var(--st-accent);
+  font-weight: 700;
+}
+
+#gdt-feedback-layer header,
+#gdt-feedback-layer footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  flex-shrink: 0;
+}
+
+#gdt-feedback-layer .fb-grow {
+  flex: 1;
+}
+
+#gdt-feedback-layer textarea {
+  border: 1px solid var(--st-border-strong);
+  border-radius: 7px;
+  padding: 6px 8px;
+  background: var(--st-surface);
+  color: var(--st-ink);
+  font: inherit;
+  font-size: 12px;
+  resize: none;
+}
+
+.fb-empty {
+  margin: 8px 0;
+  color: var(--st-ink-muted);
+}
+
+/* List */
+.fb-list {
+  position: fixed;
+  top: 48px;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  width: 360px;
+  max-width: 100vw;
+  display: flex;
+  flex-direction: column;
+  background: var(--st-surface);
+  border-left: 1px solid var(--st-border-strong);
+  box-shadow: -10px 0 28px rgba(15, 23, 42, 0.14);
+}
+
+.fb-list header {
+  justify-content: space-between;
+  font-size: 12.5px;
+}
+
+.fb-filters {
+  margin: 0 12px 8px;
+}
+
+.fb-filters button {
+  flex: 1;
+}
+
+.fb-list-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 12px 12px;
+}
+
+.fb-list footer {
+  border-top: 1px solid var(--st-border);
+}
+
+.fb-list h4,
+.fb-review h4 {
+  margin: 12px 0 6px;
+  font-size: 12px;
+}
+
+.fb-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 9px;
+  margin-bottom: 6px;
+  border: 1px solid var(--st-border);
+  border-radius: 8px;
+  background: var(--st-surface-subtle);
+}
+
+.fb-row p,
+.fb-review-comment {
+  margin: 0;
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.fb-row-top,
+.fb-row-foot {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.fb-row-foot {
+  flex-wrap: wrap;
+}
+
+.fb-row-foot strong {
+  flex-basis: 100%;
+  font-size: 11.5px;
+}
+
+.fb-row textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.fb-row-target {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--st-ink-sub);
+  font-size: 11px;
+}
+
+/* Review */
+.fb-review-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.fb-review {
+  width: min(1040px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--st-surface);
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+}
+
+.fb-review header span {
+  color: var(--st-ink-sub);
+}
+
+.fb-review-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 12px 12px;
+}
+
+.fb-review-summary {
+  margin: 6px 0 0;
+  color: var(--st-ink-sub);
+}
+
+.fb-pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.fb-pictures figure {
+  margin: 0;
+}
+
+.fb-pictures figcaption {
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.fb-pictures img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--st-border);
+  border-radius: 7px;
+}
+
+.fb-no-picture {
+  margin: 0;
+  padding: 28px 12px;
+  border: 1px dashed var(--st-border-strong);
+  border-radius: 7px;
+  color: var(--st-ink-muted);
+  text-align: center;
+}
+
+.fb-tokens {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.fb-tokens th,
+.fb-tokens td {
+  padding: 4px 6px;
+  border-top: 1px solid var(--st-border);
+  text-align: left;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.fb-review footer {
+  border-top: 1px solid var(--st-border);
+}
+
+.fb-review footer textarea {
+  flex: 1;
+}
+
+/* Lab composer */
+.fb-lab-composer {
+  position: fixed;
+  z-index: 65;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 0 10px 10px;
+  background: var(--st-surface);
+  border: 1px solid var(--st-border-strong);
+  border-radius: 10px;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.26);
+}
+
+#gdt-feedback-layer .fb-lab-composer header {
+  justify-content: space-between;
+  padding: 8px 0 0;
+}
+
+.fb-lab-composer > .gdt-btn {
+  align-self: flex-end;
+}
+
+/* While a memo's picture is taken only the UI itself may be visible */
+.gdt-fb-capturing #gdt-feedback-layer,
+.gdt-fb-capturing .gdt-fb-hover-box,
+.gdt-fb-capturing .gdt-fb-selected-box,
+.gdt-fb-capturing .gdt-fb-floating-popover,
+.gdt-fb-capturing .gdt-fb-comp-badge,
+.gdt-fb-capturing .lab-token-popover,
+.gdt-fb-capturing .gdt-toast {
+  visibility: hidden !important;
+}

@@ -1,0 +1,264 @@
+/* ==========================================================================
+   @gdt/studio — Commercial Light-Mode Design System & UI Architecture Studio
+   Zero Slop · Crisp 1px Keylines · Spacious Editorial Specimen Typography
+   ========================================================================== */
+
+:root {
+  --st-bg: #f7f8fa;
+  --st-surface: #ffffff;
+  --st-surface-subtle: #f1f4f8;
+  --st-border: #e4e7ec;
+  --st-border-strong: #cbd5e1;
+  --st-ink: #0f172a;
+  --st-ink-sub: #475569;
+  --st-ink-muted: #64748b;
+  --st-primary: #111827;
+  --st-primary-hover: #1f2937;
+  --st-accent: #2563eb;
+  --st-accent-soft: #eff6ff;
+  --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--st-bg);
+  color: var(--st-ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--font-mono);
+}
+
+#app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.gdt-svg-icon {
+  display: inline-block;
+  vertical-align: -2px;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   TOP STUDIO HEADER (48px)
+   -------------------------------------------------------------------------- */
+.gdt-topbar {
+  height: 50px;
+  flex-shrink: 0;
+  background: var(--st-surface);
+  border-bottom: 1px solid var(--st-border);
+  padding: 0 18px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  z-index: 30;
+}
+
+.gdt-next-step {
+  flex-shrink: 0;
+  background: var(--st-accent-soft);
+  border-bottom: 1px solid var(--st-border);
+  padding: 7px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--st-ink);
+}
+
+.gdt-next-step .gdt-btn {
+  flex-shrink: 0;
+}
+
+.gdt-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.gdt-brand-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--st-primary);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: -0.03em;
+}
+
+.gdt-proj-input {
+  border: 1px solid transparent;
+  background: transparent;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--st-ink);
+  padding: 4px 7px;
+  border-radius: 5px;
+  width: 170px;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.gdt-proj-input:hover,
+.gdt-proj-input:focus {
+  outline: none;
+  background: var(--st-surface-subtle);
+  border-color: var(--st-border);
+}
+
+/* 3-Stage Stepper */
+.gdt-stage-nav {
+  display: inline-flex;
+  align-items: center;
+  background: var(--st-surface-subtle);
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid var(--st-border);
+  gap: 2px;
+}
+
+.gdt-stage-tab {
+  border: none;
+  background: transparent;
+  padding: 5px 13px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--st-ink-sub);
+  transition: background 0.12s, color 0.12s;
+}
+
+.gdt-stage-tab .s-num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--st-ink-muted);
+}
+
+.gdt-stage-tab:hover {
+  color: var(--st-ink);
+}
+
+.gdt-stage-tab.active {
+  background: var(--st-surface);
+  color: var(--st-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07);
+}
+
+.gdt-stage-tab.active .s-num {
+  color: var(--st-accent);
+}
+
+.gdt-topbar-right {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.gdt-ws-chip {
+  border: 1px solid var(--st-border);
+  background: var(--st-surface-subtle);
+  color: var(--st-ink-sub);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 170px;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+
+.gdt-ws-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gdt-ws-chip:hover {
+  background: var(--st-surface);
+  border-color: var(--st-border-strong, #cbd5e1);
+  color: var(--st-ink);
+}
+
+.gdt-ai-chip {
+  border: 1px solid var(--st-border);
+  background: var(--st-surface-subtle);
+  color: var(--st-ink-sub);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  white-space: nowrap;
+}
+
+.gdt-ai-chip:hover {
+  background: var(--st-surface);
+  color: var(--st-ink);
+  border-color: var(--st-accent);
+}
+
+.gdt-ai-chip.is-live {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.34);
+  color: #065f46;
+}
+
+.gdt-ai-chip .ai-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #94a3b8;
+  flex-shrink: 0;
+}
+
+.gdt-ai-chip .ai-dot.is-live {
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+}

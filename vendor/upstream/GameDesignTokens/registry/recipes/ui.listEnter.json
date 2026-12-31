@@ -1,0 +1,39 @@
+{
+  "id": "ui.listEnter",
+  "name": "목록 항목 순차 등장",
+  "domain": "core-ui",
+  "description": "목록이 열릴 때 항목 하나가 아래에서 떠오르며 자리 잡습니다. 항목마다 조금씩 늦게 시작합니다.",
+  "intensity": 1,
+  "clockDomain": "unscaledUI",
+  "antiOverlapPolicy": "none",
+  "concurrency": {
+    "maxSimultaneous": 12,
+    "throttleWindowMs": 0,
+    "overflowMode": "coalesce"
+  },
+  "defaultSeed": 113,
+  "tags": [
+    "motion.clip.enter.rise",
+    "motion.in.item"
+  ],
+  "usage": {
+    "when": "목록, 슬롯, 카드 묶음이 처음 열릴 때 항목마다 한 번씩. 소리가 없으니 필요하면 목록을 여는 쪽에서 한 번만 내세요",
+    "avoid": "스크롤로 새로 보이는 항목이나 정렬, 필터 갱신에는 쓰지 마세요. 볼 때마다 기다리게 됩니다",
+    "interrupt": "snap"
+  },
+  "reducedFallback": "opacityOnly",
+  "staggerToken": "{motion.in.item}",
+  "tracks": [
+    {
+      "id": "item-rise-pose",
+      "label": "List Item Rise-In",
+      "kind": "pose",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 240,
+      "interp": "linear",
+      "clipToken": "{motion.clip.enter.rise}",
+      "keyframes": []
+    }
+  ]
+}

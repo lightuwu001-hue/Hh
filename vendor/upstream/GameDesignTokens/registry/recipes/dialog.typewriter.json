@@ -1,0 +1,87 @@
+{
+  "id": "dialog.typewriter",
+  "name": "순차 텍스트 출력 리듬",
+  "domain": "core-ui",
+  "description": "순차 텍스트 표시 시 피로감 없는 음절 틱 사운드와 미세 호흡 모션을 결합합니다.",
+  "intensity": 1,
+  "clockDomain": "unscaledUI",
+  "antiOverlapPolicy": "none",
+  "concurrency": {
+    "maxSimultaneous": 2,
+    "throttleWindowMs": 42,
+    "overflowMode": "coalesce"
+  },
+  "defaultSeed": 608,
+  "tags": [
+    "dialog.tick",
+    "motion.spring.ui"
+  ],
+  "tracks": [
+    {
+      "id": "dlg-breath-pose",
+      "label": "Text Box Micro-Pulse",
+      "kind": "pose",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 320,
+      "interp": "spring",
+      "easingToken": "{motion.spring.ui}",
+      "keyframes": [
+        {
+          "at": 0,
+          "y": 2,
+          "scaleX": 0.99,
+          "scaleY": 0.99
+        },
+        {
+          "at": 0.35,
+          "y": -2,
+          "scaleX": 1.01,
+          "scaleY": 1.01
+        },
+        {
+          "at": 1,
+          "y": 0,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      ]
+    },
+    {
+      "id": "dlg-tick-1",
+      "label": "Syllable Tick 1",
+      "kind": "synth",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 60,
+      "soundEventId": "dialog.tick"
+    },
+    {
+      "id": "dlg-tick-2",
+      "label": "Syllable Tick 2",
+      "kind": "synth",
+      "phase": "followThrough",
+      "startMs": 75,
+      "durationMs": 60,
+      "soundEventId": "dialog.tick"
+    },
+    {
+      "id": "dlg-tick-3",
+      "label": "Syllable Tick 3",
+      "kind": "synth",
+      "phase": "followThrough",
+      "startMs": 150,
+      "durationMs": 60,
+      "soundEventId": "dialog.tick"
+    },
+    {
+      "id": "dlg-tick-4",
+      "label": "Syllable Tick 4",
+      "kind": "synth",
+      "phase": "followThrough",
+      "startMs": 225,
+      "durationMs": 60,
+      "soundEventId": "dialog.tick"
+    }
+  ]
+}

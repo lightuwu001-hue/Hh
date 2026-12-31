@@ -74,30 +74,89 @@ class Camera {
     this.pos = v3(0, 20, 56);
     this.target = v3(0, 13, 46);
     this.yaw = 0; this.pitch = 0.28; this.dist = 7.4;
+    this.yawT = 0; this.pitchT = 0.28;       // เป้าหมายละเมียด (กันกล้องกระตุกตอนลากจอ)
     this.fov = 62 * DEG;
     this.vp = m4(); this.proj = m4(); this.view = m4();
     this.tmp = m4();
     this.shake = 0; this.shakeT = 0;
     this.smooth = v3(0, 20, 56);
+    // Roblox-like third-person: follow (default), shift lock, short steady hold.
+    this.mode = 'follow'; this.shiftLock = false; this.holdT = 0;
+    this.steady = v3(0, 20, 56); this.steadyTarget = v3(0, 13, 46);
+    this.physics = null;
+    this.dragYaw = 0; this.dragPitch = 0;
+  }
+  setMode(mode) {
+    if (mode !== 'follow' && mode !== 'lock' && mode !== 'hold') mode = 'follow';
+    this.mode = mode;
+    this.shiftLock = mode === 'lock';
+    if (mode === 'hold') {
+      this.holdT = 1.8;
+      vcopy(this.steady, this.smooth);
+      vcopy(this.steadyTarget, this.target);
+    } else this.holdT = 0;
+    return this.mode;
+  }
+  hold(seconds = 1.8) {
+    this.setMode('hold');
+    this.holdT = clamp(seconds, 0.3, 6);
+    return this.holdT;
+  }
+  // Dragging must be smooth & bounded: no unbounded accumulation, no axis flips.
+  addDrag(dx, dy, sens = 0.0032) {
+    if (!Number.isFinite(dx) || !Number.isFinite(dy)) return;
+    const cx = clamp(dx, -140, 140), cy = clamp(dy, -140, 140);
+    const dead = (v) => Math.abs(v) < 1.5 ? 0 : v;
+    this.dragYaw = clamp(this.dragYaw - dead(cx) * sens, -0.22, 0.22);
+    this.dragPitch = clamp(this.dragPitch - dead(cy) * sens * 0.88, -0.16, 0.16);
+  }
+  collideAt(x, y, z) {
+    const ph = this.physics;
+    if (!ph) return false;
+    for (const o of ph.nearby(x, z)) {
+      const dx = x - o.x, dz = z - o.z;
+      if (y >= o.y - 0.3 && y <= o.y + o.h + 0.4 && dx * dx + dz * dz < (o.r + 0.35) ** 2) return true;
+    }
+    return false;
   }
   update(dt, player, input) {
-    if (input && input.camYaw !== undefined) this.yaw += input.camYaw;
-    if (input && input.camPitch !== undefined) this.pitch = clamp(this.pitch + input.camPitch, -0.55, 1.25);
-    const pp = player.pos;
-    const look = v3(pp.x, pp.y + 1.35, pp.z);
-    const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
-    const dx = Math.sin(this.yaw) * cp, dy = sp, dz = Math.cos(this.yaw) * cp;
-    let dist = this.dist;
-    // Ray-march from the look point to the camera to avoid terrain clipping.
-    for (let t = 0.4; t <= dist; t += 0.35) {
-      const x = look.x + dx * t, y = look.y + dy * t, z = look.z + dz * t;
-      if (terrainY(x, z) > y - 0.35) { dist = Math.max(1.4, t - 0.45); break; }
+    // Consume drag deltas once per frame, then damp toward the target angles.
+    if (input && input.camYaw !== undefined) this.addDrag(-input.camYaw / 0.0032, -input.camPitch / (0.0032 * 0.88), 0.0032);
+    const dy = this.dragYaw, dp = this.dragPitch;
+    this.dragYaw = 0; this.dragPitch = 0;
+    if (this.holdT > 0) this.holdT -= dt;
+    const frozen = this.mode === 'hold' && this.holdT > 0;
+    if (!frozen) {
+      if (this.mode === 'lock' && Math.abs(dy) < 0.001) {
+        // Shift-lock: กล้องค่อย ๆ กลับไปหลังตัวละครเหมือน Roblox
+        this.yawT = damp(this.yawT, player.yaw + PI, 2.2, dt);
+      } else this.yawT += dy;
+      this.pitchT = clamp(this.pitchT + dp, -0.55, 1.25);
     }
-    const want = v3(look.x + dx * dist, look.y + dy * dist, look.z + dz * dist);
-    const k = 1 - Math.exp(-13 * dt);
-    this.smooth.x = lerp(this.smooth.x, want.x, k);
-    this.smooth.y = lerp(this.smooth.y, want.y, k);
-    this.smooth.z = lerp(this.smooth.z, want.z, k);
+    this.yaw = damp(this.yaw, this.yawT, 15, dt);
+    this.pitch = damp(this.pitch, this.pitchT, 15, dt);
+    if (frozen) {
+      vcopy(this.smooth, this.steady);
+      vcopy(this.target, this.steadyTarget);
+      this.shake = 0;      // ล็อกสั้น = กล้องอยู่นิ่งจริง ไม่มีสั่น
+    } else {
+      const pp = player.pos;
+      const look = v3(pp.x, pp.y + 1.35, pp.z);
+      const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+      const dx = Math.sin(this.yaw) * cp, dyv = sp, dz = Math.cos(this.yaw) * cp;
+      let dist = this.dist;
+      // Ray-march from the look point: terrain + real physics obstacles (บ้าน/ต้นไม้)
+      for (let t = 0.4; t <= dist; t += 0.35) {
+        const x = look.x + dx * t, y = look.y + dyv * t, z = look.z + dz * t;
+        if (terrainY(x, z) > y - 0.35 || this.collideAt(x, y, z)) { dist = Math.max(1.4, t - 0.45); break; }
+      }
+      const want = v3(look.x + dx * dist, look.y + dyv * dist, look.z + dz * dist);
+      const k = 1 - Math.exp(-13 * dt);
+      this.smooth.x = lerp(this.smooth.x, want.x, k);
+      this.smooth.y = lerp(this.smooth.y, want.y, k);
+      this.smooth.z = lerp(this.smooth.z, want.z, k);
+      vcopy(this.target, look);
+    }
     if (this.shake > 0) {
       this.shakeT += dt * 42;
       const s = this.shake;
@@ -106,7 +165,6 @@ class Camera {
       this.pos.z = this.smooth.z + Math.cos(this.shakeT * 1.3) * s;
       this.shake = Math.max(0, this.shake - dt * 1.8);
     } else vcopy(this.pos, this.smooth);
-    vcopy(this.target, look);
   }
   getVP(aspect) {
     m4perspective(this.proj, this.fov, aspect, 0.14, 1900);
@@ -147,8 +205,11 @@ class Game {
     this.player = new Player({ x: SPAWN.x, y: terrainY(SPAWN.x, SPAWN.z), z: SPAWN.z, yaw: SPAWN.yaw });
     this.player.inventory = { herb: 1, qi_pill: 1 };
     // ---- ระบบฟิสิกส์จริงในเกม (แรงโน้มถ่วง/ชน/พื้น/raycast) ----
-    this.physics = new GamePhysics({ terrain: terrainY, gravity: 20, substeps: 3 });
+    const layout = world.layout || null;
+    this.physics = new GamePhysics({ terrain: (x, z) => worldGround(x, z, layout), gravity: 20, substeps: 3 });
     const gs = world.groups || {};
+    // บ้านเป็นวัตถุฟิสิกส์จริง: พื้นฐานหิน + ผนังชนได้ (ไม่ลอย / ไม่ทะลุ)
+    for (const h of (layout && layout.village ? layout.village.houses : [])) houseColliders(this.physics, h);
     for (const t of gs.trees || []) this.physics.addObstacle(t.x, t.z, 0.35 * (t.s || 1), null, 5 * (t.s || 1));
     for (const r of gs.rocks || []) this.physics.addObstacle(r.x, r.z, 0.75 * (r.s || 1), null, 1.6 * (r.s || 1));
     for (const b of gs.bamboo || []) this.physics.addObstacle(b.x, b.z, 0.20 * (b.s || 1), null, 6);
@@ -156,6 +217,7 @@ class Game {
     this.body = this.physics.addBody({ x: this.player.pos.x, y: this.player.pos.y, z: this.player.pos.z,
       radius: 0.40, height: 1.75, player: true, name: 'samurai' });
     this.camera = new Camera();
+    this.camera.physics = this.physics;   // กล้องชนบ้าน/ต้นไม้ผ่านระบบฟิสิกส์เดียวกับตัวละคร
     this.camera.smooth = v3(SPAWN.x, terrainY(SPAWN.x, SPAWN.z) + 4, SPAWN.z + 7);
     this.npcs = NPC_DEFS.map((d) => new NPC(d));
     this.enemies = ENEMY_DEFS.map((d) => new Enemy(d));
@@ -300,6 +362,8 @@ class Game {
     const moving = il > 0.05 && spd > 0;
     p.moving = moving;
     if (moving) p.yaw = damp(p.yaw, Math.atan2(wx, wz), 12, dt);
+    // Roblox shift-lock: ตัวละครหันตามกล้องเสมอ (แม้ยืนนิ่ง)
+    if (cam.shiftLock) p.yaw = damp(p.yaw, cam.yaw + PI, 12, dt);
     // เป้าหมายความเร็วส่งเข้าระบบฟิสิกส์ (fixed substeps) ไม่ขยับ p.pos ตรง ๆ
     let vx = wx * spd, vz = wz * spd;
     if (vx && !canWalk(b.x + vx * dt, b.z)) vx = 0;

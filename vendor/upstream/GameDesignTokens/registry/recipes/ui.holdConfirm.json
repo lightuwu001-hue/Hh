@@ -1,0 +1,126 @@
+{
+  "id": "ui.holdConfirm",
+  "name": "Irreversible Hold-to-Confirm",
+  "domain": "core-ui",
+  "description": "Rising charge progress ring + tension pitch climb -> decisive lock-in shockwave & shard burst.",
+  "intensity": 3,
+  "clockDomain": "unscaledUI",
+  "antiOverlapPolicy": "none",
+  "concurrency": {
+    "maxSimultaneous": 1,
+    "throttleWindowMs": 120,
+    "overflowMode": "stealOldest"
+  },
+  "defaultSeed": 103,
+  "tags": [
+    "motion.duration.deliberate",
+    "color.accent.primary",
+    "juice.trauma.subtle",
+    "ui.holdCharge"
+  ],
+  "tracks": [
+    {
+      "id": "hold-ring",
+      "label": "Hold Progress Ring Fill",
+      "kind": "value",
+      "phase": "anticipation",
+      "startMs": 0,
+      "durationMs": 440,
+      "valueMode": "holdRing",
+      "fromValue": 0,
+      "toValue": 100,
+      "accentColorToken": "{color.accent.primary}"
+    },
+    {
+      "id": "hold-tension-pose",
+      "label": "Charge Micro-Compression",
+      "kind": "pose",
+      "phase": "anticipation",
+      "startMs": 0,
+      "durationMs": 440,
+      "interp": "bezier",
+      "easingToken": "{motion.easing.smooth}",
+      "keyframes": [
+        {
+          "at": 0,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        {
+          "at": 0.9,
+          "scaleX": 0.95,
+          "scaleY": 0.95
+        },
+        {
+          "at": 1,
+          "scaleX": 1.06,
+          "scaleY": 1.06
+        }
+      ]
+    },
+    {
+      "id": "hold-charge-sfx",
+      "label": "Rising Tension Charge Audio",
+      "kind": "synth",
+      "phase": "anticipation",
+      "startMs": 0,
+      "durationMs": 420,
+      "soundEventId": "ui.holdCharge"
+    },
+    {
+      "id": "hold-commit-ring",
+      "label": "Commit Shockwave Ring",
+      "kind": "surfaceFx",
+      "phase": "impact",
+      "startMs": 440,
+      "durationMs": 280,
+      "fxKind": "shockwaveRing",
+      "colorToken": "{color.accent.primary}",
+      "peakIntensity": 0.85,
+      "radiusOrThicknessPx": 96
+    },
+    {
+      "id": "hold-commit-sparks",
+      "label": "Commit Sparks",
+      "kind": "particle",
+      "phase": "followThrough",
+      "startMs": 440,
+      "durationMs": 420,
+      "shape": "spark",
+      "count": 14,
+      "colorToken": "{color.accent.primary}",
+      "speedPxPerSec": [
+        90,
+        210
+      ],
+      "angleDegRange": [
+        0,
+        360
+      ],
+      "sizePxRange": [
+        3,
+        7
+      ],
+      "gravityPxPerSec2": 120,
+      "drag": 0.88
+    },
+    {
+      "id": "hold-commit-shake",
+      "label": "Commit Tactile Impulse",
+      "kind": "trauma",
+      "phase": "impact",
+      "startMs": 440,
+      "durationMs": 220,
+      "traumaToken": "{juice.trauma.subtle}"
+    },
+    {
+      "id": "hold-commit-sfx",
+      "label": "Commit Lock Audio",
+      "kind": "synth",
+      "phase": "impact",
+      "startMs": 440,
+      "durationMs": 180,
+      "soundEventId": "ui.press"
+    }
+  ]
+}

@@ -59,6 +59,34 @@ vec3 acesFilmic(vec3 x){
 `;
 
 
+// SCATTER_UTIL — atmospheric scattering (Rayleigh + Mie) and height-marched
+// volumetric clouds. Used by the sky dome every frame (AAA light/air).
+const SCATTER_UTIL = `
+vec3 atmosphericScattering(vec3 d, vec3 sunDir, vec3 horizon, vec3 zenith, vec3 sunCol){
+  vec3 v = normalize(d), L = normalize(sunDir);
+  float h = clamp(v.y,0.0,1.0);
+  float mu = max(dot(v,L),0.0);
+  float rayleigh = 0.28 + 0.72*pow(1.0-h,1.35);
+  float mie = pow(mu,8.0)*0.55 + pow(mu,80.0)*0.30;
+  vec3 col = mix(horizon,zenith,pow(h,0.62));
+  col += vec3(0.38,0.60,1.0)*rayleigh*0.055;          // blue sky lobe
+  col += sunCol*mie*(0.16+0.32*mu*mu);                // warm forward Mie lobe
+  col += sunCol*rayleigh*pow(1.0-mu,3.0)*0.018;
+  return col;
+}
+float volumetricClouds(vec3 d, float t){
+  vec3 p = d/(max(d.y,0.09)+0.28)*1.15;
+  float sum = 0.0, w = 0.55;
+  for(int i=0;i<4;i++){
+    float h = 0.18+float(i)*0.22;
+    vec2 q = p.xz*(0.55+h*0.9)+vec2(t*0.004*float(i+1),-t*0.002);
+    sum += smoothstep(0.48,0.80,fbm2(q*0.55))*w;
+    w *= 0.68;
+  }
+  return clamp(sum*smoothstep(0.02,0.24,d.y),0.0,1.0);
+}
+`;
+
 // ----------------------------------------------------------------------------
 // MATERIAL_UTIL — 4-quadrant MapSynth atlas, height fog, volumetric dust.
 // Quadrants: 0 pine_bark · 1 rock_face (cracks) · 2 coast_sand_01 (ripples)
@@ -479,7 +507,7 @@ void main(){
   vDir = normalize(aPos); vUV = aUV;
   gl_Position = uVP*vec4(p,1.0);
 }`,
-    frag: GLSL_HEAD + COMMON_NOISE + SUN_UNIFORMS + `uniform float uDust;
+    frag: GLSL_HEAD + COMMON_NOISE + SCATTER_UTIL + SUN_UNIFORMS + `uniform float uDust;
 
 in vec3 vDir;
 in vec2 vUV;
@@ -490,7 +518,7 @@ out vec4 outColor;
 void main(){
   vec3 d = normalize(vDir);
   float h = clamp(d.y,0.0,1.0);
-  vec3 col = mix(uSkyHorizon,uSkyTop,pow(h,0.62));
+  vec3 col = atmosphericScattering(d,normalize(uSunDir),uSkyHorizon,uSkyTop,uSunCol);
   float sun = max(dot(d,normalize(uSunDir)),0.0);
   // ดวงอาทิตย์: ขอบ smoothstep ทนต่อ dome ที่มีsegment หยาบ + ฮาโล 3 ชั้น
   float disc = smoothstep(0.99935, 0.99980, sun);
@@ -498,10 +526,8 @@ void main(){
   col += uSunCol*pow(sun, 420.0)*0.95;
   col += uSunCol*pow(sun, 34.0)*0.26;
   col += uSunCol*pow(sun, 5.0)*0.075;
-  // Layered procedural clouds (ink smears).
-  vec2 cp = d.xz/(max(d.y,0.07)+0.28)*1.15;
-  float c = fbm2(cp*0.55+vec2(uTime*0.004,0.0));
-  c = smoothstep(0.50,0.78,c)*smoothstep(0.02,0.24,d.y);
+  // Volumetric clouds: 4 height layers marched along the view ray.
+  float c = volumetricClouds(d,uTime);
   col = mix(col, mix(uFogCol,vec3(1.0),0.62+uSunCol.r*0.2), c*uCloud*0.22);
   // Stars at night.
   float night = clamp(1.0-uSunCol.r*1.2,0.0,1.0);
@@ -565,6 +591,12 @@ void main(){
   float c=cos(iRot), s=sin(iRot);
   vec2 p = vec2(aPos.x*c-aPos.y*s, aPos.x*s+aPos.y*c)*iSize;
   vec3 wp = iPos + uCamRight*p.x + uCamUp*p.y;
+  // GPU particles: shader-side turbulent drift/flutter, no CPU per-particle work.
+  float ph = uTime*(1.6+0.4*fract(iPos.x*0.13)) + iPos.x*0.31 + iPos.z*0.19;
+  float flutter = sin(ph)*0.5 + sin(ph*2.31)*0.18;
+  float debris = step(1.5,iMode)*step(iMode,2.5);
+  wp += uCamRight*flutter*iSize*(0.05+0.12*debris);
+  wp.y += cos(ph*0.87)*iSize*0.035;
   vUV = aUV; vCol = iCol; vAlpha = iAlpha; vMode = iMode;
   gl_Position = uVP*vec4(wp,1.0);
 }`,
@@ -711,8 +743,31 @@ uniform float uTime;
 uniform float uGolden;
 uniform float uDust;
 uniform vec3 uTint;
+uniform vec2 uSunScreen;
+uniform float uGodRay;
+uniform vec3 uGrade;
 out vec4 outColor;
 vec3 acesTone(vec3 x){ return acesFilmic(x); }
+// Volumetric light: radial screen-space ray-march from the sun's projected
+// position, sampling only HDR-bright pixels so it reads as crepuscular shafts.
+vec3 godRays(vec2 uv, vec2 sun){
+  vec2 stepv = (sun-uv)/8.0;
+  vec3 acc = vec3(0.0);
+  float decay = 0.94;
+  vec2 p = uv;
+  for(int i=0;i<8;i++){
+    p += stepv;
+    acc += max(texture(uScene,p).rgb-vec3(1.05),vec3(0.0))*decay;
+    decay *= 0.88;
+  }
+  float onScreen = 1.0-smoothstep(0.55,1.2,length(sun-vec2(0.5)));
+  return acc*0.14*uGodRay*onScreen;
+}
+// Color grading: lift / gamma / gain on the display-referred image (AAA LUT-like).
+vec3 gradeColor(vec3 c, vec3 grade){
+  c = pow(max(c,vec3(0.0)),vec3(1.0/max(grade.y,0.1)));
+  return c*grade.z + vec3(grade.x*0.015);
+}
 void main(){
   // Volumetric dust storm: ทุกอย่างจมหายไปในฝุ่นส้ม มีเพียงแสงเรือง (ตาโดรนแดง)
   // จากบลูมที่ถูกบวกทีหลังยังมองเห็น — ตามเทคนิค 19 airborne material.
@@ -723,12 +778,14 @@ void main(){
   scene = mix(scene, dustCol, veil);
   vec3 bloom = texture(uBloom,vUV).rgb;
   vec3 c = scene + bloom*uBloomAmt*(1.0+uDust*0.2);
+  c += godRays(vUV,uSunScreen);
   c *= uExposure;
   c = acesTone(c);
   // ACES ให้ค่า linear display-referred: ต้องผ่าน sRGB OETF ก่อนส่งจอ
   // (เดิมไม่มีขั้นตอนนี้ → สีที่แต่งไว้ถูกบีบให้มืด/เทาทั้งเกม)
   c = pow(max(c,vec3(0.0)), vec3(1.0/2.2));
   c *= uTint*mix(vec3(1.0),vec3(1.12,0.96,0.78),uGolden);
+  c = gradeColor(c,uGrade);
   // เพิ่มความอิ่มตัวเล็กน้อยให้แสงแดดกลางวัน ไม่ใช่ภาพหมึกซีด
   float lum = dot(c,vec3(0.299,0.587,0.114));
   c = mix(vec3(lum),c,1.06);
@@ -740,7 +797,7 @@ void main(){
   c += grain;
   outColor = vec4(clamp(c,0.0,1.0),1.0);
 }`,
-    uniforms: ['uScene','uBloom','uExposure','uBloomAmt','uVignette','uTime','uTint','uGolden','uDust'],
+    uniforms: ['uScene','uBloom','uExposure','uBloomAmt','uVignette','uTime','uTint','uGolden','uDust','uSunScreen','uGodRay','uGrade'],
   },
 };
 

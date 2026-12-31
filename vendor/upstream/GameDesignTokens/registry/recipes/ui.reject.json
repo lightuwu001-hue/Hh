@@ -1,0 +1,78 @@
+{
+  "id": "ui.reject",
+  "name": "입력 거부 · 유효성 오류",
+  "domain": "core-ui",
+  "description": "비활성 항목 조작이나 검증 오류 시 감쇠형 좌우 흔들림과 경고 플래시, 거부 사운드를 출력합니다.",
+  "intensity": 3,
+  "clockDomain": "unscaledUI",
+  "antiOverlapPolicy": "none",
+  "concurrency": {
+    "maxSimultaneous": 2,
+    "throttleWindowMs": 90,
+    "overflowMode": "coalesce"
+  },
+  "defaultSeed": 104,
+  "tags": [
+    "color.accent.danger",
+    "juice.trauma.subtle",
+    "ui.reject"
+  ],
+  "tracks": [
+    {
+      "id": "reject-shake-pose",
+      "label": "Horizontal Reject Wiggle",
+      "kind": "pose",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 300,
+      "interp": "bezier",
+      "easingToken": "{motion.easing.snappy}",
+      "keyframes": [
+        {
+          "at": 0,
+          "x": 0
+        },
+        {
+          "at": 0.18,
+          "x": -9
+        },
+        {
+          "at": 0.38,
+          "x": 8
+        },
+        {
+          "at": 0.58,
+          "x": -5
+        },
+        {
+          "at": 0.78,
+          "x": 3
+        },
+        {
+          "at": 1,
+          "x": 0
+        }
+      ]
+    },
+    {
+      "id": "reject-flash",
+      "label": "Danger Rim Flash",
+      "kind": "surfaceFx",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 240,
+      "fxKind": "flash",
+      "colorToken": "{color.accent.danger}",
+      "peakIntensity": 0.62
+    },
+    {
+      "id": "reject-sfx",
+      "label": "Reject Dissonant Buzz",
+      "kind": "synth",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 190,
+      "soundEventId": "ui.reject"
+    }
+  ]
+}

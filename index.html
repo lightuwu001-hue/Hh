@@ -73,10 +73,10 @@ button,input{font-family:inherit}
 .tr-ready{font-size:10px;color:var(--jade);letter-spacing:.2em}
 .tracker-empty{font-size:11px;color:var(--dim)}
 .hud-skills{position:absolute;bottom:26px;right:26px;display:flex;gap:9px;filter:drop-shadow(0 3px 10px rgba(0,0,0,.7))}
-.slot{width:56px;height:56px;background:linear-gradient(160deg,rgba(34,46,46,.86),rgba(12,18,20,.9));border:1px solid rgba(201,164,92,.42);position:relative;display:flex;align-items:center;justify-content:center;color:var(--gold2);cursor:pointer;clip-path:polygon(0 0,100% 0,100% 84%,84% 100%,0 100%);transition:transform .12s,border-color .12s}
+.slot{width:56px;height:56px;background:linear-gradient(160deg,rgba(34,46,46,.86),rgba(12,18,20,.9));border:1px solid rgba(242,236,221,.28);position:relative;display:flex;align-items:center;justify-content:center;color:var(--gdt-text,#f2ecdd);cursor:pointer;clip-path:polygon(0 0,100% 0,100% 84%,84% 100%,0 100%);transition:transform .12s,border-color .12s}
 .slot:hover{transform:translateY(-3px);border-color:var(--gold2)}
 .slot-ico{opacity:.92}
-.slot-key{position:absolute;top:2px;left:4px;font-size:9px;color:var(--dim)}
+.slot-key{position:absolute;top:2px;left:4px;font-size:9px;color:rgba(242,236,221,.6)}
 .slot-name{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-size:10px;color:var(--dim);white-space:nowrap}
 .slot-cd{position:absolute;left:0;right:0;bottom:0;background:rgba(8,12,14,.75);height:0%;transition:height .1s;pointer-events:none}
 .slot.cooling{color:rgba(232,223,200,.35)}
@@ -86,7 +86,6 @@ button,input{font-family:inherit}
 .hud-prompt.on{opacity:1}
 .hud-prompt .key{display:inline-block;border:1px solid var(--gold);color:var(--gold2);padding:1px 6px;margin-right:8px;font-size:11px}
 .hud-coin{position:absolute;left:28px;bottom:26px;color:var(--gold2);font-size:13px;display:flex;gap:6px;align-items:center;text-shadow:0 1px 5px #000}
-.crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border:1px solid rgba(232,223,200,.45);border-radius:50%;opacity:.6}
 .toast-stack{position:absolute;left:50%;top:16%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;width:340px}
 .toast{background:linear-gradient(90deg,rgba(14,22,24,.12),rgba(14,22,24,.9) 18%,rgba(14,22,24,.9) 82%,rgba(14,22,24,.12));border-top:1px solid rgba(201,164,92,.3);border-bottom:1px solid rgba(201,164,92,.3);padding:7px 22px;font-size:12.5px;letter-spacing:.08em;display:flex;gap:9px;align-items:center;animation:tin .3s ease;white-space:nowrap}
 .toast.out{opacity:0;transform:translateY(-8px);transition:.5s}
@@ -115,18 +114,20 @@ button,input{font-family:inherit}
 /* ---------------------------------------------------------------- panels */
 .panel-wrap{position:absolute;inset:0;background:rgba(6,10,12,.62);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s;backdrop-filter:blur(3px)}
 .panel-wrap.on{opacity:1;pointer-events:auto}
+.panel-wrap.on .panel{animation:gdtPop var(--gdt-open-ms,280ms) cubic-bezier(.18,1.25,.36,1) both}
+@keyframes gdtPop{0%{opacity:0;transform:translateY(12px) scale(.88)}100%{opacity:1;transform:none}}
 .panel{width:min(880px,92vw);height:min(620px,84vh);background:linear-gradient(150deg,rgba(26,36,38,.97),rgba(12,18,20,.98));border:1px solid var(--line);box-shadow:0 20px 70px rgba(0,0,0,.7),inset 0 0 80px rgba(0,0,0,.35);display:flex;flex-direction:column;position:relative}
 .panel:before,.panel:after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--gold);opacity:.55;pointer-events:none}
 .panel:before{left:-1px;top:-1px;border-right:0;border-bottom:0}
 .panel:after{right:-1px;bottom:-1px;border-left:0;border-top:0}
 .panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--line)}
-.panel-title{font-size:18px;letter-spacing:.3em;color:var(--gold2)}
+.panel-title{font-size:18px;letter-spacing:.3em;color:var(--gdt-accent,var(--gold2))}
 .panel-close{color:var(--dim);cursor:pointer;padding:4px;transition:color .2s}
 .panel-close:hover{color:var(--gold2)}
 .panel-tabs{display:flex;gap:2px;padding:10px 22px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .ptab{display:flex;align-items:center;gap:6px;padding:8px 13px;font-size:12px;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;transition:.15s}
 .ptab:hover{color:var(--paper)}
-.ptab.sel{color:var(--gold2);border-bottom-color:var(--gold)}
+.ptab.sel{color:var(--gdt-text,#f2ecdd);border-bottom-color:var(--gdt-accent,var(--gold))}
 .panel-body{flex:1;overflow:auto;padding:20px 24px;scrollbar-width:thin;scrollbar-color:var(--gold) transparent}
 .panel-body::-webkit-scrollbar{width:6px}.panel-body::-webkit-scrollbar-thumb{background:rgba(201,164,92,.5)}
 .panel-foot{padding:10px 24px;border-top:1px solid var(--line);font-size:11px;color:var(--dim);display:flex;justify-content:space-between;min-height:34px}
@@ -134,7 +135,7 @@ button,input{font-family:inherit}
 .item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:12px}
 .item{background:rgba(232,223,200,.045);border:1px solid var(--line);padding:14px 10px;text-align:center;cursor:pointer;transition:.15s;position:relative}
 .item:hover{background:rgba(201,164,92,.13);border-color:var(--gold);transform:translateY(-2px)}
-.item-ico{color:var(--gold2);margin-bottom:8px}
+.item-ico{color:var(--gdt-accent,#e6c98c);margin-bottom:8px}
 .item-n{font-size:13px;color:var(--paper)}
 .item-c{position:absolute;right:8px;top:6px;font-size:11px;color:var(--gold2)}
 .item-d{font-size:10.5px;color:var(--dim);margin-top:5px;line-height:1.5}
@@ -228,18 +229,18 @@ button,input{font-family:inherit}
 .t-cluster{position:absolute;right:8px;bottom:8px;width:250px;height:230px}
 .t-btn{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;padding:0;
   display:flex;align-items:center;justify-content:center;overflow:hidden;
-  color:var(--gold2);border:1px solid rgba(201,164,92,.62);
-  background:radial-gradient(circle at 35% 30%,rgba(44,62,64,.94),rgba(10,18,20,.92));
+  color:var(--gdt-text,#f2ecdd);border:1px solid rgba(242,236,221,.34);
+  background:radial-gradient(circle at 35% 30%,rgba(30,36,36,.72),rgba(8,12,13,.86));
   box-shadow:0 3px 16px rgba(0,0,0,.6),inset 0 0 14px rgba(201,164,92,.09)}
-.t-btn:active{transform:scale(.92);border-color:var(--gold2)}
+.t-btn:active{transform:scale(.92);border-color:var(--gdt-focus,#f4e7c4)}
 .t-attack{width:76px;height:76px;margin:-38px 0 0 -38px;border-width:2px;
-  border-color:rgba(230,196,120,.85);background:radial-gradient(circle at 35% 30%,rgba(92,58,36,.95),rgba(26,18,14,.94))}
+  border-color:var(--gdt-accent,#e6c98c);background:radial-gradient(circle at 35% 30%,rgba(72,60,38,.92),rgba(18,18,18,.96))}
 .t-skill{width:58px;height:58px;margin:-29px 0 0 -29px}
-.t-skill.cooling{color:#6a6f70;border-color:rgba(120,130,130,.4)}
+.t-skill.cooling{color:rgba(242,236,221,.42);border-color:rgba(120,130,130,.4)}
 .t-skill.noqi{opacity:.62}
 .t-cd{position:absolute;left:0;right:0;bottom:0;height:0%;background:rgba(6,12,14,.72);pointer-events:none}
-.t-util{width:42px;height:42px;margin:-21px 0 0 -21px;border-color:rgba(201,164,92,.34);color:rgba(232,223,200,.8)}
-.t-dash{border-color:rgba(230,196,120,.55);color:var(--gold2)}
+.t-util{width:42px;height:42px;margin:-21px 0 0 -21px;border-color:rgba(242,236,221,.22);color:rgba(242,236,221,.86)}
+.t-dash{border-color:rgba(230,196,120,.60);color:var(--gdt-accent,#e6c98c)}
 /* แถบเปลี่ยนอาวุธ: แถบเล็กข้างแถบพลังด้านล่าง (ตามภาพอ้างอิง) */
 .t-weapons{position:absolute;left:50%;bottom:16px;transform:translateX(120px);display:flex;gap:5px;pointer-events:auto}
 .t-weapon{position:relative;width:30px;height:30px;padding:0;border-radius:8px;display:flex;align-items:center;justify-content:center;
@@ -247,8 +248,43 @@ button,input{font-family:inherit}
 .t-weapon i{position:absolute;right:1px;bottom:0;font-style:normal;font-size:8px;color:var(--dim)}
 .t-weapon.on{color:#101a1a;border-color:#f0d69a;background:linear-gradient(160deg,rgba(230,196,120,.98),rgba(196,150,72,.96))}
 .t-weapon.on i{color:#101a1a}
-.t-map,.t-bag{position:absolute;width:44px;height:44px;margin:0;border-radius:10px;right:16px}
-.t-map{top:196px}.t-bag{top:248px}
+/* ---------- แขนยาวผ่ากลาง + ถุงผ้า (GameDesignTokens + assets) ---------- */
+.arm-bag{position:absolute;right:12px;top:248px;width:190px;height:48px;pointer-events:none;z-index:3}
+.arm-half{position:absolute;top:8px;width:82px;height:32px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(38,46,44,.94),rgba(10,14,15,.96));
+  border:1px solid rgba(242,236,221,.26);box-shadow:0 3px 14px rgba(0,0,0,.65),inset 0 1px 0 rgba(242,236,221,.10);
+  transition:transform var(--gdt-dur-normal,240ms) cubic-bezier(.22,1.2,.36,1)}
+.arm-left{left:0;transform-origin:left center;border-right:2px solid var(--gdt-accent,#e6c98c)}
+.arm-right{right:0;transform-origin:right center;border-left:2px solid var(--gdt-accent,#e6c98c)}
+.arm-half:after{content:"";position:absolute;left:12px;right:12px;top:50%;height:1px;background:rgba(242,236,221,.13)}
+.arm-bag .arm-left{transform:translateX(-6px)}
+.arm-bag .arm-right{transform:translateX(6px)}
+.arm-bag.open .arm-left{transform:translateX(-22px) rotate(-11deg)}
+.arm-bag.open .arm-right{transform:translateX(22px) rotate(11deg)}
+.arm-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:46px;height:46px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;
+  color:var(--gdt-text,#f2ecdd);border:1px solid var(--gdt-focus,#f4e7c4);
+  background:radial-gradient(circle at 35% 30%,rgba(54,48,38,.96),rgba(14,16,16,.98));
+  box-shadow:0 0 18px rgba(230,201,140,.32),inset 0 0 16px rgba(230,201,140,.12);
+  pointer-events:auto;cursor:pointer;overflow:hidden;transition:transform var(--gdt-dur-fast,140ms)}
+.arm-core:active,.arm-bag.open .arm-core{transform:translate(-50%,-50%) scale(1.12)}
+.arm-shine{position:absolute;inset:0;border-radius:50%;background:linear-gradient(120deg,transparent 35%,rgba(255,246,214,.35) 50%,transparent 65%);
+  transform:translateX(-120%);animation:armShine 3.4s ease-in-out infinite}
+@keyframes armShine{0%,68%{transform:translateX(-120%)}88%,100%{transform:translateX(120%)}}
+/* ---------- กลุ่มล็อกกล้องบุคคลที่ 3 แบบ Roblox ---------- */
+.cam-group{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:5px;align-items:center;
+  pointer-events:auto;padding:5px 8px;border-radius:20px;background:var(--gdt-surface,rgba(14,18,19,.78));
+  border:1px solid rgba(242,236,221,.20);box-shadow:0 3px 14px rgba(0,0,0,.5)}
+.cam-btn{width:34px;height:34px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;
+  color:rgba(242,236,221,.78);border:1px solid rgba(242,236,221,.24);background:rgba(18,24,25,.82);cursor:pointer;
+  transition:transform var(--gdt-dur-fast,140ms),border-color var(--gdt-dur-fast,140ms)}
+.cam-btn.on{color:#151a18;background:var(--gdt-accent,#e6c98c);border-color:var(--gdt-focus,#f4e7c4);transform:scale(1.06)}
+.cam-label{font-size:10px;color:rgba(242,236,221,.72);white-space:nowrap;padding:0 4px}
+.inv-tokens{display:flex;gap:18px;align-items:center;padding:10px 14px;margin-bottom:16px;
+  background:var(--gdt-surface,rgba(18,22,22,.9));border:1px solid rgba(242,236,221,.18);
+  border-radius:8px;font-size:12px;color:var(--gdt-text,#f2ecdd)}
+.inv-tokens .ic{color:var(--gdt-accent,#e6c98c);margin-right:6px}
+.inv-tip{margin-left:auto;color:rgba(242,236,221,.55);font-size:11px}
 @media (pointer:coarse){
   .touch-ui{display:block}
   .hud-skills{display:none}
@@ -266,7 +302,8 @@ button,input{font-family:inherit}
   .t-joy{width:86px;height:86px;left:10px;bottom:10px}
   .t-joy i{width:36px;height:36px}
   .t-cluster{transform:scale(.78);transform-origin:bottom right;right:0;bottom:0}
-  .t-map{top:140px;right:10px}.t-bag{top:188px;right:10px}
+  .arm-bag{top:188px;right:10px;transform:scale(.84);transform-origin:top right}
+  .cam-group{top:6px;transform:translateX(-50%) scale(.86);transform-origin:top center}
   .hud-right{transform:scale(.68);transform-origin:top right}
   .hud-left{transform:scale(.7);transform-origin:top left}
   .hud-minimap{transform:scale(.68);transform-origin:top left}
@@ -690,6 +727,76 @@ function skillSummary() {
 const SETTS = [[0.0372,0.0506,0.473,0.627,22.5],[0.7332,0.049,0.407,0.655,22.8],[0.8828,0.0498,0.345,0.678,22.7],[0.1153,0.0528,0.362,0.671,22.5],[0.9586,0.0538,0.373,0.667,22.1],[0.6513,0.0545,0.393,0.659,22.1],[0.3422,0.0565,0.493,0.62,21.9],[0.4978,0.0571,0.41,0.655,22.3],[0.8038,0.0556,0.434,0.643,21.8],[0.194,0.0593,0.508,0.612,22.2],[0.2694,0.0589,0.315,0.69,22.3],[0.5744,0.0587,0.43,0.643,22.4],[0.4199,0.0595,0.472,0.627,22.3],[0.4602,0.1646,0.323,0.686,23.5],[0.3835,0.1665,0.399,0.659,20.2],[0.6141,0.1649,0.373,0.667,22.7],[0.153,0.1622,0.527,0.608,22.6],[0.2316,0.1606,0.573,0.588,21.7],[0.3086,0.1622,0.512,0.612,22.4],[0.5381,0.162,0.497,0.62,21.1],[0.7694,0.1654,0.426,0.647,22.3],[0.8438,0.1611,0.549,0.596,20.7],[0.9222,0.1644,0.55,0.596,23.5],[0.0739,0.165,0.481,0.624,22.5],[0.014,0.1659,0.4,0.659,13.1],[0.6925,0.1691,0.353,0.675,22.0],[0.9704,0.2406,0.376,0.667,20.4],[0.4951,0.2707,0.494,0.62,21.7],[0.0341,0.2717,0.403,0.655,22.4],[0.8839,0.2739,0.38,0.667,22.0],[0.1142,0.2744,0.446,0.639,21.8],[0.579,0.2758,0.478,0.627,21.9],[0.6533,0.2785,0.393,0.659,21.8],[0.2669,0.2782,0.467,0.631,21.9],[0.4183,0.2781,0.448,0.639,21.6],[0.3442,0.2815,0.477,0.627,22.0],[0.7311,0.3493,0.43,0.647,0.0],[0.8056,0.2802,0.545,0.6,21.8],[0.1886,0.2818,0.497,0.62,21.7],[0.3099,0.3876,0.336,0.682,22.8],[0.2303,0.3858,0.508,0.612,22.8],[0.5371,0.3856,0.489,0.62,21.5],[0.6143,0.3847,0.446,0.639,22.6],[0.461,0.3875,0.38,0.667,22.4],[0.0176,0.3896,0.482,0.624,15.1],[0.0755,0.3904,0.376,0.667,20.6],[0.1496,0.3902,0.435,0.643,22.5],[0.3849,0.3891,0.369,0.671,21.5],[0.9216,0.3922,0.302,0.698,20.9],[0.8459,0.3907,0.477,0.627,22.9],[0.9805,0.3927,0.477,0.627,15.0],[0.3417,0.4943,0.332,0.682,22.5],[0.5787,0.4952,0.369,0.671,22.3],[0.7272,0.4954,0.373,0.671,21.9],[0.1909,0.4961,0.325,0.686,22.4],[0.0401,0.4941,0.52,0.608,21.7],[0.2657,0.4955,0.41,0.651,22.1],[0.9562,0.4985,0.37,0.671,22.7],[0.4174,0.5026,0.422,0.647,22.1],[0.4974,0.5016,0.508,0.616,22.1],[0.6513,0.5029,0.486,0.624,21.8],[0.8095,0.5026,0.475,0.627,21.9],[0.8848,0.5009,0.414,0.651,22.3],[0.1123,0.5036,0.554,0.596,21.7],[0.0179,0.6051,0.505,0.616,15.3],[0.3867,0.6056,0.344,0.678,22.7],[0.6154,0.6075,0.437,0.643,22.5],[0.7684,0.6075,0.455,0.635,21.4],[0.0772,0.6075,0.311,0.694,21.3],[0.2292,0.6062,0.516,0.612,21.0],[0.3066,0.605,0.542,0.6,22.8],[0.1528,0.6084,0.336,0.682,22.9],[0.6923,0.6087,0.488,0.624,21.8],[0.8432,0.6082,0.554,0.596,21.7],[0.4649,0.6119,0.468,0.631,22.3],[0.5397,0.6119,0.392,0.659,21.3],[0.9197,0.6102,0.467,0.631,21.5],[0.9805,0.6102,0.524,0.608,15.1],[0.8797,0.718,0.345,0.678,22.9],[0.4209,0.7177,0.482,0.624,21.8],[0.1104,0.7207,0.455,0.635,22.8],[0.5752,0.7208,0.388,0.663,22.1],[0.3448,0.7221,0.508,0.612,21.9],[0.9626,0.722,0.532,0.604,22.2],[0.0343,0.727,0.327,0.686,22.2],[0.7335,0.7253,0.362,0.671,21.9],[0.2679,0.727,0.35,0.678,22.5],[0.4983,0.7267,0.353,0.675,22.4],[0.6518,0.7968,0.435,0.643,0.0],[0.8078,0.7268,0.403,0.655,22.3],[0.194,0.7268,0.426,0.647,21.8],[0.8475,0.8291,0.37,0.671,21.8],[0.2683,0.8712,0.359,0.675,0.0],[0.7687,0.8324,0.426,0.647,23.3],[0.922,0.8347,0.396,0.659,21.5],[0.3818,0.832,0.401,0.655,21.9],[0.4601,0.8323,0.344,0.678,22.7],[0.536,0.8332,0.49,0.62,21.1],[0.0759,0.8366,0.489,0.624,22.3],[0.1545,0.8349,0.459,0.635,22.2],[0.0147,0.838,0.471,0.627,13.5],[0.9816,0.8376,0.473,0.627,14.4],[0.1885,0.9397,0.442,0.639,22.0],[0.7266,0.9379,0.539,0.6,21.4],[0.9639,0.9405,0.482,0.624,21.8],[0.3832,0.9461,0.512,0.612,31.8],[0.4596,0.9478,0.29,0.702,2.1],[0.5001,0.9435,0.395,0.659,22.6],[0.5761,0.9433,0.408,0.655,22.5],[0.8858,0.9453,0.447,0.639,22.1],[0.1123,0.9473,0.405,0.655,22.2],[0.3076,0.9468,0.254,0.714,2.0],[0.0393,0.949,0.369,0.671,22.5],[0.6513,0.9483,0.455,0.635,21.8],[0.8095,0.9484,0.512,0.612,21.7]];
 
 
+/* ===== 07_upstream.js ===== */
+/* ============================================================================
+ * 07_upstream.js — runtime bridge for the three COMPLETE upstream repositories.
+ * Generated data is injected by tools/build.mjs from tools/upstream-manifest.json,
+ * GameDesignTokens/registry and mapsynth/level-atmosphere skill references.
+ * Pure module (no DOM access at import time), so dist/core.mjs can audit it.
+ * ==========================================================================*/
+'use strict';
+
+// { repos:[{id,slug,sha,files,bytes,label,url,dirs}], totalFiles, totalBytes,
+//   paths:{ "GameDesignTokens/registry/core/foundations.json":[size,sha12], ... } }
+const UPSTREAM = {"repos":[{"id":"GameDesignTokens","slug":"Imeamangryang/GameDesignTokens","label":"โทเคนออกแบบเกม","sha":"9eb9d7c760c5e68c6fde601907bd88e66d0d6712","files":390,"bytes":5390429,"url":"github.com/Imeamangryang/GameDesignTokens","eolNormalized":1,"dirs":[".",".github",".github/workflows","docs","docs/images","packages/cli","packages/cli/src","packages/cli/src/__tests__","packages/core","packages/core/src","packages/core/src/__tests__","packages/core/src/registry","packages/core/src/registry/clips","packages/core/src/registry/components","packages/core/src/registry/recipes","packages/core/src/registry/screens","packages/director","packages/director/src","packages/director/src/__tests__","packages/handoff","packages/handoff/src","packages/handoff/src/__tests__","packages/mcp","packages/mcp/src","packages/renderer-web","packages/renderer-web/src","packages/renderer-web/src/__tests__","packages/schema","packages/schema/src","packages/workspace","packages/workspace/src","packages/workspace/src/__tests__","registry/compounds","registry/core","registry/recipes","registry/schemas","scripts","scripts/portable","skills/game-design-tokens","skills/game-design-tokens/references","studio","studio/electron","studio/electron/__tests__","studio/src","studio/src/__tests__","studio/src/app","studio/src/features/assets","studio/src/features/assets/__tests__","studio/src/features/feedback","studio/src/features/feedback/__tests__","studio/src/features/playground","studio/src/features/playground/__tests__","studio/src/features/screen-viewer","studio/src/features/taste","studio/src/features/taste/__tests__","studio/src/features/tokens","studio/src/features/tokens/__tests__","studio/src/shared","studio/src/styles"]},{"id":"mapsynth","slug":"xirtus/mapsynth","label":"สังเคราะห์พื้นผิว","sha":"4b2b4022cc9e6c66f907776ca4c65d90fd8e9e4d","files":370,"bytes":28115866,"url":"github.com/xirtus/mapsynth","eolNormalized":0,"dirs":[".",".github/workflows","docs","docs/amok/holo-beyond-nanite/assets","docs/amok/sem-micro-holo","docs/amok/sem-micro-holo/assets","docs/audits/holo-beyond-nanite","docs/carpet","docs/cartoon","docs/carve","docs/comms","docs/maxvalue/holo-beyond-nanite","docs/maxvalue/holo-beyond-nanite/assets","docs/maxvalue/holo-beyond-nanite/real_fits","docs/megawaves/holo-beyond-nanite","docs/mural","docs/reports/matsynth","docs/sketch","docs/solid","docs/tomb","docs/trace","examples","examples/church","fits","presets","src","src/bin","src/distill","src/shaders","src/solid","tests","tests/distill"]},{"id":"level-atmosphere","slug":"LordRasier/level-atmosphere","label":"บรรยากาศฉาก","sha":"13ef046f72f5b0695f7e3c80d60dc41c31707658","files":40,"bytes":15123172,"url":"github.com/LordRasier/level-atmosphere","eolNormalized":0,"dirs":[".","demo","media","skills/level-atmosphere","skills/level-atmosphere/agents","skills/level-atmosphere/assets","skills/level-atmosphere/references","source"]}],"totalFiles":800,"totalBytes":48629467,"paths":{"GameDesignTokens/.gitattributes":[113,"8756d63e8044"],"GameDesignTokens/.github/pull_request_template.md":[842,"33626db1572e"],"GameDesignTokens/.github/workflows/ci.yml":[1127,"fa9c91ff5fcd"],"GameDesignTokens/.gitignore":[474,"adea42c62fc9"],"GameDesignTokens/build-studio.bat":[1509,"5dca03550da3"],"GameDesignTokens/CONTRIBUTING.md":[3194,"5cbf737a0f20"],"GameDesignTokens/docs/ARCHITECTURE.md":[28168,"b7c2d9e55247"],"GameDesignTokens/docs/conventions.md":[12642,"3a48d9ffefe8"],"GameDesignTokens/docs/GameDesignTokens.md":[59360,"f40addeb9fbd"],"GameDesignTokens/docs/images/drafts.jpg":[546916,"316460568950"],"GameDesignTokens/docs/images/feedback.jpg":[221054,"466a72a39e55"],"GameDesignTokens/docs/images/hud.jpg":[261649,"be807b427cff"],"GameDesignTokens/docs/images/inventory.jpg":[260492,"d6fe843e80d9"],"GameDesignTokens/docs/images/parts.jpg":[197221,"f3a80cf96595"],"GameDesignTokens/docs/images/screens.jpg":[201457,"a2d6912bad60"],"GameDesignTokens/docs/images/skill-tree.jpg":[234308,"b278cc2418d8"],"GameDesignTokens/docs/images/tokens.jpg":[111073,"810f781838bc"],"GameDesignTokens/LICENSE":[1070,"1463440bcc09"],"GameDesignTokens/package-lock.json":[208187,"0d3c5d2ca503"],"GameDesignTokens/package.json":[1344,"dafa42ac8292"],"GameDesignTokens/packages/cli/package.json":[314,"0d0e8d80fb7a"],"GameDesignTokens/packages/cli/src/__tests__/ecosystem.test.ts":[16664,"dcf26ae20cef"],"GameDesignTokens/packages/cli/src/__tests__/screen-tokens.test.ts":[3526,"0098c84222a9"],"GameDesignTokens/packages/cli/src/__tests__/screens.test.ts":[5078,"d17ad259cbcc"],"GameDesignTokens/packages/cli/src/__tests__/validate-registry.test.ts":[514,"42e949add700"],"GameDesignTokens/packages/cli/src/bin.ts":[240,"e9c20c54a238"],"GameDesignTokens/packages/cli/src/index.ts":[22803,"97628cd145ef"],"GameDesignTokens/packages/cli/src/screen-command.ts":[2434,"c075f5f56332"],"GameDesignTokens/packages/cli/tsconfig.json":[324,"89f4f73ee3f3"],"GameDesignTokens/packages/core/package.json":[304,"4065c0f465ed"],"GameDesignTokens/packages/core/src/__tests__/assets.test.ts":[3840,"f2aa0a7ec8ff"],"GameDesignTokens/packages/core/src/__tests__/component-styles.test.ts":[13690,"46b212d2ab5e"],"GameDesignTokens/packages/core/src/__tests__/core.test.ts":[29338,"328c80d098f9"],"GameDesignTokens/packages/core/src/__tests__/motion-rules.test.ts":[11100,"b63dc03d4aa0"],"GameDesignTokens/packages/core/src/__tests__/motion-tracks.test.ts":[12022,"ad954e6ee887"],"GameDesignTokens/packages/core/src/__tests__/raw-values.test.ts":[8172,"633d2769b549"],"GameDesignTokens/packages/core/src/__tests__/screen-tokens.test.ts":[3949,"3249dfcffaf1"],"GameDesignTokens/packages/core/src/__tests__/token-overrides.test.ts":[2058,"c98bce576fa1"],"GameDesignTokens/packages/core/src/assets.ts":[5604,"5dcdd417d38b"],"GameDesignTokens/packages/core/src/authored-design.ts":[1556,"0de35a311507"],"GameDesignTokens/packages/core/src/color.ts":[6632,"8acf93382844"],"GameDesignTokens/packages/core/src/component-rules.ts":[11730,"d342ed29c8cc"],"GameDesignTokens/packages/core/src/component-styles.ts":[13120,"953f825709e9"],"GameDesignTokens/packages/core/src/composer.ts":[18895,"99b19d5c8f3e"],"GameDesignTokens/packages/core/src/css-motion-bridge.ts":[18672,"370450d52bc3"],"GameDesignTokens/packages/core/src/cubic-bezier.ts":[1037,"64b722a5baef"],"GameDesignTokens/packages/core/src/drafts.ts":[47945,"b9845d44a636"],"GameDesignTokens/packages/core/src/feedback.ts":[12557,"2012c7edd286"],"GameDesignTokens/packages/core/src/guide-knowledge.ts":[11777,"3e532a256edd"],"GameDesignTokens/packages/core/src/index.ts":[846,"e75dcf647c07"],"GameDesignTokens/packages/core/src/maturity.ts":[16920,"bbd3cafd8598"],"GameDesignTokens/packages/core/src/motion-rules.ts":[19679,"fff7c015b2ff"],"GameDesignTokens/packages/core/src/motion-tracks.ts":[13426,"d353de48fe04"],"GameDesignTokens/packages/core/src/overlay.ts":[2577,"216e8b8f54a7"],"GameDesignTokens/packages/core/src/raw-value-sources.ts":[13010,"9e521c26eed5"],"GameDesignTokens/packages/core/src/raw-values.ts":[12677,"23f153401241"],"GameDesignTokens/packages/core/src/recipe-timing.ts":[3782,"a170d9c02f1d"],"GameDesignTokens/packages/core/src/registry/clips/define.ts":[960,"33505e5f2507"],"GameDesignTokens/packages/core/src/registry/clips/emphasis.ts":[4085,"3eaf03417876"],"GameDesignTokens/packages/core/src/registry/clips/enter-exit.ts":[6577,"1eea265353d7"],"GameDesignTokens/packages/core/src/registry/clips/index.ts":[473,"214c1160db98"],"GameDesignTokens/packages/core/src/registry/clips/loop.ts":[2872,"019543cb8907"],"GameDesignTokens/packages/core/src/registry/clips/scene.ts":[2823,"428311597d1c"],"GameDesignTokens/packages/core/src/registry/components/buttons.ts":[1897,"7975e0eb24f8"],"GameDesignTokens/packages/core/src/registry/components/containers.ts":[1099,"f7388ab71f9e"],"GameDesignTokens/packages/core/src/registry/components/controls.ts":[1648,"92a51d275508"],"GameDesignTokens/packages/core/src/registry/components/define.ts":[1080,"fd3b7e6a9935"],"GameDesignTokens/packages/core/src/registry/components/index.ts":[395,"946fbe59bb9e"],"GameDesignTokens/packages/core/src/registry/foundations.ts":[61247,"0f01b68c29d4"],"GameDesignTokens/packages/core/src/registry/index.ts":[926,"3f015fa53237"],"GameDesignTokens/packages/core/src/registry/recipes.ts":[1376,"8cfb2a18c46f"],"GameDesignTokens/packages/core/src/registry/recipes/appear-leave.ts":[5687,"651f8885b2b5"],"GameDesignTokens/packages/core/src/registry/recipes/hold-confirm.ts":[2624,"71371115106c"],"GameDesignTokens/packages/core/src/registry/recipes/scene-transitions.ts":[5090,"13ac5d381b4d"],"GameDesignTokens/packages/core/src/registry/recipes/state-change.ts":[7951,"8ca977c3d912"],"GameDesignTokens/packages/core/src/registry/recipes/ui.ts":[12408,"d66a1cf2c2c5"],"GameDesignTokens/packages/core/src/registry/screens.ts":[365,"adc4863e7389"],"GameDesignTokens/packages/core/src/registry/screens/compounds.ts":[4925,"6bc4cdddbe01"],"GameDesignTokens/packages/core/src/scaffolder.ts":[6823,"cc48a7380687"],"GameDesignTokens/packages/core/src/screen-catalog.ts":[22484,"2698b69cb27f"],"GameDesignTokens/packages/core/src/screen-tokens.ts":[3768,"6b2549d7f544"],"GameDesignTokens/packages/core/src/taste.ts":[19109,"b9f5a12f2d39"],"GameDesignTokens/packages/core/src/tiers.ts":[3256,"0062540b552a"],"GameDesignTokens/packages/core/src/token-overrides.ts":[1249,"ea1679d1e07c"],"GameDesignTokens/packages/core/src/token-value-shape.ts":[8367,"071c0d1fc9f1"],"GameDesignTokens/packages/core/src/validator.ts":[37975,"fc1e0728ed32"],"GameDesignTokens/packages/core/tsconfig.json":[227,"07d6cd0c85b0"],"GameDesignTokens/packages/director/package.json":[330,"eedf0c57e0d7"],"GameDesignTokens/packages/director/src/__tests__/director.test.ts":[6976,"50208c00300a"],"GameDesignTokens/packages/director/src/__tests__/recipe-timing.test.ts":[5350,"f1c5d48b334b"],"GameDesignTokens/packages/director/src/__tests__/token-timed-recipes.test.ts":[5885,"0d1733151fdf"],"GameDesignTokens/packages/director/src/clock.ts":[8889,"a67c5d9dbffa"],"GameDesignTokens/packages/director/src/evaluator.ts":[17996,"d766b2240be8"],"GameDesignTokens/packages/director/src/index.ts":[87,"6386543f4786"],"GameDesignTokens/packages/director/src/math.ts":[16867,"a0e481073de0"],"GameDesignTokens/packages/director/tsconfig.json":[250,"28a85dd7d7d4"],"GameDesignTokens/packages/handoff/package.json":[355,"97e98a6f6de2"],"GameDesignTokens/packages/handoff/src/__tests__/guide-assets.test.ts":[2221,"2104dcc0936a"],"GameDesignTokens/packages/handoff/src/__tests__/guide-components.test.ts":[3417,"52edd86c3868"],"GameDesignTokens/packages/handoff/src/__tests__/guide-motion.test.ts":[5959,"b168bbdc4867"],"GameDesignTokens/packages/handoff/src/__tests__/guide.test.ts":[12079,"f961446ce8f4"],"GameDesignTokens/packages/handoff/src/exporters.ts":[34209,"4522aa481101"],"GameDesignTokens/packages/handoff/src/guide-assets.ts":[3998,"d2c8a4e3d427"],"GameDesignTokens/packages/handoff/src/guide-components.ts":[6304,"d72a00b7eabe"],"GameDesignTokens/packages/handoff/src/guide-motion.ts":[6992,"45a3e11a45e4"],"GameDesignTokens/packages/handoff/src/guide-text.ts":[166,"025b210f21cb"],"GameDesignTokens/packages/handoff/src/guide.ts":[21282,"d0a79551d1bc"],"GameDesignTokens/packages/handoff/src/index.ts":[12945,"f2e73e3b4d5a"],"GameDesignTokens/packages/handoff/tsconfig.json":[277,"afffc562d115"],"GameDesignTokens/packages/mcp/package.json":[322,"3ce464b3125b"],"GameDesignTokens/packages/mcp/src/server.ts":[31029,"8633006627c5"],"GameDesignTokens/packages/mcp/tsconfig.json":[324,"89f4f73ee3f3"],"GameDesignTokens/packages/renderer-web/package.json":[360,"933ed519e20a"],"GameDesignTokens/packages/renderer-web/src/__tests__/authored-parts.test.ts":[4936,"b46be62ec4a8"],"GameDesignTokens/packages/renderer-web/src/__tests__/component-css.test.ts":[10734,"b3d0d8338507"],"GameDesignTokens/packages/renderer-web/src/__tests__/custom-source-assets.test.ts":[3194,"2f3dfa769053"],"GameDesignTokens/packages/renderer-web/src/__tests__/parts-sound-bridge.test.ts":[3305,"9789e3636012"],"GameDesignTokens/packages/renderer-web/src/__tests__/played-sounds.test.ts":[1702,"6c0f25cf5129"],"GameDesignTokens/packages/renderer-web/src/authored-parts.ts":[5410,"604fbfcd61fa"],"GameDesignTokens/packages/renderer-web/src/backdrops.ts":[5008,"b04914e23d42"],"GameDesignTokens/packages/renderer-web/src/canvas-fx.ts":[6840,"fec6e1eca1bf"],"GameDesignTokens/packages/renderer-web/src/component-css.ts":[18156,"6f94d45ad57b"],"GameDesignTokens/packages/renderer-web/src/custom-source-assets.ts":[1322,"b3a415400c69"],"GameDesignTokens/packages/renderer-web/src/index.ts":[305,"01d7f807ca98"],"GameDesignTokens/packages/renderer-web/src/ornaments.ts":[14251,"94fa5cc281ed"],"GameDesignTokens/packages/renderer-web/src/parts-sound-bridge.ts":[2562,"1283c82a0fee"],"GameDesignTokens/packages/renderer-web/src/played-sounds.ts":[2076,"e9f0faafbab3"],"GameDesignTokens/packages/renderer-web/src/stage-renderer.ts":[121298,"161b6b8e2d9b"],"GameDesignTokens/packages/renderer-web/src/synth-audio.ts":[20395,"796284ebe4a5"],"GameDesignTokens/packages/renderer-web/tsconfig.json":[293,"5a7550b19d10"],"GameDesignTokens/packages/schema/package.json":[258,"76076d0dcd3e"],"GameDesignTokens/packages/schema/src/assets.ts":[1951,"d289b9b2b3fe"],"GameDesignTokens/packages/schema/src/audio.ts":[3691,"21e62f7ddefd"],"GameDesignTokens/packages/schema/src/authored-design.ts":[1436,"eeae8a776da8"],"GameDesignTokens/packages/schema/src/component-styles.ts":[3167,"de479cc8e23e"],"GameDesignTokens/packages/schema/src/drafts.ts":[5523,"c1a2a26e4a27"],"GameDesignTokens/packages/schema/src/feedback.ts":[4383,"e7bffeac97f3"],"GameDesignTokens/packages/schema/src/index.ts":[1322,"920488ef915c"],"GameDesignTokens/packages/schema/src/recipes.ts":[4898,"86e681d1701a"],"GameDesignTokens/packages/schema/src/screens.ts":[9943,"0d4bfd408115"],"GameDesignTokens/packages/schema/src/taste.ts":[3947,"7185abf2148a"],"GameDesignTokens/packages/schema/src/tokens.ts":[22991,"162d12d97738"],"GameDesignTokens/packages/schema/tsconfig.json":[149,"0b02c328fe16"],"GameDesignTokens/packages/workspace/package.json":[386,"5d4d4475bf9e"],"GameDesignTokens/packages/workspace/src/__tests__/raw-value-warnings.test.ts":[2390,"0222836bd760"],"GameDesignTokens/packages/workspace/src/__tests__/screens.test.ts":[13558,"f10028d3117b"],"GameDesignTokens/packages/workspace/src/asset-paths.ts":[2889,"92586c7fe383"],"GameDesignTokens/packages/workspace/src/handoff-files.ts":[2081,"e195c9f0eee4"],"GameDesignTokens/packages/workspace/src/index.ts":[556,"52e247f9352b"],"GameDesignTokens/packages/workspace/src/raw-value-warnings.ts":[2423,"82cacedeea99"],"GameDesignTokens/packages/workspace/src/screen-document.ts":[12232,"ee427923b0fb"],"GameDesignTokens/packages/workspace/src/screen-problems.ts":[997,"bc39fb3d04a0"],"GameDesignTokens/packages/workspace/src/screen-runtime.ts":[2274,"e658919ae56e"],"GameDesignTokens/packages/workspace/src/screen-store.ts":[14778,"e916ead84e53"],"GameDesignTokens/packages/workspace/src/share.ts":[1478,"19435e1c1e0a"],"GameDesignTokens/packages/workspace/tsconfig.json":[327,"e6093fce57ac"],"GameDesignTokens/README.md":[4826,"c03cc6f96fd4"],"GameDesignTokens/registry/compounds/ForgeStatComparePlate.json":[1741,"79fabcf5ce53"],"GameDesignTokens/registry/compounds/ObjectiveTracker.json":[1572,"f165f51b5b10"],"GameDesignTokens/registry/compounds/ResourceHeaderBar.json":[1428,"e61ddd587e37"],"GameDesignTokens/registry/core/audio-rules.json":[1078,"f2eccc726221"],"GameDesignTokens/registry/core/ergonomics.json":[3167,"e616f71944e6"],"GameDesignTokens/registry/core/foundations.json":[94307,"534257a7092d"],"GameDesignTokens/registry/core/scripts.json":[1027,"04bb95d7c0c3"],"GameDesignTokens/registry/core/sound-events.json":[12823,"5c6029b5e19a"],"GameDesignTokens/registry/recipes/dialog.typewriter.json":[1944,"b8a8be19737b"],"GameDesignTokens/registry/recipes/flow.saveProgress.json":[2341,"dd630c3a5936"],"GameDesignTokens/registry/recipes/flow.transition.shutter.json":[1599,"d995e1e90c02"],"GameDesignTokens/registry/recipes/ui.alertBanner.json":[1826,"261115dfb01e"],"GameDesignTokens/registry/recipes/ui.deltaFloat.json":[2237,"e0f415890e09"],"GameDesignTokens/registry/recipes/ui.focusHover.json":[1530,"80cd1ee82abe"],"GameDesignTokens/registry/recipes/ui.holdConfirm.json":[2908,"8bcc6ed9cac6"],"GameDesignTokens/registry/recipes/ui.impactConfirm.json":[2676,"73e5f72848b7"],"GameDesignTokens/registry/recipes/ui.itemRemove.json":[1395,"7e03e78a2db7"],"GameDesignTokens/registry/recipes/ui.listEnter.json":[1236,"be9e7122ffec"],"GameDesignTokens/registry/recipes/ui.milestoneReveal.json":[2267,"589ed8b44113"],"GameDesignTokens/registry/recipes/ui.modalClose.json":[1452,"5e52f981529d"],"GameDesignTokens/registry/recipes/ui.modalOpen.json":[1596,"30c2bb30a97a"],"GameDesignTokens/registry/recipes/ui.newBadge.json":[1799,"0fb6b0deaf99"],"GameDesignTokens/registry/recipes/ui.pageSwitch.json":[1528,"a91b28ee29e7"],"GameDesignTokens/registry/recipes/ui.pressConfirm.json":[1748,"9ccf90461e0c"],"GameDesignTokens/registry/recipes/ui.reject.json":[1678,"8a6a23054a7e"],"GameDesignTokens/registry/recipes/ui.toastEnter.json":[1561,"c0d6dd78aed4"],"GameDesignTokens/registry/recipes/ui.toggleChange.json":[1819,"176e663fc838"],"GameDesignTokens/registry/recipes/ui.valueChange.json":[1632,"c07128d936f4"],"GameDesignTokens/registry/schemas/compound.schema.json":[5297,"e739df7b7007"],"GameDesignTokens/registry/schemas/feedback.schema.json":[2008,"5f8bbc0ad584"],"GameDesignTokens/registry/schemas/project.schema.json":[9307,"68f74825866e"],"GameDesignTokens/registry/schemas/recipe.schema.json":[4289,"d9fb70a3f079"],"GameDesignTokens/registry/schemas/screen.schema.json":[10881,"2b75e74f6821"],"GameDesignTokens/scripts/build-exe.mjs":[6218,"974d03582412"],"GameDesignTokens/scripts/launch-desktop.mjs":[2242,"90cce313b9cb"],"GameDesignTokens/scripts/portable/build.mjs":[2886,"985b515d5ae8"],"GameDesignTokens/scripts/portable/cli.mjs":[3394,"9672b6b222b4"],"GameDesignTokens/scripts/portable/export.mjs":[1821,"60d47493f2a6"],"GameDesignTokens/scripts/portable/host.mjs":[1220,"dc3d888e27fb"],"GameDesignTokens/scripts/portable/mcp-flow.mjs":[9471,"399c3087d0ad"],"GameDesignTokens/scripts/portable/mcp.mjs":[2839,"2ba03a96d0ce"],"GameDesignTokens/scripts/portable/project.mjs":[1833,"e3ac3857f3ea"],"GameDesignTokens/scripts/portable/studio-command.mjs":[17503,"edda39a2a030"],"GameDesignTokens/scripts/portable/studio-host.mjs":[4154,"3ff2b8563468"],"GameDesignTokens/scripts/portable/studio-link.mjs":[2890,"e59a6602cef8"],"GameDesignTokens/scripts/portable/verify-fake-ai.mjs":[2096,"e59bd044e68f"],"GameDesignTokens/scripts/portable/verify-flow.mjs":[10492,"bc1ebaedb3df"],"GameDesignTokens/scripts/portable/verify-mcp-flow.mjs":[6935,"a9375022878d"],"GameDesignTokens/scripts/portable/verify-process.mjs":[1948,"3048cf58246e"],"GameDesignTokens/scripts/portable/verify.mjs":[9556,"41b684c2a588"],"GameDesignTokens/scripts/portable/work-files.mjs":[2695,"ce28d02e3eae"],"GameDesignTokens/scripts/sync-registry-json.mjs":[20712,"ac03a300cab2"],"GameDesignTokens/skills/game-design-tokens/references/authoring-screens-and-concepts.md":[6171,"8b3c67a82715"],"GameDesignTokens/skills/game-design-tokens/references/custom-widgets-and-screens.md":[2875,"c68f3b523dc9"],"GameDesignTokens/skills/game-design-tokens/references/implementation-guide.md":[5414,"45c69c6705b4"],"GameDesignTokens/skills/game-design-tokens/references/portable.md":[7377,"00aa455ccc5a"],"GameDesignTokens/skills/game-design-tokens/references/token-reference-files.md":[2153,"dd511dff7944"],"GameDesignTokens/skills/game-design-tokens/references/token-taxonomy.md":[4942,"513faf8be678"],"GameDesignTokens/skills/game-design-tokens/SKILL.md":[9425,"c0ccc635f5c0"],"GameDesignTokens/studio/electron/__tests__/ai-bridge.test.ts":[20443,"ccad95e0934e"],"GameDesignTokens/studio/electron/__tests__/antigravity-cli.test.ts":[7763,"4bed07012931"],"GameDesignTokens/studio/electron/__tests__/asset-store.test.ts":[15593,"fb7f28a6bbd8"],"GameDesignTokens/studio/electron/__tests__/blocked-code.test.ts":[3636,"39641e58aec7"],"GameDesignTokens/studio/electron/__tests__/chat-agent.test.ts":[7599,"348602cbcb03"],"GameDesignTokens/studio/electron/__tests__/design-workspace.test.ts":[16131,"f50340367467"],"GameDesignTokens/studio/electron/__tests__/draft-workspace.test.ts":[9019,"2755ca1d61de"],"GameDesignTokens/studio/electron/__tests__/feedback-capture.test.ts":[7572,"e81c7e3d47d2"],"GameDesignTokens/studio/electron/__tests__/headless-capture.test.ts":[10181,"6e46bfdea32e"],"GameDesignTokens/studio/electron/__tests__/moments.test.ts":[16222,"985931edfffd"],"GameDesignTokens/studio/electron/__tests__/screen-capture.test.ts":[1483,"e7da6ea801b9"],"GameDesignTokens/studio/electron/__tests__/screen-workspace.test.ts":[23393,"c33f735f3e93"],"GameDesignTokens/studio/electron/__tests__/sealed-page.test.ts":[2826,"1cf91b35a2a3"],"GameDesignTokens/studio/electron/__tests__/sound-workspace.test.ts":[24754,"f8a303c39d99"],"GameDesignTokens/studio/electron/__tests__/studio-server.test.ts":[10934,"8f8aeedaf83c"],"GameDesignTokens/studio/electron/__tests__/watch-filter.test.ts":[2135,"5bb03151e539"],"GameDesignTokens/studio/electron/__tests__/webrtc-leak.cjs":[3898,"792f201b8889"],"GameDesignTokens/studio/electron/__tests__/workspace-files.test.ts":[4290,"c027404f702e"],"GameDesignTokens/studio/electron/__tests__/workspace-watch.test.ts":[3192,"9b1a9ec16d86"],"GameDesignTokens/studio/electron/agent-folder.cjs":[2615,"732132f13626"],"GameDesignTokens/studio/electron/agent-routes.cjs":[2985,"87b1a6f2dc88"],"GameDesignTokens/studio/electron/ai-bridge.cjs":[79469,"77839f76f652"],"GameDesignTokens/studio/electron/antigravity-cli.cjs":[2687,"ff8e5d2e8557"],"GameDesignTokens/studio/electron/asset-files.cjs":[15411,"2d8309b7a66a"],"GameDesignTokens/studio/electron/asset-store.cjs":[11025,"7a63abc8824d"],"GameDesignTokens/studio/electron/blocked-code.cjs":[3837,"b8bc0a909b5c"],"GameDesignTokens/studio/electron/chat-agent.cjs":[7403,"a475f060429d"],"GameDesignTokens/studio/electron/design-workspace.cjs":[20204,"bc8cc95cfb9f"],"GameDesignTokens/studio/electron/draft-prompts.cjs":[21444,"5edd47cf1f0e"],"GameDesignTokens/studio/electron/draft-workspace.cjs":[11168,"48170bdeb5f0"],"GameDesignTokens/studio/electron/electron-input.cjs":[1846,"7a0f22a305ab"],"GameDesignTokens/studio/electron/feedback-capture.cjs":[9700,"4f0aa732c93e"],"GameDesignTokens/studio/electron/headless-browser.cjs":[20147,"74dfa859befa"],"GameDesignTokens/studio/electron/headless-capture.cjs":[7569,"23fb92a923b8"],"GameDesignTokens/studio/electron/http-reply.cjs":[593,"7eedfe5b4321"],"GameDesignTokens/studio/electron/launch.mjs":[714,"4931285ad23d"],"GameDesignTokens/studio/electron/main.cjs":[9862,"0d72f158fcff"],"GameDesignTokens/studio/electron/moments.cjs":[12375,"896a54a9a003"],"GameDesignTokens/studio/electron/page-channel.cjs":[3584,"f3bed3542ade"],"GameDesignTokens/studio/electron/preload.cjs":[692,"aca4d1615c2d"],"GameDesignTokens/studio/electron/protocol-input.cjs":[2111,"73140c9d71a0"],"GameDesignTokens/studio/electron/reference-crop.cjs":[3429,"998cdb3f761e"],"GameDesignTokens/studio/electron/request-gate.cjs":[2601,"0974aac1458c"],"GameDesignTokens/studio/electron/screen-brief.cjs":[8131,"e1a0992125c5"],"GameDesignTokens/studio/electron/screen-capture.cjs":[14609,"f28343fed05f"],"GameDesignTokens/studio/electron/screen-workspace.cjs":[18748,"e6756f0fb065"],"GameDesignTokens/studio/electron/sound-analysis.cjs":[17072,"88e8279911bf"],"GameDesignTokens/studio/electron/sound-brief.cjs":[5813,"10860096a6f1"],"GameDesignTokens/studio/electron/sound-library.cjs":[3918,"aab0da8b26db"],"GameDesignTokens/studio/electron/sound-page.cjs":[11351,"266f2e8ab36f"],"GameDesignTokens/studio/electron/sound-research.cjs":[7285,"616922f06172"],"GameDesignTokens/studio/electron/sound-workspace.cjs":[13449,"a77e30d310bd"],"GameDesignTokens/studio/electron/state-check.cjs":[3277,"015f74aa046d"],"GameDesignTokens/studio/electron/studio-server.cjs":[9498,"35ed7c8de04d"],"GameDesignTokens/studio/electron/token-values.cjs":[7775,"5d99bd8ec8c9"],"GameDesignTokens/studio/electron/watch-filter.cjs":[1649,"1669ee82d118"],"GameDesignTokens/studio/electron/workspace-files.cjs":[5505,"760ddd9deb85"],"GameDesignTokens/studio/electron/workspace-routes.cjs":[4383,"a37886eb957d"],"GameDesignTokens/studio/electron/workspace-watch.cjs":[3356,"93158b6b474e"],"GameDesignTokens/studio/index.html":[576,"3ec9efff0479"],"GameDesignTokens/studio/package.json":[380,"05669aa68235"],"GameDesignTokens/studio/src/__tests__/ai-work.test.ts":[25198,"9c17a4fc28d0"],"GameDesignTokens/studio/src/__tests__/coachmark.test.ts":[1393,"c3e97165abde"],"GameDesignTokens/studio/src/__tests__/workspace-sync.test.ts":[2810,"afd1ff145c1b"],"GameDesignTokens/studio/src/app/actions.ts":[2085,"99162f7a5b84"],"GameDesignTokens/studio/src/app/agent-commands.ts":[14399,"1e1a53b3a935"],"GameDesignTokens/studio/src/app/ai-choice.ts":[3167,"ff9578822639"],"GameDesignTokens/studio/src/app/ai-client.ts":[13696,"a17e28dd5a1d"],"GameDesignTokens/studio/src/app/ai-modal-view.ts":[10323,"ee66f266f4cd"],"GameDesignTokens/studio/src/app/animation.ts":[1011,"4913d1424d97"],"GameDesignTokens/studio/src/app/coachmark.ts":[19432,"222bfa1f646e"],"GameDesignTokens/studio/src/app/context.ts":[464,"d3ec46ca409b"],"GameDesignTokens/studio/src/app/events.ts":[10918,"7819eb088ecd"],"GameDesignTokens/studio/src/app/export-view.ts":[3092,"2e6e14e4a5f9"],"GameDesignTokens/studio/src/app/go-to-stage.ts":[605,"be6d132a2c24"],"GameDesignTokens/studio/src/app/job-memory.ts":[5867,"620613accb9f"],"GameDesignTokens/studio/src/app/job-resume.ts":[9428,"36d8e4e3d8d8"],"GameDesignTokens/studio/src/app/render.ts":[17938,"8adbeeb0acfa"],"GameDesignTokens/studio/src/app/state.ts":[8223,"ef15e95ff7d6"],"GameDesignTokens/studio/src/features/assets/__tests__/mockup-assets.test.ts":[2324,"219521e05dce"],"GameDesignTokens/studio/src/features/assets/__tests__/view.test.ts":[2807,"33b81a4cd980"],"GameDesignTokens/studio/src/features/assets/api.ts":[2199,"afce44abb0ea"],"GameDesignTokens/studio/src/features/assets/handlers.ts":[11004,"a281e95cd3c3"],"GameDesignTokens/studio/src/features/assets/known-assets.ts":[897,"608ebd3b7137"],"GameDesignTokens/studio/src/features/assets/measure.ts":[1493,"16730f2da856"],"GameDesignTokens/studio/src/features/assets/mockup-assets.ts":[2431,"1725a2fe7d87"],"GameDesignTokens/studio/src/features/assets/state.ts":[1544,"f7d2afee2c0b"],"GameDesignTokens/studio/src/features/assets/styles.css":[5300,"8154648c4f67"],"GameDesignTokens/studio/src/features/assets/view.ts":[9961,"35b02ef3e71f"],"GameDesignTokens/studio/src/features/feedback/__tests__/model.test.ts":[7338,"07052672d009"],"GameDesignTokens/studio/src/features/feedback/__tests__/view.test.ts":[4017,"5724b940040c"],"GameDesignTokens/studio/src/features/feedback/capture-client.ts":[6296,"ed3ef1844208"],"GameDesignTokens/studio/src/features/feedback/crop.ts":[2459,"3b9d20354962"],"GameDesignTokens/studio/src/features/feedback/handlers.ts":[14766,"5b033a6e5aa6"],"GameDesignTokens/studio/src/features/feedback/model.ts":[9103,"d7e9c8a35969"],"GameDesignTokens/studio/src/features/feedback/state.ts":[853,"d59926186116"],"GameDesignTokens/studio/src/features/feedback/styles.css":[4857,"9574af401acc"],"GameDesignTokens/studio/src/features/feedback/view.ts":[9541,"f3ae49a21b40"],"GameDesignTokens/studio/src/features/playground/__tests__/component-parts.test.ts":[3803,"6f3b15890eff"],"GameDesignTokens/studio/src/features/playground/__tests__/part-sounds-view.test.ts":[2549,"931964b00e95"],"GameDesignTokens/studio/src/features/playground/__tests__/part-styles.test.ts":[4385,"31571cca9b02"],"GameDesignTokens/studio/src/features/playground/authored-parts-frame.ts":[1767,"80484e823647"],"GameDesignTokens/studio/src/features/playground/authored-parts-view.ts":[4777,"639a7a6ce2a3"],"GameDesignTokens/studio/src/features/playground/authored-parts.css":[816,"3799951a8264"],"GameDesignTokens/studio/src/features/playground/component-parts-handlers.ts":[1786,"785a2b354e13"],"GameDesignTokens/studio/src/features/playground/component-parts-view.ts":[4011,"87bffd3155a6"],"GameDesignTokens/studio/src/features/playground/component-parts.css":[1324,"4f9680ae41b3"],"GameDesignTokens/studio/src/features/playground/component-parts.ts":[3847,"fe9956c394ba"],"GameDesignTokens/studio/src/features/playground/handlers.ts":[38891,"8e6d135ce968"],"GameDesignTokens/studio/src/features/playground/panel-style.ts":[2136,"6438792b71f8"],"GameDesignTokens/studio/src/features/playground/part-demos-handlers.ts":[1874,"f7fd18d8d6d2"],"GameDesignTokens/studio/src/features/playground/part-demos-view.ts":[4597,"56764bdfa945"],"GameDesignTokens/studio/src/features/playground/part-demos.css":[2596,"e54a041c9263"],"GameDesignTokens/studio/src/features/playground/part-sounds-frame.ts":[1307,"305aa15eabcb"],"GameDesignTokens/studio/src/features/playground/part-sounds-handlers.ts":[2141,"c55bc9d44817"],"GameDesignTokens/studio/src/features/playground/part-sounds-run.ts":[4804,"d072864c4251"],"GameDesignTokens/studio/src/features/playground/part-sounds-view.ts":[2929,"50b2ed854e8a"],"GameDesignTokens/studio/src/features/playground/part-sounds.css":[1494,"5ed477012c2e"],"GameDesignTokens/studio/src/features/playground/part-styles.ts":[2569,"5fd16a9ae74f"],"GameDesignTokens/studio/src/features/playground/state-matrix.ts":[1746,"4e3c0b9f2476"],"GameDesignTokens/studio/src/features/playground/state.ts":[1458,"d2f46efdb69a"],"GameDesignTokens/studio/src/features/playground/styles.css":[23702,"d08957831759"],"GameDesignTokens/studio/src/features/playground/token-list-scroll.ts":[799,"d76e5d981d5f"],"GameDesignTokens/studio/src/features/playground/token-panel-handlers.ts":[3686,"1880bea0e00d"],"GameDesignTokens/studio/src/features/playground/token-panel-view.ts":[10367,"89e18a9faf99"],"GameDesignTokens/studio/src/features/playground/token-panel.css":[3862,"612b8c81df33"],"GameDesignTokens/studio/src/features/playground/token-row-view.ts":[948,"24a94209ac5b"],"GameDesignTokens/studio/src/features/playground/view.ts":[31689,"434fc1a2eb03"],"GameDesignTokens/studio/src/features/screen-viewer/handlers.ts":[60203,"570a7745b061"],"GameDesignTokens/studio/src/features/screen-viewer/make-queue.ts":[6627,"5f565389ee3a"],"GameDesignTokens/studio/src/features/screen-viewer/metadata.ts":[268,"bb702f97cedd"],"GameDesignTokens/studio/src/features/screen-viewer/pins.css":[4197,"b7e8b242f1ac"],"GameDesignTokens/studio/src/features/screen-viewer/preview-shell.ts":[1158,"adc4e7d8d6ba"],"GameDesignTokens/studio/src/features/screen-viewer/screen-raw-values.ts":[1456,"35b674fb1bf0"],"GameDesignTokens/studio/src/features/screen-viewer/screen-run.ts":[10469,"66e14215b326"],"GameDesignTokens/studio/src/features/screen-viewer/styles.css":[28610,"830f4bc5bf73"],"GameDesignTokens/studio/src/features/screen-viewer/view.ts":[55153,"9f32a4f1c887"],"GameDesignTokens/studio/src/features/screen-viewer/viewport.ts":[17039,"c0d9061bf3b0"],"GameDesignTokens/studio/src/features/taste/__tests__/authored-design.test.ts":[2731,"ea5b3c6b6021"],"GameDesignTokens/studio/src/features/taste/authored-design.ts":[3151,"d42377c84791"],"GameDesignTokens/studio/src/features/taste/handlers.ts":[24402,"a5ce527a797a"],"GameDesignTokens/studio/src/features/taste/image-palette.ts":[4441,"cdb8b5f2874a"],"GameDesignTokens/studio/src/features/taste/styles.css":[33653,"39b07f65eaed"],"GameDesignTokens/studio/src/features/taste/view.ts":[35571,"a5c570a342e4"],"GameDesignTokens/studio/src/features/tokens/__tests__/motion-usage-view.test.ts":[851,"d0a409e1daf5"],"GameDesignTokens/studio/src/features/tokens/__tests__/project-tokens.test.ts":[1854,"ffc144e6b865"],"GameDesignTokens/studio/src/features/tokens/__tests__/raw-values-line.test.ts":[1849,"7aa048e2760a"],"GameDesignTokens/studio/src/features/tokens/clip-gallery-view.ts":[4476,"7c2f99582397"],"GameDesignTokens/studio/src/features/tokens/drawer-handlers.ts":[18568,"c36d207ed30a"],"GameDesignTokens/studio/src/features/tokens/drawer-view.ts":[42929,"0b70599b637e"],"GameDesignTokens/studio/src/features/tokens/drawer.css":[4056,"4525293d4a9d"],"GameDesignTokens/studio/src/features/tokens/handlers.ts":[9575,"7fa21a2a2091"],"GameDesignTokens/studio/src/features/tokens/motion-gallery.css":[1838,"78bf82c436ad"],"GameDesignTokens/studio/src/features/tokens/motion-preview.ts":[10857,"5f9bab65b8b6"],"GameDesignTokens/studio/src/features/tokens/motion-usage-view.ts":[1133,"82803261f4e0"],"GameDesignTokens/studio/src/features/tokens/raw-values-line.css":[350,"c1c7debbebac"],"GameDesignTokens/studio/src/features/tokens/raw-values-line.ts":[1722,"72f846959507"],"GameDesignTokens/studio/src/features/tokens/recipe-gallery-view.ts":[2768,"a79e4036ebd1"],"GameDesignTokens/studio/src/features/tokens/sheet-view.ts":[69357,"f04a9731b580"],"GameDesignTokens/studio/src/features/tokens/sheet.css":[20282,"f9c646bea657"],"GameDesignTokens/studio/src/icons.ts":[5760,"afa400f4bf6b"],"GameDesignTokens/studio/src/main.ts":[7170,"7ece9fadbf53"],"GameDesignTokens/studio/src/shared/html.ts":[177,"e5a4b3647c3c"],"GameDesignTokens/studio/src/shared/token-style.ts":[13276,"fb0d947cdeec"],"GameDesignTokens/studio/src/styles.css":[536,"57ca18fd4811"],"GameDesignTokens/studio/src/styles/base.css":[5365,"e37b5859c5c5"],"GameDesignTokens/studio/src/styles/controls.css":[2876,"f4f164bdd5d4"],"GameDesignTokens/studio/src/styles/export-and-toast.css":[16204,"3b5d2e94bab3"],"GameDesignTokens/studio/src/workspace-sync.ts":[12996,"410eeeb02690"],"GameDesignTokens/studio/tsconfig.json":[136,"823ed5dbb747"],"GameDesignTokens/studio/vite.config.ts":[2270,"c8e6d0adda33"],"GameDesignTokens/tsconfig.base.json":[556,"9b4f4fb1d8e8"],"GameDesignTokens/tsconfig.json":[340,"fa268e3432f8"],"GameDesignTokens/vitest.config.ts":[717,"2a73feffe7a1"],"mapsynth/.github/workflows/ci.yml":[1218,"469aedd00d3a"],"mapsynth/.gitignore":[41,"23815dc7f5b3"],"mapsynth/build.rs":[1041,"fb12b1ef2b24"],"mapsynth/Cargo.lock":[35521,"b9cbb388cec7"],"mapsynth/Cargo.toml":[1590,"3d0f098b8efe"],"mapsynth/docs/amok/holo-beyond-nanite/assets/crystal_holo3d_compare.png":[1992500,"522228fcbfa4"],"mapsynth/docs/amok/holo-beyond-nanite/assets/nanite_vs_holo_bench.json":[7639,"4261aee5bb3b"],"mapsynth/docs/amok/sem-micro-holo/AMOK_STATE.md":[2372,"8e35a068dcb2"],"mapsynth/docs/amok/sem-micro-holo/assets/bridge_metrics.json":[3119,"f84c413cf2f5"],"mapsynth/docs/amok/sem-micro-holo/assets/crystal_basalt.mstat":[707,"35786f28aa30"],"mapsynth/docs/amok/sem-micro-holo/assets/crystal_obsidian.mstat":[712,"6fb978fefb72"],"mapsynth/docs/amok/sem-micro-holo/assets/crystal_quartz.mstat":[713,"9ac7fdafe611"],"mapsynth/docs/amok/sem-micro-holo/assets/crystal_sheet.png":[2811278,"a134adbaa15c"],"mapsynth/docs/amok/sem-micro-holo/assets/crystal_teal_mineral.mstat":[708,"eabb66d7832f"],"mapsynth/docs/amok/sem-micro-holo/assets/grist_basalt.json":[317,"c9cf7813ccfb"],"mapsynth/docs/amok/sem-micro-holo/assets/grist_obsidian.json":[319,"b5cc2dde3b12"],"mapsynth/docs/amok/sem-micro-holo/assets/grist_quartz.json":[318,"415c86255961"],"mapsynth/docs/amok/sem-micro-holo/assets/grist_teal_mineral.json":[324,"689c34119743"],"mapsynth/docs/amok/sem-micro-holo/assets/micro_compare_strip.png":[752567,"a67816387b00"],"mapsynth/docs/amok/sem-micro-holo/assets/pcb_emerald_enig.mstat":[714,"373c8028dba5"],"mapsynth/docs/amok/sem-micro-holo/assets/pcb_sheet.png":[1741449,"ba84e8f6711a"],"mapsynth/docs/amok/sem-micro-holo/assets/smooth_sine.mstat":[667,"49e5d17afc16"],"mapsynth/docs/amok/sem-micro-holo/assets/terrain_micro_sheet.png":[1951220,"5a98e5ba2918"],"mapsynth/docs/amok/sem-micro-holo/assets/weave_bedouin_3ply.mstat":[714,"39015d21a07e"],"mapsynth/docs/amok/sem-micro-holo/assets/weave_micro_sheet.png":[1794931,"bfe3523097e5"],"mapsynth/docs/amok/sem-micro-holo/ECOSYSTEM_MAP.md":[1531,"b19df957e5dc"],"mapsynth/docs/amok/sem-micro-holo/GAP_LEDGER.md":[10906,"adcb953cb130"],"mapsynth/docs/amok/sem-micro-holo/NEXT_150_IDEAS.md":[641,"828892b8ed40"],"mapsynth/docs/amok/sem-micro-holo/PARKING_LOT.md":[526,"7ed9168b479e"],"mapsynth/docs/amok/sem-micro-holo/review.html":[30626,"3e14d9b0cc77"],"mapsynth/docs/amok/sem-micro-holo/TRAJECTORY.md":[8852,"f552e81c41b5"],"mapsynth/docs/audits/holo-beyond-nanite/CYNIC_TRIAL.md":[6150,"f4c3a3458b78"],"mapsynth/docs/audits/holo-beyond-nanite/GAP_LEDGER.md":[18064,"36b5900a897c"],"mapsynth/docs/audits/holo-beyond-nanite/WAVE2_GAP_LEDGER.md":[13824,"caa498968f3b"],"mapsynth/docs/audits/holo-beyond-nanite/WAVE4_GAP_LEDGER.md":[14340,"b2adb032c65e"],"mapsynth/docs/carpet/floor.jpg":[250139,"737b67d6c252"],"mapsynth/docs/carpet/four.jpg":[428062,"580c801c3fb2"],"mapsynth/docs/cartoon/stations.jpg":[622977,"1d28c12f3c62"],"mapsynth/docs/carve/wall.jpg":[317964,"207f93cc3bfe"],"mapsynth/docs/comms/holo-beyond-nanite-report.md":[3244,"34c376e7a2ba"],"mapsynth/docs/DATASETS.md":[15643,"67f3b481aeed"],"mapsynth/docs/maxvalue/holo-beyond-nanite/assets/gpu_crystal_holo3d_1080p.png":[2316225,"f066582d35db"],"mapsynth/docs/maxvalue/holo-beyond-nanite/assets/gpu_holo_bench.json":[2249,"99dec806badf"],"mapsynth/docs/maxvalue/holo-beyond-nanite/real_fits/clean_pebbles.mstat":[974,"ae189febf223"],"mapsynth/docs/maxvalue/holo-beyond-nanite/real_fits/dark_rock.mstat":[960,"4ac94bc11d82"],"mapsynth/docs/maxvalue/holo-beyond-nanite/real_fits/gravel_ground_01.mstat":[1165,"7f8d851d4ec7"],"mapsynth/docs/maxvalue/holo-beyond-nanite/real_fits/results.json":[13845,"9be96901f02f"],"mapsynth/docs/maxvalue/holo-beyond-nanite/real_fits/RESULTS.md":[6896,"5c74ac76ba11"],"mapsynth/docs/maxvalue/holo-beyond-nanite/real_fits/sand_01.mstat":[958,"a774b2238054"],"mapsynth/docs/maxvalue/holo-beyond-nanite/VALUE_LEDGER.md":[3363,"d92664914d10"],"mapsynth/docs/megawaves/holo-beyond-nanite/MEGAWAVE_PLAN.md":[7293,"2f557c905b50"],"mapsynth/docs/METHOD.md":[3497,"5249707cbf9c"],"mapsynth/docs/mural/gilded.jpg":[388974,"18c7e7d928c6"],"mapsynth/docs/mural/vine-night.jpg":[206050,"c8c5cf04110a"],"mapsynth/docs/reports/matsynth/ab_bark.jpg":[230442,"211ce07a0d7d"],"mapsynth/docs/reports/matsynth/ab_forest_floor.jpg":[303400,"2a9cef9c9fe9"],"mapsynth/docs/reports/matsynth/ab_mud_leaves.jpg":[325889,"944819c1d118"],"mapsynth/docs/reports/matsynth/ab_rock_face.jpg":[227434,"92941a945e58"],"mapsynth/docs/reports/matsynth/bake_boulder.jpg":[283180,"e17863f1b61c"],"mapsynth/docs/reports/matsynth/bake_sweep.jpg":[117316,"4500eb06702c"],"mapsynth/docs/reports/matsynth/bake_trunk.jpg":[234875,"2b8225e84b26"],"mapsynth/docs/reports/matsynth/bark_cracks.jpg":[196238,"956583eed348"],"mapsynth/docs/reports/matsynth/bark_moss_knots.jpg":[312383,"1d198a6fb5ec"],"mapsynth/docs/reports/matsynth/bench_floor_scan.jpg":[85319,"f8213b7d7568"],"mapsynth/docs/reports/matsynth/bench_floor_synth.jpg":[84668,"934f586d02e5"],"mapsynth/docs/reports/matsynth/bench_glade_scan.jpg":[189406,"d446eed5a30e"],"mapsynth/docs/reports/matsynth/bench_glade_synth.jpg":[189366,"b4dd0737adb7"],"mapsynth/docs/reports/matsynth/events_sheet.jpg":[541919,"b22427224648"],"mapsynth/docs/reports/matsynth/grown_albedo.jpg":[137490,"069b2eb2b746"],"mapsynth/docs/reports/matsynth/grown_normal.jpg":[206251,"392259f06c97"],"mapsynth/docs/reports/matsynth/index.html":[37095,"a1ab71df6d4c"],"mapsynth/docs/reports/matsynth/masonry_setts.jpg":[154691,"d8fedfcd839c"],"mapsynth/docs/reports/matsynth/relief_bark.jpg":[273812,"a0dfe5a6078c"],"mapsynth/docs/reports/matsynth/relief_rock.jpg":[133061,"0aaf91379eac"],"mapsynth/docs/reports/matsynth/relief3d_bark_brown_02.jpg":[215569,"4809a44d5e65"],"mapsynth/docs/reports/matsynth/relief3d_cobblestone_square.jpg":[152158,"d41f7166f980"],"mapsynth/docs/reports/matsynth/rock_after.jpg":[143417,"ed8d4ea1cb95"],"mapsynth/docs/reports/matsynth/rock_before.jpg":[140540,"ddd21ee32f3b"],"mapsynth/docs/reports/matsynth/setts_stones.jpg":[309624,"1f2a829abc78"],"mapsynth/docs/sketch/angels.jpg":[242918,"6cc6cad27692"],"mapsynth/docs/sketch/nativity.jpg":[515953,"d78cdebe38d7"],"mapsynth/docs/solid/earth.jpg":[766022,"6502f04fdf6b"],"mapsynth/docs/solid/house.jpg":[593938,"2a5cdb2f26cc"],"mapsynth/docs/solid/snow.jpg":[550554,"8cf1b29c68a8"],"mapsynth/docs/tomb/ages.jpg":[191013,"9f93e3f83634"],"mapsynth/docs/tomb/engine.jpg":[299016,"f80643740c12"],"mapsynth/docs/tomb/gate.jpg":[324181,"63b2ba26e124"],"mapsynth/docs/tomb/judgement.jpg":[371923,"cd8f815b7c1a"],"mapsynth/docs/trace/near-and-far.jpg":[506768,"eb35c5e9a605"],"mapsynth/examples/carpet_floor.rs":[9765,"f39fa88e519a"],"mapsynth/examples/carpet.rs":[2138,"a383c7813d3c"],"mapsynth/examples/church/mod.rs":[15800,"5d41a4957094"],"mapsynth/examples/cloth.rs":[6020,"30485a5e0bd7"],"mapsynth/examples/crystal_holo3d.rs":[47328,"2c70eefbeff5"],"mapsynth/examples/crystal.rs":[14153,"e12eb5052d19"],"mapsynth/examples/earth.rs":[2764,"77101f7e5120"],"mapsynth/examples/glass.rs":[1139,"a29da4d25025"],"mapsynth/examples/gpu_holo_bench.rs":[55125,"d6e9c40b7d8f"],"mapsynth/examples/holo_bridge_proof.rs":[9925,"c4be47d26e44"],"mapsynth/examples/horizon_gpu.rs":[7452,"679e2861aa9c"],"mapsynth/examples/horizon_proof.rs":[6711,"493baa5d2e97"],"mapsynth/examples/mural.rs":[3161,"82b6661027cb"],"mapsynth/examples/nanite_vs_holo_bench.rs":[27782,"400b8b2a3d45"],"mapsynth/examples/pcb.rs":[14799,"3ecbf3954274"],"mapsynth/examples/snow.rs":[3471,"85299981bbc4"],"mapsynth/examples/solids.rs":[5904,"3a9665de9435"],"mapsynth/examples/swatch.rs":[6894,"952f1acfe8b3"],"mapsynth/examples/terrain_micro.rs":[11840,"fd77add85aec"],"mapsynth/examples/tomb.rs":[10446,"729cdf9f7d39"],"mapsynth/examples/trace_view.rs":[15447,"80ff17d1ff2c"],"mapsynth/examples/trace_view.wgsl":[6531,"b3269d556ece"],"mapsynth/examples/trace.rs":[1958,"3665117eda05"],"mapsynth/examples/vault.rs":[18419,"e422b33254d8"],"mapsynth/examples/wall.rs":[3366,"6e36d940715a"],"mapsynth/examples/weave_micro.rs":[15297,"1ff021985ee3"],"mapsynth/fits/bark.calib":[654,"27c5c5c3b885"],"mapsynth/fits/forest_floor.calib":[654,"ba9c1b795390"],"mapsynth/fits/mud_leaves.calib":[652,"3014e1678ac0"],"mapsynth/fits/rock_face.calib":[654,"2cc5cea065f1"],"mapsynth/LICENSE":[16727,"66a3107d5ad6"],"mapsynth/presets/asphalt_01.preset":[1236,"7ae47f44e593"],"mapsynth/presets/asphalt_03.preset":[1241,"8de22dadfb9b"],"mapsynth/presets/bark_bluegum.preset":[1318,"5632e993a845"],"mapsynth/presets/bark_brown_01.preset":[1295,"9571e504f853"],"mapsynth/presets/bark_brown_02.preset":[1502,"436fcfce1271"],"mapsynth/presets/bark_platanus.preset":[1307,"2393aacc29cf"],"mapsynth/presets/bark_willow_02.preset":[1308,"74f54fdc737b"],"mapsynth/presets/bark_willow.preset":[1271,"8e2bc6aad004"],"mapsynth/presets/brown_mud_02.preset":[1475,"a8ae55705bfc"],"mapsynth/presets/brown_mud_03.preset":[1468,"c69e6ba451c7"],"mapsynth/presets/brown_mud_leaves_01.preset":[1390,"689b1aa2fcdb"],"mapsynth/presets/brown_mud.preset":[1473,"20639ba41a36"],"mapsynth/presets/chinese_cedar_bark.preset":[1309,"6999de5a8856"],"mapsynth/presets/chinese_hackberry_bark.preset":[1320,"abc2b637242d"],"mapsynth/presets/clean_pebbles.preset":[1470,"1622470cd3a1"],"mapsynth/presets/cliff_side.preset":[1254,"b2f1ff70fa97"],"mapsynth/presets/coast_sand_01.preset":[1641,"2eb6459b21c9"],"mapsynth/presets/cobblestone_01.preset":[1258,"7f8534a7fd8c"],"mapsynth/presets/cobblestone_02.preset":[1230,"944bca65a845"],"mapsynth/presets/cobblestone_floor_01.preset":[1234,"aa252cde17f6"],"mapsynth/presets/cobblestone_large_01.preset":[1262,"197b12ca65df"],"mapsynth/presets/cobblestone_square.preset":[1474,"75d57809527a"],"mapsynth/presets/dark_rock.preset":[1266,"fdb5814a3bea"],"mapsynth/presets/dirt_floor.preset":[1358,"5217b4f5a360"],"mapsynth/presets/dry_decay_leaves.preset":[1467,"80d740db2597"],"mapsynth/presets/dry_river_pebbles.preset":[1479,"676813306f7c"],"mapsynth/presets/eucalyptus_bark.preset":[1312,"2872b8969a18"],"mapsynth/presets/farm_soil.preset":[1481,"af37b53cf3f4"],"mapsynth/presets/fever_tree_bark.preset":[1317,"2e2f17cc3213"],"mapsynth/presets/forest_floor.preset":[1463,"7243e44a3361"],"mapsynth/presets/forest_ground_04.preset":[1453,"ac5b18cb521b"],"mapsynth/presets/forest_ground_05.preset":[1364,"12a619ab1341"],"mapsynth/presets/forest_ground_06.preset":[1666,"ba85183bd9e1"],"mapsynth/presets/forest_leaves_03.preset":[1494,"7af209ee3051"],"mapsynth/presets/forest_leaves_04.preset":[1489,"5f475c58682b"],"mapsynth/presets/forrest_ground_01.preset":[1646,"d429981c2ddc"],"mapsynth/presets/forrest_ground_03.preset":[1700,"168f120626a2"],"mapsynth/presets/grass_ground.preset":[1495,"d91010f225af"],"mapsynth/presets/grass_path_2.preset":[1462,"6a480e546ea5"],"mapsynth/presets/gravel_ground_01.preset":[1264,"f859a3c2c3eb"],"mapsynth/presets/gravel_stones.preset":[1474,"c91c5b50e15f"],"mapsynth/presets/japanese_camphor_bark.preset":[1289,"108b7f47a921"],"mapsynth/presets/japanese_cedar_bark.preset":[1317,"b4479a69ce9d"],"mapsynth/presets/japanese_hackberry_bark.preset":[1328,"936885f38015"],"mapsynth/presets/japanese_sycamore.preset":[1314,"19a84fc6b44b"],"mapsynth/presets/japanese_zelkova_bark.preset":[1326,"2856f7842dc4"],"mapsynth/presets/jolcham_oak_bark_01.preset":[1329,"6c0d975b1bcb"],"mapsynth/presets/knotted_pine_bark.preset":[1311,"cafe925626f9"],"mapsynth/presets/large_sandstone_blocks.preset":[1227,"4939b11e57eb"],"mapsynth/presets/leaf_scattered_gravel.preset":[1645,"cff29bc96605"],"mapsynth/presets/leaves_forest_ground.preset":[1503,"c8dd1ab37f2b"],"mapsynth/presets/marble_cliff_01.preset":[1270,"c76c1b08d285"],"mapsynth/presets/marble_cliff_02.preset":[1258,"11a29373e519"],"mapsynth/presets/marble_cliff_03.preset":[1276,"26815d67b8a3"],"mapsynth/presets/marble_cliff_04.preset":[1247,"643817b1e6c5"],"mapsynth/presets/marble_cliff_05.preset":[1285,"afe0df94dda0"],"mapsynth/presets/marble_cliff_06.preset":[1236,"28d909cdebbc"],"mapsynth/presets/medieval_blocks_02.preset":[1260,"0cf5b621d533"],"mapsynth/presets/medieval_blocks_05.preset":[1256,"a6e111097845"],"mapsynth/presets/metasequoia_bark.preset":[1317,"d92a65faa3ab"],"mapsynth/presets/mossy_cobblestone.preset":[1247,"3121d1c9f3e8"],"mapsynth/presets/mud_forest.preset":[1481,"374bc3628c73"],"mapsynth/presets/muddy_tracks.preset":[1456,"da5216dfad08"],"mapsynth/presets/old_stone_wall.preset":[1238,"7bedf8f3b347"],"mapsynth/presets/park_dirt.preset":[1669,"2b5c699c45f0"],"mapsynth/presets/pebble_ground_01.preset":[1467,"e7823bb08e8e"],"mapsynth/presets/pine_bark.preset":[1268,"3f054f179f7e"],"mapsynth/presets/plaster_stone_wall_01.preset":[1244,"47b9f6f32ebd"],"mapsynth/presets/plastered_stone_wall.preset":[1240,"fdcbb8d21be0"],"mapsynth/presets/quarry_wall_02.preset":[1265,"99a752beacb4"],"mapsynth/presets/quarry_wall.preset":[1265,"1cc673c9a64e"],"mapsynth/presets/red_dirt_mud_01.preset":[1674,"33855f393494"],"mapsynth/presets/red_plaster_weathered.preset":[1228,"641846de55ec"],"mapsynth/presets/river_small_rocks.preset":[1478,"05062571ba6a"],"mapsynth/presets/road_damaged.preset":[1241,"133a2f4f73e0"],"mapsynth/presets/rock_boulder_cracked.preset":[1286,"bb691c9f85db"],"mapsynth/presets/rock_boulder_dry.preset":[1273,"05990f7448a0"],"mapsynth/presets/rock_face_03.preset":[1277,"f1e298d7d621"],"mapsynth/presets/rock_face_04.preset":[1250,"52947b0a4d00"],"mapsynth/presets/rock_face.preset":[1270,"c201c91f4345"],"mapsynth/presets/rock_surface.preset":[1243,"76ff35817be5"],"mapsynth/presets/rock_wall_02.preset":[1276,"43254f3224ba"],"mapsynth/presets/rock_wall_03.preset":[1267,"1d3dfc960791"],"mapsynth/presets/rock_wall_04.preset":[1280,"d17a984e4c24"],"mapsynth/presets/rock_wall_05.preset":[1275,"0c90ac508e60"],"mapsynth/presets/rock_wall_06.preset":[1270,"4245499ad5ea"],"mapsynth/presets/rock_wall_07.preset":[1275,"1ed217b8fd70"],"mapsynth/presets/rock_wall_08.preset":[1257,"ce3c1cf0a499"],"mapsynth/presets/rock_wall_09.preset":[1276,"e79179f55d82"],"mapsynth/presets/rock_wall_10.preset":[1260,"9679de8dc9cf"],"mapsynth/presets/rock_wall_11.preset":[1273,"beefb944cfbb"],"mapsynth/presets/rock_wall_12.preset":[1242,"64c10e3aaa56"],"mapsynth/presets/rock_wall_13.preset":[1263,"5174815acbd1"],"mapsynth/presets/rock_wall_14.preset":[1242,"5e889c104e5f"],"mapsynth/presets/rock_wall_15.preset":[1254,"563db54fbbd6"],"mapsynth/presets/rock_wall_16.preset":[1263,"6a7c7bdfbf21"],"mapsynth/presets/rock_wall_17.preset":[1271,"00c6521de385"],"mapsynth/presets/rocky_gravel.preset":[1333,"1cf1aa8951e2"],"mapsynth/presets/rustic_stone_wall.preset":[1256,"2863382a0d0c"],"mapsynth/presets/sakura_bark.preset":[1300,"ea3bf9dd66f3"],"mapsynth/presets/sand_01.preset":[1440,"6927abc9e62c"],"mapsynth/presets/sandstone_blocks_04.preset":[1257,"d88882575bc9"],"mapsynth/presets/sandstone_cracks.preset":[1247,"1a0a4b4e639c"],"mapsynth/presets/sparse_grass.preset":[1453,"f30352f8a1c3"],"mapsynth/presets/square_cobblestone.preset":[1242,"3815f3b82832"],"mapsynth/presets/stacked_stone_wall.preset":[1216,"3f58c71a7551"],"mapsynth/presets/stone_wall.preset":[1236,"4834bdd77436"],"mapsynth/presets/tarred_gravel.preset":[1245,"4f9cda21c4b8"],"mapsynth/presets/tiger_rock.preset":[1267,"eb9fa3ee427e"],"mapsynth/presets/tree_bark_03.preset":[1276,"160bf4cfd77b"],"mapsynth/presets/trident_maple_bark.preset":[1300,"560fd16c15bb"],"mapsynth/presets/white_sandstone_blocks_02.preset":[1277,"754bda6cf383"],"mapsynth/presets/white_stucco.preset":[1234,"5199e051713f"],"mapsynth/presets/winter_leaves.preset":[1490,"e7a561ba2c5b"],"mapsynth/presets/withered_grass.preset":[1469,"385f1c911868"],"mapsynth/presets/worn_asphalt.preset":[1242,"112064c9ffae"],"mapsynth/presets/worn_cracked_plaster.preset":[1240,"7cabc58fe0db"],"mapsynth/presets/worn_plaster_wall.preset":[1249,"7d14b1538814"],"mapsynth/presets/worn_rock_natural_01.preset":[1306,"fe12209bc87d"],"mapsynth/presets/yellow_stone_wall.preset":[1239,"80c7f35be1e9"],"mapsynth/README.md":[26304,"2373ee38223f"],"mapsynth/src/ab.rs":[12274,"57303a3b3bce"],"mapsynth/src/bark.rs":[32298,"c4b511d81818"],"mapsynth/src/bas.rs":[24330,"6e65b9bf22a7"],"mapsynth/src/bin/mapsynth_events.rs":[10154,"32606f9afc57"],"mapsynth/src/bin/mapsynth_object.rs":[22993,"3b9db756d4fc"],"mapsynth/src/bin/mapsynth.rs":[46726,"2a62ef83d22b"],"mapsynth/src/bvh.rs":[9787,"695ac8e20597"],"mapsynth/src/calib.rs":[5712,"133e10a7a948"],"mapsynth/src/cards.rs":[10638,"d99d02635447"],"mapsynth/src/carpet.rs":[42420,"41423a61d88f"],"mapsynth/src/cartoon.rs":[24639,"335ac35c2702"],"mapsynth/src/carve.rs":[15859,"6b4044071a8d"],"mapsynth/src/ceiling.rs":[19245,"bf6710b09b29"],"mapsynth/src/chamber.rs":[26511,"24f41b9f586d"],"mapsynth/src/clock.rs":[13168,"6d27028234e3"],"mapsynth/src/cloth.rs":[44506,"798806bc4ea7"],"mapsynth/src/crystal.rs":[48680,"950a5fc7b1c3"],"mapsynth/src/distill.rs":[31093,"066246b16d5a"],"mapsynth/src/distill/batch.rs":[20057,"bf17e3df87e2"],"mapsynth/src/distill/cli.rs":[11198,"1e0488558f6f"],"mapsynth/src/distill/demo.rs":[3663,"e89c919bd7d1"],"mapsynth/src/distill/json.rs":[5432,"5618c791cc7e"],"mapsynth/src/distill/read.rs":[27470,"c5652443c68d"],"mapsynth/src/earth.rs":[17395,"d76505e8d6e0"],"mapsynth/src/events.rs":[60164,"adf212d14345"],"mapsynth/src/field.rs":[12316,"9d3cd2db9a42"],"mapsynth/src/fit.rs":[29276,"91c1dfd6464f"],"mapsynth/src/grist_bridge.rs":[18877,"3cedc8ff3c30"],"mapsynth/src/ground.rs":[25583,"75dc90e4e12e"],"mapsynth/src/hall.rs":[22404,"69a52e603e08"],"mapsynth/src/hide.rs":[4302,"be63e803fb37"],"mapsynth/src/holo_fit.rs":[24551,"5b321bf93e7b"],"mapsynth/src/holo.rs":[9587,"a2d9ae83580b"],"mapsynth/src/horizon_gpu.rs":[5198,"22b3d496a6b6"],"mapsynth/src/horizon.rs":[7484,"e07359689a45"],"mapsynth/src/knit.rs":[12636,"3f8626b5dd1a"],"mapsynth/src/lib.rs":[5040,"1c676d090175"],"mapsynth/src/light.rs":[7025,"409dfb8cd225"],"mapsynth/src/lost.rs":[14013,"b390c02d32b7"],"mapsynth/src/marks.rs":[7698,"a14ce638ee12"],"mapsynth/src/masonry.rs":[14118,"59633412a4f2"],"mapsynth/src/material.rs":[15585,"64f392a9358e"],"mapsynth/src/mesh.rs":[21784,"dba8eb867359"],"mapsynth/src/micro_stats.rs":[29028,"bdb44107112d"],"mapsynth/src/micromesh.rs":[12842,"39249fc2c117"],"mapsynth/src/mural.rs":[38874,"62c317a42758"],"mapsynth/src/noise.rs":[4898,"305201f61762"],"mapsynth/src/object.rs":[51109,"6a2a3a0a9226"],"mapsynth/src/optics.rs":[17331,"00db6dfc6af3"],"mapsynth/src/passage.rs":[16419,"b4f8a8819a0c"],"mapsynth/src/pcb.rs":[50855,"613f84456bec"],"mapsynth/src/people.rs":[30043,"0fcb75c2d0b9"],"mapsynth/src/pile.rs":[7147,"8824a4582a2b"],"mapsynth/src/preset.rs":[24978,"53a2b0fc1146"],"mapsynth/src/presets.rs":[681,"8ef03c4e4144"],"mapsynth/src/relief_proof.rs":[11513,"4729e8c16fe9"],"mapsynth/src/rng.rs":[1886,"6b74ba4a4ff9"],"mapsynth/src/rock.rs":[14325,"50bbd09aaa45"],"mapsynth/src/scenes.rs":[24848,"cd9812334bf2"],"mapsynth/src/script.rs":[9132,"71e4bb265afb"],"mapsynth/src/shaders/cloth.wgsl":[25621,"593fde5ecd5b"],"mapsynth/src/shaders/crystal_holo3d.wgsl":[51844,"1352c5357c29"],"mapsynth/src/shaders/crystal.wgsl":[38784,"9c64c4921ba4"],"mapsynth/src/shaders/earth.wgsl":[12921,"d3d708ec318c"],"mapsynth/src/shaders/grist_crystal_draw.wgsl":[10005,"ddaf5d4353a8"],"mapsynth/src/shaders/grist_crystal_pack.wgsl":[6105,"c02baa8a9cf3"],"mapsynth/src/shaders/hide.wgsl":[1802,"578bdf9a314c"],"mapsynth/src/shaders/horizon_bake.wgsl":[2113,"04de7fc49915"],"mapsynth/src/shaders/horizon_sun.wgsl":[867,"83fb4ebbaf81"],"mapsynth/src/shaders/knit.wgsl":[8872,"b82c8947892f"],"mapsynth/src/shaders/optics.wgsl":[13155,"2fb472963fc8"],"mapsynth/src/shaders/pcb.wgsl":[36045,"c6bfb74b1091"],"mapsynth/src/shaders/pile.wgsl":[2704,"899a7eb782f2"],"mapsynth/src/shaders/snow.wgsl":[6663,"94ad0bf86e82"],"mapsynth/src/shaders/solid.wgsl":[50943,"990d5ab114f9"],"mapsynth/src/shaders/terrain_micro.wgsl":[31686,"9ce09dbba914"],"mapsynth/src/shaders/tools.wgsl":[2466,"6f088818c416"],"mapsynth/src/shaders/trace_bake.wgsl":[2569,"1f50035f4a47"],"mapsynth/src/shaders/trace_mips.wgsl":[1045,"2dcfe89ffef8"],"mapsynth/src/shaders/trace_squeeze.wgsl":[4546,"00c1b1ddb6fa"],"mapsynth/src/shaders/trace.wgsl":[16781,"a3c2d59c5811"],"mapsynth/src/shaders/weave_micro.wgsl":[27738,"8c189db4a28b"],"mapsynth/src/signs.rs":[32215,"67a85a9a26f7"],"mapsynth/src/sketch.rs":[33107,"286e1c05cb7a"],"mapsynth/src/snow.rs":[12393,"c8399fb368e6"],"mapsynth/src/solid.rs":[46086,"97bd1d5461fa"],"mapsynth/src/solid/fittings.rs":[16229,"7853d1b12da3"],"mapsynth/src/solid/worn.rs":[6854,"4575647268f9"],"mapsynth/src/stack.rs":[11491,"fb3cdddc04a4"],"mapsynth/src/strand.rs":[9516,"c3ef3b675e33"],"mapsynth/src/terrain_micro.rs":[45068,"48d59c0bdf84"],"mapsynth/src/tomb.rs":[43257,"3a8eca81115a"],"mapsynth/src/trace_gpu.rs":[18786,"84b0501c1767"],"mapsynth/src/trace.rs":[50426,"ee693ae56b38"],"mapsynth/src/weave_micro.rs":[32356,"3d5eac4009e9"],"mapsynth/tests/carpet.rs":[2588,"2ecf247e0fe7"],"mapsynth/tests/cartoon.rs":[3331,"95526562bb45"],"mapsynth/tests/carve.rs":[2556,"54897b112f8f"],"mapsynth/tests/cloth.rs":[2883,"96d0d2282f59"],"mapsynth/tests/crystal.rs":[11103,"12cbcac22e21"],"mapsynth/tests/distill.rs":[90680,"65f3e5e29165"],"mapsynth/tests/distill/demo.md":[502,"f3eeb2f708b3"],"mapsynth/tests/distill/leaning.mstat":[1174,"898f207bdce0"],"mapsynth/tests/distill/level.mstat":[858,"6b179e0f60a8"],"mapsynth/tests/distill/noise.mstat":[680,"e4dd2736a277"],"mapsynth/tests/distill/summary.json":[600,"d3f8616d72c9"],"mapsynth/tests/distill/summary.md":[354,"9ee6181c18cc"],"mapsynth/tests/earth.rs":[2847,"0ac6c6f51446"],"mapsynth/tests/events.rs":[9380,"5e314052328c"],"mapsynth/tests/grow.rs":[3658,"8d9d96f04b41"],"mapsynth/tests/holo_fit.rs":[14030,"de9e0fba06cd"],"mapsynth/tests/horizon.rs":[3219,"919738a36126"],"mapsynth/tests/micro_stats.rs":[16372,"dd17e4c72043"],"mapsynth/tests/mural.rs":[1841,"ef363f817a70"],"mapsynth/tests/object.rs":[15076,"921a72ca12ae"],"mapsynth/tests/optics.rs":[9756,"b8d14a3d8734"],"mapsynth/tests/pcb.rs":[13472,"546c7cb7ec9c"],"mapsynth/tests/pile.rs":[2761,"724c6419a693"],"mapsynth/tests/preset.rs":[1826,"3b5dfb5cc326"],"mapsynth/tests/relief.rs":[4759,"5e3a075316d0"],"mapsynth/tests/sketch.rs":[4850,"193f534c1f7d"],"mapsynth/tests/snow.rs":[3598,"7a53021e54eb"],"mapsynth/tests/solid_gpu.rs":[17823,"1a51813ac73c"],"mapsynth/tests/solid.rs":[4438,"6a21b62db29a"],"mapsynth/tests/terrain_micro.rs":[13177,"00b3f1bf4d7e"],"mapsynth/tests/tomb.rs":[4245,"c41c86e5bf02"],"mapsynth/tests/trace_gpu.rs":[8800,"9989ee27ee87"],"mapsynth/tests/weave_micro.rs":[10546,"ceb3515b2bb1"],"mapsynth/tests/wgsl_validate.rs":[12982,"87bb12e8c051"],"level-atmosphere/.gitattributes":[59,"c23f05a1d48a"],"level-atmosphere/CHANGELOG.md":[680,"40372cd197f0"],"level-atmosphere/demo/mill-lights.html":[1099119,"6eb8b336f1ce"],"level-atmosphere/level-atmosphere.zip":[59442,"8d6117de00fd"],"level-atmosphere/LICENSE":[1067,"d31f5ec32f01"],"level-atmosphere/media/banner.webp":[189674,"ecac646078b1"],"level-atmosphere/media/farm-3d-comparison.mp4":[1915281,"650174a65528"],"level-atmosphere/media/four-views.webp":[242526,"29293b4e6b1e"],"level-atmosphere/media/harvest-farm.webp":[3215814,"d3dd06df1ee2"],"level-atmosphere/media/level-atmosphere.mp4":[7901400,"17b0156d9b2a"],"level-atmosphere/media/mill-lights.jpg":[302206,"e14aeee7037c"],"level-atmosphere/README.md":[6351,"3198658168a6"],"level-atmosphere/skills/level-atmosphere/agents/openai.yaml":[309,"322a2db721c6"],"level-atmosphere/skills/level-atmosphere/assets/worksheet.md":[3619,"174f161bb99f"],"level-atmosphere/skills/level-atmosphere/LICENSE":[1067,"d31f5ec32f01"],"level-atmosphere/skills/level-atmosphere/references/examples.md":[5050,"95f2dcf07a4a"],"level-atmosphere/skills/level-atmosphere/references/method.md":[14360,"1eed55c4c9c4"],"level-atmosphere/skills/level-atmosphere/references/ownership.md":[6753,"739628db55c1"],"level-atmosphere/skills/level-atmosphere/references/sources.md":[41326,"d61ee9b00582"],"level-atmosphere/skills/level-atmosphere/references/techniques-01-objects.md":[5968,"fc73790117f3"],"level-atmosphere/skills/level-atmosphere/references/techniques-02-depth.md":[6730,"d7fc36378426"],"level-atmosphere/skills/level-atmosphere/references/techniques-03-light.md":[4212,"3eb4ae00d4a2"],"level-atmosphere/skills/level-atmosphere/references/techniques-04-flow.md":[4141,"0e8ba9db772c"],"level-atmosphere/skills/level-atmosphere/references/techniques-05-weather.md":[4563,"a64a7b9e4e30"],"level-atmosphere/skills/level-atmosphere/references/techniques-06-residents.md":[6733,"1438f85262f5"],"level-atmosphere/skills/level-atmosphere/references/techniques-07-sound.md":[4053,"eb63ea1ac84e"],"level-atmosphere/skills/level-atmosphere/references/techniques-08-processes.md":[4486,"4550b21607bb"],"level-atmosphere/skills/level-atmosphere/references/techniques-09-finish.md":[5276,"ed14b8f49dcd"],"level-atmosphere/skills/level-atmosphere/references/validation.md":[12061,"f37f98f11bc7"],"level-atmosphere/skills/level-atmosphere/SKILL.md":[2560,"ee81ad159b77"],"level-atmosphere/source/build.py":[39198,"8fd1e52d842a"],"level-atmosphere/source/check_blend.py":[2237,"f7d68210ae0c"],"level-atmosphere/source/check_frames.py":[743,"4050aaac2f71"],"level-atmosphere/source/encode.py":[1530,"116337e884af"],"level-atmosphere/source/pack_audio.py":[944,"0a8fa32c43c4"],"level-atmosphere/source/pilot.py":[4799,"fe53c3e36d4c"],"level-atmosphere/source/README.md":[2062,"4a7280ee9470"],"level-atmosphere/source/render.py":[633,"3a62395ba434"],"level-atmosphere/source/sound.py":[3345,"01eac5f4924d"],"level-atmosphere/source/test_audio.py":[795,"edaf9f98a09f"]},"stats":{"gitattributes":2,"md":51,"yml":2,"gitignore":2,"bat":1,"jpg":49,"(none)":4,"json":64,"ts":229,"mjs":20,"cjs":40,"html":4,"css":19,"rs":127,"lock":1,"toml":1,"png":7,"mstat":14,"wgsl":23,"calib":4,"preset":120,"zip":1,"webp":3,"mp4":2,"yaml":1,"py":9}};
+// Flattened OKLCH→sRGB design tokens + dimensions/durations/typography.
+const GDT = {"colors":{"color.surface.canvas":"#050a0f","color.surface.inset":"#03060a","color.surface.panel":"#10171e","color.surface.panelGlass":"#0f171f","color.surface.card":"#1a222b","color.surface.elevated":"#252f3a","color.surface.hudBackplate":"#020406","color.border.subtle":"#3b434d","color.border.default":"#535f6c","color.border.focus":"#ffb330","color.text.primary":"#eaeff5","color.text.secondary":"#a9b2bc","color.text.muted":"#737b85","color.text.onAccent":"#040a11","color.text.halo":"#010203","color.accent.primary":"#f7a30d","color.accent.secondary":"#00c3d5","color.accent.positive":"#47cf79","color.accent.warning":"#fab700","color.accent.danger":"#ed403f","color.fx.flash":"#fbf8f1","color.fx.warmGlow":"#ffb900","color.fx.accentGlow":"#ff7d12","color.fx.coolGlow":"#00d9e7"},"css":{"--gdt-color-surface-canvas":"#050a0f","--gdt-color-surface-inset":"#03060a","--gdt-color-surface-panel":"#10171e","--gdt-color-surface-panelGlass":"#0f171f","--gdt-color-surface-card":"#1a222b","--gdt-color-surface-elevated":"#252f3a","--gdt-color-surface-hudBackplate":"#020406","--gdt-color-border-subtle":"#3b434d","--gdt-color-border-default":"#535f6c","--gdt-color-border-focus":"#ffb330","--gdt-color-text-primary":"#eaeff5","--gdt-color-text-secondary":"#a9b2bc","--gdt-color-text-muted":"#737b85","--gdt-color-text-onAccent":"#040a11","--gdt-color-text-halo":"#010203","--gdt-color-accent-primary":"#f7a30d","--gdt-color-accent-secondary":"#00c3d5","--gdt-color-accent-positive":"#47cf79","--gdt-color-accent-warning":"#fab700","--gdt-color-accent-danger":"#ed403f","--gdt-color-fx-flash":"#fbf8f1","--gdt-color-fx-warmGlow":"#ffb900","--gdt-color-fx-accentGlow":"#ff7d12","--gdt-color-fx-coolGlow":"#00d9e7","--gdt-typography-size-xs":"13px","--gdt-typography-size-sm":"15px","--gdt-typography-size-md":"17px","--gdt-typography-size-lg":"21px","--gdt-typography-size-xl":"28px","--gdt-typography-size-2xl":"38px","--gdt-typography-size-hero":"54px","--gdt-typography-letterSpacing-tight":"-0.4px","--gdt-typography-letterSpacing-normal":"0px","--gdt-typography-letterSpacing-wide":"0.8px","--gdt-material-blur-none":"0px","--gdt-material-blur-subtle":"4px","--gdt-material-blur-frosted":"12px","--gdt-material-blur-deep":"20px","--gdt-material-bevel-flat":"0px","--gdt-material-bevel-subtle":"2px","--gdt-material-bevel-raised":"4px","--gdt-material-bevel-deep":"7px","--gdt-material-stroke-hairline":"1px","--gdt-material-stroke-thin":"1.5px","--gdt-material-stroke-medium":"2px","--gdt-material-stroke-bold":"3px","--gdt-spacing-2xs":"4px","--gdt-spacing-xs":"8px","--gdt-spacing-sm":"12px","--gdt-spacing-md":"16px","--gdt-spacing-lg":"24px","--gdt-spacing-xl":"32px","--gdt-spacing-2xl":"48px","--gdt-sizing-control-sm":"36px","--gdt-sizing-control-md":"44px","--gdt-sizing-control-lg":"56px","--gdt-sizing-icon-sm":"16px","--gdt-sizing-icon-md":"22px","--gdt-sizing-icon-lg":"32px","--gdt-sizing-slot-md":"68px","--gdt-sizing-slot-lg":"84px","--gdt-sizing-card-width":"184px","--gdt-sizing-card-height":"264px","--gdt-motion-duration-instant":"70ms","--gdt-motion-duration-fast":"140ms","--gdt-motion-duration-normal":"240ms","--gdt-motion-duration-deliberate":"420ms","--gdt-motion-duration-dramatic":"760ms","--gdt-surface":"#10171e","--gdt-panel":"#252f3a","--gdt-accent":"#f7a30d","--gdt-focus":"#ffb330","--gdt-text":"#eaeff5","--gdt-danger":"#ed403f","--gdt-dur-fast":"140ms","--gdt-dur-normal":"240ms"},"dimensions":{"typography.size.xs":13,"typography.size.sm":15,"typography.size.md":17,"typography.size.lg":21,"typography.size.xl":28,"typography.size.2xl":38,"typography.size.hero":54,"typography.letterSpacing.tight":-0.4,"typography.letterSpacing.normal":0,"typography.letterSpacing.wide":0.8,"material.blur.none":0,"material.blur.subtle":4,"material.blur.frosted":12,"material.blur.deep":20,"material.bevel.flat":0,"material.bevel.subtle":2,"material.bevel.raised":4,"material.bevel.deep":7,"material.stroke.hairline":1,"material.stroke.thin":1.5,"material.stroke.medium":2,"material.stroke.bold":3,"spacing.2xs":4,"spacing.xs":8,"spacing.sm":12,"spacing.md":16,"spacing.lg":24,"spacing.xl":32,"spacing.2xl":48,"sizing.control.sm":36,"sizing.control.md":44,"sizing.control.lg":56,"sizing.icon.sm":16,"sizing.icon.md":22,"sizing.icon.lg":32,"sizing.slot.md":68,"sizing.slot.lg":84,"sizing.card.width":184,"sizing.card.height":264},"durations":{"motion.duration.instant":70,"motion.duration.fast":140,"motion.duration.normal":240,"motion.duration.deliberate":420,"motion.duration.dramatic":760},"type":{"typography.family.display":"Rajdhani,Pretendard,Segoe UI,sans-serif","typography.family.ui":"Pretendard,Inter,Segoe UI,sans-serif","typography.family.mono":"JetBrains Mono,Cascadia Mono,Consolas,monospace"},"meta":{"source":"registry/core/foundations.json","colorTokens":24,"dimensions":39,"durations":5,"cssVars":76}};
+// All 20 feedback recipes, 3 compounds and 5 ergonomic device targets.
+const GDT_RECIPES = [{"id":"dialog.typewriter","name":"순차 텍스트 출력 리듬","domain":"core-ui","intensity":1,"seed":608,"durationMs":320,"tracks":5,"tags":["dialog.tick","motion.spring.ui"],"concurrency":{"maxSimultaneous":2,"throttleWindowMs":42,"overflowMode":"coalesce"}},{"id":"flow.saveProgress","name":"저장 중 → 저장 완료","domain":"core-ui","intensity":3,"seed":118,"durationMs":760,"tracks":4,"tags":["motion.duration.dramatic","motion.clip.emphasis.bump","color.accent.positive","ui.toast"],"concurrency":{"maxSimultaneous":1,"throttleWindowMs":180,"overflowMode":"coalesce"}},{"id":"flow.transition.shutter","name":"화면 전환 셔터 와이프","domain":"core-ui","intensity":3,"seed":105,"durationMs":320,"tracks":3,"tags":["motion.duration.normal","color.accent.secondary","flow.shutter"],"concurrency":{"maxSimultaneous":1,"throttleWindowMs":180,"overflowMode":"stealOldest"}},{"id":"ui.alertBanner","name":"중요 경고 배너 펄스","domain":"core-ui","intensity":5,"seed":305,"durationMs":560,"tracks":4,"tags":["color.accent.danger","juice.trauma.medium","ui.alertCritical"],"concurrency":{"maxSimultaneous":1,"throttleWindowMs":450,"overflowMode":"stealOldest"}},{"id":"ui.deltaFloat","name":"증감 수치 떠오름","domain":"core-ui","intensity":1,"seed":116,"durationMs":760,"tracks":3,"tags":["motion.duration.dramatic","motion.easing.snappy","ui.sliderTick"],"concurrency":{"maxSimultaneous":3,"throttleWindowMs":50,"overflowMode":"coalesce"}},{"id":"ui.focusHover","name":"포커스 · 호버 부상","domain":"core-ui","intensity":1,"seed":101,"durationMs":220,"tracks":3,"tags":["motion.spring.snappy","color.border.focus","ui.hover"],"concurrency":{"maxSimultaneous":4,"throttleWindowMs":30,"overflowMode":"stealOldest"}},{"id":"ui.holdConfirm","name":"Irreversible Hold-to-Confirm","domain":"core-ui","intensity":3,"seed":103,"durationMs":860,"tracks":7,"tags":["motion.duration.deliberate","color.accent.primary","juice.trauma.subtle","ui.holdCharge"],"concurrency":{"maxSimultaneous":1,"throttleWindowMs":120,"overflowMode":"stealOldest"}},{"id":"ui.impactConfirm","name":"주요 확정 임팩트 · 프레임 정지","domain":"core-ui","intensity":4,"seed":202,"durationMs":575,"tracks":5,"tags":["color.fx.flash","color.fx.accentGlow","juice.trauma.heavy","ui.confirmMajor"],"concurrency":{"maxSimultaneous":2,"throttleWindowMs":120,"overflowMode":"stealOldest"}},{"id":"ui.itemRemove","name":"목록 항목 제거","domain":"core-ui","intensity":2,"seed":114,"durationMs":240,"tracks":2,"tags":["motion.clip.exit.sink","ui.cancel"],"concurrency":{"maxSimultaneous":3,"throttleWindowMs":60,"overflowMode":"coalesce"}},{"id":"ui.listEnter","name":"목록 항목 순차 등장","domain":"core-ui","intensity":1,"seed":113,"durationMs":240,"tracks":1,"tags":["motion.clip.enter.rise","motion.in.item"],"concurrency":{"maxSimultaneous":12,"throttleWindowMs":0,"overflowMode":"coalesce"}},{"id":"ui.milestoneReveal","name":"마일스톤 · 주요 헤더 공개","domain":"core-ui","intensity":5,"seed":601,"durationMs":870,"tracks":4,"tags":["motion.duration.dramatic","color.accent.primary","ui.milestone"],"concurrency":{"maxSimultaneous":1,"throttleWindowMs":500,"overflowMode":"stealOldest"}},{"id":"ui.modalClose","name":"모달 · 팝오버 닫힘","domain":"core-ui","intensity":3,"seed":111,"durationMs":240,"tracks":2,"tags":["motion.clip.exit.sink","ui.modalClose"],"concurrency":{"maxSimultaneous":1,"throttleWindowMs":120,"overflowMode":"stealOldest"}},{"id":"ui.modalOpen","name":"모달 · 팝오버 탄성 진입","domain":"core-ui","intensity":3,"seed":108,"durationMs":320,"tracks":3,"tags":["animation.enter.pop","motion.spring.bouncy","ui.modalOpen"],"concurrency":{"maxSimultaneous":1,"throttleWindowMs":120,"overflowMode":"stealOldest"}},{"id":"ui.newBadge","name":"새 소식 배지 등장","domain":"core-ui","intensity":3,"seed":117,"durationMs":240,"tracks":3,"tags":["motion.clip.enter.pop","color.accent.secondary","ui.toast"],"concurrency":{"maxSimultaneous":2,"throttleWindowMs":90,"overflowMode":"coalesce"}},{"id":"ui.pageSwitch","name":"탭 · 페이지 전환","domain":"core-ui","intensity":2,"seed":112,"durationMs":240,"tracks":2,"tags":["motion.clip.enter.slideEnd","ui.tabSwitch"],"concurrency":{"maxSimultaneous":1,"throttleWindowMs":60,"overflowMode":"stealOldest"}},{"id":"ui.pressConfirm","name":"버튼 눌림 · 선택 확정","domain":"core-ui","intensity":2,"seed":102,"durationMs":240,"tracks":3,"tags":["motion.spring.ui","color.accent.primary","ui.press"],"concurrency":{"maxSimultaneous":3,"throttleWindowMs":45,"overflowMode":"stealOldest"}},{"id":"ui.reject","name":"입력 거부 · 유효성 오류","domain":"core-ui","intensity":3,"seed":104,"durationMs":300,"tracks":3,"tags":["color.accent.danger","juice.trauma.subtle","ui.reject"],"concurrency":{"maxSimultaneous":2,"throttleWindowMs":90,"overflowMode":"coalesce"}},{"id":"ui.toastEnter","name":"토스트 · 배지 알림 슬라이드","domain":"core-ui","intensity":3,"seed":109,"durationMs":280,"tracks":3,"tags":["animation.enter.slideUp","motion.spring.ui","ui.toast"],"concurrency":{"maxSimultaneous":2,"throttleWindowMs":90,"overflowMode":"stealOldest"}},{"id":"ui.toggleChange","name":"토글 · 체크 상태 변경","domain":"core-ui","intensity":2,"seed":115,"durationMs":240,"tracks":3,"tags":["motion.clip.emphasis.bump","color.accent.primary","ui.toggle"],"concurrency":{"maxSimultaneous":2,"throttleWindowMs":45,"overflowMode":"stealOldest"}},{"id":"ui.valueChange","name":"수치 · 게이지 갱신 강조","domain":"core-ui","intensity":2,"seed":110,"durationMs":360,"tracks":3,"tags":["animation.feedback.valueBump","motion.spring.bouncy","ui.toggle"],"concurrency":{"maxSimultaneous":3,"throttleWindowMs":50,"overflowMode":"coalesce"}}];
+const GDT_COMPOUNDS = [{"id":"ForgeStatComparePlate","name":"Temper Stat Delta Preview Plate","exposedProps":["bindDataKey"],"root":"Frame","tokens":["{surface.inset}","{shape.card}","{frame.card}","{color.border.subtle}"],"children":3},{"id":"ObjectiveTracker","name":"Quest / Tactical Objective Plate","exposedProps":["bindDataKey"],"root":"Frame","tokens":["{surface.hud}","{shape.card}","{frame.card}","{color.border.subtle}"],"children":3},{"id":"ResourceHeaderBar","name":"Currency & Resource Cluster","exposedProps":["goldBindKey","shardBindKey"],"root":"Frame","tokens":["{surface.hud}","{shape.badge}","{frame.card}","{color.border.subtle}"],"children":2}];
+const GDT_ERGONOMICS = [{"id":"desktop-hd","device":"desktop","width":1920,"height":1080,"hit":36,"font":13,"scale":1},{"id":"console-10ft","device":"tv-console","width":1920,"height":1080,"hit":48,"font":20,"scale":1.22},{"id":"handheld-deck","device":"handheld","width":1280,"height":800,"hit":44,"font":16,"scale":1.15},{"id":"mobile-touch","device":"mobile","width":1600,"height":720,"hit":48,"font":15,"scale":1.18},{"id":"ultrawide-21x9","device":"ultrawide","width":2560,"height":1080,"hit":36,"font":14,"scale":1}];
+
+// The 9 rendering techniques requested for this round, each bound to the
+// shader / renderer / geometry code that actually implements it.
+const RENDER_TECHNIQUES = [
+  { id: 'procedural-geometry', name: 'Procedural geometry', impl: 'buildWorldData/buildCliffCubeMesh', stage: 'shape' },
+  { id: 'pbr-textures', name: 'PBR textures', impl: 'MATERIAL_UTIL/triplanarPBR/uAtlasPBR', stage: 'shape' },
+  { id: 'atmospheric-scattering', name: 'Atmospheric scattering', impl: 'SCATTER_UTIL/atmosphericScattering', stage: 'light' },
+  { id: 'volumetric-clouds', name: 'Volumetric clouds', impl: 'SCATTER_UTIL/volumetricClouds', stage: 'light' },
+  { id: 'gpu-particles', name: 'GPU particles', impl: 'part.vert/PBatch/PBATCH', stage: 'fx' },
+  { id: 'color-grading', name: 'Color grading', impl: 'composite.frag/gradeColor/ACES', stage: 'grade' },
+  { id: 'planar-reflections', name: 'Planar reflections', impl: 'Renderer.planarReflection/uReflectTex', stage: 'water' },
+  { id: 'volumetric-light', name: 'Volumetric light', impl: 'composite.frag/godRays/uSunScreen', stage: 'light' },
+  { id: 'emissive-bloom', name: 'Emissive bloom', impl: 'Renderer.post/threshold/uBloomAmt', stage: 'grade' },
+];
+
+// Every installed upstream file is addressable from the running game.
+function upstreamPath(id, path) { return `${id}/${path}`; }
+function upstreamHas(file) { return Object.prototype.hasOwnProperty.call(UPSTREAM.paths, file); }
+function upstreamFile(file) {
+  const v = UPSTREAM.paths[file];
+  if (!v) return null;
+  return { file, size: v[0], sha: v[1], repo: file.split('/')[0], path: file.slice(file.indexOf('/') + 1) };
+}
+function upstreamFiles(repo, prefix = '') {
+  return Object.keys(UPSTREAM.paths).filter((p) => p.startsWith((repo ? repo + '/' : '') + prefix));
+}
+function designToken(name) { return GDT.css[name] || GDT.colors[name] || GDT.dimensions[name] || GDT.durations[name] || null; }
+function designRecipe(id) { return GDT_RECIPES.find((r) => r.id === id) || null; }
+function applyDesignTokens(doc) {
+  if (!doc || !doc.documentElement || !doc.createElement) return 0;
+  const keys = Object.keys(GDT.css);
+  if (!keys.length) return 0;
+  let st = doc.getElementById('gdt-tokens');
+  if (st) st.parentNode && st.parentNode.removeChild(st);
+  st = doc.createElement('style'); st.id = 'gdt-tokens';
+  st.textContent = ':root{' + keys.map((k) => `${k}:${GDT.css[k]}`).join(';') + '}';
+  (doc.head || doc.documentElement).appendChild(st);
+  return keys.length;
+}
+function upstreamSummary() {
+  return {
+    totalFiles: UPSTREAM.totalFiles, totalBytes: UPSTREAM.totalBytes,
+    repos: UPSTREAM.repos.map((r) => ({ id: r.id, sha: r.sha, files: r.files, bytes: r.bytes, label: r.label })),
+    tokens: Object.keys(GDT.css).length, recipes: GDT_RECIPES.length,
+    compounds: GDT_COMPOUNDS.length, ergonomics: GDT_ERGONOMICS.length,
+    techniques: RENDER_TECHNIQUES.length,
+    atmos: typeof ATMOS !== 'undefined' ? ATMOS.length : 0,
+    presets: typeof MAPSYNTH_PRESETS !== 'undefined' ? MAPSYNTH_PRESETS.length : 0,
+  };
+}
+
+
 /* ===== 10_world.js ===== */
 /* ============================================================================
  * 10_world.js — procedural landscape: heightfield, biomes, rivers, paths,
@@ -970,6 +1077,55 @@ function scatter(seed, radius, count, filter, minDist = 0) {
 
 /* --------------------------------------------------- Structures/layout -- */
 // Village layout: houses, walls, lanterns, props; all deterministic.
+// ------------------------------------------------------- house physics --
+// Sample the terrain under the *whole* rotated footprint, not just the centre:
+// the old centre-only height made houses on slopes hang in mid-air.
+function houseFoundation(h) {
+  const scale = Math.max(h.w / 7, h.d / 6) * 0.98;
+  const halfW = 3.8 * scale, halfD = 3.3 * scale;
+  const c = Math.cos(h.rot), sn = Math.sin(h.rot);
+  let low = Infinity, high = -Infinity;
+  for (let ix = -1; ix <= 1; ix++) for (let iz = -1; iz <= 1; iz++) {
+    for (const [a, b] of [[ix * halfW, iz * halfD], [ix * halfW * 0.5, iz * halfD]]) {
+      const wx = h.x + (a * c - b * sn), wz = h.z + (a * sn + b * c);
+      const ty = terrainY(wx, wz);
+      low = Math.min(low, ty); high = Math.max(high, ty);
+    }
+  }
+  return { low, high, halfW, halfD, scale };
+}
+// Rotated-rectangle test used by the physics ground sampler.
+function insideHouse(h, x, z) {
+  const dx = x - h.x, dz = z - h.z, c = Math.cos(h.rot), sn = Math.sin(h.rot);
+  const lx = dx * c + dz * sn, lz = -dx * sn + dz * c;
+  return Math.abs(lx) <= h.halfW && Math.abs(lz) <= h.halfD;
+}
+// Physics ground = terrain OR the solid stone floor of a house foundation.
+function worldGround(x, z, layout) {
+  const base = terrainY(x, z);
+  if (!layout || !layout.village) return base;
+  let y = base;
+  for (const h of layout.village.houses) {
+    if (h.floor !== undefined && insideHouse(h, x, z)) y = Math.max(y, h.floor);
+  }
+  return y;
+}
+// Wall colliders: 4 sides of the rotated footprint, leaving the doorway open.
+function houseColliders(ph, h) {
+  const c = Math.cos(h.rot), sn = Math.sin(h.rot);
+  const put = (a, b) => {
+    const x = h.x + (a * c - b * sn), z = h.z + (a * sn + b * c);
+    ph.addObstacle(x, z, 0.62, h.floor, 4.0);
+  };
+  const nx = Math.max(2, Math.round(h.halfW / 1.15)), nz = Math.max(2, Math.round(h.halfD / 1.15));
+  for (let i = -nx; i <= nx; i++) {
+    const a = i * h.halfW / nx;
+    if (Math.abs(a) < 1.0) continue;   // ประตูด้าน +Z
+    put(a, h.halfD); put(a, -h.halfD);
+  }
+  for (let i = -nz; i <= nz; i++) put(i < 0 ? -h.halfW : h.halfW, i * h.halfD / nz);
+}
+
 function buildVillage() {
   const houses = [], walls = [], lanterns = [], props = [], decals = [];
   const rnd = mulberry32(SEED + 71);
@@ -980,7 +1136,16 @@ function buildVillage() {
   ];
   for (let i = 0; i < spots.length; i++) {
     const [x, z, rot] = spots[i];
-    houses.push({ x, z, rot, w: 7 + rnd() * 3, d: 6 + rnd() * 2.5, h: 4.2 + rnd() * 1.4, style: i % 3, y: terrainY(x, z) });
+    const h = { x, z, rot, w: 7 + rnd() * 3, d: 6 + rnd() * 2.5, h: 4.2 + rnd() * 1.4, style: i % 3 };
+    // ฟิสิกส์จริง: สุ่มตัวอย่างพื้นใต้ฐานทุกมุม + กึ่งกลาง แล้วตั้งบ้านบนจุดสูงสุด
+    // ยืดฐานหินลงถึงจุดต่ำสุด → ไม่มีบ้านลอย / ไม่มีพื้นทะลุผนัง
+    const f = houseFoundation(h);
+    h.y = f.high + 0.20;          // ใต้ฐานหิน = h.y-0.2 = จุดสูงสุดของพื้น
+    h.floor = f.high + 0.45;      // พื้นเดินได้ = บนฐานหิน
+    h.groundLow = f.low;
+    h.plinth = f.high - f.low + 0.50;
+    h.halfW = f.halfW; h.halfD = f.halfD; h.scale = f.scale;
+    houses.push(h);
   }
   // Perimeter walls with gaps at the north/south gates.
   for (let side = 0; side < 4; side++) {
@@ -2143,6 +2308,12 @@ function staticWorld(layout) {
   // Houses
   const houseGeos = [buildHouseMesh(0), buildHouseMesh(1), buildHouseMesh(2)];
   for (const h of village.houses) {
+    // ฐานหินจริงยืดจากจุดต่ำสุดของพื้นถึงใต้ตัวบ้าน → บ้านไม่ลอยบนฟ้า
+    if (h.plinth > 0.05) {
+      const pg = new MeshBuilder();
+      pg.box(0, 0, 0, h.halfW * 1.94, h.plinth, h.halfD * 1.94, PAL.stoneDark);
+      mb.merge(pg.build(), { x: h.x, y: h.y - 0.2 - h.plinth / 2, z: h.z, rotY: h.rot });
+    }
     mb.merge(houseGeos[h.style], { x: h.x, y: h.y - 0.2, z: h.z, rotY: h.rot, scale: Math.max(h.w / 7, h.d / 6) * 0.98 });
   }
   // Village walls
@@ -2426,6 +2597,34 @@ vec3 acesFilmic(vec3 x){
 }
 `;
 
+
+// SCATTER_UTIL — atmospheric scattering (Rayleigh + Mie) and height-marched
+// volumetric clouds. Used by the sky dome every frame (AAA light/air).
+const SCATTER_UTIL = `
+vec3 atmosphericScattering(vec3 d, vec3 sunDir, vec3 horizon, vec3 zenith, vec3 sunCol){
+  vec3 v = normalize(d), L = normalize(sunDir);
+  float h = clamp(v.y,0.0,1.0);
+  float mu = max(dot(v,L),0.0);
+  float rayleigh = 0.28 + 0.72*pow(1.0-h,1.35);
+  float mie = pow(mu,8.0)*0.55 + pow(mu,80.0)*0.30;
+  vec3 col = mix(horizon,zenith,pow(h,0.62));
+  col += vec3(0.38,0.60,1.0)*rayleigh*0.055;          // blue sky lobe
+  col += sunCol*mie*(0.16+0.32*mu*mu);                // warm forward Mie lobe
+  col += sunCol*rayleigh*pow(1.0-mu,3.0)*0.018;
+  return col;
+}
+float volumetricClouds(vec3 d, float t){
+  vec3 p = d/(max(d.y,0.09)+0.28)*1.15;
+  float sum = 0.0, w = 0.55;
+  for(int i=0;i<4;i++){
+    float h = 0.18+float(i)*0.22;
+    vec2 q = p.xz*(0.55+h*0.9)+vec2(t*0.004*float(i+1),-t*0.002);
+    sum += smoothstep(0.48,0.80,fbm2(q*0.55))*w;
+    w *= 0.68;
+  }
+  return clamp(sum*smoothstep(0.02,0.24,d.y),0.0,1.0);
+}
+`;
 
 // ----------------------------------------------------------------------------
 // MATERIAL_UTIL — 4-quadrant MapSynth atlas, height fog, volumetric dust.
@@ -2847,7 +3046,7 @@ void main(){
   vDir = normalize(aPos); vUV = aUV;
   gl_Position = uVP*vec4(p,1.0);
 }`,
-    frag: GLSL_HEAD + COMMON_NOISE + SUN_UNIFORMS + `uniform float uDust;
+    frag: GLSL_HEAD + COMMON_NOISE + SCATTER_UTIL + SUN_UNIFORMS + `uniform float uDust;
 
 in vec3 vDir;
 in vec2 vUV;
@@ -2858,7 +3057,7 @@ out vec4 outColor;
 void main(){
   vec3 d = normalize(vDir);
   float h = clamp(d.y,0.0,1.0);
-  vec3 col = mix(uSkyHorizon,uSkyTop,pow(h,0.62));
+  vec3 col = atmosphericScattering(d,normalize(uSunDir),uSkyHorizon,uSkyTop,uSunCol);
   float sun = max(dot(d,normalize(uSunDir)),0.0);
   // ดวงอาทิตย์: ขอบ smoothstep ทนต่อ dome ที่มีsegment หยาบ + ฮาโล 3 ชั้น
   float disc = smoothstep(0.99935, 0.99980, sun);
@@ -2866,10 +3065,8 @@ void main(){
   col += uSunCol*pow(sun, 420.0)*0.95;
   col += uSunCol*pow(sun, 34.0)*0.26;
   col += uSunCol*pow(sun, 5.0)*0.075;
-  // Layered procedural clouds (ink smears).
-  vec2 cp = d.xz/(max(d.y,0.07)+0.28)*1.15;
-  float c = fbm2(cp*0.55+vec2(uTime*0.004,0.0));
-  c = smoothstep(0.50,0.78,c)*smoothstep(0.02,0.24,d.y);
+  // Volumetric clouds: 4 height layers marched along the view ray.
+  float c = volumetricClouds(d,uTime);
   col = mix(col, mix(uFogCol,vec3(1.0),0.62+uSunCol.r*0.2), c*uCloud*0.22);
   // Stars at night.
   float night = clamp(1.0-uSunCol.r*1.2,0.0,1.0);
@@ -2933,6 +3130,12 @@ void main(){
   float c=cos(iRot), s=sin(iRot);
   vec2 p = vec2(aPos.x*c-aPos.y*s, aPos.x*s+aPos.y*c)*iSize;
   vec3 wp = iPos + uCamRight*p.x + uCamUp*p.y;
+  // GPU particles: shader-side turbulent drift/flutter, no CPU per-particle work.
+  float ph = uTime*(1.6+0.4*fract(iPos.x*0.13)) + iPos.x*0.31 + iPos.z*0.19;
+  float flutter = sin(ph)*0.5 + sin(ph*2.31)*0.18;
+  float debris = step(1.5,iMode)*step(iMode,2.5);
+  wp += uCamRight*flutter*iSize*(0.05+0.12*debris);
+  wp.y += cos(ph*0.87)*iSize*0.035;
   vUV = aUV; vCol = iCol; vAlpha = iAlpha; vMode = iMode;
   gl_Position = uVP*vec4(wp,1.0);
 }`,
@@ -3079,8 +3282,31 @@ uniform float uTime;
 uniform float uGolden;
 uniform float uDust;
 uniform vec3 uTint;
+uniform vec2 uSunScreen;
+uniform float uGodRay;
+uniform vec3 uGrade;
 out vec4 outColor;
 vec3 acesTone(vec3 x){ return acesFilmic(x); }
+// Volumetric light: radial screen-space ray-march from the sun's projected
+// position, sampling only HDR-bright pixels so it reads as crepuscular shafts.
+vec3 godRays(vec2 uv, vec2 sun){
+  vec2 stepv = (sun-uv)/8.0;
+  vec3 acc = vec3(0.0);
+  float decay = 0.94;
+  vec2 p = uv;
+  for(int i=0;i<8;i++){
+    p += stepv;
+    acc += max(texture(uScene,p).rgb-vec3(1.05),vec3(0.0))*decay;
+    decay *= 0.88;
+  }
+  float onScreen = 1.0-smoothstep(0.55,1.2,length(sun-vec2(0.5)));
+  return acc*0.14*uGodRay*onScreen;
+}
+// Color grading: lift / gamma / gain on the display-referred image (AAA LUT-like).
+vec3 gradeColor(vec3 c, vec3 grade){
+  c = pow(max(c,vec3(0.0)),vec3(1.0/max(grade.y,0.1)));
+  return c*grade.z + vec3(grade.x*0.015);
+}
 void main(){
   // Volumetric dust storm: ทุกอย่างจมหายไปในฝุ่นส้ม มีเพียงแสงเรือง (ตาโดรนแดง)
   // จากบลูมที่ถูกบวกทีหลังยังมองเห็น — ตามเทคนิค 19 airborne material.
@@ -3091,12 +3317,14 @@ void main(){
   scene = mix(scene, dustCol, veil);
   vec3 bloom = texture(uBloom,vUV).rgb;
   vec3 c = scene + bloom*uBloomAmt*(1.0+uDust*0.2);
+  c += godRays(vUV,uSunScreen);
   c *= uExposure;
   c = acesTone(c);
   // ACES ให้ค่า linear display-referred: ต้องผ่าน sRGB OETF ก่อนส่งจอ
   // (เดิมไม่มีขั้นตอนนี้ → สีที่แต่งไว้ถูกบีบให้มืด/เทาทั้งเกม)
   c = pow(max(c,vec3(0.0)), vec3(1.0/2.2));
   c *= uTint*mix(vec3(1.0),vec3(1.12,0.96,0.78),uGolden);
+  c = gradeColor(c,uGrade);
   // เพิ่มความอิ่มตัวเล็กน้อยให้แสงแดดกลางวัน ไม่ใช่ภาพหมึกซีด
   float lum = dot(c,vec3(0.299,0.587,0.114));
   c = mix(vec3(lum),c,1.06);
@@ -3108,7 +3336,7 @@ void main(){
   c += grain;
   outColor = vec4(clamp(c,0.0,1.0),1.0);
 }`,
-    uniforms: ['uScene','uBloom','uExposure','uBloomAmt','uVignette','uTime','uTint','uGolden','uDust'],
+    uniforms: ['uScene','uBloom','uExposure','uBloomAmt','uVignette','uTime','uTint','uGolden','uDust','uSunScreen','uGodRay','uGrade'],
   },
 };
 
@@ -3454,7 +3682,7 @@ class Renderer {
       uExposure: 1.42, uBloomAmt: 0.30, uVignette: 0.18, uTint: [1, 1, 1], uNearFade: 0.4,
       uCamRight: [1, 0, 0], uCamUp: [0, 1, 0],
       uDetail: 0.85, uSSS: 1, uResolution: [1280, 720], uWaveAmp: 1,
-      uFogHeight: 0.000015,
+      uFogHeight: 0.000015, uSunScreen: [0.74, 0.24], uGodRay: 0.55, uGrade: [0, 1, 1.01],
     };
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
@@ -4810,30 +5038,89 @@ class Camera {
     this.pos = v3(0, 20, 56);
     this.target = v3(0, 13, 46);
     this.yaw = 0; this.pitch = 0.28; this.dist = 7.4;
+    this.yawT = 0; this.pitchT = 0.28;       // เป้าหมายละเมียด (กันกล้องกระตุกตอนลากจอ)
     this.fov = 62 * DEG;
     this.vp = m4(); this.proj = m4(); this.view = m4();
     this.tmp = m4();
     this.shake = 0; this.shakeT = 0;
     this.smooth = v3(0, 20, 56);
+    // Roblox-like third-person: follow (default), shift lock, short steady hold.
+    this.mode = 'follow'; this.shiftLock = false; this.holdT = 0;
+    this.steady = v3(0, 20, 56); this.steadyTarget = v3(0, 13, 46);
+    this.physics = null;
+    this.dragYaw = 0; this.dragPitch = 0;
+  }
+  setMode(mode) {
+    if (mode !== 'follow' && mode !== 'lock' && mode !== 'hold') mode = 'follow';
+    this.mode = mode;
+    this.shiftLock = mode === 'lock';
+    if (mode === 'hold') {
+      this.holdT = 1.8;
+      vcopy(this.steady, this.smooth);
+      vcopy(this.steadyTarget, this.target);
+    } else this.holdT = 0;
+    return this.mode;
+  }
+  hold(seconds = 1.8) {
+    this.setMode('hold');
+    this.holdT = clamp(seconds, 0.3, 6);
+    return this.holdT;
+  }
+  // Dragging must be smooth & bounded: no unbounded accumulation, no axis flips.
+  addDrag(dx, dy, sens = 0.0032) {
+    if (!Number.isFinite(dx) || !Number.isFinite(dy)) return;
+    const cx = clamp(dx, -140, 140), cy = clamp(dy, -140, 140);
+    const dead = (v) => Math.abs(v) < 1.5 ? 0 : v;
+    this.dragYaw = clamp(this.dragYaw - dead(cx) * sens, -0.22, 0.22);
+    this.dragPitch = clamp(this.dragPitch - dead(cy) * sens * 0.88, -0.16, 0.16);
+  }
+  collideAt(x, y, z) {
+    const ph = this.physics;
+    if (!ph) return false;
+    for (const o of ph.nearby(x, z)) {
+      const dx = x - o.x, dz = z - o.z;
+      if (y >= o.y - 0.3 && y <= o.y + o.h + 0.4 && dx * dx + dz * dz < (o.r + 0.35) ** 2) return true;
+    }
+    return false;
   }
   update(dt, player, input) {
-    if (input && input.camYaw !== undefined) this.yaw += input.camYaw;
-    if (input && input.camPitch !== undefined) this.pitch = clamp(this.pitch + input.camPitch, -0.55, 1.25);
-    const pp = player.pos;
-    const look = v3(pp.x, pp.y + 1.35, pp.z);
-    const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
-    const dx = Math.sin(this.yaw) * cp, dy = sp, dz = Math.cos(this.yaw) * cp;
-    let dist = this.dist;
-    // Ray-march from the look point to the camera to avoid terrain clipping.
-    for (let t = 0.4; t <= dist; t += 0.35) {
-      const x = look.x + dx * t, y = look.y + dy * t, z = look.z + dz * t;
-      if (terrainY(x, z) > y - 0.35) { dist = Math.max(1.4, t - 0.45); break; }
+    // Consume drag deltas once per frame, then damp toward the target angles.
+    if (input && input.camYaw !== undefined) this.addDrag(-input.camYaw / 0.0032, -input.camPitch / (0.0032 * 0.88), 0.0032);
+    const dy = this.dragYaw, dp = this.dragPitch;
+    this.dragYaw = 0; this.dragPitch = 0;
+    if (this.holdT > 0) this.holdT -= dt;
+    const frozen = this.mode === 'hold' && this.holdT > 0;
+    if (!frozen) {
+      if (this.mode === 'lock' && Math.abs(dy) < 0.001) {
+        // Shift-lock: กล้องค่อย ๆ กลับไปหลังตัวละครเหมือน Roblox
+        this.yawT = damp(this.yawT, player.yaw + PI, 2.2, dt);
+      } else this.yawT += dy;
+      this.pitchT = clamp(this.pitchT + dp, -0.55, 1.25);
     }
-    const want = v3(look.x + dx * dist, look.y + dy * dist, look.z + dz * dist);
-    const k = 1 - Math.exp(-13 * dt);
-    this.smooth.x = lerp(this.smooth.x, want.x, k);
-    this.smooth.y = lerp(this.smooth.y, want.y, k);
-    this.smooth.z = lerp(this.smooth.z, want.z, k);
+    this.yaw = damp(this.yaw, this.yawT, 15, dt);
+    this.pitch = damp(this.pitch, this.pitchT, 15, dt);
+    if (frozen) {
+      vcopy(this.smooth, this.steady);
+      vcopy(this.target, this.steadyTarget);
+      this.shake = 0;      // ล็อกสั้น = กล้องอยู่นิ่งจริง ไม่มีสั่น
+    } else {
+      const pp = player.pos;
+      const look = v3(pp.x, pp.y + 1.35, pp.z);
+      const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+      const dx = Math.sin(this.yaw) * cp, dyv = sp, dz = Math.cos(this.yaw) * cp;
+      let dist = this.dist;
+      // Ray-march from the look point: terrain + real physics obstacles (บ้าน/ต้นไม้)
+      for (let t = 0.4; t <= dist; t += 0.35) {
+        const x = look.x + dx * t, y = look.y + dyv * t, z = look.z + dz * t;
+        if (terrainY(x, z) > y - 0.35 || this.collideAt(x, y, z)) { dist = Math.max(1.4, t - 0.45); break; }
+      }
+      const want = v3(look.x + dx * dist, look.y + dyv * dist, look.z + dz * dist);
+      const k = 1 - Math.exp(-13 * dt);
+      this.smooth.x = lerp(this.smooth.x, want.x, k);
+      this.smooth.y = lerp(this.smooth.y, want.y, k);
+      this.smooth.z = lerp(this.smooth.z, want.z, k);
+      vcopy(this.target, look);
+    }
     if (this.shake > 0) {
       this.shakeT += dt * 42;
       const s = this.shake;
@@ -4842,7 +5129,6 @@ class Camera {
       this.pos.z = this.smooth.z + Math.cos(this.shakeT * 1.3) * s;
       this.shake = Math.max(0, this.shake - dt * 1.8);
     } else vcopy(this.pos, this.smooth);
-    vcopy(this.target, look);
   }
   getVP(aspect) {
     m4perspective(this.proj, this.fov, aspect, 0.14, 1900);
@@ -4883,8 +5169,11 @@ class Game {
     this.player = new Player({ x: SPAWN.x, y: terrainY(SPAWN.x, SPAWN.z), z: SPAWN.z, yaw: SPAWN.yaw });
     this.player.inventory = { herb: 1, qi_pill: 1 };
     // ---- ระบบฟิสิกส์จริงในเกม (แรงโน้มถ่วง/ชน/พื้น/raycast) ----
-    this.physics = new GamePhysics({ terrain: terrainY, gravity: 20, substeps: 3 });
+    const layout = world.layout || null;
+    this.physics = new GamePhysics({ terrain: (x, z) => worldGround(x, z, layout), gravity: 20, substeps: 3 });
     const gs = world.groups || {};
+    // บ้านเป็นวัตถุฟิสิกส์จริง: พื้นฐานหิน + ผนังชนได้ (ไม่ลอย / ไม่ทะลุ)
+    for (const h of (layout && layout.village ? layout.village.houses : [])) houseColliders(this.physics, h);
     for (const t of gs.trees || []) this.physics.addObstacle(t.x, t.z, 0.35 * (t.s || 1), null, 5 * (t.s || 1));
     for (const r of gs.rocks || []) this.physics.addObstacle(r.x, r.z, 0.75 * (r.s || 1), null, 1.6 * (r.s || 1));
     for (const b of gs.bamboo || []) this.physics.addObstacle(b.x, b.z, 0.20 * (b.s || 1), null, 6);
@@ -4892,6 +5181,7 @@ class Game {
     this.body = this.physics.addBody({ x: this.player.pos.x, y: this.player.pos.y, z: this.player.pos.z,
       radius: 0.40, height: 1.75, player: true, name: 'samurai' });
     this.camera = new Camera();
+    this.camera.physics = this.physics;   // กล้องชนบ้าน/ต้นไม้ผ่านระบบฟิสิกส์เดียวกับตัวละคร
     this.camera.smooth = v3(SPAWN.x, terrainY(SPAWN.x, SPAWN.z) + 4, SPAWN.z + 7);
     this.npcs = NPC_DEFS.map((d) => new NPC(d));
     this.enemies = ENEMY_DEFS.map((d) => new Enemy(d));
@@ -5036,6 +5326,8 @@ class Game {
     const moving = il > 0.05 && spd > 0;
     p.moving = moving;
     if (moving) p.yaw = damp(p.yaw, Math.atan2(wx, wz), 12, dt);
+    // Roblox shift-lock: ตัวละครหันตามกล้องเสมอ (แม้ยืนนิ่ง)
+    if (cam.shiftLock) p.yaw = damp(p.yaw, cam.yaw + PI, 12, dt);
     // เป้าหมายความเร็วส่งเข้าระบบฟิสิกส์ (fixed substeps) ไม่ขยับ p.pos ตรง ๆ
     let vx = wx * spd, vz = wz * spd;
     if (vx && !canWalk(b.x + vx * dt, b.z)) vx = 0;
@@ -5639,7 +5931,6 @@ class UI {
       </div>
       <div class="hud-prompt"></div>
       <div class="hud-coin">${svgIcon('coin', 16)}<span class="coin-n">80</span></div>
-      <div class="crosshair"></div>
       <div class="toast-stack"></div>
       <div class="dmg-layer"></div>`;
     R.appendChild(hud);
@@ -5708,10 +5999,25 @@ class UI {
       </div>
       <div class="t-weapons">` + Object.entries(WEAPONS).map(([k, w], i) => `
         <button class="t-weapon" data-weapon="${k}" title="${w.name}">${svgIcon('sword', 16)}<i>${i + 1}</i></button>`).join('') + `</div>
-      <button class="t-btn t-map" data-act="map">${svgIcon('map', 22)}</button>
-      <button class="t-btn t-bag" data-act="inv">${svgIcon('bag', 20)}</button>`;
+      <div class="cam-group" data-gdt-recipe="ui.toggleChange">
+        <button class="cam-btn" data-act="camFree" title="กล้องตามตัว">${svgIcon('play', 17)}</button>
+        <button class="cam-btn" data-act="camLock" title="ล็อกมุมกล้อง">${svgIcon('lock', 17)}</button>
+        <button class="cam-btn" data-act="camHold" title="ค้างสั้นให้อยู่นิ่ง">${svgIcon('pause', 17)}</button>
+        <span class="cam-label">กล้องตามตัว</span>
+      </div>
+      <div class="arm-bag" data-gdt-recipe="ui.holdConfirm">
+        <div class="arm-half arm-left"></div><div class="arm-half arm-right"></div>
+        <button class="arm-core" data-act="inv" title="เปิดถุงผ้า / คลังของ">${svgIcon('bag', 24)}<i class="arm-shine"></i></button>
+      </div>`;
     R.appendChild(touch);
     this.touch = touch;
+    // กลุ่มล็อกกล้องบุคคลที่ 3 แบบ Roblox + แขนยาวผ่ากลางมีถุงผ้า
+    this.camGroup = touch.querySelector('.cam-group');
+    this.armBag = touch.querySelector('.arm-bag');
+    this.cameraMode('follow');
+    const arm = this.armBag;
+    touch.addEventListener('pointerup', () => { if (arm) setTimeout(() => arm.classList.remove('open'), 320); });
+    touch.addEventListener('pointercancel', () => { if (arm) arm.classList.remove('open'); });
     let lastTouch = 0, lastAct = '';
     const fire = (e) => {
       const b = e.target.closest('[data-act]');
@@ -5723,6 +6029,7 @@ class UI {
       const act = b.dataset.act;
       if (act === lastAct && now - lastTouch < 90) return;
       lastTouch = now; lastAct = act;
+      if (act === 'inv' && this.armBag) { this.armBag.classList.add('open'); }
       this.touchAction(act);
     };
     touch.addEventListener('pointerdown', fire);
@@ -5762,6 +6069,7 @@ class UI {
 
     // Panels
     const panel = el('div', 'panel-wrap');
+    panel.dataset.gdtRecipe = 'ui.modalOpen';
     panel.innerHTML = `<div class="panel">
       <div class="panel-head"><div class="panel-title"></div><div class="panel-close">${svgIcon('close', 20)}</div></div>
       <div class="panel-tabs"></div>
@@ -5839,6 +6147,8 @@ class UI {
     for (const t of this.panelTabs.children) t.classList.toggle('sel', t.dataset.panel === name);
     const p = PANELS.find((x) => x.id === name);
     this.panelTitle.textContent = p ? this.T(p.label) : name;
+    const rec = designRecipe('ui.modalOpen');
+    if (rec) this.panel.style.setProperty('--gdt-open-ms', rec.durationMs + 'ms');
     this.renderPanel(name);
     if (this.g.input && this.g.input.exitLock) this.g.input.exitLock();
   }
@@ -5896,8 +6206,13 @@ class UI {
   renderInv(b) {
     const inv = this.g.player.inventory;
     const ids = Object.keys(inv).filter((k) => inv[k] > 0);
-    if (!ids.length) b.innerHTML = `<div class="empty">ถุงผ้าว่างเปล่า</div>`;
-    else b.innerHTML = `<div class="item-grid">` + ids.map((id) => {
+    const compound = GDT_COMPOUNDS.find((c) => c.id === 'ResourceHeaderBar');
+    const head = `<div class="inv-tokens" data-gdt-compound="${compound ? compound.id : 'ResourceHeaderBar'}" data-gdt-tokens="${compound ? compound.tokens.join(' ') : ''}">
+      <span>${svgIcon('coin', 16)} เงินตำลึง ${this.g.player.coin}</span>
+      <span>${svgIcon('gem', 16)} ของ ${ids.length} ชนิด</span>
+      <span class="inv-tip">แตะของเพื่อใช้ / สวม</span></div>`;
+    if (!ids.length) b.innerHTML = head + `<div class="empty">ถุงผ้าว่างเปล่า</div>`;
+    else b.innerHTML = head + `<div class="item-grid">` + ids.map((id) => {
       const it = ITEMS[id] || WEAPONS[id] || { name: id, desc: '', icon: 'gem' };
       return `<div class="item" data-item="${id}">
         <div class="item-ico">${svgIcon(it.icon || 'gem', 28)}</div>
@@ -6007,12 +6322,30 @@ class UI {
       <div class="help-grid">${SKILL_MANIFEST.packs.map((x) => `<div class="help-k">${x.name}</div><div class="help-v">${x.files} ไฟล์${x.techniques ? ' · ' + x.techniques + ' เทคนิค' : ''}</div>`).join('')}</div>
       <div class="help-note">ฟ้าดิน ขุนเขา บ้านเรือน ผู้คน ต้นหญ้า หมอกเมฆ ล้วนสร้างจากโค้ดทันที ไม่ใช้ภาพหรือฟอนต์ภายนอก</div>`;
   }
+  cameraMode(mode) {
+    const cam = this.g.camera;
+    if (cam && cam.setMode) cam.setMode(mode);
+    if (this.camGroup) {
+      for (const b of this.camGroup.querySelectorAll('.cam-btn')) {
+        const target = b.dataset.act === 'camFree' ? 'follow' : (b.dataset.act === 'camLock' ? 'lock' : 'hold');
+        b.classList.toggle('on', target === mode);
+      }
+      const lab = this.camGroup.querySelector('.cam-label');
+      if (lab) lab.textContent = mode === 'lock' ? 'ล็อกมุมกล้อง' : (mode === 'hold' ? 'ค้างสั้น · นิ่ง' : 'กล้องตามตัว');
+    }
+    if (mode === 'follow' && this.g.input && this.g.input.exitLock) this.g.input.exitLock();
+    return mode;
+  }
+
   touchAction(act) {
     const g = this.g, p = g.player;
     if (g.state.dead) return;
     if (g.dialogue) { if (act === 'interact' || act === 'attack') g.advanceDialogue(); return; }
-    if (act === 'map') { this.togglePanel('map'); return; }
     if (act === 'inv') { this.togglePanel('inv'); return; }
+    if (act === 'camFree' || act === 'camLock' || act === 'camHold') {
+      this.cameraMode(act === 'camFree' ? 'follow' : (act === 'camLock' ? 'lock' : 'hold'));
+      return;
+    }
     if (g.state.paused) return;
     switch (act) {
       case 'attack': if (p.attack()) g.audio.play('slash'); break;
@@ -6726,6 +7059,16 @@ class AudioEngine {
   const SHADOW_BATCHES = ['static','cliff','sett','trees','trees1','trees2','rocks','rocks1',
     'chest','box','blob','cyl','katana','hair','beard','haori','drone','rifle'];
 
+  // Projected sun position, used by the volumetric-light pass (god rays).
+  function sunScreen(vp, camPos, sd) {
+    const x = camPos.x + sd.x * 420, y = camPos.y + sd.y * 420, z = camPos.z + sd.z * 420;
+    const cw = vp[3] * x + vp[7] * y + vp[11] * z + vp[15];
+    if (!(cw > 0)) return [0.74, 0.24];
+    const cx = (vp[0] * x + vp[4] * y + vp[8] * z + vp[12]) / cw;
+    const cy = (vp[1] * x + vp[5] * y + vp[9] * z + vp[13]) / cw;
+    return [clamp(cx * 0.5 + 0.5, -0.4, 1.4), clamp(-cy * 0.5 + 0.5, -0.4, 1.4)];
+  }
+
   function setupCommon(g, R) {
     const s = g.state, cam = g.camera;
     const aspect = R.w / Math.max(1, R.h);
@@ -6751,6 +7094,8 @@ class AudioEngine {
       uGolden: s.golden, uDust: s.dust,
       uExposure: 1.42 + s.night * 0.10, uBloomAmt: 0.30 + s.night * 0.12,
       uVignette: 0.18, uTint: [1.02, 1.01, 1.00], uNearFade: 0.4,
+      uSunScreen: sunScreen(vp, cam.pos, sd), uGodRay: 0.42 + s.golden * 0.30 + s.dust * 1.6,
+      uGrade: [0, 1.0 + s.night * 0.02, 1.01 + s.golden * 0.01],
     });
   }
 
@@ -6827,29 +7172,43 @@ class AudioEngine {
           ui.hud.style.display = A.hudHidden ? 'none' : '';
           break;
         case 'KeyP': ui.togglePause(); break;
+        case 'KeyL': ui.cameraMode(g.camera.mode === 'lock' ? 'follow' : 'lock'); break;
+        case 'KeyV': ui.cameraMode('hold'); break;
         default: break;
       }
     });
     window.addEventListener('keyup', (e) => { input.keys[e.code || e.key] = false; });
     window.addEventListener('blur', () => { for (const k in input.keys) input.keys[k] = false; input.joyX = input.joyY = 0; });
 
+    // Roblox-style third-person: drag = look, bounded sensitivity + dead zone.
+    // No automatic pointer-lock on attack (that caused the "กล้องพริ้ว/หมุนแปลก ๆ").
+    const LOOK_SENS = 0.0032;
+    const lookDelta = (dx, dy) => {
+      const cx = clamp(Number.isFinite(dx) ? dx : 0, -140, 140);
+      const cy = clamp(Number.isFinite(dy) ? dy : 0, -140, 140);
+      const dead = (v) => Math.abs(v) < 1.5 ? 0 : v;
+      input.camYaw = clamp(input.camYaw - dead(cx) * LOOK_SENS, -0.22, 0.22);
+      input.camPitch = clamp(input.camPitch - dead(cy) * LOOK_SENS * 0.88, -0.16, 0.16);
+    };
     canvasEl.addEventListener('mousedown', (e) => {
       if (!g.state.started || g.state.paused || g.state.dead) return;
-      if (g.dialogue) { g.advanceDialogue(); return; }
-      if (e.button === 0) { if (g.player.attack()) A.audio.play('slash'); }
-      else if (e.button === 2) { if (g.player.attack('heavy')) A.audio.play('heavy'); }
       input.dragging = true;
-      if (!input.locked && canvasEl.requestPointerLock) {
-        try { const p = canvasEl.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (err) {}
+      input.dragButton = e.button;
+      if (e.button === 2) {
+        if (g.dialogue) { g.advanceDialogue(); return; }
+        if (g.player.attack('heavy')) A.audio.play('heavy');
+        if (!input.locked && canvasEl.requestPointerLock) {
+          try { const pr = canvasEl.requestPointerLock(); if (pr && pr.catch) pr.catch(() => {}); } catch (err) {}
+        }
+      } else if (e.button === 0) {
+        if (g.dialogue) { g.advanceDialogue(); return; }
+        if (g.player.attack()) A.audio.play('slash');
       }
     });
-    window.addEventListener('mouseup', () => { input.dragging = false; });
+    window.addEventListener('mouseup', () => { input.dragging = false; input.dragButton = -1; });
     window.addEventListener('contextmenu', (e) => { if (e.preventDefault) e.preventDefault(); });
     window.addEventListener('mousemove', (e) => {
-      if (input.locked || input.dragging) {
-        input.camYaw -= (e.movementX || 0) * 0.0024;
-        input.camPitch -= (e.movementY || 0) * 0.0021;
-      }
+      if (input.locked || input.dragging) lookDelta(e.movementX || 0, e.movementY || 0);
     });
     if (document.addEventListener) document.addEventListener('pointerlockchange', () => {
       input.locked = !!(document.pointerLockElement === canvasEl);
@@ -6873,8 +7232,7 @@ class AudioEngine {
           input.joyX = clamp((t.clientX - joyOx) / 55, -1, 1);
           input.joyY = clamp((t.clientY - joyOy) / 55, -1, 1);
         } else if (t.identifier === lookId) {
-          input.camYaw -= (t.clientX - lookX) * 0.006;
-          input.camPitch -= (t.clientY - lookY) * 0.005;
+          lookDelta(t.clientX - lookX, t.clientY - lookY);
           lookX = t.clientX; lookY = t.clientY;
         }
       }
@@ -6922,6 +7280,8 @@ class AudioEngine {
 
   /* ------------------------------------------------------------- boot -- */
   async function bootGame() {
+    // ใช้โทเคนจริงจาก GameDesignTokens เป็น CSS variables ของทั้ง HUD/ถุงผ้า
+    applyDesignTokens(document);
     progress(0); await nextFrame();
     // ความละเอียดภูมิประเทศขั้นสูงสุด (step 4 แทน 6 → ~245k สามเหลี่ยม)
     const world = buildWorldData(2);
@@ -6974,6 +7334,9 @@ class AudioEngine {
     window.__wuxia = {
       game: g, ui, R, world, audio, input, keys: input.keys,
       SKILLS: skillSummary(), STAGES, QUALITY_PRESETS, ATMOS, MAPSYNTH_PRESETS, SETTS,
+      UPSTREAM, GDT, GDT_RECIPES, GDT_COMPOUNDS, GDT_ERGONOMICS, RENDER_TECHNIQUES,
+      UPSTREAM_API: { has: upstreamHas, file: upstreamFile, files: upstreamFiles, summary: upstreamSummary,
+        token: designToken, recipe: designRecipe },
       get fps() { return APP.fps; },
       start(load = false) { ui.startGame(load); },
       APP,

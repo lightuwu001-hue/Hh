@@ -277,6 +277,55 @@ function scatter(seed, radius, count, filter, minDist = 0) {
 
 /* --------------------------------------------------- Structures/layout -- */
 // Village layout: houses, walls, lanterns, props; all deterministic.
+// ------------------------------------------------------- house physics --
+// Sample the terrain under the *whole* rotated footprint, not just the centre:
+// the old centre-only height made houses on slopes hang in mid-air.
+function houseFoundation(h) {
+  const scale = Math.max(h.w / 7, h.d / 6) * 0.98;
+  const halfW = 3.8 * scale, halfD = 3.3 * scale;
+  const c = Math.cos(h.rot), sn = Math.sin(h.rot);
+  let low = Infinity, high = -Infinity;
+  for (let ix = -1; ix <= 1; ix++) for (let iz = -1; iz <= 1; iz++) {
+    for (const [a, b] of [[ix * halfW, iz * halfD], [ix * halfW * 0.5, iz * halfD]]) {
+      const wx = h.x + (a * c - b * sn), wz = h.z + (a * sn + b * c);
+      const ty = terrainY(wx, wz);
+      low = Math.min(low, ty); high = Math.max(high, ty);
+    }
+  }
+  return { low, high, halfW, halfD, scale };
+}
+// Rotated-rectangle test used by the physics ground sampler.
+function insideHouse(h, x, z) {
+  const dx = x - h.x, dz = z - h.z, c = Math.cos(h.rot), sn = Math.sin(h.rot);
+  const lx = dx * c + dz * sn, lz = -dx * sn + dz * c;
+  return Math.abs(lx) <= h.halfW && Math.abs(lz) <= h.halfD;
+}
+// Physics ground = terrain OR the solid stone floor of a house foundation.
+function worldGround(x, z, layout) {
+  const base = terrainY(x, z);
+  if (!layout || !layout.village) return base;
+  let y = base;
+  for (const h of layout.village.houses) {
+    if (h.floor !== undefined && insideHouse(h, x, z)) y = Math.max(y, h.floor);
+  }
+  return y;
+}
+// Wall colliders: 4 sides of the rotated footprint, leaving the doorway open.
+function houseColliders(ph, h) {
+  const c = Math.cos(h.rot), sn = Math.sin(h.rot);
+  const put = (a, b) => {
+    const x = h.x + (a * c - b * sn), z = h.z + (a * sn + b * c);
+    ph.addObstacle(x, z, 0.62, h.floor, 4.0);
+  };
+  const nx = Math.max(2, Math.round(h.halfW / 1.15)), nz = Math.max(2, Math.round(h.halfD / 1.15));
+  for (let i = -nx; i <= nx; i++) {
+    const a = i * h.halfW / nx;
+    if (Math.abs(a) < 1.0) continue;   // ประตูด้าน +Z
+    put(a, h.halfD); put(a, -h.halfD);
+  }
+  for (let i = -nz; i <= nz; i++) put(i < 0 ? -h.halfW : h.halfW, i * h.halfD / nz);
+}
+
 function buildVillage() {
   const houses = [], walls = [], lanterns = [], props = [], decals = [];
   const rnd = mulberry32(SEED + 71);
@@ -287,7 +336,16 @@ function buildVillage() {
   ];
   for (let i = 0; i < spots.length; i++) {
     const [x, z, rot] = spots[i];
-    houses.push({ x, z, rot, w: 7 + rnd() * 3, d: 6 + rnd() * 2.5, h: 4.2 + rnd() * 1.4, style: i % 3, y: terrainY(x, z) });
+    const h = { x, z, rot, w: 7 + rnd() * 3, d: 6 + rnd() * 2.5, h: 4.2 + rnd() * 1.4, style: i % 3 };
+    // ฟิสิกส์จริง: สุ่มตัวอย่างพื้นใต้ฐานทุกมุม + กึ่งกลาง แล้วตั้งบ้านบนจุดสูงสุด
+    // ยืดฐานหินลงถึงจุดต่ำสุด → ไม่มีบ้านลอย / ไม่มีพื้นทะลุผนัง
+    const f = houseFoundation(h);
+    h.y = f.high + 0.20;          // ใต้ฐานหิน = h.y-0.2 = จุดสูงสุดของพื้น
+    h.floor = f.high + 0.45;      // พื้นเดินได้ = บนฐานหิน
+    h.groundLow = f.low;
+    h.plinth = f.high - f.low + 0.50;
+    h.halfW = f.halfW; h.halfD = f.halfD; h.scale = f.scale;
+    houses.push(h);
   }
   // Perimeter walls with gaps at the north/south gates.
   for (let side = 0; side < 4; side++) {

@@ -1,0 +1,66 @@
+{
+  "id": "ui.focusHover",
+  "name": "포커스 · 호버 부상",
+  "domain": "core-ui",
+  "description": "패드 포커스 및 포인터 호버 시 스프링 부상과 상단 스페큘러 광택 스윕, 미세 틱 피드백을 동기화합니다.",
+  "intensity": 1,
+  "clockDomain": "unscaledUI",
+  "antiOverlapPolicy": "none",
+  "concurrency": {
+    "maxSimultaneous": 4,
+    "throttleWindowMs": 30,
+    "overflowMode": "stealOldest"
+  },
+  "defaultSeed": 101,
+  "tags": [
+    "motion.spring.snappy",
+    "color.border.focus",
+    "ui.hover"
+  ],
+  "tracks": [
+    {
+      "id": "hover-lift",
+      "label": "Focus Spring Lift",
+      "kind": "pose",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 160,
+      "interp": "spring",
+      "easingToken": "{motion.spring.snappy}",
+      "keyframes": [
+        {
+          "at": 0,
+          "y": 0,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        {
+          "at": 1,
+          "y": -4,
+          "scaleX": 1.03,
+          "scaleY": 1.03
+        }
+      ]
+    },
+    {
+      "id": "hover-sheen",
+      "label": "Focus Rim Sheen",
+      "kind": "surfaceFx",
+      "phase": "followThrough",
+      "startMs": 10,
+      "durationMs": 210,
+      "fxKind": "sheenSweep",
+      "colorToken": "{color.border.focus}",
+      "peakIntensity": 0.42
+    },
+    {
+      "id": "hover-sfx",
+      "label": "Focus Tick Audio",
+      "kind": "synth",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 65,
+      "soundEventId": "ui.hover"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Reads the built package types, so it runs after the build
+      - run: npm run typecheck:studio
+      - run: npm test
+      - run: npm run validate:registry
+      - run: npm run sync:registry
+      - name: Check that registry/ matches the TypeScript source
+        run: |
+          if [ -n "$(git status --porcelain registry)" ]; then
+            git add --intent-to-add registry
+            git status --short registry
+            git diff -- registry
+            echo "::error::registry/ is out of date. Run 'npm run build' and 'npm run sync:registry', then commit the changes under registry/."
+            exit 1
+          fi
+      - run: npm --workspace studio run build

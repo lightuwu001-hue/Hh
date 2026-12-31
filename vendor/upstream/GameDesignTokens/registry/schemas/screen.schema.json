@@ -1,0 +1,430 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gamedesigntokens.dev/schemas/screen.schema.json",
+  "title": "GDT Game-Native ScreenSpec",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "category",
+    "description",
+    "defaultBackdrop",
+    "layer",
+    "root",
+    "acts",
+    "fixtures"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "title-system",
+        "game-states",
+        "gameplay-hud",
+        "stats-resources",
+        "information",
+        "modals-overlays",
+        "online-live",
+        "custom",
+        "lobby-flow",
+        "combat-hud",
+        "inventory-craft",
+        "card-tactical",
+        "loot-draft",
+        "narrative-world",
+        "system"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "defaultBackdrop": {
+      "type": "string",
+      "enum": [
+        "dark-dungeon",
+        "bright-snowfield",
+        "neon-cyber-arena",
+        "sunlit-meadow",
+        "boss-citadel"
+      ]
+    },
+    "layer": {
+      "type": "string",
+      "enum": [
+        "hud",
+        "menu",
+        "modal",
+        "overlay",
+        "cutin",
+        "dialogue"
+      ]
+    },
+    "root": {
+      "$id": "https://gamedesigntokens.dev/schemas/screen-node.schema.json",
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "SafeZone",
+            "Frame",
+            "Stack",
+            "Grid",
+            "ArcFan",
+            "RadialWheel",
+            "NodeGraph",
+            "PerspectiveTilt",
+            "AnchorSockets",
+            "WorldFloatingLayer",
+            "Text",
+            "Button",
+            "HoldButton",
+            "Card",
+            "ChoiceDeck",
+            "StatGauge",
+            "CurrencyRoller",
+            "Slot",
+            "Badge",
+            "DialogBox",
+            "CutinBanner",
+            "InputPrompt",
+            "Tabs",
+            "Slider",
+            "Toggle",
+            "SegmentedControl",
+            "Divider",
+            "VectorCrest",
+            "CompoundInstance"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "bindDataKey": {
+          "type": "string"
+        },
+        "overflowPolicy": {
+          "type": "string",
+          "enum": [
+            "ellipsis",
+            "wrap",
+            "autoShrink",
+            "marquee",
+            "clip"
+          ]
+        },
+        "layout": {
+          "type": "object",
+          "properties": {
+            "anchor": {
+              "type": "string",
+              "enum": [
+                "topStart",
+                "topCenter",
+                "topEnd",
+                "centerStart",
+                "center",
+                "centerEnd",
+                "bottomStart",
+                "bottomCenter",
+                "bottomEnd",
+                "stretch"
+              ]
+            },
+            "direction": {
+              "type": "string",
+              "enum": [
+                "horizontal",
+                "vertical"
+              ]
+            },
+            "gapToken": {
+              "type": "string",
+              "pattern": "^\\{[a-zA-Z0-9_.-]+\\}$",
+              "description": "Strict Game Design Token reference in {path.to.token} form (zero raw CSS/px/hex literals allowed)."
+            },
+            "paddingToken": {
+              "type": "string",
+              "pattern": "^\\{[a-zA-Z0-9_.-]+\\}$",
+              "description": "Strict Game Design Token reference in {path.to.token} form (zero raw CSS/px/hex literals allowed)."
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "tiltXDeg": {
+              "type": "number"
+            },
+            "tiltYDeg": {
+              "type": "number"
+            },
+            "arcSpreadDeg": {
+              "type": "number"
+            },
+            "arcRadiusPx": {
+              "type": "number"
+            },
+            "hoverLiftPx": {
+              "type": "number"
+            },
+            "innerDeadzonePx": {
+              "type": "number"
+            },
+            "outerRadiusPx": {
+              "type": "number"
+            }
+          }
+        },
+        "styleTokens": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^\\{[a-zA-Z0-9_.-]+\\}$",
+            "description": "Strict Game Design Token reference in {path.to.token} form (zero raw CSS/px/hex literals allowed)."
+          }
+        },
+        "props": {
+          "type": "object"
+        },
+        "interaction": {
+          "type": "object",
+          "properties": {
+            "focusable": {
+              "type": "boolean"
+            },
+            "focusOrder": {
+              "type": "integer"
+            },
+            "hoverRecipeId": {
+              "type": "string"
+            },
+            "pressRecipeId": {
+              "type": "string"
+            },
+            "confirmRecipeId": {
+              "type": "string"
+            },
+            "rejectRecipeId": {
+              "type": "string"
+            },
+            "nav": {
+              "type": "object",
+              "properties": {
+                "up": {
+                  "type": "string"
+                },
+                "down": {
+                  "type": "string"
+                },
+                "left": {
+                  "type": "string"
+                },
+                "right": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          }
+        }
+      }
+    },
+    "acts": {
+      "type": "array",
+      "minItems": 1
+    },
+    "fixtures": {
+      "type": "object",
+      "required": [
+        "standard"
+      ]
+    },
+    "behavior": {
+      "type": "object",
+      "description": "Behavior contract for the implementation guide: what the mockup does that its markup does not say (focus, commit, restore, browser-implicit control behavior).",
+      "required": [
+        "checks",
+        "rules"
+      ],
+      "properties": {
+        "initialFocus": {
+          "type": "string"
+        },
+        "cancelAction": {
+          "type": "string"
+        },
+        "checks": {
+          "type": "object",
+          "required": [
+            "hoverFocusSplit",
+            "valueCommit",
+            "disabledFocusable",
+            "focusRestore"
+          ],
+          "properties": {
+            "hoverFocusSplit": {
+              "type": "boolean",
+              "description": "Mouse hover highlight and keyboard/pad focus are separate states"
+            },
+            "valueCommit": {
+              "enum": [
+                "continuous",
+                "onRelease",
+                "perStep",
+                "onConfirm",
+                "notApplicable"
+              ],
+              "description": "How value-changing controls commit (continuous change vs confirm)"
+            },
+            "disabledFocusable": {
+              "enum": [
+                true,
+                false,
+                "notApplicable"
+              ],
+              "description": "Disabled/locked items can still receive focus and show their description"
+            },
+            "focusRestore": {
+              "enum": [
+                "invoker",
+                "stableItemId",
+                "firstItem",
+                "none"
+              ],
+              "description": "Where focus returns after modal cancel or list item removal"
+            }
+          }
+        },
+        "controls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "target",
+              "control"
+            ],
+            "properties": {
+              "target": {
+                "type": "string"
+              },
+              "control": {
+                "enum": [
+                  "button",
+                  "holdButton",
+                  "slider",
+                  "toggle",
+                  "stepper",
+                  "tabs",
+                  "segmented",
+                  "list",
+                  "textInput",
+                  "keyBinding",
+                  "modal",
+                  "custom"
+                ]
+              },
+              "valueCommit": {
+                "enum": [
+                  "continuous",
+                  "onRelease",
+                  "perStep",
+                  "onConfirm"
+                ]
+              },
+              "step": {
+                "type": [
+                  "number",
+                  "string"
+                ]
+              },
+              "wrap": {
+                "type": "boolean"
+              },
+              "holdDurationToken": {
+                "type": "string",
+                "pattern": "^\\{[a-zA-Z0-9_.-]+\\}$",
+                "description": "Strict Game Design Token reference in {path.to.token} form (zero raw CSS/px/hex literals allowed)."
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "target",
+              "input",
+              "result"
+            ],
+            "description": "input -> condition -> result -> sound/notice -> focus",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              },
+              "input": {
+                "type": "string"
+              },
+              "condition": {
+                "type": "string"
+              },
+              "result": {
+                "type": "string"
+              },
+              "feedback": {
+                "type": "object",
+                "properties": {
+                  "soundEventId": {
+                    "type": "string"
+                  },
+                  "recipeId": {
+                    "type": "string"
+                  },
+                  "notice": {
+                    "type": "string"
+                  }
+                }
+              },
+              "focus": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

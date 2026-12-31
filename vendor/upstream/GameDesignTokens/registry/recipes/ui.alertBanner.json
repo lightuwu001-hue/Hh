@@ -1,0 +1,77 @@
+{
+  "id": "ui.alertBanner",
+  "name": "중요 경고 배너 펄스",
+  "domain": "core-ui",
+  "description": "중대한 시스템 알림 배너 등장 시 슬라이드 인, 경계선 비네트 펄스, 경고 사운드를 동기화합니다.",
+  "intensity": 5,
+  "clockDomain": "unscaledUI",
+  "antiOverlapPolicy": "none",
+  "concurrency": {
+    "maxSimultaneous": 1,
+    "throttleWindowMs": 450,
+    "overflowMode": "stealOldest"
+  },
+  "defaultSeed": 305,
+  "tags": [
+    "color.accent.danger",
+    "juice.trauma.medium",
+    "ui.alertCritical"
+  ],
+  "tracks": [
+    {
+      "id": "alert-pose",
+      "label": "Banner Drop-In",
+      "kind": "pose",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 420,
+      "interp": "spring",
+      "easingToken": "{motion.spring.heavy}",
+      "keyframes": [
+        {
+          "at": 0,
+          "y": -18,
+          "scaleX": 0.96,
+          "scaleY": 0.96,
+          "opacity": 0
+        },
+        {
+          "at": 1,
+          "y": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "opacity": 1
+        }
+      ]
+    },
+    {
+      "id": "alert-vignette",
+      "label": "Perimeter Warning Pulse",
+      "kind": "surfaceFx",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 560,
+      "fxKind": "vignettePulse",
+      "colorToken": "{color.accent.danger}",
+      "peakIntensity": 0.65
+    },
+    {
+      "id": "alert-shake",
+      "label": "Medium Attention Impulse",
+      "kind": "trauma",
+      "phase": "impact",
+      "startMs": 30,
+      "durationMs": 320,
+      "traumaToken": "{juice.trauma.medium}"
+    },
+    {
+      "id": "alert-sfx",
+      "label": "Critical System Alert Audio",
+      "kind": "synth",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 480,
+      "soundEventId": "ui.alertCritical"
+    }
+  ]
+}

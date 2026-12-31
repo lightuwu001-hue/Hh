@@ -1,0 +1,19 @@
+{
+  "name": "@gdt/studio",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5177",
+    "build": "vite build",
+    "preview": "vite preview --port 5178"
+  },
+  "dependencies": {
+    "@gdt/schema": "*",
+    "@gdt/core": "*",
+    "@gdt/director": "*",
+    "@gdt/renderer-web": "*",
+    "@gdt/handoff": "*"
+  }
+}

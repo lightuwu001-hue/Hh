@@ -1,0 +1,3246 @@
+{
+  "component": {
+    "button": {
+      "$type": "component.style",
+      "$value": {
+        "focusable": true,
+        "states": {
+          "normal": {
+            "background": "{color.surface.card}",
+            "shape": "{shape.button}",
+            "frame": "{frame.button}",
+            "borderColor": "{color.border.default}",
+            "textColor": "{color.text.primary}",
+            "accentColor": "{color.accent.primary}",
+            "fontFamily": "{typography.family.ui}",
+            "fontSize": "{typography.size.md}",
+            "minHeight": "{sizing.control.md}"
+          },
+          "hovered": {
+            "interaction": "{interaction.hover}"
+          },
+          "focused": {
+            "ringColor": "{color.border.focus}",
+            "interaction": "{interaction.focused}"
+          },
+          "pressed": {
+            "interaction": "{interaction.pressed}"
+          },
+          "disabled": {
+            "interaction": "{interaction.disabled}"
+          }
+        },
+        "transition": {
+          "durationRef": "{motion.duration.fast}",
+          "easingRef": "{motion.easing.smooth}"
+        }
+      },
+      "$description": "기본 버튼 — 화면 안의 일반 동작"
+    },
+    "buttonPrimary": {
+      "$type": "component.style",
+      "$value": {
+        "extends": "{component.button}",
+        "states": {
+          "normal": {
+            "background": "{color.accent.primary}",
+            "borderColor": "{color.accent.primary}",
+            "textColor": "{color.text.onAccent}",
+            "fontFamily": "{typography.family.display}"
+          }
+        }
+      },
+      "$description": "주요 버튼 — 화면에서 가장 중요한 동작 하나"
+    },
+    "buttonDanger": {
+      "$type": "component.style",
+      "$value": {
+        "extends": "{component.button}",
+        "states": {
+          "normal": {
+            "background": "{color.accent.danger}",
+            "borderColor": "{color.accent.danger}",
+            "textColor": "{color.text.onAccent}"
+          }
+        }
+      },
+      "$description": "위험 버튼 — 삭제·포기처럼 되돌리기 어려운 동작"
+    },
+    "buttonGhost": {
+      "$type": "component.style",
+      "$value": {
+        "extends": "{component.button}",
+        "states": {
+          "normal": {
+            "background": "{color.surface.panelGlass}",
+            "borderColor": "{color.border.subtle}",
+            "textColor": "{color.text.secondary}"
+          },
+          "hovered": {
+            "borderColor": "{color.border.default}",
+            "textColor": "{color.text.primary}"
+          }
+        }
+      },
+      "$description": "보조 버튼 — 취소·닫기처럼 눈에 덜 띄어야 하는 동작"
+    },
+    "card": {
+      "$type": "component.style",
+      "$value": {
+        "focusable": true,
+        "states": {
+          "normal": {
+            "surface": "{surface.card}",
+            "shape": "{shape.card}",
+            "frame": "{frame.card}",
+            "borderColor": "{color.border.subtle}",
+            "textColor": "{color.text.primary}"
+          },
+          "selected": {
+            "ringColor": "{color.border.focus}",
+            "interaction": "{interaction.selected}"
+          },
+          "hovered": {
+            "interaction": "{interaction.hover}"
+          },
+          "focused": {
+            "ringColor": "{color.border.focus}",
+            "interaction": "{interaction.focused}"
+          },
+          "pressed": {
+            "interaction": "{interaction.pressed}"
+          },
+          "disabled": {
+            "interaction": "{interaction.disabled}"
+          }
+        },
+        "transition": {
+          "durationRef": "{motion.duration.fast}",
+          "easingRef": "{motion.easing.smooth}"
+        }
+      },
+      "$description": "카드 — 정보 묶음 하나"
+    },
+    "slot": {
+      "$type": "component.style",
+      "$value": {
+        "focusable": true,
+        "states": {
+          "normal": {
+            "background": "{color.surface.inset}",
+            "shape": "{shape.card}",
+            "borderColor": "{color.border.default}",
+            "borderWidth": "{material.stroke.thin}",
+            "textColor": "{color.text.primary}",
+            "size": "{sizing.slot.md}"
+          },
+          "selected": {
+            "ringColor": "{color.border.focus}",
+            "interaction": "{interaction.selected}"
+          },
+          "hovered": {
+            "interaction": "{interaction.hover}"
+          },
+          "focused": {
+            "ringColor": "{color.border.focus}",
+            "interaction": "{interaction.focused}"
+          },
+          "pressed": {
+            "interaction": "{interaction.pressed}"
+          },
+          "disabled": {
+            "interaction": "{interaction.disabled}"
+          }
+        },
+        "transition": {
+          "durationRef": "{motion.duration.fast}",
+          "easingRef": "{motion.easing.smooth}"
+        }
+      },
+      "$description": "슬롯 — 아이템·스킬을 담는 정사각 칸"
+    },
+    "tab": {
+      "$type": "component.style",
+      "$value": {
+        "focusable": true,
+        "states": {
+          "normal": {
+            "background": "{color.surface.card}",
+            "shape": "{shape.button}",
+            "borderColor": "{color.border.subtle}",
+            "borderWidth": "{material.stroke.hairline}",
+            "textColor": "{color.text.secondary}",
+            "labelColor": "{color.text.secondary}"
+          },
+          "selected": {
+            "background": "{color.accent.primary}",
+            "borderColor": "{color.accent.primary}",
+            "textColor": "{color.text.onAccent}"
+          },
+          "hovered": {
+            "interaction": "{interaction.hover}"
+          },
+          "focused": {
+            "ringColor": "{color.border.focus}",
+            "interaction": "{interaction.focused}"
+          },
+          "pressed": {
+            "interaction": "{interaction.pressed}"
+          },
+          "disabled": {
+            "interaction": "{interaction.disabled}"
+          }
+        },
+        "transition": {
+          "durationRef": "{motion.duration.fast}",
+          "easingRef": "{motion.easing.smooth}"
+        }
+      },
+      "$description": "탭 — 여러 보기 중 하나를 고르는 항목"
+    },
+    "toggle": {
+      "$type": "component.style",
+      "$value": {
+        "focusable": true,
+        "states": {
+          "normal": {
+            "textColor": "{color.text.primary}",
+            "labelColor": "{color.text.primary}"
+          },
+          "selected": {
+            "background": "{color.accent.positive}",
+            "textColor": "{color.text.onAccent}"
+          },
+          "hovered": {
+            "interaction": "{interaction.hover}"
+          },
+          "focused": {
+            "ringColor": "{color.border.focus}",
+            "interaction": "{interaction.focused}"
+          },
+          "pressed": {
+            "interaction": "{interaction.pressed}"
+          },
+          "disabled": {
+            "interaction": "{interaction.disabled}"
+          }
+        },
+        "transition": {
+          "durationRef": "{motion.duration.fast}",
+          "easingRef": "{motion.easing.smooth}"
+        }
+      },
+      "$description": "토글 — 켬(selected)과 끔(normal)"
+    },
+    "slider": {
+      "$type": "component.style",
+      "$value": {
+        "focusable": true,
+        "states": {
+          "normal": {
+            "background": "{color.surface.inset}",
+            "accentColor": "{color.accent.primary}",
+            "borderColor": "{color.border.subtle}",
+            "borderWidth": "{material.stroke.hairline}",
+            "labelColor": "{color.text.primary}"
+          },
+          "hovered": {
+            "interaction": "{interaction.hover}"
+          },
+          "focused": {
+            "ringColor": "{color.border.focus}",
+            "interaction": "{interaction.focused}"
+          },
+          "pressed": {
+            "interaction": "{interaction.pressed}"
+          },
+          "disabled": {
+            "interaction": "{interaction.disabled}"
+          }
+        },
+        "transition": {
+          "durationRef": "{motion.duration.fast}",
+          "easingRef": "{motion.easing.smooth}"
+        }
+      },
+      "$description": "슬라이더 — 막대(background)와 채워진 값(accentColor)"
+    }
+  },
+  "color": {
+    "surface": {
+      "canvas": {
+        "$type": "color",
+        "$value": {
+          "l": 0.14,
+          "c": 0.015,
+          "h": 250,
+          "alpha": 1
+        },
+        "$description": "L1 기본 화면 캔버스 배경"
+      },
+      "inset": {
+        "$type": "color",
+        "$value": {
+          "l": 0.12,
+          "c": 0.014,
+          "h": 250,
+          "alpha": 0.9
+        },
+        "$description": "L1.5 입력창·트랙·슬롯 오목 배경"
+      },
+      "panel": {
+        "$type": "color",
+        "$value": {
+          "l": 0.2,
+          "c": 0.018,
+          "h": 250,
+          "alpha": 0.94
+        },
+        "$description": "L2 기본 컨테이너 패널 배경"
+      },
+      "panelGlass": {
+        "$type": "color",
+        "$value": {
+          "l": 0.2,
+          "c": 0.02,
+          "h": 250,
+          "alpha": 0.76
+        },
+        "$description": "L2.5 반투명 유리 굴절 패널 배경"
+      },
+      "card": {
+        "$type": "color",
+        "$value": {
+          "l": 0.25,
+          "c": 0.02,
+          "h": 250,
+          "alpha": 0.96
+        },
+        "$description": "L3 인터랙티브 카드·항목 배경"
+      },
+      "elevated": {
+        "$type": "color",
+        "$value": {
+          "l": 0.3,
+          "c": 0.024,
+          "h": 250,
+          "alpha": 0.98
+        },
+        "$description": "L4 모달·툴팁·팝오버 최상위 배경"
+      },
+      "hudBackplate": {
+        "$type": "color",
+        "$value": {
+          "l": 0.1,
+          "c": 0.012,
+          "h": 250,
+          "alpha": 0.82
+        },
+        "$description": "L0 동적 화면 위 가독성 백플레이트"
+      }
+    },
+    "border": {
+      "subtle": {
+        "$type": "color",
+        "$value": {
+          "l": 0.38,
+          "c": 0.02,
+          "h": 250,
+          "alpha": 0.55
+        },
+        "$description": "보조 구분선 및 비활성 테두리"
+      },
+      "default": {
+        "$type": "color",
+        "$value": {
+          "l": 0.48,
+          "c": 0.025,
+          "h": 250,
+          "alpha": 0.8
+        },
+        "$description": "기본 컨트롤 및 패널 테두리"
+      },
+      "focus": {
+        "$type": "color",
+        "$value": {
+          "l": 0.82,
+          "c": 0.16,
+          "h": 75,
+          "alpha": 1,
+          "hdrMultiplier": 1.25
+        },
+        "$description": "키보드·패드 포커스 하이라이트 링"
+      }
+    },
+    "text": {
+      "primary": {
+        "$type": "color",
+        "$value": {
+          "l": 0.95,
+          "c": 0.01,
+          "h": 250,
+          "alpha": 1
+        },
+        "$description": "최상위 가독 본문 및 제목 텍스트"
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": {
+          "l": 0.76,
+          "c": 0.018,
+          "h": 250,
+          "alpha": 1
+        },
+        "$description": "보조 설명 및 서브 라벨 텍스트"
+      },
+      "muted": {
+        "$type": "color",
+        "$value": {
+          "l": 0.58,
+          "c": 0.018,
+          "h": 250,
+          "alpha": 1
+        },
+        "$description": "플레이스홀더 및 비활성 텍스트"
+      },
+      "onAccent": {
+        "$type": "color",
+        "$value": {
+          "l": 0.14,
+          "c": 0.02,
+          "h": 250,
+          "alpha": 1
+        },
+        "$description": "강조색 버튼·배지 위 대비 텍스트"
+      },
+      "halo": {
+        "$type": "color",
+        "$value": {
+          "l": 0.08,
+          "c": 0.01,
+          "h": 250,
+          "alpha": 0.92
+        },
+        "$description": "배경 위 텍스트 외곽선(Halo) 그림자"
+      }
+    },
+    "accent": {
+      "primary": {
+        "$type": "color",
+        "$value": {
+          "l": 0.78,
+          "c": 0.165,
+          "h": 72,
+          "alpha": 1,
+          "hdrMultiplier": 1.2
+        },
+        "$description": "핵심 주요 액션 및 브랜드 강조색"
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": {
+          "l": 0.74,
+          "c": 0.14,
+          "h": 205,
+          "alpha": 1
+        },
+        "$description": "보조 강조 및 서브 인터랙션 색상"
+      },
+      "positive": {
+        "$type": "color",
+        "$value": {
+          "l": 0.76,
+          "c": 0.17,
+          "h": 152,
+          "alpha": 1
+        },
+        "$description": "성공·완료·유효 상태 시맨틱 색상"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": {
+          "l": 0.82,
+          "c": 0.17,
+          "h": 82,
+          "alpha": 1
+        },
+        "$description": "주의·대기·확인 필요 시맨틱 색상"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": {
+          "l": 0.63,
+          "c": 0.21,
+          "h": 26,
+          "alpha": 1,
+          "hdrMultiplier": 1.25
+        },
+        "$description": "오류·삭제·위험 경고 시맨틱 색상"
+      }
+    },
+    "fx": {
+      "flash": {
+        "$type": "color",
+        "$value": {
+          "l": 0.98,
+          "c": 0.01,
+          "h": 85,
+          "alpha": 0.95,
+          "hdrMultiplier": 1.5
+        },
+        "$description": "순간 확인·강조 하이라이트 플래시"
+      },
+      "warmGlow": {
+        "$type": "color",
+        "$value": {
+          "l": 0.84,
+          "c": 0.18,
+          "h": 78,
+          "alpha": 1,
+          "hdrMultiplier": 1.45
+        },
+        "$description": "따뜻한 발광(Bloom) 하이라이트"
+      },
+      "accentGlow": {
+        "$type": "color",
+        "$value": {
+          "l": 0.75,
+          "c": 0.2,
+          "h": 48,
+          "alpha": 1,
+          "hdrMultiplier": 1.45
+        },
+        "$description": "주 강조 발광(Bloom) 이펙트"
+      },
+      "coolGlow": {
+        "$type": "color",
+        "$value": {
+          "l": 0.8,
+          "c": 0.15,
+          "h": 202,
+          "alpha": 1,
+          "hdrMultiplier": 1.35
+        },
+        "$description": "차가운 스페큘러 펄스 발광"
+      }
+    }
+  },
+  "opacity": {
+    "disabled": {
+      "$type": "number",
+      "$value": 0.42,
+      "$description": "비활성 컨트롤 및 잠금 상태 불투명도"
+    },
+    "muted": {
+      "$type": "number",
+      "$value": 0.68,
+      "$description": "보조 라벨·비선택 항목 불투명도"
+    },
+    "subtle": {
+      "$type": "number",
+      "$value": 0.86,
+      "$description": "미세 투명 패널·보조 오버레이 불투명도"
+    },
+    "overlay": {
+      "$type": "number",
+      "$value": 0.94,
+      "$description": "표준 UI 컨테이너 기본 불투명도"
+    }
+  },
+  "typography": {
+    "family": {
+      "display": {
+        "$type": "fontFamily",
+        "$value": [
+          "Rajdhani",
+          "Pretendard",
+          "Segoe UI",
+          "sans-serif"
+        ],
+        "$description": "타이틀 및 헤드라인 디스플레이 서체"
+      },
+      "ui": {
+        "$type": "fontFamily",
+        "$value": [
+          "Pretendard",
+          "Inter",
+          "Segoe UI",
+          "sans-serif"
+        ],
+        "$description": "범용 인터페이스 본문 및 컨트롤 서체"
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": [
+          "JetBrains Mono",
+          "Cascadia Mono",
+          "Consolas",
+          "monospace"
+        ],
+        "$description": "고정폭 수치 및 코드 서체"
+      }
+    },
+    "size": {
+      "xs": {
+        "$type": "dimension",
+        "$value": {
+          "value": 13,
+          "unit": "px"
+        },
+        "$description": "캡션·보조 메타 크기"
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": {
+          "value": 15,
+          "unit": "px"
+        },
+        "$description": "컴팩트 라벨·보조 본문"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": {
+          "value": 17,
+          "unit": "px"
+        },
+        "$description": "표준 UI 본문 크기"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": {
+          "value": 21,
+          "unit": "px"
+        },
+        "$description": "서브 타이틀·카드 제목"
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": {
+          "value": 28,
+          "unit": "px"
+        },
+        "$description": "섹션·모달 헤드라인"
+      },
+      "2xl": {
+        "$type": "dimension",
+        "$value": {
+          "value": 38,
+          "unit": "px"
+        },
+        "$description": "대형 화면 타이틀"
+      },
+      "hero": {
+        "$type": "dimension",
+        "$value": {
+          "value": 54,
+          "unit": "px"
+        },
+        "$description": "히어로 디스플레이 타이틀"
+      }
+    },
+    "weight": {
+      "regular": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "일반 본문 굵기"
+      },
+      "medium": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "중간 강조 라벨 굵기"
+      },
+      "bold": {
+        "$type": "fontWeight",
+        "$value": 700,
+        "$description": "타이틀·핵심 수치 굵기"
+      },
+      "black": {
+        "$type": "fontWeight",
+        "$value": 800,
+        "$description": "최대 강조 디스플레이 굵기"
+      }
+    },
+    "lineHeight": {
+      "tight": {
+        "$type": "number",
+        "$value": 1.15,
+        "$description": "타이틀·단일 행 배지 밀착 행간"
+      },
+      "normal": {
+        "$type": "number",
+        "$value": 1.42,
+        "$description": "표준 본문·옵션 설명 행간"
+      },
+      "relaxed": {
+        "$type": "number",
+        "$value": 1.65,
+        "$description": "장문 안내·대화 텍스트 여유 행간"
+      }
+    },
+    "letterSpacing": {
+      "tight": {
+        "$type": "dimension",
+        "$value": {
+          "value": -0.4,
+          "unit": "px"
+        },
+        "$description": "대형 디스플레이 제목 조임 자간"
+      },
+      "normal": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        },
+        "$description": "표준 본문 기본 자간"
+      },
+      "wide": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.8,
+          "unit": "px"
+        },
+        "$description": "라벨·캡션·배지 확장 자간"
+      }
+    }
+  },
+  "shape": {
+    "panel": {
+      "$type": "game.shape",
+      "$value": {
+        "silhouette": "chamfer",
+        "corners": [
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      "$description": "패널·모달 컨테이너 모서리 실루엣"
+    },
+    "card": {
+      "$type": "game.shape",
+      "$value": {
+        "silhouette": "chamfer",
+        "corners": [
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "$description": "카드·슬롯 항목 모서리 실루엣"
+    },
+    "button": {
+      "$type": "game.shape",
+      "$value": {
+        "silhouette": "chamfer",
+        "corners": [
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      "$description": "버튼·액션 컨트롤 모서리 실루엣"
+    },
+    "input": {
+      "$type": "game.shape",
+      "$value": {
+        "silhouette": "rounded",
+        "corners": [
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "$description": "입력 필드·셀렉트 박스 모서리 실루엣"
+    },
+    "badge": {
+      "$type": "game.shape",
+      "$value": {
+        "silhouette": "octagon",
+        "corners": [
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "$description": "배지·칩·태그 모서리 실루엣"
+    }
+  },
+  "frame": {
+    "panel": {
+      "$type": "game.frame",
+      "$value": {
+        "strokeWidth": 1.5,
+        "insetOffset": 4,
+        "innerStrokeStyle": "solid",
+        "innerStrokeOpacity": 0.28,
+        "ornamentKind": "bracket",
+        "ornamentSize": 12,
+        "bottomLipDepth": 3,
+        "dividerStyle": "techTick"
+      },
+      "$description": "패널·모달 컨테이너 테두리·장식·입체 베벨 규격"
+    },
+    "card": {
+      "$type": "game.frame",
+      "$value": {
+        "strokeWidth": 1.5,
+        "insetOffset": 3,
+        "innerStrokeStyle": "solid",
+        "innerStrokeOpacity": 0.22,
+        "ornamentKind": "bracket",
+        "ornamentSize": 9,
+        "bottomLipDepth": 4,
+        "dividerStyle": "line"
+      },
+      "$description": "카드·슬롯 항목 테두리·장식·입체 베벨 규격"
+    },
+    "button": {
+      "$type": "game.frame",
+      "$value": {
+        "strokeWidth": 1.5,
+        "insetOffset": 2,
+        "innerStrokeStyle": "none",
+        "innerStrokeOpacity": 0,
+        "ornamentKind": "none",
+        "ornamentSize": 0,
+        "bottomLipDepth": 3,
+        "dividerStyle": "line"
+      },
+      "$description": "버튼 컨트롤 테두리 및 촉각 하단 베벨 규격"
+    },
+    "input": {
+      "$type": "game.frame",
+      "$value": {
+        "strokeWidth": 1,
+        "insetOffset": 0,
+        "innerStrokeStyle": "none",
+        "innerStrokeOpacity": 0,
+        "ornamentKind": "none",
+        "ornamentSize": 0,
+        "bottomLipDepth": 0,
+        "dividerStyle": "line"
+      },
+      "$description": "입력 필드 테두리 프레임 규격"
+    }
+  },
+  "surface": {
+    "panel": {
+      "$type": "game.surface",
+      "$value": {
+        "fill": "{color.surface.panel}",
+        "pattern": {
+          "kind": "diagonalHatch",
+          "angleDeg": -45,
+          "spacingPx": 10,
+          "opacity": 0.06
+        },
+        "glassBlurPx": 10,
+        "fallbackFill": "{color.surface.panel}",
+        "sheenIntensity": 0.18
+      },
+      "$description": "기본 패널 컨테이너 표면 재질"
+    },
+    "panelGlass": {
+      "$type": "game.surface",
+      "$value": {
+        "fill": "{color.surface.panelGlass}",
+        "pattern": {
+          "kind": "none",
+          "angleDeg": 0,
+          "spacingPx": 10,
+          "opacity": 0
+        },
+        "glassBlurPx": 14,
+        "fallbackFill": "{color.surface.panel}",
+        "sheenIntensity": 0.3
+      },
+      "$description": "반투명 프로스티드 글래스 표면 재질"
+    },
+    "card": {
+      "$type": "game.surface",
+      "$value": {
+        "fill": "{color.surface.card}",
+        "pattern": {
+          "kind": "none",
+          "angleDeg": 0,
+          "spacingPx": 8,
+          "opacity": 0
+        },
+        "glassBlurPx": 0,
+        "fallbackFill": "{color.surface.card}",
+        "sheenIntensity": 0.22
+      },
+      "$description": "인터랙티브 카드·리스트 항목 표면 재질"
+    },
+    "elevated": {
+      "$type": "game.surface",
+      "$value": {
+        "fill": "{color.surface.elevated}",
+        "pattern": {
+          "kind": "none",
+          "angleDeg": 0,
+          "spacingPx": 8,
+          "opacity": 0
+        },
+        "glassBlurPx": 0,
+        "fallbackFill": "{color.surface.elevated}",
+        "sheenIntensity": 0.28
+      },
+      "$description": "모달·툴팁·드롭다운 최상위 표면 재질"
+    },
+    "inset": {
+      "$type": "game.surface",
+      "$value": {
+        "fill": "{color.surface.inset}",
+        "pattern": {
+          "kind": "none",
+          "angleDeg": 0,
+          "spacingPx": 8,
+          "opacity": 0
+        },
+        "glassBlurPx": 0,
+        "fallbackFill": "{color.surface.inset}",
+        "sheenIntensity": 0.04
+      },
+      "$description": "오목하게 들어간 입력창·트랙·슬롯 표면 재질"
+    },
+    "hud": {
+      "$type": "game.surface",
+      "$value": {
+        "fill": "{color.surface.hudBackplate}",
+        "pattern": {
+          "kind": "none",
+          "angleDeg": 0,
+          "spacingPx": 8,
+          "opacity": 0
+        },
+        "glassBlurPx": 0,
+        "fallbackFill": "{color.surface.hudBackplate}",
+        "sheenIntensity": 0.12
+      },
+      "$description": "화면 위 부유형 오버레이 바 표면 재질"
+    }
+  },
+  "material": {
+    "blur": {
+      "none": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        },
+        "$description": "블러 없음 (불투명 표면)"
+      },
+      "subtle": {
+        "$type": "dimension",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        },
+        "$description": "미세 배경 확산 블러"
+      },
+      "frosted": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$description": "반투명 프로스티드 유리 블러"
+      },
+      "deep": {
+        "$type": "dimension",
+        "$value": {
+          "value": 20,
+          "unit": "px"
+        },
+        "$description": "고밀도 모달 배경 굴절 블러"
+      }
+    },
+    "sheen": {
+      "matte": {
+        "$type": "number",
+        "$value": 0,
+        "$description": "무광 (정반사 0%)"
+      },
+      "satin": {
+        "$type": "number",
+        "$value": 0.14,
+        "$description": "은은한 새틴 광택"
+      },
+      "gloss": {
+        "$type": "number",
+        "$value": 0.28,
+        "$description": "선명한 글로스 상단 하이라이트"
+      },
+      "specular": {
+        "$type": "number",
+        "$value": 0.46,
+        "$description": "고반사 스페큘러 크롬/유리 광택"
+      }
+    },
+    "bevel": {
+      "flat": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        },
+        "$description": "평면 (하단 입체 립 없음)"
+      },
+      "subtle": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$description": "낮은 입체 베벨 두께"
+      },
+      "raised": {
+        "$type": "dimension",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        },
+        "$description": "표준 촉각 입체 베벨 두께"
+      },
+      "deep": {
+        "$type": "dimension",
+        "$value": {
+          "value": 7,
+          "unit": "px"
+        },
+        "$description": "깊은 물리 키캡·패널 베벨"
+      }
+    },
+    "stroke": {
+      "hairline": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        },
+        "$description": "세밀한 1px 헤어라인 외곽선"
+      },
+      "thin": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.5,
+          "unit": "px"
+        },
+        "$description": "표준 1.5px 프레임 외곽선"
+      },
+      "medium": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$description": "강조 2px 포커스·활성 외곽선"
+      },
+      "bold": {
+        "$type": "dimension",
+        "$value": {
+          "value": 3,
+          "unit": "px"
+        },
+        "$description": "굵은 3px 아웃라인"
+      }
+    }
+  },
+  "spacing": {
+    "2xs": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$description": "초미세 내부 간격"
+    },
+    "xs": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "아이콘-라벨 인접 간격"
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$description": "컴팩트 컨트롤 패딩"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "표준 패널 내부 리듬"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "섹션 간 기본 분리 간격"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      },
+      "$description": "대단위 레이아웃 여백"
+    },
+    "2xl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      },
+      "$description": "화면 안전영역 호흡 여백"
+    }
+  },
+  "sizing": {
+    "control": {
+      "sm": {
+        "$type": "dimension",
+        "$value": {
+          "value": 36,
+          "unit": "px"
+        },
+        "$description": "소형 컨트롤 높이"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": {
+          "value": 44,
+          "unit": "px"
+        },
+        "$description": "표준 컨트롤 높이"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": {
+          "value": 56,
+          "unit": "px"
+        },
+        "$description": "대형 주요 액션 높이"
+      }
+    },
+    "icon": {
+      "sm": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        },
+        "$description": "인라인 소형 아이콘"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": {
+          "value": 22,
+          "unit": "px"
+        },
+        "$description": "표준 컨트롤 아이콘"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        },
+        "$description": "대형 헤더·강조 아이콘"
+      }
+    },
+    "slot": {
+      "md": {
+        "$type": "dimension",
+        "$value": {
+          "value": 68,
+          "unit": "px"
+        },
+        "$description": "표준 정방형 슬롯 크기"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": {
+          "value": 84,
+          "unit": "px"
+        },
+        "$description": "대형 정방형 슬롯 크기"
+      }
+    },
+    "card": {
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 184,
+          "unit": "px"
+        },
+        "$description": "표준 세로형 카드 너비"
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 264,
+          "unit": "px"
+        },
+        "$description": "표준 세로형 카드 높이"
+      }
+    }
+  },
+  "semantic": {
+    "intent": {
+      "neutral": {
+        "$type": "semantic.dual",
+        "$value": {
+          "label": "기본 (Neutral)",
+          "color": {
+            "l": 0.72,
+            "c": 0.02,
+            "h": 250,
+            "alpha": 1
+          },
+          "iconId": "status-dot",
+          "pattern": "solid",
+          "badgeShape": "pill"
+        },
+        "$description": "중립 기본 상태 이중 부호화 토큰"
+      },
+      "info": {
+        "$type": "semantic.dual",
+        "$value": {
+          "label": "안내 (Info)",
+          "color": {
+            "l": 0.76,
+            "c": 0.14,
+            "h": 225,
+            "alpha": 1
+          },
+          "iconId": "status-info",
+          "pattern": "diagonalStripe",
+          "badgeShape": "diamond"
+        },
+        "$description": "정보·안내 상태 이중 부호화 토큰"
+      },
+      "positive": {
+        "$type": "semantic.dual",
+        "$value": {
+          "label": "성공 (Positive)",
+          "color": {
+            "l": 0.78,
+            "c": 0.17,
+            "h": 152,
+            "alpha": 1
+          },
+          "iconId": "status-check",
+          "pattern": "chevronUp",
+          "badgeShape": "circle"
+        },
+        "$description": "성공·유효 상태 이중 부호화 토큰"
+      },
+      "warning": {
+        "$type": "semantic.dual",
+        "$value": {
+          "label": "주의 (Warning)",
+          "color": {
+            "l": 0.84,
+            "c": 0.17,
+            "h": 82,
+            "alpha": 1
+          },
+          "iconId": "status-warn",
+          "pattern": "doubleRing",
+          "badgeShape": "triangle"
+        },
+        "$description": "주의·경고 상태 이중 부호화 토큰"
+      },
+      "danger": {
+        "$type": "semantic.dual",
+        "$value": {
+          "label": "오류 (Danger)",
+          "color": {
+            "l": 0.64,
+            "c": 0.21,
+            "h": 26,
+            "alpha": 1,
+            "hdrMultiplier": 1.25
+          },
+          "iconId": "status-alert",
+          "pattern": "pulseOutline",
+          "badgeShape": "hexagon"
+        },
+        "$description": "오류·위험 상태 이중 부호화 토큰"
+      },
+      "accent": {
+        "$type": "semantic.dual",
+        "$value": {
+          "label": "강조 (Accent)",
+          "color": {
+            "l": 0.85,
+            "c": 0.18,
+            "h": 72,
+            "alpha": 1,
+            "hdrMultiplier": 1.35
+          },
+          "iconId": "status-spark",
+          "pattern": "dots",
+          "badgeShape": "star"
+        },
+        "$description": "핵심 강조·하이라이트 이중 부호화 토큰"
+      }
+    }
+  },
+  "hud": {
+    "readability": {
+      "$type": "game.hudContrast",
+      "$value": {
+        "minContrastRatio": 4.5,
+        "backplateFill": "{color.surface.hudBackplate}",
+        "backplateOpacity": 0.78,
+        "textHaloWidthPx": 2,
+        "textHaloColor": "{color.text.halo}",
+        "keylineOpacity": 0.55
+      },
+      "$description": "밝거나 어두운 가변 배경 위에서 오버레이 UI 가독성을 보장하는 대비 규격"
+    }
+  },
+  "layer": {
+    "hud": {
+      "$type": "number",
+      "$value": 100,
+      "$description": "L0 상시 오버레이 HUD 레이어 (z-index)"
+    },
+    "panel": {
+      "$type": "number",
+      "$value": 200,
+      "$description": "L1 기본 화면 패널·메뉴 레이어 (z-index)"
+    },
+    "floating": {
+      "$type": "number",
+      "$value": 300,
+      "$description": "L2 드롭다운·팝오버·서브메뉴 레이어 (z-index)"
+    },
+    "modal": {
+      "$type": "number",
+      "$value": 400,
+      "$description": "L3 확인 다이얼로그·모달 레이어 (z-index)"
+    },
+    "toast": {
+      "$type": "number",
+      "$value": 500,
+      "$description": "L4 비차단 알림·토스트 레이어 (z-index)"
+    },
+    "tooltip": {
+      "$type": "number",
+      "$value": 600,
+      "$description": "L5 포인터·포커스 툴팁 레이어 (z-index)"
+    },
+    "critical": {
+      "$type": "number",
+      "$value": 900,
+      "$description": "L6 시스템 긴급 경고·연결 끊김 최상위 레이어"
+    }
+  },
+  "elevation": {
+    "0": {
+      "$type": "game.elevation",
+      "$value": {
+        "offsetY": 0,
+        "blurPx": 0,
+        "spreadPx": 0,
+        "opacity": 0,
+        "hardEdge": false
+      },
+      "$description": "E0 평면 밀착 (그림자 없음)"
+    },
+    "1": {
+      "$type": "game.elevation",
+      "$value": {
+        "offsetY": 2,
+        "blurPx": 6,
+        "spreadPx": 0,
+        "opacity": 0.24,
+        "hardEdge": false
+      },
+      "$description": "E1 미세 부양 (카드·입력 컨트롤)"
+    },
+    "2": {
+      "$type": "game.elevation",
+      "$value": {
+        "offsetY": 6,
+        "blurPx": 16,
+        "spreadPx": 0,
+        "opacity": 0.34,
+        "hardEdge": false
+      },
+      "$description": "E2 표준 패널 부양 (메뉴·사이드바)"
+    },
+    "3": {
+      "$type": "game.elevation",
+      "$value": {
+        "offsetY": 12,
+        "blurPx": 28,
+        "spreadPx": -2,
+        "opacity": 0.46,
+        "hardEdge": false
+      },
+      "$description": "E3 플로팅 부양 (드롭다운·팝오버·툴팁)"
+    },
+    "4": {
+      "$type": "game.elevation",
+      "$value": {
+        "offsetY": 22,
+        "blurPx": 48,
+        "spreadPx": -4,
+        "opacity": 0.62,
+        "hardEdge": false
+      },
+      "$description": "E4 최상위 모달 부양 (다이얼로그·오버레이)"
+    }
+  },
+  "scrim": {
+    "light": {
+      "$type": "game.scrim",
+      "$value": {
+        "dimOpacity": 0.28,
+        "blurPx": 2
+      },
+      "$description": "경량 배경 분리막 (서브메뉴·사이드 드로어)"
+    },
+    "medium": {
+      "$type": "game.scrim",
+      "$value": {
+        "dimOpacity": 0.56,
+        "blurPx": 6
+      },
+      "$description": "표준 모달 배경 분리막 (설정·확인 창)"
+    },
+    "heavy": {
+      "$type": "game.scrim",
+      "$value": {
+        "dimOpacity": 0.78,
+        "blurPx": 14
+      },
+      "$description": "고밀도 배경 차단막 (긴급 경고·전체 오버레이)"
+    }
+  },
+  "interaction": {
+    "hover": {
+      "$type": "game.interactionState",
+      "$value": {
+        "lightnessDelta": 0.06,
+        "scale": 1.02,
+        "offsetYPx": -1,
+        "borderBoost": 0.35,
+        "ringWidthPx": 0,
+        "ringOffsetPx": 0,
+        "glowIntensity": 0.18,
+        "opacity": 1,
+        "saturationScale": 1.06
+      },
+      "$description": "포인터 호버 상태의 명도·부양·테두리 반응 규격"
+    },
+    "pressed": {
+      "$type": "game.interactionState",
+      "$value": {
+        "lightnessDelta": -0.06,
+        "scale": 0.97,
+        "offsetYPx": 2,
+        "borderBoost": 0.2,
+        "ringWidthPx": 0,
+        "ringOffsetPx": 0,
+        "glowIntensity": 0.08,
+        "opacity": 1,
+        "saturationScale": 0.96
+      },
+      "$description": "클릭·눌림 순간의 물리적 침강·스케일 압축 규격"
+    },
+    "focused": {
+      "$type": "game.interactionState",
+      "$value": {
+        "lightnessDelta": 0.04,
+        "scale": 1.01,
+        "offsetYPx": 0,
+        "borderBoost": 0.85,
+        "ringWidthPx": 2,
+        "ringOffsetPx": 2,
+        "glowIntensity": 0.42,
+        "opacity": 1,
+        "saturationScale": 1.04
+      },
+      "$description": "키보드·게임패드 포커스 이동 시 링·발광 식별 규격"
+    },
+    "selected": {
+      "$type": "game.interactionState",
+      "$value": {
+        "lightnessDelta": 0.08,
+        "scale": 1,
+        "offsetYPx": 0,
+        "borderBoost": 1,
+        "ringWidthPx": 1.5,
+        "ringOffsetPx": 0,
+        "glowIntensity": 0.32,
+        "opacity": 1,
+        "saturationScale": 1.12
+      },
+      "$description": "활성 탭·선택 슬롯·체크 확정 상태의 강조 규격"
+    },
+    "disabled": {
+      "$type": "game.interactionState",
+      "$value": {
+        "lightnessDelta": -0.04,
+        "scale": 1,
+        "offsetYPx": 0,
+        "borderBoost": 0,
+        "ringWidthPx": 0,
+        "ringOffsetPx": 0,
+        "glowIntensity": 0,
+        "opacity": 0.42,
+        "saturationScale": 0.32
+      },
+      "$description": "비활성·잠금 상태의 투명도·채도 감쇄 규격"
+    }
+  },
+  "motion": {
+    "duration": {
+      "instant": {
+        "$type": "duration",
+        "$value": {
+          "value": 70,
+          "unit": "ms"
+        },
+        "$description": "즉각적인 눌림·틱 피드백 시간"
+      },
+      "fast": {
+        "$type": "duration",
+        "$value": {
+          "value": 140,
+          "unit": "ms"
+        },
+        "$description": "빠른 호버·포커스 전환 시간"
+      },
+      "normal": {
+        "$type": "duration",
+        "$value": {
+          "value": 240,
+          "unit": "ms"
+        },
+        "$description": "표준 패널·탭 전환 시간"
+      },
+      "deliberate": {
+        "$type": "duration",
+        "$value": {
+          "value": 420,
+          "unit": "ms"
+        },
+        "$description": "모달·드로어·길게 누르기 시간"
+      },
+      "dramatic": {
+        "$type": "duration",
+        "$value": {
+          "value": 760,
+          "unit": "ms"
+        },
+        "$description": "전체 화면 전환·강조 연출 시간"
+      }
+    },
+    "easing": {
+      "snappy": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.18,
+          0.9,
+          0.24,
+          1
+        ],
+        "$description": "빠르게 도달 후 정교하게 감속"
+      },
+      "smooth": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.25,
+          0.1,
+          0.25,
+          1
+        ],
+        "$description": "부드러운 표준 가감속 커브"
+      },
+      "overshoot": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.22,
+          1.28,
+          0.36,
+          1
+        ],
+        "$description": "경쾌한 탄성 오버슈트 커브"
+      },
+      "heavyIn": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.55,
+          0.05,
+          0.68,
+          0.19
+        ],
+        "$description": "묵직하게 가속하며 퇴장하는 커브"
+      },
+      "exitIn": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.4,
+          0,
+          1,
+          1
+        ],
+        "$description": "깔끔하게 닫히는 퇴장 전용 커브"
+      }
+    },
+    "spring": {
+      "snappy": {
+        "$type": "motion.spring",
+        "$value": {
+          "responseMs": 130,
+          "dampingRatio": 0.84,
+          "mass": 1,
+          "domain": "spatial",
+          "bounce": 0.16,
+          "scheme": "productive"
+        },
+        "$description": "포커스·토글용 고반응 스프링"
+      },
+      "ui": {
+        "$type": "motion.spring",
+        "$value": {
+          "responseMs": 190,
+          "dampingRatio": 0.78,
+          "mass": 1,
+          "domain": "spatial",
+          "bounce": 0.22,
+          "scheme": "productive"
+        },
+        "$description": "범용 UI 전환 표준 스프링"
+      },
+      "bouncy": {
+        "$type": "motion.spring",
+        "$value": {
+          "responseMs": 240,
+          "dampingRatio": 0.56,
+          "mass": 1,
+          "domain": "spatial",
+          "bounce": 0.44,
+          "scheme": "expressive"
+        },
+        "$description": "탄성이 살아있는 팝오버·배지 스프링"
+      },
+      "heavy": {
+        "$type": "motion.spring",
+        "$value": {
+          "responseMs": 320,
+          "dampingRatio": 0.92,
+          "mass": 1.4,
+          "domain": "spatial",
+          "bounce": 0.08,
+          "scheme": "expressive"
+        },
+        "$description": "무게감 있는 대형 컨테이너 스프링"
+      },
+      "spatialFast": {
+        "$type": "motion.spring",
+        "$value": {
+          "responseMs": 135,
+          "dampingRatio": 0.85,
+          "mass": 1,
+          "domain": "spatial",
+          "bounce": 0.15,
+          "scheme": "productive"
+        },
+        "$description": "Spatial · 빠름 — 소형 요소 위치·크기·회전 (절제된 탄성)"
+      },
+      "spatialDefault": {
+        "$type": "motion.spring",
+        "$value": {
+          "responseMs": 210,
+          "dampingRatio": 0.78,
+          "mass": 1,
+          "domain": "spatial",
+          "bounce": 0.22,
+          "scheme": "productive"
+        },
+        "$description": "Spatial · 표준 — 패널·카드 이동 및 형태 변형"
+      },
+      "spatialSlow": {
+        "$type": "motion.spring",
+        "$value": {
+          "responseMs": 340,
+          "dampingRatio": 0.74,
+          "mass": 1.1,
+          "domain": "spatial",
+          "bounce": 0.26,
+          "scheme": "expressive"
+        },
+        "$description": "Spatial · 여유 — 대형 화면 전환·공유 컨테이너 확장"
+      },
+      "effectsFast": {
+        "$type": "motion.spring",
+        "$value": {
+          "responseMs": 110,
+          "dampingRatio": 1,
+          "mass": 1,
+          "domain": "effects",
+          "bounce": 0,
+          "scheme": "productive"
+        },
+        "$description": "Effects · 빠름 — 투명도·색상·발광 변화 (임계감쇠 ζ=1.0, 오버슈트 금지)"
+      },
+      "effectsDefault": {
+        "$type": "motion.spring",
+        "$value": {
+          "responseMs": 180,
+          "dampingRatio": 1,
+          "mass": 1,
+          "domain": "effects",
+          "bounce": 0,
+          "scheme": "productive"
+        },
+        "$description": "Effects · 표준 — 배경 스크림·표면 상태 페이드 (오버슈트 금지)"
+      },
+      "effectsSlow": {
+        "$type": "motion.spring",
+        "$value": {
+          "responseMs": 300,
+          "dampingRatio": 1,
+          "mass": 1,
+          "domain": "effects",
+          "bounce": 0,
+          "scheme": "expressive"
+        },
+        "$description": "Effects · 여유 — 전체 씬 크로스페이드·고도 전환 (오버슈트 금지)"
+      },
+      "productive": {
+        "$type": "motion.spring",
+        "$value": {
+          "responseMs": 130,
+          "dampingRatio": 1,
+          "mass": 1,
+          "domain": "spatial",
+          "bounce": 0,
+          "scheme": "productive"
+        },
+        "$description": "Productive 스킴 — 고빈도 반복 조작(탭·토글·목록)용 무오버슈트 정밀 반응"
+      },
+      "expressive": {
+        "$type": "motion.spring",
+        "$value": {
+          "responseMs": 250,
+          "dampingRatio": 0.66,
+          "mass": 1,
+          "domain": "spatial",
+          "bounce": 0.34,
+          "scheme": "expressive"
+        },
+        "$description": "Expressive 스킴 — 주요 전환점·마일스톤·핵심 알림용 탄성 강조 반응"
+      }
+    },
+    "stepped": {
+      "default": {
+        "$type": "motion.stepped",
+        "$value": {
+          "pixelSnap": 0,
+          "scaleSteps": 0
+        },
+        "$description": "픽셀 스냅 및 프레임 양자화 (0 = 연속 보간)"
+      }
+    },
+    "in": {
+      "panel": {
+        "$type": "motion.phase",
+        "$value": {
+          "durationMs": 220,
+          "easing": [
+            0.18,
+            0.9,
+            0.24,
+            1
+          ],
+          "offsetYPx": 12,
+          "scaleFrom": 0.97,
+          "staggerMs": 0,
+          "maxTotalStaggerMs": 0,
+          "staggerCurve": "linear",
+          "applyStaggerOnExit": false
+        },
+        "$description": "In · 패널·메뉴 진입 전환 (부드러운 감속 안착)"
+      },
+      "modal": {
+        "$type": "motion.phase",
+        "$value": {
+          "durationMs": 260,
+          "easing": [
+            0.22,
+            1.12,
+            0.36,
+            1
+          ],
+          "offsetYPx": 16,
+          "scaleFrom": 0.94,
+          "staggerMs": 0,
+          "maxTotalStaggerMs": 0,
+          "staggerCurve": "linear",
+          "applyStaggerOnExit": false
+        },
+        "$description": "In · 모달·다이얼로그 진입 전환 (집중 팝인)"
+      },
+      "item": {
+        "$type": "motion.phase",
+        "$value": {
+          "durationMs": 180,
+          "easing": [
+            0.18,
+            0.9,
+            0.24,
+            1
+          ],
+          "offsetYPx": 8,
+          "scaleFrom": 0.96,
+          "staggerMs": 36,
+          "maxTotalStaggerMs": 420,
+          "staggerCurve": "easeOut",
+          "applyStaggerOnExit": false
+        },
+        "$description": "In · 목록·슬롯·카드 순차 진입 (총 스태거 예산 420ms 상한 · 감속 분포)"
+      }
+    },
+    "out": {
+      "panel": {
+        "$type": "motion.phase",
+        "$value": {
+          "durationMs": 160,
+          "easing": [
+            0.4,
+            0,
+            1,
+            1
+          ],
+          "offsetYPx": 8,
+          "scaleFrom": 0.98,
+          "staggerMs": 0,
+          "maxTotalStaggerMs": 0,
+          "staggerCurve": "linear",
+          "applyStaggerOnExit": false
+        },
+        "$description": "Out · 패널·메뉴 퇴장 전환 (진입보다 25~30% 빠르게 정리)"
+      },
+      "modal": {
+        "$type": "motion.phase",
+        "$value": {
+          "durationMs": 180,
+          "easing": [
+            0.4,
+            0,
+            1,
+            1
+          ],
+          "offsetYPx": 10,
+          "scaleFrom": 0.95,
+          "staggerMs": 0,
+          "maxTotalStaggerMs": 0,
+          "staggerCurve": "linear",
+          "applyStaggerOnExit": false
+        },
+        "$description": "Out · 모달·다이얼로그 퇴장 전환 (즉각적인 조작 복귀)"
+      },
+      "item": {
+        "$type": "motion.phase",
+        "$value": {
+          "durationMs": 120,
+          "easing": [
+            0.4,
+            0,
+            1,
+            1
+          ],
+          "offsetYPx": 6,
+          "scaleFrom": 0.96,
+          "staggerMs": 0,
+          "maxTotalStaggerMs": 0,
+          "staggerCurve": "linear",
+          "applyStaggerOnExit": false
+        },
+        "$description": "Out · 목록·슬롯·토스트 동시 퇴장 (지연 없이 즉시 정리)"
+      }
+    },
+    "loop": {
+      "ambient": {
+        "$type": "motion.loop",
+        "$value": {
+          "periodMs": 3600,
+          "restIntervalMs": 0,
+          "amplitude": 0.22,
+          "waveform": "sine",
+          "phaseOffsetMs": 0,
+          "reducedMotionFallback": "static"
+        },
+        "$description": "Loop (Ambient) · 무조작 상태의 저주파 호흡·배경 쉬머 (시선 방해 최소화)"
+      },
+      "focus": {
+        "$type": "motion.loop",
+        "$value": {
+          "periodMs": 1800,
+          "restIntervalMs": 0,
+          "amplitude": 0.45,
+          "waveform": "sine",
+          "phaseOffsetMs": 0,
+          "reducedMotionFallback": "borderOnly"
+        },
+        "$description": "Loop (Focus) · 현재 선택·포커스 대상의 테두리/글로우 유지 맥동"
+      },
+      "attention": {
+        "$type": "motion.loop",
+        "$value": {
+          "periodMs": 1100,
+          "restIntervalMs": 2200,
+          "amplitude": 0.72,
+          "waveform": "pulse",
+          "phaseOffsetMs": 120,
+          "reducedMotionFallback": "opacityOnly"
+        },
+        "$description": "Loop (Attention) · 미확인 알림·핵심 CTA의 휴지기(Rest) 포함 주의 환기 펄스"
+      }
+    },
+    "transition": {
+      "lateralPeer": {
+        "$type": "motion.transition",
+        "$value": {
+          "topology": "lateralPeer",
+          "layerRelation": "sameLayerPush",
+          "overlapRatio": 0.55,
+          "travelPx": 36,
+          "scaleDelta": 1,
+          "interruptPolicy": "retarget",
+          "allowMidFlightInput": true,
+          "exitTimeRatio": 0,
+          "spatialSpring": "{motion.spring.spatialFast}",
+          "effectsSpring": "{motion.spring.effectsFast}"
+        },
+        "$description": "수평 피어 전환 — 동일 계층 탭·페이지 간 좌우 슬라이드 + 중첩 리타게팅"
+      },
+      "hierarchicalPush": {
+        "$type": "motion.transition",
+        "$value": {
+          "topology": "hierarchicalPush",
+          "layerRelation": "sameLayerPush",
+          "overlapRatio": 0.45,
+          "travelPx": 28,
+          "scaleDelta": 0.96,
+          "interruptPolicy": "reverse",
+          "allowMidFlightInput": true,
+          "exitTimeRatio": 0,
+          "spatialSpring": "{motion.spring.spatialDefault}",
+          "effectsSpring": "{motion.spring.effectsDefault}"
+        },
+        "$description": "계층 깊이 전환 — 목록 → 상세 드릴인 및 뒤로 가기 스택 전환"
+      },
+      "sharedContainer": {
+        "$type": "motion.transition",
+        "$value": {
+          "topology": "sharedContainer",
+          "layerRelation": "higherLayerOverlay",
+          "overlapRatio": 0.65,
+          "travelPx": 0,
+          "scaleDelta": 0.92,
+          "interruptPolicy": "retarget",
+          "allowMidFlightInput": true,
+          "exitTimeRatio": 0,
+          "spatialSpring": "{motion.spring.spatialSlow}",
+          "effectsSpring": "{motion.spring.effectsDefault}"
+        },
+        "$description": "공유 컨테이너 변형 — 카드·슬롯 원점에서 상세 뷰로 연속 확장·축소"
+      },
+      "overlayModal": {
+        "$type": "motion.transition",
+        "$value": {
+          "topology": "overlayModal",
+          "layerRelation": "higherLayerOverlay",
+          "overlapRatio": 0.35,
+          "travelPx": 16,
+          "scaleDelta": 0.94,
+          "interruptPolicy": "reverse",
+          "allowMidFlightInput": true,
+          "exitTimeRatio": 0,
+          "spatialSpring": "{motion.spring.spatialDefault}",
+          "effectsSpring": "{motion.spring.effectsFast}"
+        },
+        "$description": "상위 레이어 오버레이 — 스크림 분리막 + 모달/팝오버 집중 전환"
+      }
+    },
+    "feedback": {
+      "holdConfirm": {
+        "$type": "motion.feedback",
+        "$value": {
+          "kind": "holdConfirm",
+          "durationMs": 650,
+          "secondaryDurationMs": 180,
+          "factor": 1,
+          "minScale": 0.95,
+          "maxUpdateHz": 60
+        },
+        "$description": "길게 눌러 확정 — 오조작 방지 시간 게이트 진행(650ms) 및 중단 롤백(180ms)"
+      },
+      "valueDelta": {
+        "$type": "motion.feedback",
+        "$value": {
+          "kind": "valueDelta",
+          "durationMs": 360,
+          "secondaryDurationMs": 260,
+          "factor": 0.75,
+          "minScale": 0.96,
+          "maxUpdateHz": 30
+        },
+        "$description": "수치 변화 연출 — 카운터 롤링(360ms) 및 게이지 지연 추격(260ms)"
+      },
+      "loadingCrossfade": {
+        "$type": "motion.feedback",
+        "$value": {
+          "kind": "loadingCrossfade",
+          "durationMs": 180,
+          "secondaryDurationMs": 1400,
+          "factor": 0.45,
+          "minScale": 0.98,
+          "maxUpdateHz": 0
+        },
+        "$description": "로딩 교차 페이드 — 플레이스홀더 쉬머(1400ms) → 실데이터 안정 치환(180ms)"
+      },
+      "boundaryResistance": {
+        "$type": "motion.feedback",
+        "$value": {
+          "kind": "boundaryResistance",
+          "durationMs": 240,
+          "secondaryDurationMs": 180,
+          "factor": 0.55,
+          "minScale": 0.25,
+          "maxUpdateHz": 0
+        },
+        "$description": "경계 탄성 저항 — 스크롤·드래그 끝단 점진적 저항 및 원위치 복귀"
+      },
+      "repeatDamping": {
+        "$type": "motion.feedback",
+        "$value": {
+          "kind": "repeatDamping",
+          "durationMs": 600,
+          "secondaryDurationMs": 220,
+          "factor": 0.16,
+          "minScale": 0.45,
+          "maxUpdateHz": 12
+        },
+        "$description": "반복 입력 감쇠 — 짧은 간격 연타 시 시각·청각 피로도를 점진적으로 완화"
+      }
+    },
+    "input": {
+      "pointer": {
+        "$type": "motion.inputProfile",
+        "$value": {
+          "modality": "pointer",
+          "motionScale": 1,
+          "hoverWeight": 1,
+          "focusTravelMs": 110,
+          "focusTravelSpring": "{motion.spring.spatialFast}",
+          "pressScaleWeight": 1
+        },
+        "$description": "포인터(마우스) 입력 프로파일 — 즉각 호버 반응과 경량 이동 스케일"
+      },
+      "gamepad": {
+        "$type": "motion.inputProfile",
+        "$value": {
+          "modality": "gamepad",
+          "motionScale": 1.12,
+          "hoverWeight": 0,
+          "focusTravelMs": 145,
+          "focusTravelSpring": "{motion.spring.spatialFast}",
+          "pressScaleWeight": 1.15
+        },
+        "$description": "게임패드·키보드 입력 프로파일 — 연속 이동 포커스 링(Traveling Focus) 강조"
+      },
+      "touch": {
+        "$type": "motion.inputProfile",
+        "$value": {
+          "modality": "touch",
+          "motionScale": 0.88,
+          "hoverWeight": 0,
+          "focusTravelMs": 0,
+          "focusTravelSpring": "{motion.spring.productive}",
+          "pressScaleWeight": 1.2
+        },
+        "$description": "터치 입력 프로파일 — 호버 제거, 직접 눌림 압축 피드백 강화"
+      }
+    },
+    "accessibility": {
+      "policy": {
+        "$type": "motion.accessibility",
+        "$value": {
+          "defaultTier": "full",
+          "reducedMotionScale": 0.12,
+          "reducedCrossfadeMs": 150,
+          "pauseAutonomousLoops": true,
+          "maxFlashHz": 3,
+          "maxTotalStaggerMs": 500,
+          "maxProductiveDurationMs": 260
+        },
+        "$description": "전정기관·광과민성 안전 정책 (XAG 117/118 · WCAG 2.3 · 3Hz 점멸 상한)"
+      }
+    },
+    "clip": {
+      "hoverLift": {
+        "$type": "motion.clip",
+        "$value": {
+          "trigger": "state",
+          "domain": "spatial",
+          "durationMs": 160,
+          "durationRef": "{motion.duration.fast}",
+          "easingRef": "{motion.easing.smooth}",
+          "iterations": 1,
+          "restIntervalMs": 0,
+          "reducedFallback": "opacityOnly",
+          "keyframes": [
+            {
+              "at": 0,
+              "translateY": 0,
+              "scaleX": 1,
+              "scaleY": 1
+            },
+            {
+              "at": 1,
+              "translateY": -3,
+              "scaleX": 1.02,
+              "scaleY": 1.02
+            }
+          ]
+        },
+        "$description": "호버 부상 클립 — 포인터 진입 시 미세 상승·확대 반응"
+      },
+      "pressRecoil": {
+        "$type": "motion.clip",
+        "$value": {
+          "trigger": "event",
+          "domain": "spatial",
+          "durationMs": 180,
+          "durationRef": "{motion.duration.fast}",
+          "easingRef": "{motion.easing.snappy}",
+          "iterations": 1,
+          "restIntervalMs": 0,
+          "reducedFallback": "opacityOnly",
+          "keyframes": [
+            {
+              "at": 0,
+              "translateY": 0,
+              "scaleX": 1,
+              "scaleY": 1
+            },
+            {
+              "at": 0.35,
+              "translateY": 2,
+              "scaleX": 0.96,
+              "scaleY": 0.96
+            },
+            {
+              "at": 1,
+              "translateY": 0,
+              "scaleX": 1,
+              "scaleY": 1
+            }
+          ]
+        },
+        "$description": "눌림 반동 클립 — 클릭·확정 시 짧은 압축 후 원위치 복원"
+      },
+      "rejectShake": {
+        "$type": "motion.clip",
+        "$value": {
+          "trigger": "event",
+          "domain": "spatial",
+          "durationMs": 280,
+          "durationRef": "{motion.duration.normal}",
+          "easingRef": "{motion.easing.snappy}",
+          "iterations": 1,
+          "restIntervalMs": 0,
+          "reducedFallback": "borderOnly",
+          "keyframes": [
+            {
+              "at": 0,
+              "translateX": 0
+            },
+            {
+              "at": 0.2,
+              "translateX": -6
+            },
+            {
+              "at": 0.45,
+              "translateX": 5
+            },
+            {
+              "at": 0.7,
+              "translateX": -3
+            },
+            {
+              "at": 0.88,
+              "translateX": 1.5
+            },
+            {
+              "at": 1,
+              "translateX": 0
+            }
+          ]
+        },
+        "$description": "거절 흔들림 클립 — 조건 미충족·오류 입력 시 감쇠 좌우 진동"
+      },
+      "attentionPop": {
+        "$type": "motion.clip",
+        "$value": {
+          "trigger": "event",
+          "domain": "spatial",
+          "durationMs": 260,
+          "durationRef": "{motion.duration.normal}",
+          "easingRef": "{motion.easing.overshoot}",
+          "iterations": 1,
+          "restIntervalMs": 0,
+          "reducedFallback": "opacityOnly",
+          "keyframes": [
+            {
+              "at": 0,
+              "scaleX": 0.92,
+              "scaleY": 0.92,
+              "brightness": 1
+            },
+            {
+              "at": 0.55,
+              "scaleX": 1.07,
+              "scaleY": 1.07,
+              "brightness": 1.14
+            },
+            {
+              "at": 1,
+              "scaleX": 1,
+              "scaleY": 1,
+              "brightness": 1
+            }
+          ]
+        },
+        "$description": "주목 팝 클립 — 배지·수치 갱신·알림 도달 시 탄성 강조"
+      },
+      "sheenSweep": {
+        "$type": "motion.clip",
+        "$value": {
+          "trigger": "loop",
+          "domain": "effects",
+          "durationMs": 1100,
+          "easingRef": "{motion.easing.smooth}",
+          "iterations": 0,
+          "restIntervalMs": 2400,
+          "reducedFallback": "static",
+          "keyframes": [
+            {
+              "at": 0,
+              "sheenProgress": -0.4
+            },
+            {
+              "at": 1,
+              "sheenProgress": 1.4
+            }
+          ]
+        },
+        "$description": "광택 스윕 클립 — 휴식 간격을 두고 표면 하이라이트가 통과하는 자율 루프"
+      },
+      "floatIdle": {
+        "$type": "motion.clip",
+        "$value": {
+          "trigger": "loop",
+          "domain": "spatial",
+          "durationMs": 3200,
+          "easingRef": "{motion.easing.smooth}",
+          "iterations": 0,
+          "restIntervalMs": 0,
+          "reducedFallback": "static",
+          "keyframes": [
+            {
+              "at": 0,
+              "translateY": 0
+            },
+            {
+              "at": 0.5,
+              "translateY": -4
+            },
+            {
+              "at": 1,
+              "translateY": 0
+            }
+          ]
+        },
+        "$description": "부유 대기 클립 — 대기 상태에서 부드럽게 상하 부유하는 자율 루프"
+      },
+      "glowBreath": {
+        "$type": "motion.clip",
+        "$value": {
+          "trigger": "loop",
+          "domain": "effects",
+          "durationMs": 2400,
+          "easingRef": "{motion.easing.smooth}",
+          "iterations": 0,
+          "restIntervalMs": 400,
+          "reducedFallback": "borderOnly",
+          "keyframes": [
+            {
+              "at": 0,
+              "glow": 0.18,
+              "brightness": 1
+            },
+            {
+              "at": 0.5,
+              "glow": 0.65,
+              "brightness": 1.08
+            },
+            {
+              "at": 1,
+              "glow": 0.18,
+              "brightness": 1
+            }
+          ]
+        },
+        "$description": "발광 호흡 클립 — 공간 변위 없이 광량만 완만히 호흡하는 Effects 루프"
+      },
+      "focusPulse": {
+        "$type": "motion.clip",
+        "$value": {
+          "trigger": "loop",
+          "domain": "effects",
+          "durationMs": 1800,
+          "easingRef": "{motion.easing.smooth}",
+          "iterations": 0,
+          "restIntervalMs": 0,
+          "reducedFallback": "borderOnly",
+          "keyframes": [
+            {
+              "at": 0,
+              "opacity": 0.72,
+              "glow": 0.3
+            },
+            {
+              "at": 0.5,
+              "opacity": 1,
+              "glow": 0.75
+            },
+            {
+              "at": 1,
+              "opacity": 0.72,
+              "glow": 0.3
+            }
+          ]
+        },
+        "$description": "포커스 맥동 클립 — 선택·집중 대상의 외곽선 주목도를 유지하는 루프"
+      },
+      "enter": {
+        "fade": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "enter",
+            "domain": "effects",
+            "iterations": 1,
+            "reducedFallback": "opacityOnly",
+            "tracks": [
+              {
+                "prop": "opacity",
+                "from": 0,
+                "to": 1,
+                "duration": "{motion.duration.normal}",
+                "ease": "{motion.easing.smooth}"
+              }
+            ],
+            "usage": {
+              "when": "배경 어둡기, 보조 설명, 이미 자리가 정해진 내용이 나타날 때",
+              "avoid": "시선을 끌어야 하는 핵심 요소에는 약합니다",
+              "interrupt": "reverse"
+            }
+          },
+          "$description": "페이드 등장 클립 — 위치 변화 없이 투명도만 올려 조용히 나타남"
+        },
+        "rise": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "enter",
+            "domain": "spatial",
+            "iterations": 1,
+            "reducedFallback": "opacityOnly",
+            "tracks": [
+              {
+                "prop": "opacity",
+                "from": 0,
+                "to": 1,
+                "duration": "{motion.duration.fast}",
+                "ease": "{motion.easing.smooth}"
+              },
+              {
+                "prop": "translateY",
+                "from": 16,
+                "to": 0,
+                "duration": "{motion.duration.normal}",
+                "ease": "{motion.easing.snappy}"
+              }
+            ],
+            "usage": {
+              "when": "패널, 카드, 목록 항목이 처음 나타나는 기본 등장",
+              "avoid": "화면 위쪽에 붙은 요소에는 방향이 어색합니다",
+              "interrupt": "reverse"
+            }
+          },
+          "$description": "상승 등장 클립 — 아래에서 살짝 떠오르며 자리 잡음"
+        },
+        "slideStart": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "enter",
+            "domain": "spatial",
+            "iterations": 1,
+            "reducedFallback": "opacityOnly",
+            "tracks": [
+              {
+                "prop": "opacity",
+                "from": 0,
+                "to": 1,
+                "duration": "{motion.duration.fast}",
+                "ease": "{motion.easing.smooth}"
+              },
+              {
+                "prop": "translateX",
+                "from": -48,
+                "to": 0,
+                "duration": "{motion.duration.normal}",
+                "ease": "{motion.easing.snappy}"
+              }
+            ],
+            "usage": {
+              "when": "왼쪽에 붙은 메뉴와 패널, 이전 단계로 돌아갈 때의 내용",
+              "avoid": "오른쪽에 붙은 요소에는 enter.slideEnd를 쓰세요",
+              "interrupt": "reverse"
+            }
+          },
+          "$description": "시작쪽 슬라이드 등장 클립 — 화면 왼쪽(시작쪽)에서 밀려 들어옴"
+        },
+        "slideEnd": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "enter",
+            "domain": "spatial",
+            "iterations": 1,
+            "reducedFallback": "opacityOnly",
+            "tracks": [
+              {
+                "prop": "opacity",
+                "from": 0,
+                "to": 1,
+                "duration": "{motion.duration.fast}",
+                "ease": "{motion.easing.smooth}"
+              },
+              {
+                "prop": "translateX",
+                "from": 48,
+                "to": 0,
+                "duration": "{motion.duration.normal}",
+                "ease": "{motion.easing.snappy}"
+              }
+            ],
+            "usage": {
+              "when": "오른쪽에 붙은 상세 패널과 알림, 다음 단계로 넘어갈 때의 내용",
+              "avoid": "왼쪽에 붙은 요소에는 enter.slideStart를 쓰세요",
+              "interrupt": "reverse"
+            }
+          },
+          "$description": "끝쪽 슬라이드 등장 클립 — 화면 오른쪽(끝쪽)에서 밀려 들어옴"
+        },
+        "pop": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "enter",
+            "domain": "spatial",
+            "iterations": 1,
+            "reducedFallback": "opacityOnly",
+            "tracks": [
+              {
+                "prop": "opacity",
+                "from": 0,
+                "to": 1,
+                "duration": "{motion.duration.fast}",
+                "ease": "{motion.easing.smooth}"
+              },
+              {
+                "prop": "scale",
+                "from": 0.8,
+                "to": 1,
+                "duration": "{motion.duration.normal}",
+                "ease": "{motion.easing.overshoot}"
+              }
+            ],
+            "usage": {
+              "when": "배지, 보상 아이콘, 말풍선처럼 작고 반가운 요소가 생길 때",
+              "avoid": "큰 패널이나 긴 글에는 쓰지 마세요. 글자가 커졌다 작아져 읽기 어렵습니다",
+              "interrupt": "retarget"
+            }
+          },
+          "$description": "팝 등장 클립 — 작은 크기에서 살짝 넘쳤다가 제 크기로 안착"
+        },
+        "stamp": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "enter",
+            "domain": "spatial",
+            "iterations": 1,
+            "reducedFallback": "opacityOnly",
+            "tracks": [
+              {
+                "prop": "opacity",
+                "from": 0,
+                "to": 1,
+                "duration": "{motion.duration.instant}",
+                "ease": "{motion.easing.smooth}"
+              },
+              {
+                "prop": "rotateDeg",
+                "from": -6,
+                "to": 0,
+                "duration": "{motion.duration.fast}",
+                "ease": "{motion.easing.heavyIn}"
+              },
+              {
+                "prop": "scale",
+                "from": 1.6,
+                "to": 0.95,
+                "duration": "{motion.duration.fast}",
+                "ease": "{motion.easing.heavyIn}"
+              },
+              {
+                "prop": "scale",
+                "from": 0.95,
+                "to": 1,
+                "after": "previous",
+                "duration": "{motion.duration.fast}",
+                "ease": "{motion.easing.snappy}"
+              }
+            ],
+            "usage": {
+              "when": "완료, 등급, 판정처럼 결과를 확정해 보여 줄 때",
+              "avoid": "한 화면에서 여러 개를 동시에 찍지 마세요. 무게감이 사라집니다",
+              "interrupt": "snap"
+            }
+          },
+          "$description": "도장 등장 클립 — 크게 떠 있다가 내리찍힌 뒤 짧게 눌렸다 복원"
+        },
+        "titleSettle": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "enter",
+            "domain": "spatial",
+            "iterations": 1,
+            "reducedFallback": "opacityOnly",
+            "tracks": [
+              {
+                "prop": "opacity",
+                "from": 0,
+                "to": 1,
+                "duration": "{motion.duration.normal}",
+                "ease": "{motion.easing.smooth}"
+              },
+              {
+                "prop": "scale",
+                "from": 1.12,
+                "to": 1,
+                "duration": "{motion.duration.deliberate}",
+                "ease": "{motion.easing.snappy}"
+              },
+              {
+                "prop": "brightness",
+                "from": 1.4,
+                "to": 1,
+                "delay": "{motion.duration.normal}",
+                "duration": "{motion.duration.deliberate}",
+                "ease": "{motion.easing.smooth}"
+              }
+            ],
+            "usage": {
+              "when": "챕터, 지역, 결과 화면의 큰 제목을 한 번 보여 줄 때",
+              "avoid": "자주 여닫는 메뉴 제목에는 느립니다. enter.fade를 쓰세요",
+              "interrupt": "snap"
+            }
+          },
+          "$description": "타이틀 안착 클립 — 밝고 큰 제목이 천천히 제 크기와 밝기로 가라앉음"
+        }
+      },
+      "exit": {
+        "fade": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "exit",
+            "domain": "effects",
+            "iterations": 1,
+            "reducedFallback": "opacityOnly",
+            "tracks": [
+              {
+                "prop": "opacity",
+                "from": 1,
+                "to": 0,
+                "duration": "{motion.duration.fast}",
+                "ease": "{motion.easing.exitIn}"
+              }
+            ],
+            "usage": {
+              "when": "enter.fade, enter.pop, enter.titleSettle로 나타난 요소를 정리할 때",
+              "avoid": "사라진 방향을 알려 줘야 하면 slide 계열을 쓰세요",
+              "interrupt": "reverse"
+            }
+          },
+          "$description": "페이드 퇴장 클립 — 위치 변화 없이 빠르게 사라짐"
+        },
+        "sink": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "exit",
+            "domain": "spatial",
+            "iterations": 1,
+            "reducedFallback": "opacityOnly",
+            "tracks": [
+              {
+                "prop": "opacity",
+                "from": 1,
+                "to": 0,
+                "duration": "{motion.duration.fast}",
+                "ease": "{motion.easing.exitIn}"
+              },
+              {
+                "prop": "translateY",
+                "from": 0,
+                "to": 12,
+                "duration": "{motion.duration.fast}",
+                "ease": "{motion.easing.exitIn}"
+              }
+            ],
+            "usage": {
+              "when": "enter.rise로 나타난 패널, 카드, 목록 항목을 닫을 때",
+              "avoid": "항목마다 시차를 두지 말고 한꺼번에 내보내세요",
+              "interrupt": "reverse"
+            }
+          },
+          "$description": "하강 퇴장 클립 — 아래로 살짝 가라앉으며 사라짐"
+        },
+        "slideStart": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "exit",
+            "domain": "spatial",
+            "iterations": 1,
+            "reducedFallback": "opacityOnly",
+            "tracks": [
+              {
+                "prop": "opacity",
+                "from": 1,
+                "to": 0,
+                "duration": "{motion.duration.fast}",
+                "ease": "{motion.easing.exitIn}"
+              },
+              {
+                "prop": "translateX",
+                "from": 0,
+                "to": -40,
+                "duration": "{motion.duration.fast}",
+                "ease": "{motion.easing.exitIn}"
+              }
+            ],
+            "usage": {
+              "when": "enter.slideStart로 나타난 요소를 닫거나, 다음 단계로 넘어가며 이전 내용을 치울 때",
+              "avoid": "오른쪽에 붙은 요소에는 exit.slideEnd를 쓰세요",
+              "interrupt": "reverse"
+            }
+          },
+          "$description": "시작쪽 슬라이드 퇴장 클립 — 화면 왼쪽(시작쪽)으로 밀려 나감"
+        },
+        "slideEnd": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "exit",
+            "domain": "spatial",
+            "iterations": 1,
+            "reducedFallback": "opacityOnly",
+            "tracks": [
+              {
+                "prop": "opacity",
+                "from": 1,
+                "to": 0,
+                "duration": "{motion.duration.fast}",
+                "ease": "{motion.easing.exitIn}"
+              },
+              {
+                "prop": "translateX",
+                "from": 0,
+                "to": 40,
+                "duration": "{motion.duration.fast}",
+                "ease": "{motion.easing.exitIn}"
+              }
+            ],
+            "usage": {
+              "when": "enter.slideEnd로 나타난 요소를 닫거나, 이전 단계로 돌아가며 현재 내용을 치울 때",
+              "avoid": "왼쪽에 붙은 요소에는 exit.slideStart를 쓰세요",
+              "interrupt": "reverse"
+            }
+          },
+          "$description": "끝쪽 슬라이드 퇴장 클립 — 화면 오른쪽(끝쪽)으로 밀려 나감"
+        }
+      },
+      "emphasis": {
+        "bump": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "event",
+            "domain": "spatial",
+            "iterations": 1,
+            "reducedFallback": "opacityOnly",
+            "tracks": [
+              {
+                "prop": "scale",
+                "from": 1,
+                "to": 1.14,
+                "duration": "{motion.duration.instant}",
+                "ease": "{motion.easing.snappy}"
+              },
+              {
+                "prop": "scale",
+                "from": 1.14,
+                "to": 1,
+                "after": "previous",
+                "duration": "{motion.duration.fast}",
+                "ease": "{motion.easing.smooth}"
+              }
+            ],
+            "usage": {
+              "when": "재화, 점수, 수량 같은 숫자가 바뀌었을 때",
+              "avoid": "매 프레임 변하는 값에는 쓰지 마세요. 마지막 변화에 한 번만 재생하세요",
+              "interrupt": "retarget"
+            }
+          },
+          "$description": "수치 범프 클립 — 값이 바뀐 순간 짧게 커졌다 돌아옴"
+        },
+        "flash": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "event",
+            "domain": "effects",
+            "iterations": 1,
+            "reducedFallback": "borderOnly",
+            "tracks": [
+              {
+                "prop": "brightness",
+                "from": 1,
+                "to": 1.6,
+                "duration": "{motion.duration.instant}",
+                "ease": "{motion.easing.snappy}"
+              },
+              {
+                "prop": "brightness",
+                "from": 1.6,
+                "to": 1,
+                "after": "previous",
+                "duration": "{motion.duration.normal}",
+                "ease": "{motion.easing.smooth}"
+              },
+              {
+                "prop": "glow",
+                "from": 0,
+                "to": 0.8,
+                "duration": "{motion.duration.instant}",
+                "ease": "{motion.easing.snappy}"
+              },
+              {
+                "prop": "glow",
+                "from": 0.8,
+                "to": 0,
+                "after": "previous",
+                "duration": "{motion.duration.normal}",
+                "ease": "{motion.easing.smooth}"
+              }
+            ],
+            "usage": {
+              "when": "획득, 강화 성공, 조건 달성을 자리 이동 없이 알릴 때",
+              "avoid": "화면 전체나 넓은 면적에 쓰지 말고, 1초에 3번 넘게 반복하지 마세요",
+              "interrupt": "snap"
+            }
+          },
+          "$description": "섬광 강조 클립 — 움직임 없이 밝기와 발광만 한 번 번쩍임"
+        },
+        "ring": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "event",
+            "domain": "spatial",
+            "iterations": 1,
+            "reducedFallback": "static",
+            "tracks": [
+              {
+                "prop": "scale",
+                "from": 0.6,
+                "to": 1.8,
+                "duration": "{motion.duration.deliberate}",
+                "ease": "{motion.easing.snappy}"
+              },
+              {
+                "prop": "opacity",
+                "from": 0.9,
+                "to": 0,
+                "duration": "{motion.duration.deliberate}",
+                "ease": "{motion.easing.smooth}"
+              }
+            ],
+            "usage": {
+              "when": "확정, 도착, 완료 지점을 한 번 짚어 줄 때. 대상 뒤에 깐 고리 도형에 적용합니다",
+              "avoid": "글자나 아이콘 자체에 적용하면 내용이 사라집니다",
+              "interrupt": "queue"
+            }
+          },
+          "$description": "확산 고리 클립 — 고리가 바깥으로 퍼지며 옅어짐"
+        },
+        "nudgeShake": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "event",
+            "domain": "spatial",
+            "iterations": 1,
+            "reducedFallback": "borderOnly",
+            "tracks": [
+              {
+                "prop": "translateX",
+                "from": 0,
+                "to": -3,
+                "duration": "{motion.duration.instant}",
+                "ease": "{motion.easing.smooth}"
+              },
+              {
+                "prop": "translateX",
+                "from": -3,
+                "to": 2,
+                "after": "previous",
+                "duration": "{motion.duration.instant}",
+                "ease": "{motion.easing.smooth}"
+              },
+              {
+                "prop": "translateX",
+                "from": 2,
+                "to": 0,
+                "after": "previous",
+                "duration": "{motion.duration.instant}",
+                "ease": "{motion.easing.smooth}"
+              }
+            ],
+            "usage": {
+              "when": "아직 고르지 않은 항목이나 놓친 입력을 부드럽게 일러 줄 때",
+              "avoid": "오류나 거절에는 약합니다. rejectShake를 쓰세요",
+              "interrupt": "snap"
+            }
+          },
+          "$description": "약한 흔들림 클립 — 좌우로 아주 조금 흔들려 다시 보게 함"
+        },
+        "quake": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "event",
+            "domain": "spatial",
+            "iterations": 1,
+            "reducedFallback": "static",
+            "tracks": [
+              {
+                "prop": "translateX",
+                "from": 0,
+                "to": -12,
+                "duration": "{motion.duration.instant}",
+                "ease": "{motion.easing.snappy}"
+              },
+              {
+                "prop": "translateX",
+                "from": -12,
+                "to": 9,
+                "after": "previous",
+                "duration": "{motion.duration.instant}",
+                "ease": "{motion.easing.smooth}"
+              },
+              {
+                "prop": "translateX",
+                "from": 9,
+                "to": -5,
+                "after": "previous",
+                "duration": "{motion.duration.instant}",
+                "ease": "{motion.easing.smooth}"
+              },
+              {
+                "prop": "translateX",
+                "from": -5,
+                "to": 0,
+                "after": "previous",
+                "duration": "{motion.duration.instant}",
+                "ease": "{motion.easing.smooth}"
+              },
+              {
+                "prop": "translateY",
+                "from": 0,
+                "to": 7,
+                "duration": "{motion.duration.instant}",
+                "ease": "{motion.easing.snappy}"
+              },
+              {
+                "prop": "translateY",
+                "from": 7,
+                "to": -5,
+                "after": "previous",
+                "duration": "{motion.duration.instant}",
+                "ease": "{motion.easing.smooth}"
+              },
+              {
+                "prop": "translateY",
+                "from": -5,
+                "to": 3,
+                "after": "previous",
+                "duration": "{motion.duration.instant}",
+                "ease": "{motion.easing.smooth}"
+              },
+              {
+                "prop": "translateY",
+                "from": 3,
+                "to": 0,
+                "after": "previous",
+                "duration": "{motion.duration.instant}",
+                "ease": "{motion.easing.smooth}"
+              }
+            ],
+            "usage": {
+              "when": "큰 충격이나 결정적인 순간에 무대 최상위 요소 하나에만 적용할 때",
+              "avoid": "버튼 같은 개별 부품이나 연속으로 일어나는 일에는 쓰지 마세요",
+              "interrupt": "snap"
+            }
+          },
+          "$description": "화면 진동 클립 — 무대 전체가 짧고 크게 흔들리다 잦아듦"
+        }
+      },
+      "loop": {
+        "blink": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "loop",
+            "domain": "effects",
+            "iterations": 0,
+            "restIntervalMs": 200,
+            "reducedFallback": "static",
+            "tracks": [
+              {
+                "prop": "opacity",
+                "from": 1,
+                "to": 0.25,
+                "duration": {
+                  "value": 500,
+                  "unit": "ms"
+                },
+                "ease": "{motion.easing.smooth}"
+              },
+              {
+                "prop": "opacity",
+                "from": 0.25,
+                "to": 1,
+                "after": "previous",
+                "duration": {
+                  "value": 500,
+                  "unit": "ms"
+                },
+                "ease": "{motion.easing.smooth}"
+              }
+            ],
+            "usage": {
+              "when": "\"아무 키나 누르세요\" 안내나 입력 커서처럼 입력을 기다릴 때",
+              "avoid": "읽어야 하는 본문이나 경고 문구에는 쓰지 마세요",
+              "interrupt": "snap"
+            }
+          },
+          "$description": "깜빡임 루프 클립 — 투명도만 천천히 오가며 입력을 기다림을 알림"
+        },
+        "nudge": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "loop",
+            "domain": "spatial",
+            "iterations": 0,
+            "restIntervalMs": 300,
+            "reducedFallback": "static",
+            "tracks": [
+              {
+                "prop": "translateY",
+                "from": 0,
+                "to": 6,
+                "duration": {
+                  "value": 360,
+                  "unit": "ms"
+                },
+                "ease": "{motion.easing.smooth}"
+              },
+              {
+                "prop": "translateY",
+                "from": 6,
+                "to": 0,
+                "after": "previous",
+                "duration": {
+                  "value": 440,
+                  "unit": "ms"
+                },
+                "ease": "{motion.easing.smooth}"
+              }
+            ],
+            "usage": {
+              "when": "대화창의 계속 표시, 아래로 더 있음을 알리는 화살표",
+              "avoid": "한 화면에 하나만 두세요. 버튼 전체를 움직이지 마세요",
+              "interrupt": "snap"
+            }
+          },
+          "$description": "계속 화살표 루프 클립 — 아래로 톡톡 움직여 다음으로 넘길 수 있음을 알림"
+        },
+        "spin": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "loop",
+            "domain": "spatial",
+            "iterations": 0,
+            "restIntervalMs": 0,
+            "reducedFallback": "static",
+            "tracks": [
+              {
+                "prop": "rotateDeg",
+                "from": 0,
+                "to": 360,
+                "duration": {
+                  "value": 1200,
+                  "unit": "ms"
+                }
+              }
+            ],
+            "usage": {
+              "when": "불러오기, 저장 중처럼 끝나는 시점을 모르는 대기 표시",
+              "avoid": "진행률을 알 수 있으면 게이지를 쓰세요",
+              "interrupt": "snap"
+            }
+          },
+          "$description": "회전 루프 클립 — 일정한 속도로 끝없이 한 바퀴씩 회전"
+        },
+        "signal": {
+          "$type": "motion.clip",
+          "$value": {
+            "trigger": "loop",
+            "domain": "spatial",
+            "iterations": 0,
+            "restIntervalMs": 600,
+            "reducedFallback": "static",
+            "tracks": [
+              {
+                "prop": "scale",
+                "from": 1,
+                "to": 2.2,
+                "duration": {
+                  "value": 1400,
+                  "unit": "ms"
+                },
+                "ease": "{motion.easing.snappy}"
+              },
+              {
+                "prop": "opacity",
+                "from": 0.7,
+                "to": 0,
+                "duration": {
+                  "value": 1400,
+                  "unit": "ms"
+                },
+                "ease": "{motion.easing.smooth}"
+              }
+            ],
+            "usage": {
+              "when": "지도 위 목적지, 새 소식처럼 위치를 계속 알려 줄 때. 대상 뒤에 깐 고리 도형에 적용합니다",
+              "avoid": "동시에 3개 넘게 두지 마세요. 확인한 뒤에는 바로 끄세요",
+              "interrupt": "snap"
+            }
+          },
+          "$description": "신호 루프 클립 — 고리가 퍼지며 사라지기를 쉬어 가며 반복"
+        }
+      },
+      "scene": {
+        "wipeIn": {
+          "$type": "motion.clip",
+          "$value": {
+            "domain": "spatial",
+            "iterations": 1,
+            "reducedFallback": "opacityOnly",
+            "trigger": "enter",
+            "tracks": [
+              {
+                "prop": "translateX",
+                "from": -3000,
+                "to": 0,
+                "duration": "{motion.duration.dramatic}",
+                "ease": "{motion.easing.snappy}"
+              }
+            ],
+            "usage": {
+              "when": "장면을 바꾸기 전에 화면 전체를 덮을 때. 1920×1080 이하 무대를 가득 채운 덮개에 적용합니다",
+              "avoid": "같은 장면 안의 탭이나 패널 전환에는 과합니다",
+              "interrupt": "queue"
+            }
+          },
+          "$description": "장면 닦기 덮기 클립 — 화면 크기 덮개가 왼쪽에서 들어와 장면을 가림"
+        },
+        "wipeOut": {
+          "$type": "motion.clip",
+          "$value": {
+            "domain": "spatial",
+            "iterations": 1,
+            "reducedFallback": "opacityOnly",
+            "trigger": "exit",
+            "tracks": [
+              {
+                "prop": "translateX",
+                "from": 0,
+                "to": 3000,
+                "duration": "{motion.duration.deliberate}",
+                "ease": "{motion.easing.exitIn}"
+              }
+            ],
+            "usage": {
+              "when": "scene.wipeIn으로 덮은 뒤 새 장면이 준비됐을 때",
+              "avoid": "새 장면을 다 불러오기 전에 재생하지 마세요",
+              "interrupt": "queue"
+            }
+          },
+          "$description": "장면 닦기 걷기 클립 — 덮개가 같은 방향인 오른쪽으로 빠져나가 새 장면을 드러냄"
+        },
+        "splitUp": {
+          "$type": "motion.clip",
+          "$value": {
+            "domain": "spatial",
+            "iterations": 1,
+            "reducedFallback": "opacityOnly",
+            "trigger": "exit",
+            "tracks": [
+              {
+                "prop": "translateY",
+                "from": 0,
+                "to": -840,
+                "duration": "{motion.duration.deliberate}",
+                "ease": "{motion.easing.heavyIn}"
+              }
+            ],
+            "usage": {
+              "when": "화면이 위아래로 갈라지며 열릴 때 위쪽 절반 덮개에 적용합니다. scene.splitDown과 동시에 재생하세요",
+              "avoid": "화면 전체 높이의 덮개에는 이동 거리가 부족합니다",
+              "interrupt": "queue"
+            }
+          },
+          "$description": "장면 위로 열기 클립 — 위쪽 절반 덮개가 위로 빠져나감"
+        },
+        "splitDown": {
+          "$type": "motion.clip",
+          "$value": {
+            "domain": "spatial",
+            "iterations": 1,
+            "reducedFallback": "opacityOnly",
+            "trigger": "exit",
+            "tracks": [
+              {
+                "prop": "translateY",
+                "from": 0,
+                "to": 840,
+                "duration": "{motion.duration.deliberate}",
+                "ease": "{motion.easing.heavyIn}"
+              }
+            ],
+            "usage": {
+              "when": "화면이 위아래로 갈라지며 열릴 때 아래쪽 절반 덮개에 적용합니다. scene.splitUp과 동시에 재생하세요",
+              "avoid": "화면 전체 높이의 덮개에는 이동 거리가 부족합니다",
+              "interrupt": "queue"
+            }
+          },
+          "$description": "장면 아래로 열기 클립 — 아래쪽 절반 덮개가 아래로 빠져나감"
+        }
+      }
+    }
+  },
+  "juice": {
+    "trauma": {
+      "subtle": {
+        "$type": "juice.trauma",
+        "$value": {
+          "addTrauma": 0.12,
+          "maxTrauma": 0.35,
+          "decayPerSec": 1.8,
+          "maxOffsetPx": 3,
+          "maxAngleDeg": 0.4,
+          "frequencyHz": 26
+        },
+        "$description": "미세 촉각 임펄스 진동 예산"
+      },
+      "light": {
+        "$type": "juice.trauma",
+        "$value": {
+          "addTrauma": 0.24,
+          "maxTrauma": 0.55,
+          "decayPerSec": 1.6,
+          "maxOffsetPx": 6,
+          "maxAngleDeg": 0.8,
+          "frequencyHz": 28
+        },
+        "$description": "경량 피드백 흔들림 예산"
+      },
+      "medium": {
+        "$type": "juice.trauma",
+        "$value": {
+          "addTrauma": 0.42,
+          "maxTrauma": 0.78,
+          "decayPerSec": 1.4,
+          "maxOffsetPx": 12,
+          "maxAngleDeg": 1.5,
+          "frequencyHz": 30
+        },
+        "$description": "중간 강도 경고·강조 흔들림 예산"
+      },
+      "heavy": {
+        "$type": "juice.trauma",
+        "$value": {
+          "addTrauma": 0.65,
+          "maxTrauma": 0.92,
+          "decayPerSec": 1.2,
+          "maxOffsetPx": 20,
+          "maxAngleDeg": 2.6,
+          "frequencyHz": 32
+        },
+        "$description": "고강도 화면 임팩트 흔들림 예산"
+      },
+      "cataclysm": {
+        "$type": "juice.trauma",
+        "$value": {
+          "addTrauma": 0.88,
+          "maxTrauma": 1,
+          "decayPerSec": 0.95,
+          "maxOffsetPx": 30,
+          "maxAngleDeg": 4,
+          "frequencyHz": 34
+        },
+        "$description": "최대 강도 시스템 진동 상한 예산"
+      }
+    }
+  }
+}

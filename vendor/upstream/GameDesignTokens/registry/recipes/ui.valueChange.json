@@ -1,0 +1,72 @@
+{
+  "id": "ui.valueChange",
+  "name": "수치 · 게이지 갱신 강조",
+  "domain": "core-ui",
+  "description": "카운터 롤링 및 게이지 변화 시 탄성 스케일 범프와 잔상 바 추적을 연출합니다.",
+  "intensity": 2,
+  "clockDomain": "unscaledUI",
+  "antiOverlapPolicy": "none",
+  "concurrency": {
+    "maxSimultaneous": 3,
+    "throttleWindowMs": 50,
+    "overflowMode": "coalesce"
+  },
+  "defaultSeed": 110,
+  "tags": [
+    "animation.feedback.valueBump",
+    "motion.spring.bouncy",
+    "ui.toggle"
+  ],
+  "tracks": [
+    {
+      "id": "val-roller",
+      "label": "Rolling Counter & Lag Gauge",
+      "kind": "value",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 360,
+      "valueMode": "rollingCounter",
+      "fromValue": 40,
+      "toValue": 100,
+      "accentColorToken": "{color.accent.primary}"
+    },
+    {
+      "id": "val-bump-pose",
+      "label": "Value Arrival Bump",
+      "kind": "pose",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 280,
+      "interp": "spring",
+      "easingToken": "{motion.spring.bouncy}",
+      "keyframes": [
+        {
+          "at": 0,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        {
+          "at": 0.35,
+          "scaleX": 1.1,
+          "scaleY": 1.1,
+          "y": -3
+        },
+        {
+          "at": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "val-sfx",
+      "label": "Value Tick Audio",
+      "kind": "synth",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 100,
+      "soundEventId": "ui.toggle"
+    }
+  ]
+}

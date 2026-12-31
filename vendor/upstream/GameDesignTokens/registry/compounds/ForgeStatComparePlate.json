@@ -1,0 +1,61 @@
+{
+  "id": "ForgeStatComparePlate",
+  "name": "Temper Stat Delta Preview Plate",
+  "description": "Reusable crafting/upgrade stat delta preview comparing current vs tempered attributes with dual-encoded buff badges.",
+  "exposedProps": [
+    "bindDataKey"
+  ],
+  "root": {
+    "id": "forge-stat-plate",
+    "kind": "Frame",
+    "layout": {
+      "direction": "vertical",
+      "gapToken": "{spacing.xs}",
+      "paddingToken": "{spacing.md}"
+    },
+    "styleTokens": {
+      "surface": "{surface.inset}",
+      "shape": "{shape.card}",
+      "frame": "{frame.card}",
+      "borderColor": "{color.border.subtle}"
+    },
+    "children": [
+      {
+        "id": "stat-delta-header",
+        "kind": "Badge",
+        "bindDataKey": "forgeDelta.tierLabel",
+        "overflowPolicy": "ellipsis",
+        "props": {
+          "iconId": "arrow-up-double"
+        },
+        "styleTokens": {
+          "semantic": "{semantic.intent.positive}",
+          "fontSize": "{typography.size.xs}"
+        }
+      },
+      {
+        "id": "stat-delta-primary",
+        "kind": "Text",
+        "bindDataKey": "forgeDelta.primaryStat",
+        "overflowPolicy": "autoShrink",
+        "styleTokens": {
+          "color": "{color.text.primary}",
+          "fontFamily": "{typography.family.display}",
+          "fontSize": "{typography.size.lg}",
+          "fontWeight": "{typography.weight.bold}"
+        }
+      },
+      {
+        "id": "stat-delta-sub",
+        "kind": "Text",
+        "bindDataKey": "forgeDelta.secondaryStat",
+        "overflowPolicy": "wrap",
+        "styleTokens": {
+          "color": "{color.accent.primary}",
+          "fontSize": "{typography.size.sm}",
+          "fontWeight": "{typography.weight.bold}"
+        }
+      }
+    ]
+  }
+}

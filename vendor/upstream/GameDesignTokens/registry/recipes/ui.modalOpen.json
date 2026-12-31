@@ -1,0 +1,68 @@
+{
+  "id": "ui.modalOpen",
+  "name": "모달 · 팝오버 탄성 진입",
+  "domain": "core-ui",
+  "description": "대화상자 및 오버레이 열림 시 탄성 팝업 스케일과 정반사 광택 스윕을 연출합니다.",
+  "intensity": 3,
+  "clockDomain": "unscaledUI",
+  "antiOverlapPolicy": "none",
+  "concurrency": {
+    "maxSimultaneous": 1,
+    "throttleWindowMs": 120,
+    "overflowMode": "stealOldest"
+  },
+  "defaultSeed": 108,
+  "tags": [
+    "animation.enter.pop",
+    "motion.spring.bouncy",
+    "ui.modalOpen"
+  ],
+  "tracks": [
+    {
+      "id": "modal-pop-pose",
+      "label": "Modal Elastic Scale-In",
+      "kind": "pose",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 280,
+      "interp": "spring",
+      "easingToken": "{motion.spring.bouncy}",
+      "keyframes": [
+        {
+          "at": 0,
+          "y": 12,
+          "scaleX": 0.88,
+          "scaleY": 0.88,
+          "opacity": 0
+        },
+        {
+          "at": 1,
+          "y": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "opacity": 1
+        }
+      ]
+    },
+    {
+      "id": "modal-rim-sheen",
+      "label": "Top Rim Specular Sweep",
+      "kind": "surfaceFx",
+      "phase": "followThrough",
+      "startMs": 60,
+      "durationMs": 260,
+      "fxKind": "sheenSweep",
+      "colorToken": "{color.accent.primary}",
+      "peakIntensity": 0.5
+    },
+    {
+      "id": "modal-open-sfx",
+      "label": "Modal Open Resonance",
+      "kind": "synth",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 180,
+      "soundEventId": "ui.modalOpen"
+    }
+  ]
+}

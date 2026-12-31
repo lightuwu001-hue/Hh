@@ -336,7 +336,7 @@ class Renderer {
       uExposure: 1.42, uBloomAmt: 0.30, uVignette: 0.18, uTint: [1, 1, 1], uNearFade: 0.4,
       uCamRight: [1, 0, 0], uCamUp: [0, 1, 0],
       uDetail: 0.85, uSSS: 1, uResolution: [1280, 720], uWaveAmp: 1,
-      uFogHeight: 0.000015,
+      uFogHeight: 0.000015, uSunScreen: [0.74, 0.24], uGodRay: 0.55, uGrade: [0, 1, 1.01],
     };
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);

@@ -1,0 +1,55 @@
+{
+  "id": "ResourceHeaderBar",
+  "name": "Currency & Resource Cluster",
+  "description": "Compact top-end HUD cluster displaying rolling currency and essence counters.",
+  "exposedProps": [
+    "goldBindKey",
+    "shardBindKey"
+  ],
+  "root": {
+    "id": "res-bar",
+    "kind": "Frame",
+    "layout": {
+      "anchor": "topEnd",
+      "direction": "horizontal",
+      "gapToken": "{spacing.md}",
+      "paddingToken": "{spacing.sm}"
+    },
+    "styleTokens": {
+      "surface": "{surface.hud}",
+      "shape": "{shape.badge}",
+      "frame": "{frame.card}",
+      "borderColor": "{color.border.subtle}"
+    },
+    "children": [
+      {
+        "id": "gold-roller",
+        "kind": "CurrencyRoller",
+        "bindDataKey": "resources.gold",
+        "props": {
+          "iconId": "coin",
+          "prefix": "GOLD"
+        },
+        "styleTokens": {
+          "textColor": "{color.accent.primary}",
+          "fontSize": "{typography.size.md}",
+          "fontFamily": "{typography.family.display}"
+        }
+      },
+      {
+        "id": "essence-roller",
+        "kind": "CurrencyRoller",
+        "bindDataKey": "resources.essence",
+        "props": {
+          "iconId": "gem",
+          "prefix": "AETHER"
+        },
+        "styleTokens": {
+          "textColor": "{color.accent.secondary}",
+          "fontSize": "{typography.size.md}",
+          "fontFamily": "{typography.family.display}"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "id": "flow.transition.shutter",
+  "name": "화면 전환 셔터 와이프",
+  "domain": "core-ui",
+  "description": "화면 간 이동 시 빠른 스캔라인 와이프와 깊이 안착(Depth Settle)을 동기화합니다.",
+  "intensity": 3,
+  "clockDomain": "unscaledUI",
+  "antiOverlapPolicy": "none",
+  "concurrency": {
+    "maxSimultaneous": 1,
+    "throttleWindowMs": 180,
+    "overflowMode": "stealOldest"
+  },
+  "defaultSeed": 105,
+  "tags": [
+    "motion.duration.normal",
+    "color.accent.secondary",
+    "flow.shutter"
+  ],
+  "tracks": [
+    {
+      "id": "flow-scan",
+      "label": "Shutter Scanline Sweep",
+      "kind": "surfaceFx",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 320,
+      "fxKind": "scanlineSweep",
+      "colorToken": "{color.accent.secondary}",
+      "peakIntensity": 0.65
+    },
+    {
+      "id": "flow-stage-pose",
+      "label": "Stage Depth Settle",
+      "kind": "pose",
+      "phase": "followThrough",
+      "startMs": 40,
+      "durationMs": 280,
+      "interp": "spring",
+      "easingToken": "{motion.spring.ui}",
+      "keyframes": [
+        {
+          "at": 0,
+          "y": 14,
+          "scaleX": 0.985,
+          "scaleY": 0.985,
+          "opacity": 0.25
+        },
+        {
+          "at": 1,
+          "y": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "opacity": 1
+        }
+      ]
+    },
+    {
+      "id": "flow-sfx",
+      "label": "Shutter Transition Audio",
+      "kind": "synth",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 220,
+      "soundEventId": "flow.shutter"
+    }
+  ]
+}

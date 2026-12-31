@@ -1,0 +1,63 @@
+{
+  "id": "ui.newBadge",
+  "name": "새 소식 배지 등장",
+  "domain": "core-ui",
+  "description": "아이콘 모서리에 작은 배지가 톡 튀어나오고, 자리 잡은 뒤 고리가 한 번 퍼집니다.",
+  "intensity": 3,
+  "clockDomain": "unscaledUI",
+  "antiOverlapPolicy": "none",
+  "concurrency": {
+    "maxSimultaneous": 2,
+    "throttleWindowMs": 90,
+    "overflowMode": "coalesce"
+  },
+  "defaultSeed": 117,
+  "tags": [
+    "motion.clip.enter.pop",
+    "color.accent.secondary",
+    "ui.toast"
+  ],
+  "usage": {
+    "when": "새 아이템, 받지 않은 보상, 읽지 않은 소식이 생겨 배지가 처음 붙는 순간",
+    "avoid": "화면을 열 때 이미 있던 배지에는 재생하지 마세요. 여러 배지가 함께 생기면 소리는 한 번만 내세요",
+    "interrupt": "snap"
+  },
+  "reducedFallback": "opacityOnly",
+  "tracks": [
+    {
+      "id": "badge-pop-pose",
+      "label": "Badge Pop-In",
+      "kind": "pose",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 240,
+      "interp": "linear",
+      "clipToken": "{motion.clip.enter.pop}",
+      "keyframes": []
+    },
+    {
+      "id": "badge-ring",
+      "label": "Badge Settle Ring",
+      "kind": "surfaceFx",
+      "phase": "followThrough",
+      "startMs": 0,
+      "durationMs": 240,
+      "durationToken": "{motion.duration.normal}",
+      "startAfterTrack": "badge-pop-pose",
+      "fxKind": "shockwaveRing",
+      "colorToken": "{color.accent.secondary}",
+      "peakIntensity": 0.5,
+      "radiusOrThicknessPx": 32
+    },
+    {
+      "id": "badge-sfx",
+      "label": "Badge Chime",
+      "kind": "synth",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 240,
+      "durationToken": "{motion.duration.normal}",
+      "soundEventId": "ui.toast"
+    }
+  ]
+}

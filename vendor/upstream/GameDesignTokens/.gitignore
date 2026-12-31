@@ -1,0 +1,35 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Electron Native Build
+.desktop-stage/
+release/
+
+# Environment
+.env
+.env.*
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local Temporary / Test Outputs
+.tmp/
+coverage/
+
+# Local GDT project state (each contributor generates their own)
+/gdt.project.json
+/ui-feedback.json
+/ui-feedback-pictures/
+/design-handoff/
+/gdt-workspace/
+/exports/
+
+# Personal AI agent instructions
+AGENTS.md
+CLAUDE.md
+.claude/

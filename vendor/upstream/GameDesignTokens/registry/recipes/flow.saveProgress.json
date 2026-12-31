@@ -1,0 +1,78 @@
+{
+  "id": "flow.saveProgress",
+  "name": "저장 중 → 저장 완료",
+  "domain": "core-ui",
+  "description": "저장 고리가 차오른 뒤, 이어서 완료 표시가 짧게 커지며 성공 색으로 빛나고 알림음이 울립니다.",
+  "intensity": 3,
+  "clockDomain": "unscaledUI",
+  "antiOverlapPolicy": "none",
+  "concurrency": {
+    "maxSimultaneous": 1,
+    "throttleWindowMs": 180,
+    "overflowMode": "coalesce"
+  },
+  "defaultSeed": 118,
+  "tags": [
+    "motion.duration.dramatic",
+    "motion.clip.emphasis.bump",
+    "color.accent.positive",
+    "ui.toast"
+  ],
+  "usage": {
+    "when": "저장이나 동기화의 진행과 완료를 한자리에서 이어 보여 줄 때. 실제 저장이 더 길면 고리를 채운 채 기다렸다가 완료 신호에 맞춰 완료 트랙을 시작하세요",
+    "avoid": "실패했을 때 완료 트랙까지 재생하지 마세요. 실패는 ui.reject로 알리세요",
+    "interrupt": "queue"
+  },
+  "reducedFallback": "static",
+  "tracks": [
+    {
+      "id": "saving-ring",
+      "label": "Saving Progress Ring",
+      "kind": "value",
+      "phase": "anticipation",
+      "startMs": 0,
+      "durationMs": 760,
+      "durationToken": "{motion.duration.dramatic}",
+      "valueMode": "holdRing",
+      "fromValue": 0,
+      "toValue": 100,
+      "accentColorToken": "{color.accent.secondary}"
+    },
+    {
+      "id": "saved-bump-pose",
+      "label": "Saved Mark Bump",
+      "kind": "pose",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 210,
+      "startAfterTrack": "saving-ring",
+      "interp": "linear",
+      "clipToken": "{motion.clip.emphasis.bump}",
+      "keyframes": []
+    },
+    {
+      "id": "saved-flash",
+      "label": "Saved Positive Flash",
+      "kind": "surfaceFx",
+      "phase": "followThrough",
+      "startMs": 0,
+      "durationMs": 420,
+      "durationToken": "{motion.duration.deliberate}",
+      "startAfterTrack": "saving-ring",
+      "fxKind": "flash",
+      "colorToken": "{color.accent.positive}",
+      "peakIntensity": 0.5
+    },
+    {
+      "id": "saved-sfx",
+      "label": "Saved Chime",
+      "kind": "synth",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 240,
+      "durationToken": "{motion.duration.normal}",
+      "startAfterTrack": "saving-ring",
+      "soundEventId": "ui.toast"
+    }
+  ]
+}

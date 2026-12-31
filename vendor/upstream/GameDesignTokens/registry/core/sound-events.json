@@ -1,0 +1,514 @@
+{
+  "ui.hover": {
+    "id": "ui.hover",
+    "name": "포커스 · 호버 틱",
+    "description": "포인터 호버 또는 패드 포커스 이동 시 가볍고 무음정에 가까운 미세 틱",
+    "channel": "ui",
+    "tier": 1,
+    "synthesisMode": "tactile",
+    "notes": [
+      {
+        "freqMultiplier": 1.04,
+        "offsetMs": 0,
+        "durationScale": 0.34,
+        "velocity": 0.72
+      }
+    ],
+    "gain": 0.09,
+    "minIntervalMs": 40,
+    "pitchJitter": 0.03,
+    "escalationSemitones": 0,
+    "maxEscalationSteps": 0,
+    "duckingProfile": "none"
+  },
+  "ui.sliderTick": {
+    "id": "ui.sliderTick",
+    "name": "슬라이더 · 눈금 틱",
+    "description": "슬라이더 드래그나 목록 스크롤 시 부드럽게 이어지는 미세 눈금 촉감",
+    "channel": "ui",
+    "tier": 1,
+    "synthesisMode": "tactile",
+    "notes": [
+      {
+        "freqMultiplier": 0.94,
+        "offsetMs": 0,
+        "durationScale": 0.26,
+        "velocity": 0.68
+      }
+    ],
+    "gain": 0.08,
+    "minIntervalMs": 34,
+    "pitchJitter": 0.02,
+    "escalationSemitones": 0,
+    "maxEscalationSteps": 0,
+    "duckingProfile": "none"
+  },
+  "dialog.tick": {
+    "id": "dialog.tick",
+    "name": "텍스트 출력 틱",
+    "description": "순차 텍스트 출력 시 피로감 없는 부드러운 음절 틱",
+    "channel": "voice",
+    "tier": 1,
+    "synthesisMode": "tactile",
+    "notes": [
+      {
+        "freqMultiplier": 0.9,
+        "offsetMs": 0,
+        "durationScale": 0.28,
+        "velocity": 0.7
+      }
+    ],
+    "gain": 0.08,
+    "minIntervalMs": 44,
+    "pitchJitter": 0.045,
+    "escalationSemitones": 0,
+    "maxEscalationSteps": 0,
+    "duckingProfile": "none"
+  },
+  "ui.press": {
+    "id": "ui.press",
+    "name": "버튼 클릭",
+    "description": "표준 버튼 클릭 시 단정하고 물리적인 단발 촉각 탭",
+    "channel": "ui",
+    "tier": 2,
+    "synthesisMode": "tactile",
+    "notes": [
+      {
+        "freqMultiplier": 0.96,
+        "offsetMs": 0,
+        "durationScale": 0.62,
+        "velocity": 0.92,
+        "accentTransient": true
+      }
+    ],
+    "gain": 0.22,
+    "minIntervalMs": 50,
+    "pitchJitter": 0.02,
+    "escalationSemitones": 0,
+    "maxEscalationSteps": 0,
+    "duckingProfile": "none"
+  },
+  "ui.cancel": {
+    "id": "ui.cancel",
+    "name": "취소 · 뒤로가기",
+    "description": "선택 취소·닫기·이전 화면 복귀 시 낮고 부드럽게 물러나는 하강 탭",
+    "channel": "ui",
+    "tier": 2,
+    "synthesisMode": "tactile",
+    "notes": [
+      {
+        "freqMultiplier": 0.72,
+        "offsetMs": 0,
+        "durationScale": 0.58,
+        "velocity": 0.84
+      }
+    ],
+    "gain": 0.19,
+    "minIntervalMs": 50,
+    "pitchJitter": 0.015,
+    "escalationSemitones": 0,
+    "maxEscalationSteps": 0,
+    "duckingProfile": "none"
+  },
+  "ui.toggle": {
+    "id": "ui.toggle",
+    "name": "토글 켜기 (ON)",
+    "description": "스위치·체크박스를 켤 때 살짝 올라가는 가벼운 2단 촉각 스냅",
+    "channel": "ui",
+    "tier": 2,
+    "synthesisMode": "tactile",
+    "notes": [
+      {
+        "freqMultiplier": 0.86,
+        "offsetMs": 0,
+        "durationScale": 0.38,
+        "velocity": 0.78,
+        "accentTransient": true
+      },
+      {
+        "freqMultiplier": 1.12,
+        "offsetMs": 24,
+        "durationScale": 0.48,
+        "velocity": 0.86
+      }
+    ],
+    "gain": 0.2,
+    "minIntervalMs": 45,
+    "pitchJitter": 0.015,
+    "escalationSemitones": 0,
+    "maxEscalationSteps": 0,
+    "duckingProfile": "none"
+  },
+  "ui.toggleOff": {
+    "id": "ui.toggleOff",
+    "name": "토글 끄기 (OFF)",
+    "description": "스위치·체크박스를 끌 때 부드럽게 내려가는 2단 촉각 스냅",
+    "channel": "ui",
+    "tier": 2,
+    "synthesisMode": "tactile",
+    "notes": [
+      {
+        "freqMultiplier": 1.04,
+        "offsetMs": 0,
+        "durationScale": 0.36,
+        "velocity": 0.76
+      },
+      {
+        "freqMultiplier": 0.78,
+        "offsetMs": 24,
+        "durationScale": 0.46,
+        "velocity": 0.8
+      }
+    ],
+    "gain": 0.19,
+    "minIntervalMs": 45,
+    "pitchJitter": 0.015,
+    "escalationSemitones": 0,
+    "maxEscalationSteps": 0,
+    "duckingProfile": "none"
+  },
+  "ui.tabSwitch": {
+    "id": "ui.tabSwitch",
+    "name": "탭 · 카테고리 전환",
+    "description": "탭 패널 또는 카테고리 전환 시 깔끔하고 피로감 없는 미드 틱",
+    "channel": "ui",
+    "tier": 2,
+    "synthesisMode": "tactile",
+    "notes": [
+      {
+        "freqMultiplier": 1.06,
+        "offsetMs": 0,
+        "durationScale": 0.52,
+        "velocity": 0.86,
+        "accentTransient": true
+      }
+    ],
+    "gain": 0.2,
+    "minIntervalMs": 48,
+    "pitchJitter": 0.02,
+    "escalationSemitones": 0,
+    "maxEscalationSteps": 0,
+    "duckingProfile": "none"
+  },
+  "ui.holdCharge": {
+    "id": "ui.holdCharge",
+    "name": "길게 누르기 충전",
+    "description": "중요 작업을 길게 눌러 확정하는 동안 부드럽게 상승하는 공명",
+    "channel": "ui",
+    "tier": 2,
+    "synthesisMode": "tonal",
+    "notes": [
+      {
+        "freqMultiplier": 0.78,
+        "offsetMs": 0,
+        "durationScale": 0.75,
+        "velocity": 0.68
+      },
+      {
+        "freqMultiplier": 0.94,
+        "offsetMs": 130,
+        "durationScale": 0.75,
+        "velocity": 0.78
+      },
+      {
+        "freqMultiplier": 1.12,
+        "offsetMs": 260,
+        "durationScale": 0.85,
+        "velocity": 0.88
+      }
+    ],
+    "gain": 0.24,
+    "minIntervalMs": 120,
+    "pitchJitter": 0,
+    "escalationSemitones": 0,
+    "maxEscalationSteps": 0,
+    "duckingProfile": "none"
+  },
+  "ui.reject": {
+    "id": "ui.reject",
+    "name": "입력 거부 · 불가",
+    "description": "비활성 항목 클릭 또는 입력 검증 실패 시 차분하고 둔탁한 저음 2연타",
+    "channel": "ui",
+    "tier": 3,
+    "synthesisMode": "alert",
+    "notes": [
+      {
+        "freqMultiplier": 0.66,
+        "offsetMs": 0,
+        "durationScale": 0.55,
+        "velocity": 0.92,
+        "accentTransient": true
+      },
+      {
+        "freqMultiplier": 0.54,
+        "offsetMs": 68,
+        "durationScale": 0.72,
+        "velocity": 0.88
+      }
+    ],
+    "gain": 0.35,
+    "minIntervalMs": 90,
+    "pitchJitter": 0.01,
+    "escalationSemitones": 0,
+    "maxEscalationSteps": 0,
+    "duckingProfile": "none"
+  },
+  "flow.shutter": {
+    "id": "flow.shutter",
+    "name": "화면 · 레이어 전환",
+    "description": "화면 간 이동 및 전체 뷰 전환 시 공기감 있는 부드러운 스윕",
+    "channel": "ui",
+    "tier": 3,
+    "synthesisMode": "sweep",
+    "notes": [
+      {
+        "freqMultiplier": 0.76,
+        "offsetMs": 0,
+        "durationScale": 0.75,
+        "velocity": 0.82
+      },
+      {
+        "freqMultiplier": 1.02,
+        "offsetMs": 48,
+        "durationScale": 0.95,
+        "velocity": 0.88
+      }
+    ],
+    "gain": 0.34,
+    "minIntervalMs": 140,
+    "pitchJitter": 0.01,
+    "escalationSemitones": 0,
+    "maxEscalationSteps": 0,
+    "duckingProfile": "subtle"
+  },
+  "ui.modalOpen": {
+    "id": "ui.modalOpen",
+    "name": "모달 · 드로어 열기",
+    "description": "대화상자 및 사이드 패널이 열릴 때 부드러운 상승 공기 스윕과 안착음",
+    "channel": "ui",
+    "tier": 3,
+    "synthesisMode": "sweep",
+    "notes": [
+      {
+        "freqMultiplier": 0.82,
+        "offsetMs": 0,
+        "durationScale": 0.68,
+        "velocity": 0.8
+      },
+      {
+        "freqMultiplier": 1.08,
+        "offsetMs": 42,
+        "durationScale": 0.85,
+        "velocity": 0.9
+      }
+    ],
+    "gain": 0.35,
+    "minIntervalMs": 100,
+    "pitchJitter": 0.015,
+    "escalationSemitones": 0,
+    "maxEscalationSteps": 0,
+    "duckingProfile": "subtle"
+  },
+  "ui.modalClose": {
+    "id": "ui.modalClose",
+    "name": "모달 · 드로어 닫기",
+    "description": "대화상자 및 사이드 패널이 닫힐 때 차분하게 가라앉는 하강 스윕",
+    "channel": "ui",
+    "tier": 3,
+    "synthesisMode": "sweep",
+    "notes": [
+      {
+        "freqMultiplier": 1.02,
+        "offsetMs": 0,
+        "durationScale": 0.58,
+        "velocity": 0.76
+      },
+      {
+        "freqMultiplier": 0.74,
+        "offsetMs": 38,
+        "durationScale": 0.72,
+        "velocity": 0.8
+      }
+    ],
+    "gain": 0.33,
+    "minIntervalMs": 100,
+    "pitchJitter": 0.015,
+    "escalationSemitones": 0,
+    "maxEscalationSteps": 0,
+    "duckingProfile": "none"
+  },
+  "ui.toast": {
+    "id": "ui.toast",
+    "name": "토스트 · 알림 도착",
+    "description": "상태 변경 및 시스템 알림 표시 시 둥글고 따뜻한 장3도 소프트 차임",
+    "channel": "ui",
+    "tier": 3,
+    "synthesisMode": "tonal",
+    "notes": [
+      {
+        "freqMultiplier": 1,
+        "offsetMs": 0,
+        "durationScale": 0.75,
+        "velocity": 0.84
+      },
+      {
+        "freqMultiplier": 1.25,
+        "offsetMs": 62,
+        "durationScale": 1.05,
+        "velocity": 0.9
+      }
+    ],
+    "gain": 0.36,
+    "minIntervalMs": 90,
+    "pitchJitter": 0.01,
+    "escalationSemitones": 0,
+    "maxEscalationSteps": 0,
+    "duckingProfile": "none"
+  },
+  "ui.confirmMajor": {
+    "id": "ui.confirmMajor",
+    "name": "주요 작업 확정",
+    "description": "설정 적용·구매·장착 확정 시 기분 좋은 둥근 3화음 피드백",
+    "channel": "sfx",
+    "tier": 4,
+    "synthesisMode": "tonal",
+    "notes": [
+      {
+        "freqMultiplier": 0.75,
+        "offsetMs": 0,
+        "durationScale": 0.82,
+        "velocity": 0.88,
+        "accentTransient": true
+      },
+      {
+        "freqMultiplier": 1,
+        "offsetMs": 46,
+        "durationScale": 1,
+        "velocity": 0.92
+      },
+      {
+        "freqMultiplier": 1.25,
+        "offsetMs": 92,
+        "durationScale": 1.2,
+        "velocity": 0.86
+      }
+    ],
+    "gain": 0.54,
+    "minIntervalMs": 120,
+    "pitchJitter": 0.01,
+    "escalationSemitones": 0,
+    "maxEscalationSteps": 0,
+    "duckingProfile": "subtle"
+  },
+  "ui.stepComplete": {
+    "id": "ui.stepComplete",
+    "name": "단계 완료 화음",
+    "description": "다단계 플로우 완료 및 목표 달성 시 부드러운 상승 아르페지오",
+    "channel": "sfx",
+    "tier": 4,
+    "synthesisMode": "tonal",
+    "notes": [
+      {
+        "freqMultiplier": 0.88,
+        "offsetMs": 0,
+        "durationScale": 0.85,
+        "velocity": 0.82
+      },
+      {
+        "freqMultiplier": 1.1,
+        "offsetMs": 68,
+        "durationScale": 0.95,
+        "velocity": 0.88
+      },
+      {
+        "freqMultiplier": 1.32,
+        "offsetMs": 136,
+        "durationScale": 1.25,
+        "velocity": 0.94
+      }
+    ],
+    "gain": 0.56,
+    "minIntervalMs": 180,
+    "pitchJitter": 0,
+    "escalationSemitones": 0,
+    "maxEscalationSteps": 0,
+    "duckingProfile": "menu"
+  },
+  "ui.milestone": {
+    "id": "ui.milestone",
+    "name": "핵심 완료 마일스톤",
+    "description": "최상위 업적·레벨업·결정적 전환 시 풍성하지만 둥근 4음 공명",
+    "channel": "sfx",
+    "tier": 5,
+    "synthesisMode": "tonal",
+    "notes": [
+      {
+        "freqMultiplier": 0.8,
+        "offsetMs": 0,
+        "durationScale": 0.9,
+        "velocity": 0.84,
+        "accentTransient": true
+      },
+      {
+        "freqMultiplier": 1,
+        "offsetMs": 80,
+        "durationScale": 0.95,
+        "velocity": 0.88
+      },
+      {
+        "freqMultiplier": 1.2,
+        "offsetMs": 160,
+        "durationScale": 1.1,
+        "velocity": 0.92
+      },
+      {
+        "freqMultiplier": 1.5,
+        "offsetMs": 245,
+        "durationScale": 1.55,
+        "velocity": 0.96
+      }
+    ],
+    "gain": 0.74,
+    "minIntervalMs": 420,
+    "pitchJitter": 0,
+    "escalationSemitones": 0,
+    "maxEscalationSteps": 0,
+    "duckingProfile": "dramatic"
+  },
+  "ui.alertCritical": {
+    "id": "ui.alertCritical",
+    "name": "긴급 시스템 경고",
+    "description": "중대한 시스템 경고 배너 표시 시 귀를 찌르지 않으면서 명확한 저중음 펄스",
+    "channel": "sfx",
+    "tier": 5,
+    "synthesisMode": "alert",
+    "notes": [
+      {
+        "freqMultiplier": 0.68,
+        "offsetMs": 0,
+        "durationScale": 0.95,
+        "velocity": 0.92,
+        "accentTransient": true
+      },
+      {
+        "freqMultiplier": 0.84,
+        "offsetMs": 155,
+        "durationScale": 1,
+        "velocity": 0.9
+      },
+      {
+        "freqMultiplier": 0.68,
+        "offsetMs": 310,
+        "durationScale": 1.15,
+        "velocity": 0.94,
+        "accentTransient": true
+      }
+    ],
+    "gain": 0.74,
+    "minIntervalMs": 420,
+    "pitchJitter": 0,
+    "escalationSemitones": 0,
+    "maxEscalationSteps": 0,
+    "duckingProfile": "dramatic"
+  }
+}

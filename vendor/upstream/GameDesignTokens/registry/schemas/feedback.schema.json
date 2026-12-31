@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gamedesigntokens.dev/schemas/feedback.schema.json",
+  "title": "GDT Spatiotemporal Feedback Document (ui-feedback.json)",
+  "type": "object",
+  "required": [
+    "version",
+    "projectName",
+    "items"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "projectName": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "no",
+          "status",
+          "priority",
+          "scope",
+          "screenId",
+          "actId",
+          "spatial",
+          "comment",
+          "beforeSnapshot"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "no": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "needs_review",
+              "resolved"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "must",
+              "nice"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "node",
+              "region",
+              "timeline_span",
+              "screen",
+              "global_tokens"
+            ]
+          },
+          "defectClass": {
+            "type": "string",
+            "enum": [
+              "text-break",
+              "layout-break",
+              "aesthetic-loss",
+              "missing-or-malfunction",
+              "tolerance"
+            ],
+            "description": "Acceptance-criteria class; tolerance = allowed difference, not a defect"
+          },
+          "screenId": {
+            "type": "string"
+          },
+          "actId": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

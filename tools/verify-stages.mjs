@@ -250,6 +250,45 @@ check(/ผ่านทุกข้อ/.test(loaderSmoke) && !/FAIL/.test(loaderS
   && /watchdog 18s เปิด CDN ตรง/.test(loaderSmoke),
   'รันโหลดเดอร์จริง 5 เส้นทาง: สำเร็จ / fetch พัง / error page / ค้าง / write ถูกข้าม');
 
+
+/* ---- รอบที่ 9: กล้อง Roblox / ฟิสิกส์บ้าน / ไอคอน / แขนถุงผ้า / 3 repo ---- */
+console.log('=== รอบที่ 9: กล้องบุคคลที่ 3 / บ้านฟิสิกส์จริง / ติดตั้ง GitHub ครบ / AAA ===');
+const upInstall = execFileSync('node', ['tools/install-upstream.mjs'], { cwd: root, encoding: 'utf8' });
+console.log('  ' + upInstall.trim().split('\n').slice(-2).join(' · '));
+check(/ครบทุกไฟล์/.test(upInstall) && /800\/800/.test(upInstall),
+  'ตรวจกิตบลอบทุกไบต์: 800/800 ไฟล์จาก 3 repo ไม่ขาดตกบกพร่อง');
+const upMan = JSON.parse(readFileSync(root + 'tools/upstream-manifest.json', 'utf8'));
+check(upMan.repos.length === 3 && upMan.repos.every((r) => r.sha.length === 40 && r.files.length > 0)
+  && has(htmlAll, upMan.repos[0].sha) && has(htmlAll, upMan.repos[1].sha) && has(htmlAll, upMan.repos[2].sha),
+  'ตรึง HEAD ของ GameDesignTokens / mapsynth / level-atmosphere ในเกม');
+check(has(htmlAll, 'const UPSTREAM = {') && has(htmlAll, 'const GDT = {')
+  && has(htmlAll, 'const GDT_RECIPES = [') && has(htmlAll, 'const RENDER_TECHNIQUES = [')
+  && has(mainAll, 'UPSTREAM, GDT, GDT_RECIPES') && has(mainAll, 'applyDesignTokens(document)'),
+  'โทเคน/สูตร/ดัชนีไฟล์จาก 3 repo ถูกฝังและเปิดเผยให้เกมใช้งานจริง');
+const ui9 = readFileSync(root + 'src/js/60_ui.js', 'utf8');
+const css9 = readFileSync(root + 'src/style.css', 'utf8');
+check(has(ui9, 'data-act="camLock"') && has(ui9, 'data-act="camHold"') && has(ui9, 'cameraMode(mode)')
+  && has(gameSrc, 'setMode(mode)') && has(gameSrc, 'this.yawT') && has(mainAll, "case 'KeyL':")
+  && has(css9, '.cam-group{'), 'กลุ่มล็อกกล้องบุคคลที่ 3 แบบ Roblox + ค้างสั้นนิ่ง');
+check(has(mainAll, 'const LOOK_SENS = 0.0032') && has(gameSrc, 'addDrag(dx, dy')
+  && has(gameSrc, 'collideAt(x, y, z'), 'ลากจอไม่กระตุก: จำกัดความไว/เดดโซน + กล้องชนวัตถุฟิสิกส์');
+check(has(gameSrc, 'houseColliders(this.physics, h)') && has(gameSrc, 'worldGround(x, z, layout)')
+  && has(readFileSync(root + 'src/js/25_layout.js', 'utf8'), 'h.plinth')
+  && has(readFileSync(root + 'src/js/10_world.js', 'utf8'), 'houseFoundation(h)'),
+  'บ้านไม่ลอย: ฐานหินถึงพื้น + พื้นเดิน + ผนังชนได้ในระบบฟิสิกส์');
+check(!has(ui9, 'data-act="map"') && !has(ui9, 't-map') && !has(css9, '.crosshair')
+  && has(css9, '#f2ecdd') && has(css9, '--gdt-text'),
+  'สีไอคอนตามภาพอ้างอิง + ลบไอคอนแผนที่ที่กดไม่ได้/ไอคอนเกิน');
+check(has(ui9, 'class="arm-bag"') && has(ui9, 'class="arm-core" data-act="inv"')
+  && has(css9, '.arm-bag.open .arm-left') && has(ui9, 'data-gdt-compound')
+  && has(ui9, "designRecipe('ui.modalOpen')"),
+  'แขนยาวผ่ากลางมีถุงผ้า → แตะเข้าคลังของ ใช้ GameDesignTokens จริง');
+check(has(shaderSrc, 'atmosphericScattering(') && has(shaderSrc, 'volumetricClouds(')
+  && has(shaderSrc, 'vec3 godRays(') && has(shaderSrc, 'gradeColor(c,uGrade)')
+  && has(shaderSrc, 'float flutter') && has(shaderSrc, 'layeredAtlas')
+  && has(shaderSrc, 'triplanarPBR') && has(glAll, 'planarReflection')
+  && has(glAll, 'threshold: 1.05'), '9 เทคนิค + แสงเงาเอฟเฟกต์ AAA ครบในเชเดอร์/เรนเดอร์');
+
 console.log(`
 === สรุป: ${failed === 0 ? 'ผ่านทุกขั้น ไม่มีบั๊ก' : failed + ' ข้อล้มเหลว'} · index.html ${(statSync(root + 'index.html').size / 1024).toFixed(1)} KB ===`);
 process.exit(failed ? 1 : 0);

@@ -1,0 +1,89 @@
+{
+  "id": "ui.deltaFloat",
+  "name": "증감 수치 떠오름",
+  "domain": "core-ui",
+  "description": "바뀐 양(+10, -3)을 적은 작은 글자가 값 옆에서 떠오르다 옅어지며 사라집니다.",
+  "intensity": 1,
+  "clockDomain": "unscaledUI",
+  "antiOverlapPolicy": "verticalStack",
+  "concurrency": {
+    "maxSimultaneous": 3,
+    "throttleWindowMs": 50,
+    "overflowMode": "coalesce"
+  },
+  "defaultSeed": 116,
+  "tags": [
+    "motion.duration.dramatic",
+    "motion.easing.snappy",
+    "ui.sliderTick"
+  ],
+  "usage": {
+    "when": "재화, 점수, 경험치가 얼마나 변했는지 알려 줄 때. 변화량을 적은 별도 글자에 적용하고, 원래 숫자는 ui.valueChange로 갱신하세요",
+    "avoid": "원래 숫자에 직접 적용하면 숫자가 사라집니다. 짧은 사이에 여러 번 바뀌면 하나로 합쳐 표시하세요",
+    "interrupt": "queue"
+  },
+  "reducedFallback": "opacityOnly",
+  "tracks": [
+    {
+      "id": "delta-rise-pose",
+      "label": "Delta Rise",
+      "kind": "pose",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 760,
+      "durationToken": "{motion.duration.dramatic}",
+      "interp": "bezier",
+      "easingToken": "{motion.easing.snappy}",
+      "keyframes": [
+        {
+          "at": 0,
+          "y": 0
+        },
+        {
+          "at": 1,
+          "y": -28
+        }
+      ],
+      "holdEnd": true
+    },
+    {
+      "id": "delta-fade-pose",
+      "label": "Delta Fade In & Out",
+      "kind": "pose",
+      "phase": "followThrough",
+      "startMs": 0,
+      "durationMs": 760,
+      "durationToken": "{motion.duration.dramatic}",
+      "interp": "linear",
+      "keyframes": [
+        {
+          "at": 0,
+          "opacity": 0
+        },
+        {
+          "at": 0.15,
+          "opacity": 1
+        },
+        {
+          "at": 0.6,
+          "opacity": 1
+        },
+        {
+          "at": 1,
+          "opacity": 0
+        }
+      ],
+      "holdEnd": true
+    },
+    {
+      "id": "delta-sfx",
+      "label": "Delta Tick",
+      "kind": "synth",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 70,
+      "durationToken": "{motion.duration.instant}",
+      "soundEventId": "ui.sliderTick"
+    }
+  ]
+}

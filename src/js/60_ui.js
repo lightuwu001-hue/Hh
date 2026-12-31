@@ -132,7 +132,6 @@ class UI {
       </div>
       <div class="hud-prompt"></div>
       <div class="hud-coin">${svgIcon('coin', 16)}<span class="coin-n">80</span></div>
-      <div class="crosshair"></div>
       <div class="toast-stack"></div>
       <div class="dmg-layer"></div>`;
     R.appendChild(hud);
@@ -201,10 +200,25 @@ class UI {
       </div>
       <div class="t-weapons">` + Object.entries(WEAPONS).map(([k, w], i) => `
         <button class="t-weapon" data-weapon="${k}" title="${w.name}">${svgIcon('sword', 16)}<i>${i + 1}</i></button>`).join('') + `</div>
-      <button class="t-btn t-map" data-act="map">${svgIcon('map', 22)}</button>
-      <button class="t-btn t-bag" data-act="inv">${svgIcon('bag', 20)}</button>`;
+      <div class="cam-group" data-gdt-recipe="ui.toggleChange">
+        <button class="cam-btn" data-act="camFree" title="กล้องตามตัว">${svgIcon('play', 17)}</button>
+        <button class="cam-btn" data-act="camLock" title="ล็อกมุมกล้อง">${svgIcon('lock', 17)}</button>
+        <button class="cam-btn" data-act="camHold" title="ค้างสั้นให้อยู่นิ่ง">${svgIcon('pause', 17)}</button>
+        <span class="cam-label">กล้องตามตัว</span>
+      </div>
+      <div class="arm-bag" data-gdt-recipe="ui.holdConfirm">
+        <div class="arm-half arm-left"></div><div class="arm-half arm-right"></div>
+        <button class="arm-core" data-act="inv" title="เปิดถุงผ้า / คลังของ">${svgIcon('bag', 24)}<i class="arm-shine"></i></button>
+      </div>`;
     R.appendChild(touch);
     this.touch = touch;
+    // กลุ่มล็อกกล้องบุคคลที่ 3 แบบ Roblox + แขนยาวผ่ากลางมีถุงผ้า
+    this.camGroup = touch.querySelector('.cam-group');
+    this.armBag = touch.querySelector('.arm-bag');
+    this.cameraMode('follow');
+    const arm = this.armBag;
+    touch.addEventListener('pointerup', () => { if (arm) setTimeout(() => arm.classList.remove('open'), 320); });
+    touch.addEventListener('pointercancel', () => { if (arm) arm.classList.remove('open'); });
     let lastTouch = 0, lastAct = '';
     const fire = (e) => {
       const b = e.target.closest('[data-act]');
@@ -216,6 +230,7 @@ class UI {
       const act = b.dataset.act;
       if (act === lastAct && now - lastTouch < 90) return;
       lastTouch = now; lastAct = act;
+      if (act === 'inv' && this.armBag) { this.armBag.classList.add('open'); }
       this.touchAction(act);
     };
     touch.addEventListener('pointerdown', fire);
@@ -255,6 +270,7 @@ class UI {
 
     // Panels
     const panel = el('div', 'panel-wrap');
+    panel.dataset.gdtRecipe = 'ui.modalOpen';
     panel.innerHTML = `<div class="panel">
       <div class="panel-head"><div class="panel-title"></div><div class="panel-close">${svgIcon('close', 20)}</div></div>
       <div class="panel-tabs"></div>
@@ -332,6 +348,8 @@ class UI {
     for (const t of this.panelTabs.children) t.classList.toggle('sel', t.dataset.panel === name);
     const p = PANELS.find((x) => x.id === name);
     this.panelTitle.textContent = p ? this.T(p.label) : name;
+    const rec = designRecipe('ui.modalOpen');
+    if (rec) this.panel.style.setProperty('--gdt-open-ms', rec.durationMs + 'ms');
     this.renderPanel(name);
     if (this.g.input && this.g.input.exitLock) this.g.input.exitLock();
   }
@@ -389,8 +407,13 @@ class UI {
   renderInv(b) {
     const inv = this.g.player.inventory;
     const ids = Object.keys(inv).filter((k) => inv[k] > 0);
-    if (!ids.length) b.innerHTML = `<div class="empty">ถุงผ้าว่างเปล่า</div>`;
-    else b.innerHTML = `<div class="item-grid">` + ids.map((id) => {
+    const compound = GDT_COMPOUNDS.find((c) => c.id === 'ResourceHeaderBar');
+    const head = `<div class="inv-tokens" data-gdt-compound="${compound ? compound.id : 'ResourceHeaderBar'}" data-gdt-tokens="${compound ? compound.tokens.join(' ') : ''}">
+      <span>${svgIcon('coin', 16)} เงินตำลึง ${this.g.player.coin}</span>
+      <span>${svgIcon('gem', 16)} ของ ${ids.length} ชนิด</span>
+      <span class="inv-tip">แตะของเพื่อใช้ / สวม</span></div>`;
+    if (!ids.length) b.innerHTML = head + `<div class="empty">ถุงผ้าว่างเปล่า</div>`;
+    else b.innerHTML = head + `<div class="item-grid">` + ids.map((id) => {
       const it = ITEMS[id] || WEAPONS[id] || { name: id, desc: '', icon: 'gem' };
       return `<div class="item" data-item="${id}">
         <div class="item-ico">${svgIcon(it.icon || 'gem', 28)}</div>
@@ -500,12 +523,30 @@ class UI {
       <div class="help-grid">${SKILL_MANIFEST.packs.map((x) => `<div class="help-k">${x.name}</div><div class="help-v">${x.files} ไฟล์${x.techniques ? ' · ' + x.techniques + ' เทคนิค' : ''}</div>`).join('')}</div>
       <div class="help-note">ฟ้าดิน ขุนเขา บ้านเรือน ผู้คน ต้นหญ้า หมอกเมฆ ล้วนสร้างจากโค้ดทันที ไม่ใช้ภาพหรือฟอนต์ภายนอก</div>`;
   }
+  cameraMode(mode) {
+    const cam = this.g.camera;
+    if (cam && cam.setMode) cam.setMode(mode);
+    if (this.camGroup) {
+      for (const b of this.camGroup.querySelectorAll('.cam-btn')) {
+        const target = b.dataset.act === 'camFree' ? 'follow' : (b.dataset.act === 'camLock' ? 'lock' : 'hold');
+        b.classList.toggle('on', target === mode);
+      }
+      const lab = this.camGroup.querySelector('.cam-label');
+      if (lab) lab.textContent = mode === 'lock' ? 'ล็อกมุมกล้อง' : (mode === 'hold' ? 'ค้างสั้น · นิ่ง' : 'กล้องตามตัว');
+    }
+    if (mode === 'follow' && this.g.input && this.g.input.exitLock) this.g.input.exitLock();
+    return mode;
+  }
+
   touchAction(act) {
     const g = this.g, p = g.player;
     if (g.state.dead) return;
     if (g.dialogue) { if (act === 'interact' || act === 'attack') g.advanceDialogue(); return; }
-    if (act === 'map') { this.togglePanel('map'); return; }
     if (act === 'inv') { this.togglePanel('inv'); return; }
+    if (act === 'camFree' || act === 'camLock' || act === 'camHold') {
+      this.cameraMode(act === 'camFree' ? 'follow' : (act === 'camLock' ? 'lock' : 'hold'));
+      return;
+    }
     if (g.state.paused) return;
     switch (act) {
       case 'attack': if (p.attack()) g.audio.play('slash'); break;

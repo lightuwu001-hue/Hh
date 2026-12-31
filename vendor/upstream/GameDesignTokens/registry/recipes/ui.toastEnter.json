@@ -1,0 +1,68 @@
+{
+  "id": "ui.toastEnter",
+  "name": "토스트 · 배지 알림 슬라이드",
+  "domain": "core-ui",
+  "description": "상승 슬라이드 진입과 외곽 하이라이트 펄스, 알림 차임을 동기화합니다.",
+  "intensity": 3,
+  "clockDomain": "unscaledUI",
+  "antiOverlapPolicy": "none",
+  "concurrency": {
+    "maxSimultaneous": 2,
+    "throttleWindowMs": 90,
+    "overflowMode": "stealOldest"
+  },
+  "defaultSeed": 109,
+  "tags": [
+    "animation.enter.slideUp",
+    "motion.spring.ui",
+    "ui.toast"
+  ],
+  "tracks": [
+    {
+      "id": "toast-slide-pose",
+      "label": "Slide-Up Arrival",
+      "kind": "pose",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 260,
+      "interp": "spring",
+      "easingToken": "{motion.spring.ui}",
+      "keyframes": [
+        {
+          "at": 0,
+          "y": 20,
+          "opacity": 0,
+          "scaleX": 0.96,
+          "scaleY": 0.96
+        },
+        {
+          "at": 1,
+          "y": 0,
+          "opacity": 1,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      ]
+    },
+    {
+      "id": "toast-glow",
+      "label": "Notification Border Flash",
+      "kind": "surfaceFx",
+      "phase": "followThrough",
+      "startMs": 40,
+      "durationMs": 240,
+      "fxKind": "flash",
+      "colorToken": "{color.accent.secondary}",
+      "peakIntensity": 0.45
+    },
+    {
+      "id": "toast-sfx",
+      "label": "Notification Chime",
+      "kind": "synth",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 170,
+      "soundEventId": "ui.toast"
+    }
+  ]
+}

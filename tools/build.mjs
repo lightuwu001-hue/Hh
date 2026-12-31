@@ -11,7 +11,7 @@ const cssPath = join(root, 'src', 'style.css');
 const shellPath = join(root, 'src', 'shell.html');
 
 // Files that must stay free of DOM/WebGL so they can run in Node.
-const PURE = ['00_core.js', '10_world.js', '15_physics.js', '20_mesh.js', '25_layout.js', '28_shaders.js', '40_entities.js', '07_trace.js'];
+const PURE = ['00_core.js', '06_skillpacks.js', '07_upstream.js', '10_world.js', '15_physics.js', '20_mesh.js', '25_layout.js', '28_shaders.js', '40_entities.js', '07_trace.js'];
 
 // Auto-discover top-level declarations so the export list never drifts.
 function discoverExports(src) {
@@ -99,6 +99,111 @@ function presetIndex() {
 const atmosJSON = JSON.stringify(atmosphereIndex());
 const presetsJSON = JSON.stringify(presetIndex());
 
+// ---- Complete upstream install: every tracked file of the 3 repositories ----
+// The manifest is written by tools/install-upstream.mjs (git blob hashes).
+const UPSTREAM_ROOT = join(root, 'vendor', 'upstream');
+const upstreamManifest = JSON.parse(readFileSync(join(root, 'tools', 'upstream-manifest.json'), 'utf8'));
+function upstreamIndex() {
+  const paths = {}, stats = {};
+  for (const r of upstreamManifest.repos) {
+    for (const f of r.files) {
+      const key = `${r.id}/${f.path}`;
+      paths[key] = [f.size, f.sha256.slice(0, 12)];
+      const ext = (f.path.match(/\.([a-z0-9]+)$/i) || [, '(none)'])[1].toLowerCase();
+      stats[ext] = (stats[ext] || 0) + 1;
+    }
+  }
+  const repos = upstreamManifest.repos.map((r) => ({
+    id: r.id, slug: r.slug, label: r.label, sha: r.sha, files: r.files.length,
+    bytes: r.bytes, url: r.url, eolNormalized: r.eolNormalized,
+    dirs: [...new Set(r.files.map((f) => f.path.split('/').slice(0, -1).join('/') || '.'))].sort(),
+  }));
+  return { repos, totalFiles: upstreamManifest.totalFiles, totalBytes: upstreamManifest.totalBytes, paths, stats };
+}
+// OKLCH → sRGB (OKLab matrices), so real color tokens drive real CSS variables.
+function oklchToHex(l, c, h) {
+  const a = c * Math.cos(h * Math.PI / 180), b = c * Math.sin(h * Math.PI / 180);
+  const L = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const M = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const S = (l - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+  const lin = [4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * S,
+    -1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * S,
+    -0.0041960863 * L - 0.7034186147 * M + 1.7076147010 * S];
+  const cl = (v) => Math.max(0, Math.min(1, v));
+  const srgb = lin.map((v) => { const x = cl(v); return Math.round(255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055)); });
+  return '#' + srgb.map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+function gdtTokens() {
+  const reg = JSON.parse(readFileSync(join(UPSTREAM_ROOT, 'GameDesignTokens/registry/core/foundations.json'), 'utf8'));
+  const out = { colors: {}, css: {}, dimensions: {}, durations: {}, type: {}, meta: {} };
+  const flatten = (obj, path = []) => {
+    if (!obj || typeof obj !== 'object') return;
+    if (obj.$type) {
+      const key = path.join('.'), v = obj.$value;
+      if (obj.$type === 'color' && v && typeof v === 'object' && 'l' in v) {
+        const hex = oklchToHex(v.l, v.c, v.h);
+        out.colors[key] = hex;
+        out.css['--gdt-' + key.replace(/\./g, '-')] = hex;
+      } else if (obj.$type === 'dimension' && v && v.unit === 'px') {
+        out.dimensions[key] = v.value;
+        out.css['--gdt-' + key.replace(/\./g, '-')] = `${v.value}px`;
+      } else if (obj.$type === 'duration' && v && v.unit === 'ms') {
+        out.durations[key] = v.value;
+        out.css['--gdt-' + key.replace(/\./g, '-')] = `${v.value}ms`;
+      } else if (obj.$type === 'fontFamily' && v) {
+        out.type[key] = String(v.value || v);
+      }
+      return;
+    }
+    for (const [k, v] of Object.entries(obj)) flatten(v, path.concat(k));
+  };
+  flatten(reg);
+  // Semantically named aliases actually referenced by src/style.css.
+  const alias = (name, key, fallback) => {
+    if (out.css[key]) out.css[name] = out.css[key];
+    else out.css[name] = fallback;
+  };
+  alias('--gdt-surface', '--gdt-color-surface-panel', 'rgba(18,22,22,.92)');
+  alias('--gdt-panel', '--gdt-color-surface-elevated', 'rgba(22,28,28,.96)');
+  alias('--gdt-accent', '--gdt-color-accent-primary', '#e6c98c');
+  alias('--gdt-focus', '--gdt-color-border-focus', '#f4e7c4');
+  alias('--gdt-text', '--gdt-color-text-primary', '#f2ecdd');
+  alias('--gdt-danger', '--gdt-color-accent-danger', '#d4553e');
+  alias('--gdt-dur-fast', '--gdt-motion-duration-fast', '140ms');
+  alias('--gdt-dur-normal', '--gdt-motion-duration-normal', '240ms');
+  out.meta = { source: 'registry/core/foundations.json', colorTokens: Object.keys(out.colors).length,
+    dimensions: Object.keys(out.dimensions).length, durations: Object.keys(out.durations).length,
+    cssVars: Object.keys(out.css).length };
+  return out;
+}
+function gdtRecipes() {
+  const dir = join(UPSTREAM_ROOT, 'GameDesignTokens/registry/recipes');
+  return readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => {
+    const d = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+    return { id: d.id, name: d.name, domain: d.domain, intensity: d.intensity, seed: d.defaultSeed,
+      durationMs: Math.max(0, ...(d.tracks || []).map((t) => (t.startMs || 0) + (t.durationMs || 0))),
+      tracks: (d.tracks || []).length, tags: d.tags || [], concurrency: d.concurrency || null };
+  });
+}
+function gdtCompounds() {
+  const dir = join(UPSTREAM_ROOT, 'GameDesignTokens/registry/compounds');
+  return readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => {
+    const d = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+    return { id: d.id, name: d.name, exposedProps: d.exposedProps || [], root: d.root ? d.root.kind : '',
+      tokens: d.root && d.root.styleTokens ? Object.values(d.root.styleTokens) : [],
+      children: d.root && d.root.children ? d.root.children.length : 0 };
+  });
+}
+function gdtErgonomics() {
+  const d = JSON.parse(readFileSync(join(UPSTREAM_ROOT, 'GameDesignTokens/registry/core/ergonomics.json'), 'utf8'));
+  return Object.values(d).map((v) => ({ id: v.id, device: v.targetDevice, width: v.refResolution.width,
+    height: v.refResolution.height, hit: v.minHitTargetPx, font: v.minFontPx, scale: v.uiScaleMultiplier }));
+}
+const upstreamJSON = JSON.stringify(upstreamIndex());
+const gdtJSON = JSON.stringify(gdtTokens());
+const recipesJSON = JSON.stringify(gdtRecipes());
+const compoundsJSON = JSON.stringify(gdtCompounds());
+const ergonomicsJSON = JSON.stringify(gdtErgonomics());
 
 const files = readdirSync(jsDir).filter((f) => f.endsWith('.js')).sort();
 let chunks = files.map((f) => `\n/* ===== ${f} ===== */\n` + readFileSync(join(jsDir, f), 'utf8'));
@@ -115,7 +220,12 @@ chunks = chunks.map((c) => c.replace('/*__TEX_BARK__*/', 'data:image/png;base64,
   .replace('/*__TEX_ATLAS_PBR__*/', 'data:image/png;base64,' + texAtlasPBR)
   .replace('/*__SKILLS__*/{ packs: [], totalFiles: 0, stages: [] }', manifestJSON)
   .replace('/*__ATMOS__*/[]', atmosJSON)
-  .replace('/*__PRESETS__*/[]', presetsJSON));
+  .replace('/*__PRESETS__*/[]', presetsJSON)
+  .replace('/*__UPSTREAM__*/{ repos: [], totalFiles: 0, totalBytes: 0, paths: {}, stats: {} }', upstreamJSON)
+  .replace('/*__GDT__*/{ colors: {}, css: {}, dimensions: {}, durations: {}, type: {}, meta: {} }', gdtJSON)
+  .replace('/*__RECIPES__*/[]', recipesJSON)
+  .replace('/*__COMPOUNDS__*/[]', compoundsJSON)
+  .replace('/*__ERGONOMICS__*/[]', ergonomicsJSON));
 const js = chunks.join('\n');
 
 const css = readFileSync(cssPath, 'utf8');

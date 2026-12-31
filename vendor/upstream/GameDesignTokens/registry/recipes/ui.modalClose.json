@@ -1,0 +1,49 @@
+{
+  "id": "ui.modalClose",
+  "name": "모달 · 팝오버 닫힘",
+  "domain": "core-ui",
+  "description": "대화상자와 오버레이가 아래로 살짝 가라앉으며 빠르게 사라지고, 닫힘음이 뒤를 받칩니다.",
+  "intensity": 3,
+  "clockDomain": "unscaledUI",
+  "antiOverlapPolicy": "none",
+  "concurrency": {
+    "maxSimultaneous": 1,
+    "throttleWindowMs": 120,
+    "overflowMode": "stealOldest"
+  },
+  "defaultSeed": 111,
+  "tags": [
+    "motion.clip.exit.sink",
+    "ui.modalClose"
+  ],
+  "usage": {
+    "when": "ui.modalOpen으로 연 대화상자나 팝오버를 확인, 취소, 바깥 누르기로 닫을 때",
+    "avoid": "화면 전체가 바뀌는 이동에는 flow.transition.shutter를 쓰세요. 포커스는 연출이 끝나기를 기다리지 말고 바로 돌려주세요",
+    "interrupt": "reverse"
+  },
+  "reducedFallback": "opacityOnly",
+  "tracks": [
+    {
+      "id": "modal-sink-pose",
+      "label": "Modal Sink & Fade",
+      "kind": "pose",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 140,
+      "interp": "linear",
+      "clipToken": "{motion.clip.exit.sink}",
+      "keyframes": [],
+      "holdEnd": true
+    },
+    {
+      "id": "modal-close-sfx",
+      "label": "Modal Close Sweep",
+      "kind": "synth",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 240,
+      "durationToken": "{motion.duration.normal}",
+      "soundEventId": "ui.modalClose"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "ui.pageSwitch",
+  "name": "탭 · 페이지 전환",
+  "domain": "core-ui",
+  "description": "같은 화면 안에서 다음 탭이나 페이지의 내용이 끝쪽에서 밀려 들어오고 전환 틱이 울립니다.",
+  "intensity": 2,
+  "clockDomain": "unscaledUI",
+  "antiOverlapPolicy": "none",
+  "concurrency": {
+    "maxSimultaneous": 1,
+    "throttleWindowMs": 60,
+    "overflowMode": "stealOldest"
+  },
+  "defaultSeed": 112,
+  "tags": [
+    "motion.clip.enter.slideEnd",
+    "ui.tabSwitch"
+  ],
+  "usage": {
+    "when": "탭, 카테고리, 책장처럼 순서가 있는 내용에서 다음으로 넘어갈 때. 이전으로 돌아갈 때는 클립만 motion.clip.enter.slideStart로 바꿔 반대 방향에서 들어오게 하세요",
+    "avoid": "탭 줄과 제목은 움직이지 말고 내용 영역에만 적용하세요. 화면 간 이동에는 flow.transition.shutter를 쓰세요",
+    "interrupt": "snap"
+  },
+  "reducedFallback": "opacityOnly",
+  "tracks": [
+    {
+      "id": "page-slide-pose",
+      "label": "Page Content Slide-In",
+      "kind": "pose",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 240,
+      "interp": "linear",
+      "clipToken": "{motion.clip.enter.slideEnd}",
+      "keyframes": []
+    },
+    {
+      "id": "page-switch-sfx",
+      "label": "Page Switch Tick",
+      "kind": "synth",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 140,
+      "durationToken": "{motion.duration.fast}",
+      "soundEventId": "ui.tabSwitch"
+    }
+  ]
+}

@@ -27,6 +27,12 @@ function staticWorld(layout) {
   // Houses
   const houseGeos = [buildHouseMesh(0), buildHouseMesh(1), buildHouseMesh(2)];
   for (const h of village.houses) {
+    // ฐานหินจริงยืดจากจุดต่ำสุดของพื้นถึงใต้ตัวบ้าน → บ้านไม่ลอยบนฟ้า
+    if (h.plinth > 0.05) {
+      const pg = new MeshBuilder();
+      pg.box(0, 0, 0, h.halfW * 1.94, h.plinth, h.halfD * 1.94, PAL.stoneDark);
+      mb.merge(pg.build(), { x: h.x, y: h.y - 0.2 - h.plinth / 2, z: h.z, rotY: h.rot });
+    }
     mb.merge(houseGeos[h.style], { x: h.x, y: h.y - 0.2, z: h.z, rotY: h.rot, scale: Math.max(h.w / 7, h.d / 6) * 0.98 });
   }
   // Village walls

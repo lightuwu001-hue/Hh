@@ -277,8 +277,8 @@ const hudRects = [
   [310, CH - 52, 490, CH - 12],  // แถบพลัง
   [498, 198, 609, 223],   // แถบเปลี่ยนอาวุธ
   [10, CH - 96, 96, CH - 10],    // จอยสติ๊ก
-  [CW - 54, 140, CW - 10, 184],  // ปุ่มแผนที่
-  [CW - 54, 188, CW - 10, 232],  // ปุ่มถุงผ้า
+  [CW - 180, 188, CW - 10, 228], // แขนยาวผ่ากลาง + ถุงผ้า (แทนปุ่มแผนที่/ถุงเดิม)
+  [CW / 2 - 95, 6, CW / 2 + 95, 46], // กลุ่มล็อกกล้องบุคคลที่ 3
 ];
 for (const [x0, y0, x1, y1] of hudRects) for (const b of circles) {
   const dx = Math.max(x0 - b.x, 0, b.x - x1), dy = Math.max(y0 - b.y, 0, b.y - y1);
@@ -310,6 +310,64 @@ check(has(gameSrc, 's.fogDensity = 0.00004') && has(shader, 'clamp(f*0.16,0.0,0.
   'ลบหมอก + ลด height fog + ลดบลูม → ภาพคมชัด');
 check(has(gameSrc, 'lerp(0.28, 0.52, day)') && has(mainSrc, 'uExposure: 1.42')
   && has(mainSrc, 'uVignette: 0.18'), 'สว่างขึ้น / ขอบมืดลดลง / ยังผ่าน ACES+sRGB');
+
+
+/* --------- 7. รอบที่ 9: กล้อง / ฟิสิกส์บ้าน / upstream / เอฟเฟกต์ AAA ---- */
+console.log('=== 7 · กล้อง Roblox / ฟิสิกส์บ้าน / ไฟล์ GitHub / 9 เทคนิค ===');
+const main9 = read('src/js/80_main.js'), game9 = read('src/js/55_game.js');
+const ui9 = read('src/js/60_ui.js'), css9 = read('src/style.css');
+const shader9 = read('src/js/28_shaders.js'), up9 = read('src/js/07_upstream.js');
+const html9 = read('index.html');
+check(has(game9, 'setMode(mode)') && has(game9, 'hold(seconds') && has(game9, 'addDrag(dx, dy')
+  && has(game9, 'this.yawT') && has(game9, 'collideAt(x, y, z') && has(game9, 'shiftLock'),
+  'กล้องบุคคลที่ 3 แบบ Roblox: ลากนุ่ม / ล็อก / ค้างสั้นนิ่ง / ชนฟิสิกส์');
+check(has(main9, 'const LOOK_SENS = 0.0032') && has(main9, 'clamp(input.camYaw')
+  && has(ui9, 'cameraMode(mode)') && has(ui9, "data-act=\"camHold\"") && has(css9, '.cam-group{'),
+  'เดดโซน + ความไวจำกัด + กลุ่มปุ่มล็อกกล้อง ใช้งานจริง');
+check(has(main9, 'sunScreen(vp, cam.pos, sd)') && has(shader9, 'vec3 godRays(')
+  && has(shader9, 'gradeColor(c,uGrade)') && has(shader9, 'atmosphericScattering(')
+  && has(shader9, 'volumetricClouds(d,uTime)') && has(shader9, 'float flutter'),
+  'AAA: กระจายแสงบรรยากาศ / เมฆเชิงปริมาตร / แสงอาทิตย์เป็นลำ / เกรดสี / GPU particles');
+const tech = new Function(up9 + '\nreturn RENDER_TECHNIQUES;')();
+check(tech.length === 9 && new Set(tech.map((t) => t.id)).size === 9,
+  '9 เทคนิคเรนเดอร์ครบ: ' + tech.map((t) => t.name).join(' · '));
+check(has(css9, '#f2ecdd') && has(css9, '--gdt-text') && !has(ui9, 'data-act="map"')
+  && !has(ui9, 'class="t-btn t-map"') && !has(css9, '.crosshair')
+  && !has(ui9, '<div class="crosshair"'),
+  'ไอคอนสีขาวงาช้างตามภาพอ้างอิง + ลบไอคอนแผนที่/กากบาทที่กดไม่ได้');
+check(has(ui9, 'class="arm-bag"') && has(ui9, 'class="arm-half arm-left"')
+  && has(ui9, 'class="arm-half arm-right"') && has(ui9, 'class="arm-core" data-act="inv"')
+  && has(css9, '.arm-bag.open .arm-left') && has(css9, '.arm-bag.open .arm-right')
+  && has(ui9, "data-gdt-compound"), 'แขนยาวผ่ากลางมีถุงผ้า → แตะเข้าคลังของด้วย GameDesignTokens');
+// ---- ฟิสิกส์บ้าน: ฐานต้องถึงพื้นจริงทุกมุม (ไม่ลอยขึ้นฟ้า) ----
+const lay9 = C.buildLayout();
+let worst = -1e9, bad9 = 0;
+for (const h of lay9.village.houses) {
+  const f = C.houseFoundation(h);
+  worst = Math.max(worst, h.floor - f.high);
+  if (h.floor < f.high || h.plinth < f.high - f.low || h.y - 0.2 - h.plinth > f.low
+      || C.worldGround(h.x, h.z, lay9) !== h.floor) bad9++;
+}
+check(bad9 === 0 && worst < 0.6 && lay9.village.houses.length === 11,
+  'บ้าน 11 หลังตั้งบนฐานหินจริง ไม่ลอย / พื้นฟิสิกส์ตรงฐาน', `ระยะพื้น→ฐาน ${worst.toFixed(2)} · ผิด ${bad9}`);
+const ph9 = new C.GamePhysics({ terrain: (x, z) => C.worldGround(x, z, lay9), gravity: 20, substeps: 3 });
+for (const h of lay9.village.houses) C.houseColliders(ph9, h);
+const hb = ph9.addBody({ x: lay9.village.houses[0].x, y: lay9.village.houses[0].floor + 6, z: lay9.village.houses[0].z, radius: 0.4 });
+for (let k = 0; k < 30; k++) ph9.step(0.05, () => {});
+check(ph9.obstacles.length > 250 && Math.abs(hb.y - lay9.village.houses[0].floor) < 0.01 && hb.grounded,
+  'ตัวละครตกแล้วหยุดบนพื้นบ้าน + ผนังบ้านเป็นสิ่งกีดขวางจริง', `${ph9.obstacles.length} colliders`);
+// ---- 3 repo ครบทุกไฟล์ ----
+const manifest9 = JSON.parse(read('tools/upstream-manifest.json'));
+const upData = JSON.parse((html9.match(/const UPSTREAM = (\{.*?\});\n/) || [,'{}'])[1]);
+check(manifest9.totalFiles === 800 && manifest9.repos.length === 3
+  && upData.totalFiles === 800 && Object.keys(upData.paths || {}).length === 800,
+  'ติดตั้ง GitHub 3 repo ครบ 800 ไฟล์ + ดัชนีฝังในเกม', `${Object.keys(upData.paths || {}).length} paths`);
+check(has(html9, '9eb9d7c760c5e68c6fde601907bd88e66d0d6712')
+  && has(html9, '4b2b4022cc9e6c66f907776ca4c65d90fd8e9e4d')
+  && has(html9, '13ef046f72f5b0695f7e3c80d60dc41c31707658')
+  && has(html9, 'const GDT_RECIPES = [{"id":"dialog.typewriter"')
+  && has(html9, 'const RENDER_TECHNIQUES = ['),
+  'ตรึง HEAD ทั้ง 3 repo + โทเคน/สูตร/เทคนิคถูกใช้ในไฟล์เกมเดียว');
 
 console.log(`\n=== สรุป audit ภาพ: ${failed ? failed + ' ข้อล้มเหลว' : 'ผ่านทุกข้อ'} ===`);
 process.exit(failed ? 1 : 0);

@@ -1,0 +1,60 @@
+{
+  "id": "ObjectiveTracker",
+  "name": "Quest / Tactical Objective Plate",
+  "description": "Translucent HUD tracker with dual-encoded status badge and wrap-safe objective text.",
+  "exposedProps": [
+    "bindDataKey"
+  ],
+  "root": {
+    "id": "obj-plate",
+    "kind": "Frame",
+    "layout": {
+      "anchor": "topEnd",
+      "direction": "vertical",
+      "gapToken": "{spacing.2xs}",
+      "paddingToken": "{spacing.sm}"
+    },
+    "styleTokens": {
+      "surface": "{surface.hud}",
+      "shape": "{shape.card}",
+      "frame": "{frame.card}",
+      "borderColor": "{color.border.subtle}"
+    },
+    "children": [
+      {
+        "id": "obj-badge",
+        "kind": "Badge",
+        "bindDataKey": "objective.category",
+        "overflowPolicy": "ellipsis",
+        "props": {
+          "iconId": "compass"
+        },
+        "styleTokens": {
+          "semantic": "{semantic.intent.info}",
+          "fontSize": "{typography.size.xs}"
+        }
+      },
+      {
+        "id": "obj-title",
+        "kind": "Text",
+        "bindDataKey": "objective.title",
+        "overflowPolicy": "wrap",
+        "styleTokens": {
+          "color": "{color.text.primary}",
+          "fontSize": "{typography.size.md}",
+          "fontWeight": "{typography.weight.bold}"
+        }
+      },
+      {
+        "id": "obj-progress",
+        "kind": "Text",
+        "bindDataKey": "objective.progressText",
+        "overflowPolicy": "ellipsis",
+        "styleTokens": {
+          "color": "{color.text.secondary}",
+          "fontSize": "{typography.size.sm}"
+        }
+      }
+    ]
+  }
+}

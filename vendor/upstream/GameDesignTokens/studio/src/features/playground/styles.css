@@ -1,0 +1,1189 @@
+@import "./token-panel.css";
+@import "./component-parts.css";
+@import "./part-demos.css";
+@import "./authored-parts.css";
+@import "./part-sounds.css";
+
+/* --------------------------------------------------------------------------
+   STAGE 03: CLEAN BARE-CANVAS COMPONENT LAB
+   -------------------------------------------------------------------------- */
+.gdt-pg-shell {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.gdt-pg-shell [hidden] {
+  display: none !important;
+}
+
+.lab-bar {
+  min-height: 48px;
+  flex-shrink: 0;
+  background: var(--st-surface);
+  border-bottom: 1px solid var(--st-border);
+  padding: 6px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lab-jump-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.lab-jump-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid var(--st-border);
+  border-radius: 999px;
+  background: var(--st-surface-subtle);
+  color: var(--st-ink-sub);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s, color 0.12s;
+}
+
+.lab-jump-pill .num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--st-ink-muted);
+}
+
+.lab-jump-pill:hover {
+  border-color: var(--st-border-strong);
+  color: var(--st-ink);
+}
+
+.lab-jump-pill.active {
+  background: var(--st-accent-soft);
+  border-color: var(--st-accent);
+  color: var(--st-accent);
+  font-weight: 600;
+}
+
+.lab-jump-pill.active .num {
+  color: var(--st-accent);
+}
+
+.lab-bar-hint {
+  font-size: 11.5px;
+  color: var(--st-ink-muted);
+}
+
+/* Full-bleed themed game canvas (zero nested studio boxes) */
+.lab-canvas {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 32px 36px 96px;
+  color: var(--lab-text);
+  font-family: var(--lab-font-ui), var(--font-sans);
+}
+
+.lab-canvas-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.lab-showcase-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 18px 20px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  scroll-margin-top: 20px;
+  transition: border-color 0.15s, background-color 0.15s;
+  outline: none;
+}
+
+.lab-showcase-group:hover {
+  border-color: var(--lab-hairline);
+}
+
+.lab-showcase-group.is-inspected {
+  border-color: var(--lab-accent);
+  background: color-mix(in srgb, var(--lab-accent) 6%, transparent);
+}
+
+.lab-group-label {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--lab-hairline);
+}
+
+.lab-group-label .num {
+  font-family: var(--lab-font-mono), var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--lab-accent);
+}
+
+.lab-group-label h3 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--lab-text);
+  letter-spacing: -0.01em;
+}
+
+.lab-group-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lab-space-md);
+}
+
+.lab-flex-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.lab-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.lab-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.g-mono {
+  font-family: var(--lab-font-mono), var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 02. Real Game Panels & Cards (ONLY styled with panel frames here) */
+.g-panel,
+.g-card,
+.g-dialog,
+.g-tooltip {
+  position: relative;
+  padding: 18px 20px;
+  color: var(--lab-text);
+}
+
+.g-panel-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.g-panel-eyebrow {
+  font-family: var(--lab-font-mono), var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--lab-accent);
+  font-weight: 700;
+}
+
+.g-display-title {
+  margin: 0;
+  font-family: var(--lab-font-display), var(--lab-font-ui), var(--font-sans);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--lab-text);
+}
+
+.g-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.g-card-title {
+  margin: 0;
+  font-family: var(--lab-font-display), var(--lab-font-ui), var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.g-body-copy {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--lab-sub);
+}
+
+.g-muted-copy {
+  font-size: 11.5px;
+  color: var(--lab-muted);
+}
+
+.g-stat-strip {
+  display: flex;
+  gap: 18px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--lab-hairline);
+}
+
+.g-stat-strip > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.g-stat-strip small {
+  font-size: 11px;
+  color: var(--lab-sub);
+}
+
+.g-stat-strip strong {
+  font-family: var(--lab-font-mono), var(--font-mono);
+  font-size: 15px;
+  color: var(--lab-text);
+}
+
+.g-mono-line {
+  margin-top: 4px;
+  font-family: var(--lab-font-mono), var(--font-mono);
+  font-size: 12px;
+  color: var(--lab-accent);
+  font-weight: 600;
+}
+
+/* 03. Resource Gauges */
+.lab-gauge-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+}
+
+.g-gauge {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.g-gauge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12.5px;
+  color: var(--lab-sub);
+}
+
+.g-gauge-head strong {
+  color: var(--lab-text);
+  font-size: 12.5px;
+}
+
+.g-gauge-track {
+  position: relative;
+  height: 12px;
+  background: var(--lab-inset);
+  border: 1px solid var(--lab-border-subtle);
+  padding: 2px;
+  overflow: hidden;
+}
+
+.g-gauge-lag {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  max-width: calc(100% - 4px);
+  background: color-mix(in srgb, var(--lab-warning) 72%, #ffffff);
+  opacity: 0.78;
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
+  z-index: 1;
+}
+
+.g-gauge-fill {
+  position: relative;
+  height: 100%;
+  transition: width 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+
+.g-gauge-fill.positive { background: var(--lab-positive); }
+.g-gauge-fill.accent { background: var(--lab-accent); }
+.g-gauge-fill.warning { background: var(--lab-warning); }
+.g-gauge-fill.danger { background: var(--lab-danger); }
+
+/* 04. Inventory Slots */
+.g-slot-glyph {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.g-slot-count {
+  position: absolute;
+  right: 5px;
+  bottom: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--lab-text);
+}
+
+.g-slot-tag {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--lab-accent);
+}
+
+/* 05. Inputs & Selection */
+.g-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--lab-sub);
+}
+
+.g-field > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.g-input {
+  min-height: var(--lab-control-h);
+  padding: 0 12px;
+  background: var(--lab-inset);
+  border: 1.5px solid var(--lab-border);
+  color: var(--lab-text);
+  font-family: var(--lab-font-ui), var(--font-sans);
+  font-size: 13.5px;
+  outline: none;
+}
+
+.g-input:focus {
+  border-color: var(--lab-focus);
+}
+
+.g-check-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--lab-text);
+  cursor: pointer;
+}
+
+.g-check-row input[type="checkbox"]:not(.g-switch),
+.g-check-row input[type="radio"] {
+  accent-color: var(--lab-accent);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+/* 06. Tabs & Menu */
+.g-tabs {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.g-tab-note {
+  font-size: 12.5px;
+  color: var(--lab-sub);
+}
+
+.g-menu-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 240px;
+}
+
+.g-menu-btn {
+  min-height: calc(var(--lab-control-h) - 2px);
+  padding: 0 14px;
+  text-align: left;
+  background: var(--lab-panel);
+  border: 1px solid var(--lab-border-subtle);
+  color: var(--lab-sub);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.g-menu-btn:hover {
+  color: var(--lab-text);
+  border-color: var(--lab-border);
+}
+
+.g-menu-btn.active {
+  color: var(--lab-text);
+  font-weight: 700;
+  border-color: var(--lab-accent);
+  background: color-mix(in srgb, var(--lab-accent) 16%, var(--lab-panel));
+}
+
+/* 08. Badges & Alerts */
+.g-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid currentColor;
+}
+
+.g-badge.accent {
+  color: var(--lab-accent);
+  background: color-mix(in srgb, var(--lab-accent) 14%, transparent);
+}
+
+.g-badge.positive {
+  color: var(--lab-positive);
+  background: color-mix(in srgb, var(--lab-positive) 14%, transparent);
+}
+
+.g-badge.warning {
+  color: var(--lab-warning);
+  background: color-mix(in srgb, var(--lab-warning) 14%, transparent);
+}
+
+.g-badge.danger {
+  color: var(--lab-danger);
+  background: color-mix(in srgb, var(--lab-danger) 14%, transparent);
+}
+
+.g-alert {
+  padding: 11px 14px;
+  font-size: 12.5px;
+  color: var(--lab-text);
+  background: var(--lab-card);
+  border: 1px solid var(--lab-border-subtle);
+  border-left-width: 3px;
+}
+
+.g-alert.positive {
+  border-left-color: var(--lab-positive);
+}
+
+.g-alert.danger {
+  border-left-color: var(--lab-danger);
+}
+
+/* Track 2: UX Choreography Controls, 6-State Matrix, Neutral Controls & Live Modal */
+.lab-group-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.lab-mini-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--lab-border-subtle);
+  background: color-mix(in srgb, var(--lab-panel) 84%, transparent);
+  color: var(--lab-sub);
+  font-family: var(--lab-font-ui), var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.12s, color 0.12s, background 0.12s;
+}
+
+.lab-mini-action:hover {
+  border-color: var(--lab-border);
+  color: var(--lab-text);
+}
+
+.lab-mini-action[aria-pressed="true"] {
+  border-color: var(--lab-accent);
+  background: color-mix(in srgb, var(--lab-accent) 20%, var(--lab-panel));
+  color: var(--lab-accent);
+}
+
+.lab-subblock-bar {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--lab-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lab-sublabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--lab-muted);
+  letter-spacing: 0.02em;
+}
+
+.lab-state-matrix {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lab-state-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--lab-inset) 65%, transparent);
+  border: 1px solid var(--lab-hairline);
+}
+
+.lab-state-cell code {
+  font-size: 10px;
+  color: var(--lab-muted);
+}
+
+/* Neutral Option Rows, Stepper, Floating Dropdown & Custom Scroll Container */
+.g-option-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--lab-panel);
+  border: 1px solid var(--lab-border-subtle);
+}
+
+.g-option-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.g-option-label strong {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.g-option-label small {
+  font-size: 11px;
+  color: var(--lab-muted);
+}
+
+.g-checkbox {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--lab-accent);
+  cursor: pointer;
+}
+
+.g-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.g-stepper-btn {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  background: var(--lab-inset);
+  border: 1px solid var(--lab-border);
+  color: var(--lab-text);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s, transform 0.08s;
+}
+
+.g-stepper-btn:hover {
+  border-color: var(--lab-accent);
+  color: var(--lab-accent);
+}
+
+.g-stepper-btn:active {
+  transform: scale(0.94);
+}
+
+.g-stepper-val {
+  min-width: 58px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--lab-text);
+}
+
+.g-select-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.g-select-trigger {
+  min-width: 132px;
+  height: 32px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--lab-inset);
+  border: 1px solid var(--lab-border);
+  color: var(--lab-text);
+  font-family: var(--lab-font-ui), var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.g-select-trigger:hover {
+  border-color: var(--lab-accent);
+}
+
+.g-select-menu {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  min-width: 156px;
+  padding: 4px;
+  background: var(--lab-elevated);
+  border: 1px solid var(--lab-border);
+  border-radius: 8px;
+  box-shadow: var(--lab-elev-3);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 300;
+}
+
+.g-select-menu[hidden] {
+  display: none;
+}
+
+.g-select-opt {
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--lab-sub);
+  text-align: left;
+  font-family: var(--lab-font-ui), var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.g-select-opt:hover {
+  background: color-mix(in srgb, var(--lab-accent) 14%, transparent);
+  color: var(--lab-text);
+}
+
+.g-select-opt.active {
+  background: color-mix(in srgb, var(--lab-accent) 22%, transparent);
+  color: var(--lab-accent);
+  font-weight: 700;
+}
+
+.g-scroll-box {
+  background: var(--lab-inset);
+  border: 1px solid var(--lab-border-subtle);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.g-scroll-head {
+  padding: 7px 11px;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--lab-muted);
+  background: color-mix(in srgb, var(--lab-panel) 80%, transparent);
+  border-bottom: 1px solid var(--lab-hairline);
+}
+
+.g-scroll-list {
+  max-height: 118px;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--lab-border) transparent;
+}
+
+.g-scroll-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.g-scroll-list::-webkit-scrollbar-thumb {
+  background: var(--lab-border);
+  border-radius: 99px;
+}
+
+.g-scroll-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 9px;
+  border-radius: 5px;
+  font-size: 12px;
+  color: var(--lab-sub);
+  background: color-mix(in srgb, var(--lab-panel) 55%, transparent);
+  border: 1px solid transparent;
+}
+
+.g-scroll-item.active {
+  color: var(--lab-text);
+  border-color: var(--lab-accent);
+  background: color-mix(in srgb, var(--lab-accent) 14%, var(--lab-panel));
+}
+
+.g-scroll-item code {
+  font-size: 11px;
+  color: var(--lab-accent);
+}
+
+/* Neutral Keycap Bar */
+.g-keycap-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--lab-inset) 70%, transparent);
+  border: 1px solid var(--lab-hairline);
+}
+
+.g-keycap-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--lab-sub);
+}
+
+.g-keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  background: var(--lab-panel);
+  border: 1px solid var(--lab-border);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.38);
+  color: var(--lab-text);
+  font-family: var(--lab-font-mono), var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+/* Live Modal + Scrim Overlay Test */
+.lab-live-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--lab-scrim-bg, rgba(0, 0, 0, 0.56));
+  backdrop-filter: blur(var(--lab-scrim-blur, 6px));
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  z-index: 400;
+}
+
+.lab-live-modal-backdrop[hidden] {
+  display: none;
+}
+
+.lab-live-modal-box {
+  width: min(460px, 100%);
+}
+
+/* Autonomous Loop Choreography (Ambient / Focus / Attention) */
+@keyframes labLoopAmbient {
+  0%, 100% {
+    transform: translateY(0px);
+    filter: brightness(1);
+  }
+  50% {
+    transform: translateY(calc(-3px * var(--lab-loop-ambient-amp, 0.22) * 3));
+    filter: brightness(calc(1 + var(--lab-loop-ambient-amp, 0.22) * 0.22));
+  }
+}
+
+@keyframes labLoopFocus {
+  0%, 100% {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--lab-focus) 36%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--lab-focus) 72%, transparent),
+      0 0 18px color-mix(in srgb, var(--lab-accent) 48%, transparent);
+  }
+}
+
+@keyframes labLoopAttention {
+  0%, 62%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--lab-accent) 0%, transparent);
+  }
+  72% {
+    transform: scale(calc(1 + var(--lab-loop-attention-amp, 0.72) * 0.1));
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--lab-accent) 32%, transparent);
+  }
+  84% {
+    transform: scale(0.98);
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--lab-accent) 0%, transparent);
+  }
+}
+
+.is-loop-ambient > .g-panel,
+.is-loop-ambient .g-card {
+  animation: labLoopAmbient var(--lab-loop-ambient-dur, 3600ms) ease-in-out infinite;
+}
+
+.is-loop-focus .g-slot.selected {
+  animation: labLoopFocus var(--lab-loop-focus-dur, 1800ms) ease-in-out infinite;
+}
+
+.is-loop-attention {
+  animation: labLoopAttention var(--lab-loop-attention-dur, 3300ms) ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-loop-ambient > .g-panel,
+  .is-loop-ambient .g-card,
+  .is-loop-focus .g-slot.selected,
+  .is-loop-attention {
+    animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .lab-canvas {
+    padding: 20px 16px 88px;
+  }
+  .lab-two-col,
+  .lab-gauge-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-state-matrix {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Universal UX Motion Environment Bar & Interactive Lab Controls */
+.lab-env-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 7px 16px;
+  background: var(--st-surface-subtle);
+  border-bottom: 1px solid var(--st-border);
+  font-size: 11px;
+}
+
+.lab-env-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lab-env-lbl {
+  color: var(--st-ink-muted);
+  font-weight: 600;
+}
+
+.lab-seg {
+  display: inline-flex;
+  border: 1px solid var(--st-border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--st-surface);
+}
+
+.lab-seg-btn,
+.lab-seg-toggle {
+  border: none;
+  background: transparent;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--st-ink-sub);
+  cursor: pointer;
+}
+
+.lab-seg-toggle {
+  border: 1px solid var(--st-border);
+  border-radius: 6px;
+  background: var(--st-surface);
+}
+
+.lab-seg-btn.active,
+.lab-seg-toggle.active {
+  background: var(--st-primary);
+  color: #ffffff;
+}
+
+.lab-env-meta {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--st-ink-muted);
+}
+
+/* Loop Pause & Off-Tier Overrides */
+.gdt-pg-shell.is-loops-paused .is-loop-ambient > .g-panel,
+.gdt-pg-shell.is-loops-paused .is-loop-ambient .g-card,
+.gdt-pg-shell.is-loops-paused .is-loop-focus .g-slot.selected,
+.gdt-pg-shell.is-loops-paused .is-loop-attention,
+.gdt-pg-shell.is-loops-paused .is-skeleton .g-gauge-track::after {
+  animation: none !important;
+}
+
+.gdt-pg-shell.tier-off .g-gauge-fill,
+.gdt-pg-shell.tier-off .g-gauge-lag {
+  transition-duration: 0ms !important;
+}
+
+/* Hold-to-Confirm & Repeat Damping */
+.g-hold-btn {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  min-width: 210px;
+}
+
+.g-hold-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  opacity: 0.32;
+  pointer-events: none;
+}
+
+.g-hold-btn.is-confirmed {
+  border-color: var(--lab-positive);
+}
+
+.g-hold-btn.is-confirmed .g-hold-fill {
+  background: var(--lab-positive);
+  opacity: 0.5;
+}
+
+.g-hold-label {
+  position: relative;
+  z-index: 1;
+}
+
+.g-repeat-btn {
+  gap: 8px;
+}
+
+.g-repeat-badge {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--lab-accent) 18%, var(--lab-inset));
+  color: var(--lab-accent);
+}
+
+/* Loading Skeleton Shimmer */
+@keyframes labSkeletonShimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.lab-gauge-grid.is-skeleton .g-gauge-fill,
+.lab-gauge-grid.is-skeleton .g-gauge-lag,
+.lab-gauge-grid.is-skeleton .g-gauge-head strong {
+  opacity: 0;
+}
+
+.lab-gauge-grid.is-skeleton .g-gauge-track {
+  position: relative;
+  overflow: hidden;
+}
+
+.lab-gauge-grid.is-skeleton .g-gauge-track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  animation: labSkeletonShimmer var(--lab-shimmer-dur, 1500ms) ease-in-out infinite;
+}
+
+/* Traveling Focus Ring on Slots */
+.lab-slot-stage-wrap {
+  position: relative;
+}
+
+.lab-slot-grid {
+  flex-wrap: wrap;
+}
+
+.g-focus-travel-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 10px;
+  border: 2px solid var(--lab-focus);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--lab-focus) 45%, transparent);
+  z-index: 4;
+}
+
+/* Soft Boundary Rubber-Band Box */
+.g-rubber-box {
+  background: var(--lab-inset);
+  border: 1px solid var(--lab-border-subtle);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.g-rubber-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--lab-muted);
+}
+
+.g-rubber-head code {
+  color: var(--lab-accent);
+}
+
+.g-rubber-rail {
+  height: 32px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--lab-panel) 80%, transparent);
+  border: 1px dashed var(--lab-border-subtle);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.g-rubber-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--lab-card);
+  border: 1px solid var(--lab-accent);
+  color: var(--lab-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: grab;
+}
+
+.g-rubber-pill:active {
+  cursor: grabbing;
+}
+
+/* Transition Topologies Demo Cards */
+.g-tab-viewport {
+  overflow: hidden;
+}
+
+.g-topo-demo-card {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--lab-panel);
+  border: 1px solid var(--lab-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.g-topo-demo-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--lab-sub);
+}
+
+.g-topo-demo-stage {
+  position: relative;
+  height: 48px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--lab-inset);
+  border: 1px solid var(--lab-hairline);
+}
+
+.g-topo-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lab-text);
+}
+
+.g-topo-layer.is-detail {
+  background: var(--lab-card);
+  border-left: 2px solid var(--lab-accent);
+}
+
+.g-topo-layer[hidden] {
+  display: none;
+}
+
+.g-shared-box {
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: var(--lab-card);
+  border: 1px solid var(--lab-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: padding 180ms ease, border-color 180ms ease;
+}
+
+.g-shared-box strong {
+  font-size: 12px;
+  color: var(--lab-text);
+}
+
+.g-shared-box small {
+  font-size: 11px;
+  color: var(--lab-muted);
+}
+
+.g-shared-box.is-expanded {
+  padding: 16px 14px;
+  border-color: var(--lab-accent);
+  box-shadow: var(--lab-elev-3);
+}

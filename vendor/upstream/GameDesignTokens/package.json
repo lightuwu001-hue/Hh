@@ -1,0 +1,39 @@
+{
+  "name": "game-design-tokens-root",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Genre-spanning Game Design Tokens, Game-Native Screen Mockups, Spatiotemporal Feedback Studio, and Agent-First CLI/MCP/Skill ecosystem",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "studio"
+  ],
+  "scripts": {
+    "build": "tsc -b && node scripts/portable/build.mjs",
+    "build:skill": "node scripts/portable/build.mjs --skill",
+    "typecheck": "tsc -b && npm run typecheck:studio",
+    "typecheck:studio": "tsc --noEmit -p studio/tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dev": "npm --workspace studio run dev",
+    "desktop": "npm run build:web && node studio/electron/launch.mjs",
+    "build:exe": "npm run build:web && node scripts/build-exe.mjs",
+    "build:web": "npm run build && npm --workspace studio run build",
+    "gdt": "node packages/cli/dist/gdt.mjs",
+    "sync:registry": "node scripts/sync-registry-json.mjs",
+    "validate:registry": "node packages/cli/dist/bin.js validate --registry"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.25.12",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  }
+}

@@ -1,0 +1,19 @@
+.gdt-raw-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 16px;
+  background: var(--st-surface);
+  border-bottom: 1px solid var(--st-border);
+  font-size: 11.5px;
+  color: var(--st-ink-sub);
+}
+
+.gdt-raw-line .gdt-btn {
+  flex: none;
+}
+
+.lab-token-dock .gdt-raw-line {
+  padding: 8px 14px;
+}

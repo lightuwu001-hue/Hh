@@ -1,0 +1,157 @@
+/* --------------------------------------------------------------------------
+   SHARED BUTTONS & CONTROLS
+   -------------------------------------------------------------------------- */
+.gdt-btn {
+  border: 1px solid var(--st-border-strong);
+  background: var(--st-surface);
+  color: var(--st-ink);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.gdt-btn:hover {
+  background: var(--st-surface-subtle);
+}
+
+.gdt-btn.primary {
+  background: var(--st-primary);
+  border-color: var(--st-primary);
+  color: #ffffff;
+}
+
+.gdt-btn.primary:hover {
+  background: var(--st-primary-hover);
+}
+
+.gdt-btn.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--st-ink-sub);
+}
+
+.gdt-btn.ghost:hover {
+  background: var(--st-surface-subtle);
+  color: var(--st-ink);
+}
+
+.gdt-btn.active-toggle {
+  background: var(--st-accent-soft);
+  border-color: var(--st-accent);
+  color: var(--st-accent);
+}
+
+.gdt-btn.sm {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.gdt-btn.xs {
+  padding: 3px 8px;
+  font-size: 11.5px;
+}
+
+.gdt-btn.lg {
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gdt-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--st-border);
+  background: var(--st-surface);
+  color: var(--st-ink-sub);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.gdt-icon-btn:hover {
+  background: var(--st-surface-subtle);
+  color: var(--st-ink);
+}
+
+.gdt-icon-btn.sm {
+  width: 24px;
+  height: 24px;
+}
+
+.gdt-icon-btn.xs {
+  width: 20px;
+  height: 20px;
+  border: none;
+}
+
+.gdt-ghost-link {
+  border: none;
+  background: transparent;
+  color: var(--st-ink-sub);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gdt-ghost-link:hover {
+  color: var(--st-ink);
+}
+
+.gdt-seg-group {
+  display: inline-flex;
+  background: var(--st-surface-subtle);
+  border: 1px solid var(--st-border);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.gdt-seg-btn {
+  border: none;
+  background: transparent;
+  padding: 3px 9px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--st-ink-sub);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.gdt-seg-btn.active {
+  background: var(--st-surface);
+  color: var(--st-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.gdt-seg-group.lg .gdt-seg-btn {
+  padding: 5px 12px;
+  font-size: 12.5px;
+}
+
+.gdt-seg-group.xs .gdt-seg-btn {
+  padding: 2px 7px;
+  font-size: 11px;
+}
+
+.count-pill {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--st-surface-subtle);
+  color: var(--st-ink-muted);
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@gdt/mcp",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "gdt-mcp": "./dist/server.js"
+  },
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "dependencies": {
+    "@gdt/schema": "*",
+    "@gdt/core": "*",
+    "@gdt/handoff": "*",
+    "@gdt/workspace": "*"
+  }
+}

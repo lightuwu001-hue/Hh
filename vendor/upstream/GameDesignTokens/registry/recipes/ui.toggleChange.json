@@ -1,0 +1,61 @@
+{
+  "id": "ui.toggleChange",
+  "name": "토글 · 체크 상태 변경",
+  "domain": "core-ui",
+  "description": "스위치나 체크 표시가 짧게 커졌다 돌아오며 강조색으로 한 번 빛나고, 켜짐음이 울립니다.",
+  "intensity": 2,
+  "clockDomain": "unscaledUI",
+  "antiOverlapPolicy": "none",
+  "concurrency": {
+    "maxSimultaneous": 2,
+    "throttleWindowMs": 45,
+    "overflowMode": "stealOldest"
+  },
+  "defaultSeed": 115,
+  "tags": [
+    "motion.clip.emphasis.bump",
+    "color.accent.primary",
+    "ui.toggle"
+  ],
+  "usage": {
+    "when": "스위치, 체크박스, 즐겨찾기처럼 켜고 끄는 상태가 바뀐 직후. 끌 때는 소리만 ui.toggleOff로 바꾸세요",
+    "avoid": "화면을 열 때 이미 켜져 있던 항목에는 재생하지 마세요. 켜짐과 꺼짐은 연출이 아니라 모양과 색으로도 구분돼야 합니다",
+    "interrupt": "retarget"
+  },
+  "reducedFallback": "borderOnly",
+  "tracks": [
+    {
+      "id": "toggle-bump-pose",
+      "label": "Toggle Mark Bump",
+      "kind": "pose",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 210,
+      "interp": "linear",
+      "clipToken": "{motion.clip.emphasis.bump}",
+      "keyframes": []
+    },
+    {
+      "id": "toggle-flash",
+      "label": "Toggle Accent Flash",
+      "kind": "surfaceFx",
+      "phase": "followThrough",
+      "startMs": 0,
+      "durationMs": 240,
+      "durationToken": "{motion.duration.normal}",
+      "fxKind": "flash",
+      "colorToken": "{color.accent.primary}",
+      "peakIntensity": 0.4
+    },
+    {
+      "id": "toggle-sfx",
+      "label": "Toggle Snap",
+      "kind": "synth",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 140,
+      "durationToken": "{motion.duration.fast}",
+      "soundEventId": "ui.toggle"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "id": "ui.impactConfirm",
+  "name": "주요 확정 임팩트 · 프레임 정지",
+  "domain": "core-ui",
+  "description": "중요 확정 액션 시 55ms 프레임 프리즈(Hitstop), 파동 링, 스파크 파티클 및 감쇠 임펄스를 결합합니다.",
+  "intensity": 4,
+  "clockDomain": "hitstopAware",
+  "antiOverlapPolicy": "none",
+  "concurrency": {
+    "maxSimultaneous": 2,
+    "throttleWindowMs": 120,
+    "overflowMode": "stealOldest"
+  },
+  "defaultSeed": 202,
+  "tags": [
+    "color.fx.flash",
+    "color.fx.accentGlow",
+    "juice.trauma.heavy",
+    "ui.confirmMajor"
+  ],
+  "tracks": [
+    {
+      "id": "impact-pose",
+      "label": "Anticipation & Snap Impact",
+      "kind": "pose",
+      "phase": "anticipation",
+      "startMs": 0,
+      "durationMs": 360,
+      "interp": "spring",
+      "easingToken": "{motion.spring.snappy}",
+      "keyframes": [
+        {
+          "at": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "y": 0
+        },
+        {
+          "at": 0.12,
+          "scaleX": 0.92,
+          "scaleY": 0.92,
+          "y": 2
+        },
+        {
+          "at": 0.3,
+          "scaleX": 1.12,
+          "scaleY": 1.12,
+          "y": -4
+        },
+        {
+          "at": 1,
+          "scaleX": 1,
+          "scaleY": 1,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "impact-hitstop-shake",
+      "label": "55ms Freeze + Heavy Impulse Shake",
+      "kind": "trauma",
+      "phase": "hitstop",
+      "startMs": 45,
+      "durationMs": 380,
+      "traumaToken": "{juice.trauma.heavy}",
+      "hitstopDurationMs": 55
+    },
+    {
+      "id": "impact-flash",
+      "label": "Specular Flash & Shockwave",
+      "kind": "surfaceFx",
+      "phase": "impact",
+      "startMs": 45,
+      "durationMs": 280,
+      "fxKind": "shockwaveRing",
+      "colorToken": "{color.fx.flash}",
+      "peakIntensity": 0.92,
+      "radiusOrThicknessPx": 120
+    },
+    {
+      "id": "impact-sparks",
+      "label": "Radial Accent Particles",
+      "kind": "particle",
+      "phase": "followThrough",
+      "startMs": 55,
+      "durationMs": 520,
+      "shape": "spark",
+      "count": 24,
+      "colorToken": "{color.fx.warmGlow}",
+      "secondaryColorToken": "{color.accent.primary}",
+      "speedPxPerSec": [
+        120,
+        320
+      ],
+      "angleDegRange": [
+        0,
+        360
+      ],
+      "sizePxRange": [
+        3,
+        8
+      ],
+      "gravityPxPerSec2": 180,
+      "drag": 0.9
+    },
+    {
+      "id": "impact-sfx",
+      "label": "Major Confirm Chord",
+      "kind": "synth",
+      "phase": "impact",
+      "startMs": 45,
+      "durationMs": 280,
+      "soundEventId": "ui.confirmMajor"
+    }
+  ]
+}

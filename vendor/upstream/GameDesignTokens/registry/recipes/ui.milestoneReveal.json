@@ -1,0 +1,100 @@
+{
+  "id": "ui.milestoneReveal",
+  "name": "마일스톤 · 주요 헤더 공개",
+  "domain": "core-ui",
+  "description": "헤더 배너 공개 시 부드러운 디바이더 광택 스윕과 미세 파티클, 완료 마일스톤 화음을 결합합니다.",
+  "intensity": 5,
+  "clockDomain": "unscaledUI",
+  "antiOverlapPolicy": "none",
+  "concurrency": {
+    "maxSimultaneous": 1,
+    "throttleWindowMs": 500,
+    "overflowMode": "stealOldest"
+  },
+  "defaultSeed": 601,
+  "tags": [
+    "motion.duration.dramatic",
+    "color.accent.primary",
+    "ui.milestone"
+  ],
+  "tracks": [
+    {
+      "id": "milestone-pose",
+      "label": "Header Glide & Expand",
+      "kind": "pose",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 720,
+      "interp": "bezier",
+      "easingToken": "{motion.easing.smooth}",
+      "keyframes": [
+        {
+          "at": 0,
+          "y": -10,
+          "scaleX": 0.94,
+          "scaleY": 0.94,
+          "opacity": 0
+        },
+        {
+          "at": 0.35,
+          "y": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "opacity": 1
+        },
+        {
+          "at": 1,
+          "y": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "opacity": 1
+        }
+      ]
+    },
+    {
+      "id": "milestone-sheen",
+      "label": "Divider Specular Sweep",
+      "kind": "surfaceFx",
+      "phase": "followThrough",
+      "startMs": 100,
+      "durationMs": 600,
+      "fxKind": "sheenSweep",
+      "colorToken": "{color.accent.primary}",
+      "peakIntensity": 0.68
+    },
+    {
+      "id": "milestone-motes",
+      "label": "Floating Highlight Motes",
+      "kind": "particle",
+      "phase": "followThrough",
+      "startMs": 90,
+      "durationMs": 780,
+      "shape": "spark",
+      "count": 14,
+      "colorToken": "{color.accent.primary}",
+      "speedPxPerSec": [
+        30,
+        85
+      ],
+      "angleDegRange": [
+        -120,
+        -60
+      ],
+      "sizePxRange": [
+        4,
+        8
+      ],
+      "gravityPxPerSec2": -25,
+      "drag": 0.95
+    },
+    {
+      "id": "milestone-sfx",
+      "label": "Milestone Resonance Chord",
+      "kind": "synth",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 680,
+      "soundEventId": "ui.milestone"
+    }
+  ]
+}

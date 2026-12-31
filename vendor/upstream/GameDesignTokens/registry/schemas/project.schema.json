@@ -1,0 +1,438 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gamedesigntokens.dev/schemas/project.schema.json",
+  "title": "GDT Project Composition Spec (gdt.project.json)",
+  "type": "object",
+  "required": [
+    "projectName",
+    "taste",
+    "vibeMacros",
+    "ergonomicsProfile",
+    "localeScript",
+    "colorVisionMode",
+    "inputGlyphMode",
+    "selectedScreens",
+    "tokenOverrides"
+  ],
+  "properties": {
+    "taste": {
+      "type": "object",
+      "required": [
+        "hue",
+        "chroma",
+        "brightness",
+        "contrast",
+        "silhouette",
+        "corners",
+        "ornament",
+        "pattern",
+        "texture",
+        "depth",
+        "fontFamily",
+        "typeScale",
+        "spacing",
+        "motionSpeed",
+        "bounce",
+        "motionSteps",
+        "waveform",
+        "pitchHz",
+        "soundTail"
+      ],
+      "properties": {
+        "palette": {
+          "type": "object",
+          "required": [
+            "canvas",
+            "panel",
+            "card",
+            "border",
+            "text",
+            "secondaryText",
+            "accent",
+            "secondaryAccent"
+          ],
+          "properties": {
+            "canvas": {
+              "$ref": "#/$defs/paletteColor"
+            },
+            "panel": {
+              "$ref": "#/$defs/paletteColor"
+            },
+            "card": {
+              "$ref": "#/$defs/paletteColor"
+            },
+            "border": {
+              "$ref": "#/$defs/paletteColor"
+            },
+            "text": {
+              "$ref": "#/$defs/paletteColor"
+            },
+            "secondaryText": {
+              "$ref": "#/$defs/paletteColor"
+            },
+            "accent": {
+              "$ref": "#/$defs/paletteColor"
+            },
+            "secondaryAccent": {
+              "$ref": "#/$defs/paletteColor"
+            }
+          }
+        },
+        "hue": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 359
+        },
+        "secondaryHue": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 359
+        },
+        "chroma": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.25
+        },
+        "brightness": {
+          "type": "number",
+          "minimum": 0.08,
+          "maximum": 0.96
+        },
+        "contrast": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "silhouette": {
+          "enum": [
+            "rect",
+            "rounded",
+            "chamfer",
+            "notch",
+            "octagon",
+            "skew"
+          ]
+        },
+        "corners": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 28
+        },
+        "ornament": {
+          "enum": [
+            "none",
+            "bracket",
+            "diamond",
+            "tack",
+            "filigree",
+            "rune",
+            "stepped",
+            "crosshair"
+          ]
+        },
+        "pattern": {
+          "enum": [
+            "none",
+            "diagonalHatch",
+            "linen",
+            "noise",
+            "scanline",
+            "halftone",
+            "arcaneGrid"
+          ]
+        },
+        "texture": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "depth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fontFamily": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "typeScale": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 1.4
+        },
+        "spacing": {
+          "type": "number",
+          "minimum": 0.6,
+          "maximum": 1.6
+        },
+        "motionSpeed": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 2
+        },
+        "bounce": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "motionSteps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "waveform": {
+          "enum": [
+            "sine",
+            "triangle",
+            "square",
+            "sawtooth"
+          ]
+        },
+        "pitchHz": {
+          "type": "number",
+          "minimum": 180,
+          "maximum": 1200
+        },
+        "soundTail": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "tasteSelections": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      }
+    },
+    "projectName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "vibeMacros": {
+      "type": "object",
+      "required": [
+        "sharpness",
+        "ornamentDensity",
+        "motionWeight",
+        "juiceIntensity",
+        "audioWarmth"
+      ],
+      "properties": {
+        "sharpness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ornamentDensity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "motionWeight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "juiceIntensity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "audioWarmth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "ergonomicsProfile": {
+      "type": "string",
+      "enum": [
+        "desktop-hd",
+        "console-10ft",
+        "handheld-deck",
+        "mobile-touch",
+        "ultrawide-21x9"
+      ]
+    },
+    "localeScript": {
+      "type": "string",
+      "enum": [
+        "latin",
+        "cjk",
+        "tallScript",
+        "rtl"
+      ]
+    },
+    "colorVisionMode": {
+      "type": "string",
+      "enum": [
+        "normal",
+        "protanopia",
+        "deuteranopia",
+        "tritanopia",
+        "achromatopsia"
+      ]
+    },
+    "semanticHueStripTest": {
+      "type": "boolean"
+    },
+    "inputGlyphMode": {
+      "type": "string",
+      "enum": [
+        "keyboard-mouse",
+        "gamepad-xbox",
+        "gamepad-playstation",
+        "gamepad-switch",
+        "touch"
+      ]
+    },
+    "selectedScreens": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "plannedScreens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "catalogId",
+          "category",
+          "layer"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "catalogId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "title-system",
+              "game-states",
+              "gameplay-hud",
+              "stats-resources",
+              "information",
+              "modals-overlays",
+              "online-live",
+              "custom"
+            ]
+          },
+          "layer": {
+            "type": "string",
+            "enum": [
+              "hud",
+              "menu",
+              "modal",
+              "overlay",
+              "cutin",
+              "dialogue"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          },
+          "sceneBackdrop": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "authoredDesign": {
+      "type": "object",
+      "description": "Tokens and parts made from the confirmed draft. tokenOverrides win over its tokens",
+      "required": [
+        "tokens",
+        "parts"
+      ],
+      "properties": {
+        "draftId": {
+          "type": "string"
+        },
+        "tokens": {
+          "type": "object"
+        },
+        "parts": {
+          "type": "object",
+          "required": [
+            "html",
+            "css"
+          ],
+          "properties": {
+            "html": {
+              "type": "string"
+            },
+            "css": {
+              "type": "string"
+            },
+            "js": {
+              "type": "string"
+            },
+            "fontImports": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "tokenOverrides": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "paletteColor": {
+      "type": "object",
+      "required": [
+        "l",
+        "c",
+        "h"
+      ],
+      "properties": {
+        "l": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "c": {
+          "type": "number",
+          "minimum": 0
+        },
+        "h": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "alpha": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    }
+  }
+}

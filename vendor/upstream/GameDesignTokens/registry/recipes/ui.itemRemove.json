@@ -1,0 +1,49 @@
+{
+  "id": "ui.itemRemove",
+  "name": "목록 항목 제거",
+  "domain": "core-ui",
+  "description": "버리거나 꺼낸 항목이 아래로 가라앉으며 사라집니다. 빈자리는 연출이 끝난 뒤 메웁니다.",
+  "intensity": 2,
+  "clockDomain": "unscaledUI",
+  "antiOverlapPolicy": "none",
+  "concurrency": {
+    "maxSimultaneous": 3,
+    "throttleWindowMs": 60,
+    "overflowMode": "coalesce"
+  },
+  "defaultSeed": 114,
+  "tags": [
+    "motion.clip.exit.sink",
+    "ui.cancel"
+  ],
+  "usage": {
+    "when": "목록이나 슬롯에서 항목 하나를 삭제, 판매, 해제했을 때",
+    "avoid": "여러 개를 한꺼번에 지울 때는 시차 없이 동시에 재생하고 소리는 한 번만 내세요. 확인 전에는 재생하지 마세요",
+    "interrupt": "snap"
+  },
+  "reducedFallback": "opacityOnly",
+  "tracks": [
+    {
+      "id": "item-sink-pose",
+      "label": "Item Sink & Fade",
+      "kind": "pose",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 140,
+      "interp": "linear",
+      "clipToken": "{motion.clip.exit.sink}",
+      "keyframes": [],
+      "holdEnd": true
+    },
+    {
+      "id": "item-remove-sfx",
+      "label": "Item Remove Tap",
+      "kind": "synth",
+      "phase": "impact",
+      "startMs": 0,
+      "durationMs": 240,
+      "durationToken": "{motion.duration.normal}",
+      "soundEventId": "ui.cancel"
+    }
+  ]
+}

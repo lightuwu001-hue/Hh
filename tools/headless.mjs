@@ -193,7 +193,58 @@ await frames(3);
 check(!w.document.querySelector('.hud-hint'), 'bottom tutorial hint removed');
 check(!!w.document.querySelector('.t-attack') && w.document.querySelectorAll('.t-skill').length === 4,
   'mobile MOBA cluster: attack + 4 skills');
-check(!!w.document.querySelector('[data-act="map"]'), 'mobile map button');
+// ---- รอบที่ 9: กล้องบุคคลที่ 3 แบบ Roblox / ไอคอน / แขนถุงผ้า / upstream ----
+check(!w.document.querySelector('[data-act="map"]') && !w.document.querySelector('.t-map')
+  && !w.document.querySelector('.crosshair'), 'removed unclickable map icon and unneeded crosshair');
+check(!!w.document.querySelector('.arm-bag .arm-half.arm-left') && !!w.document.querySelector('.arm-bag .arm-half.arm-right')
+  && !!w.document.querySelector('.arm-core[data-act="inv"]'), 'long arm split in the middle with a bag inside');
+check(!!w.document.querySelector('.cam-group [data-act="camLock"]') && !!w.document.querySelector('.cam-group [data-act="camHold"]')
+  && !!w.document.querySelector('.cam-group [data-act="camFree"]'), 'Roblox third-person camera lock/short-hold group');
+const pd = (sel) => w.document.querySelector(sel).dispatchEvent(new w.Event('pointerdown', { bubbles: true, cancelable: true }));
+pd('[data-act="camLock"]');
+check(X.game.camera.mode === 'lock' && X.game.camera.shiftLock, 'camera shift-lock engages');
+pd('[data-act="camHold"]');
+check(X.game.camera.mode === 'hold' && X.game.camera.holdT > 0, 'camera short steady hold engages');
+pd('[data-act="camFree"]');
+check(X.game.camera.mode === 'follow' && !X.game.camera.shiftLock, 'camera returns to follow mode');
+check(typeof X.game.camera.addDrag === 'function' && X.game.camera.physics === X.game.physics,
+  'bounded drag smoothing + camera uses the real physics world');
+// ลากจอขนาดมหึมาต้องไม่ทำให้กล้องหมุนกระตุก: delta ถูก clamp ต่อเฟรม
+const cam = X.game.camera, yT0 = cam.yawT, pT0 = cam.pitchT;
+cam.addDrag(10000, -10000);
+cam.update(1 / 60, X.game.player, { camYaw: 0, camPitch: 0 });
+check(Math.abs(cam.yawT - yT0) <= 0.221 && Math.abs(cam.pitchT - pT0) <= 0.161
+  && Number.isFinite(cam.yaw) && Number.isFinite(cam.pitch), 'huge screen drag is clamped, camera angles stay finite');
+pd('[data-act="camHold"]');
+const holdPos = [cam.pos.x, cam.pos.y, cam.pos.z];
+X.game.player.pos.x += 2;
+cam.update(0.2, X.game.player, { camYaw: 0, camPitch: 0 });
+check(cam.pos.x === holdPos[0] && cam.pos.y === holdPos[1] && cam.pos.z === holdPos[2],
+  'short hold keeps the third-person view perfectly steady while the player moves');
+X.game.player.pos.x -= 2;
+pd('[data-act="camFree"]');
+pd('.arm-core');
+check(X.ui.curPanel === 'inv' && w.document.querySelector('.arm-bag').classList.contains('open'),
+  'tapping the bag opens the arm and enters the inventory');
+check(!!w.document.querySelector('.inv-tokens[data-gdt-compound="ResourceHeaderBar"]'),
+  'inventory uses a GameDesignTokens compound');
+check(!!w.document.getElementById('gdt-tokens') && Object.keys(X.GDT.css).length > 50,
+  'GameDesignTokens CSS variables applied at boot');
+check(X.UPSTREAM.totalFiles === 800 && X.UPSTREAM.repos.length === 3
+  && X.UPSTREAM_API.has('GameDesignTokens/registry/core/foundations.json')
+  && X.UPSTREAM_API.has('mapsynth/Cargo.toml')
+  && X.UPSTREAM_API.has('level-atmosphere/demo/mill-lights.html'),
+  'all 800 upstream files installed and addressable at runtime');
+check(X.GDT_RECIPES.length === 20 && X.GDT_COMPOUNDS.length === 3 && X.GDT_ERGONOMICS.length >= 4
+  && X.RENDER_TECHNIQUES.length === 9, '20 recipes / 3 compounds / 9 rendering techniques exposed');
+check(X.UPSTREAM_API.summary().techniques === 9 && X.UPSTREAM_API.summary().atmos >= 50
+  && X.UPSTREAM_API.summary().presets >= 100, 'upstream summary links skills, presets and techniques');
+const houses = X.APP.world.layout.village.houses;
+check(houses.every((h) => h.plinth > 0 && h.floor >= h.groundLow && X.game.physics.ground(h.x, h.z) === h.floor)
+  && X.game.physics.obstacles.length > 300, 'houses obey physics: stone plinth + solid floor + wall colliders');
+check(typeof compositeUniform('uGodRay') === 'number' && Array.isArray(compositeUniform('uSunScreen'))
+  && Array.isArray(compositeUniform('uGrade')), 'volumetric light + color grading uniforms uploaded');
+w.document.querySelector('.panel-close').dispatchEvent(new w.Event('click', { bubbles: true }));
 const atkBtn = w.document.querySelector('.t-attack');
 atkBtn.dispatchEvent(new w.Event('pointerdown', { bubbles: true, cancelable: true }));
 await frames(2);

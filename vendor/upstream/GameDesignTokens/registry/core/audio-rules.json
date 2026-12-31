@@ -1,0 +1,68 @@
+{
+  "channels": {
+    "master": {
+      "label": "Master Bus",
+      "defaultGain": 0.9
+    },
+    "ui": {
+      "label": "UI Controls",
+      "defaultGain": 0.82
+    },
+    "sfx": {
+      "label": "Feedback & Transitions",
+      "defaultGain": 0.9
+    },
+    "music": {
+      "label": "Background Score",
+      "defaultGain": 0.7
+    },
+    "voice": {
+      "label": "Text & Voice Prompts",
+      "defaultGain": 0.95
+    }
+  },
+  "duckingProfiles": {
+    "subtle": {
+      "targetGain": 0.82,
+      "attackMs": 30,
+      "holdMs": 120,
+      "releaseMs": 220
+    },
+    "menu": {
+      "targetGain": 0.55,
+      "attackMs": 60,
+      "holdMs": 240,
+      "releaseMs": 360
+    },
+    "dramatic": {
+      "targetGain": 0.28,
+      "attackMs": 18,
+      "holdMs": 420,
+      "releaseMs": 580
+    }
+  },
+  "maxPolyphony": 16,
+  "perEventMaxVoices": 4,
+  "tierGainBounds": {
+    "1": [
+      0.06,
+      0.16
+    ],
+    "2": [
+      0.18,
+      0.3
+    ],
+    "3": [
+      0.32,
+      0.48
+    ],
+    "4": [
+      0.5,
+      0.7
+    ],
+    "5": [
+      0.72,
+      0.95
+    ]
+  }
+}

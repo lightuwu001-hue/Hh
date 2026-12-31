@@ -254,6 +254,16 @@
   const SHADOW_BATCHES = ['static','cliff','sett','trees','trees1','trees2','rocks','rocks1',
     'chest','box','blob','cyl','katana','hair','beard','haori','drone','rifle'];
 
+  // Projected sun position, used by the volumetric-light pass (god rays).
+  function sunScreen(vp, camPos, sd) {
+    const x = camPos.x + sd.x * 420, y = camPos.y + sd.y * 420, z = camPos.z + sd.z * 420;
+    const cw = vp[3] * x + vp[7] * y + vp[11] * z + vp[15];
+    if (!(cw > 0)) return [0.74, 0.24];
+    const cx = (vp[0] * x + vp[4] * y + vp[8] * z + vp[12]) / cw;
+    const cy = (vp[1] * x + vp[5] * y + vp[9] * z + vp[13]) / cw;
+    return [clamp(cx * 0.5 + 0.5, -0.4, 1.4), clamp(-cy * 0.5 + 0.5, -0.4, 1.4)];
+  }
+
   function setupCommon(g, R) {
     const s = g.state, cam = g.camera;
     const aspect = R.w / Math.max(1, R.h);
@@ -279,6 +289,8 @@
       uGolden: s.golden, uDust: s.dust,
       uExposure: 1.42 + s.night * 0.10, uBloomAmt: 0.30 + s.night * 0.12,
       uVignette: 0.18, uTint: [1.02, 1.01, 1.00], uNearFade: 0.4,
+      uSunScreen: sunScreen(vp, cam.pos, sd), uGodRay: 0.42 + s.golden * 0.30 + s.dust * 1.6,
+      uGrade: [0, 1.0 + s.night * 0.02, 1.01 + s.golden * 0.01],
     });
   }
 
@@ -355,29 +367,43 @@
           ui.hud.style.display = A.hudHidden ? 'none' : '';
           break;
         case 'KeyP': ui.togglePause(); break;
+        case 'KeyL': ui.cameraMode(g.camera.mode === 'lock' ? 'follow' : 'lock'); break;
+        case 'KeyV': ui.cameraMode('hold'); break;
         default: break;
       }
     });
     window.addEventListener('keyup', (e) => { input.keys[e.code || e.key] = false; });
     window.addEventListener('blur', () => { for (const k in input.keys) input.keys[k] = false; input.joyX = input.joyY = 0; });
 
+    // Roblox-style third-person: drag = look, bounded sensitivity + dead zone.
+    // No automatic pointer-lock on attack (that caused the "กล้องพริ้ว/หมุนแปลก ๆ").
+    const LOOK_SENS = 0.0032;
+    const lookDelta = (dx, dy) => {
+      const cx = clamp(Number.isFinite(dx) ? dx : 0, -140, 140);
+      const cy = clamp(Number.isFinite(dy) ? dy : 0, -140, 140);
+      const dead = (v) => Math.abs(v) < 1.5 ? 0 : v;
+      input.camYaw = clamp(input.camYaw - dead(cx) * LOOK_SENS, -0.22, 0.22);
+      input.camPitch = clamp(input.camPitch - dead(cy) * LOOK_SENS * 0.88, -0.16, 0.16);
+    };
     canvasEl.addEventListener('mousedown', (e) => {
       if (!g.state.started || g.state.paused || g.state.dead) return;
-      if (g.dialogue) { g.advanceDialogue(); return; }
-      if (e.button === 0) { if (g.player.attack()) A.audio.play('slash'); }
-      else if (e.button === 2) { if (g.player.attack('heavy')) A.audio.play('heavy'); }
       input.dragging = true;
-      if (!input.locked && canvasEl.requestPointerLock) {
-        try { const p = canvasEl.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (err) {}
+      input.dragButton = e.button;
+      if (e.button === 2) {
+        if (g.dialogue) { g.advanceDialogue(); return; }
+        if (g.player.attack('heavy')) A.audio.play('heavy');
+        if (!input.locked && canvasEl.requestPointerLock) {
+          try { const pr = canvasEl.requestPointerLock(); if (pr && pr.catch) pr.catch(() => {}); } catch (err) {}
+        }
+      } else if (e.button === 0) {
+        if (g.dialogue) { g.advanceDialogue(); return; }
+        if (g.player.attack()) A.audio.play('slash');
       }
     });
-    window.addEventListener('mouseup', () => { input.dragging = false; });
+    window.addEventListener('mouseup', () => { input.dragging = false; input.dragButton = -1; });
     window.addEventListener('contextmenu', (e) => { if (e.preventDefault) e.preventDefault(); });
     window.addEventListener('mousemove', (e) => {
-      if (input.locked || input.dragging) {
-        input.camYaw -= (e.movementX || 0) * 0.0024;
-        input.camPitch -= (e.movementY || 0) * 0.0021;
-      }
+      if (input.locked || input.dragging) lookDelta(e.movementX || 0, e.movementY || 0);
     });
     if (document.addEventListener) document.addEventListener('pointerlockchange', () => {
       input.locked = !!(document.pointerLockElement === canvasEl);
@@ -401,8 +427,7 @@
           input.joyX = clamp((t.clientX - joyOx) / 55, -1, 1);
           input.joyY = clamp((t.clientY - joyOy) / 55, -1, 1);
         } else if (t.identifier === lookId) {
-          input.camYaw -= (t.clientX - lookX) * 0.006;
-          input.camPitch -= (t.clientY - lookY) * 0.005;
+          lookDelta(t.clientX - lookX, t.clientY - lookY);
           lookX = t.clientX; lookY = t.clientY;
         }
       }
@@ -450,6 +475,8 @@
 
   /* ------------------------------------------------------------- boot -- */
   async function bootGame() {
+    // ใช้โทเคนจริงจาก GameDesignTokens เป็น CSS variables ของทั้ง HUD/ถุงผ้า
+    applyDesignTokens(document);
     progress(0); await nextFrame();
     // ความละเอียดภูมิประเทศขั้นสูงสุด (step 4 แทน 6 → ~245k สามเหลี่ยม)
     const world = buildWorldData(2);
@@ -502,6 +529,9 @@
     window.__wuxia = {
       game: g, ui, R, world, audio, input, keys: input.keys,
       SKILLS: skillSummary(), STAGES, QUALITY_PRESETS, ATMOS, MAPSYNTH_PRESETS, SETTS,
+      UPSTREAM, GDT, GDT_RECIPES, GDT_COMPOUNDS, GDT_ERGONOMICS, RENDER_TECHNIQUES,
+      UPSTREAM_API: { has: upstreamHas, file: upstreamFile, files: upstreamFiles, summary: upstreamSummary,
+        token: designToken, recipe: designRecipe },
       get fps() { return APP.fps; },
       start(load = false) { ui.startGame(load); },
       APP,

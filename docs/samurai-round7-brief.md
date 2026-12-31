@@ -54,3 +54,11 @@
 
 ## หมายเหตุ
 ไม่มีเบราว์เซอร์/ GPU จริงใน sandbox จึงพิสูจน์พิกเซลด้วย mock WebGL2 + JSDOM ไม่ได้ — การยืนยันเป็น audit เชิงตัวเลข + รันโค้ดจริงใน harness
+
+## ภาคผนวก · รอบที่ 9 (กล้อง Roblox / ฟิสิกส์บ้าน / ไอคอน / ถุงผ้า / 800 ไฟล์ / AAA)
+- `Camera` ใหม่: `yawT/pitchT` + damp, เดดโซน/ความไวจำกัด, `setMode('follow'|'lock'|'hold')`, `hold()` ค้างสั้น 1.8s, `collideAt()` ผ่าน `GamePhysics`; กลุ่ม `.cam-group` 3 ปุ่ม + `KeyL`/`KeyV`; ไม่มี pointer lock อัตโนมัติตอนตี
+- บ้าน: `houseFoundation()` 18 จุดตัวอย่าง, `worldGround()`, `houseColliders()` 277 ตัว, ฐานหิน `h.plinth` → ไม่ลอย, ตกแล้วหยุดบนพื้น, ผนังชนได้
+- ไอคอนสีขาวงาช้าง `#f2ecdd` + ทอง `#e6c98c` ตามภาพอ้างอิง; ลบปุ่มแผนที่ที่กดไม่ได้และกากบาท; `.arm-bag` แขนผ่ากลาง + `.arm-core` ถุงผ้าเข้าคลังของด้วย GDT `ui.modalOpen`/`ResourceHeaderBar`
+- `vendor/upstream` + `tools/upstream-manifest.json`: `GameDesignTokens` 390, `mapsynth` 370, `level-atmosphere` 40 = **800 ไฟล์** ตรง git blob ทุกไบต์; HEAD `9eb9d7c`/`4b2b402`/`13ef046`; `07_upstream.js` ฝังดัชนี 800 ทาง + 20 สูตร + 3 compound + CSS vars จากโทเคน OKLCH; `UPSTREAM_API` เรียกได้ในเกม
+- 9 เทคนิค: atmospheric scattering / volumetric clouds / god rays / color grading / GPU particles flutter เพิ่มเติมจาก procedural geometry, PBR, planar reflections, emissive bloom เดิม; คงชั่วโมงทอง ฝุ่น เชิงปริมาตร ตาแดงโดรน ไฟ/ประกาย/เศษหิน, เงา PCF + SSS
+- ผลตรวจ: build 17 โมดูล, `check-shaders` 10/0/0, `visual-audit` section 7 ผ่านทุกข้อ, `headless` 0 errors / 0 failed checks, `install-upstream` 800/800, `verify-stages` ผ่านทุกขั้น, `loader-smoke` 8/8, engine/editor ผ่าน

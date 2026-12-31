@@ -1,0 +1,78 @@
+{
+  "id": "ui.pressConfirm",
+  "name": "버튼 눌림 · 선택 확정",
+  "domain": "core-ui",
+  "description": "베벨 눌림 수축 후 스프링 탄성 복귀와 내부 하이라이트 플래시, 확인 응답음을 결합합니다.",
+  "intensity": 2,
+  "clockDomain": "unscaledUI",
+  "antiOverlapPolicy": "none",
+  "concurrency": {
+    "maxSimultaneous": 3,
+    "throttleWindowMs": 45,
+    "overflowMode": "stealOldest"
+  },
+  "defaultSeed": 102,
+  "tags": [
+    "motion.spring.ui",
+    "color.accent.primary",
+    "ui.press"
+  ],
+  "tracks": [
+    {
+      "id": "press-squash",
+      "label": "Tactile Lip Squash & Rebound",
+      "kind": "pose",
+      "phase": "anticipation",
+      "startMs": 0,
+      "durationMs": 240,
+      "interp": "spring",
+      "easingToken": "{motion.spring.ui}",
+      "keyframes": [
+        {
+          "at": 0,
+          "y": 0,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        {
+          "at": 0.22,
+          "y": 3,
+          "scaleX": 0.96,
+          "scaleY": 0.94
+        },
+        {
+          "at": 0.65,
+          "y": -2,
+          "scaleX": 1.02,
+          "scaleY": 1.02
+        },
+        {
+          "at": 1,
+          "y": 0,
+          "scaleX": 1,
+          "scaleY": 1
+        }
+      ]
+    },
+    {
+      "id": "press-flash",
+      "label": "Confirm Inner Flash",
+      "kind": "surfaceFx",
+      "phase": "impact",
+      "startMs": 35,
+      "durationMs": 190,
+      "fxKind": "flash",
+      "colorToken": "{color.accent.primary}",
+      "peakIntensity": 0.48
+    },
+    {
+      "id": "press-sfx",
+      "label": "Confirm Press Audio",
+      "kind": "synth",
+      "phase": "impact",
+      "startMs": 20,
+      "durationMs": 140,
+      "soundEventId": "ui.press"
+    }
+  ]
+}

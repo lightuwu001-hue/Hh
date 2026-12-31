@@ -1,0 +1,122 @@
+{
+  "desktop-hd": {
+    "id": "desktop-hd",
+    "name": "Desktop 16:9 (PC Monitor)",
+    "description": "Arm-length desk viewing (60~80cm) with mouse/keyboard & gamepad support.",
+    "targetDevice": "desktop",
+    "refResolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "hudMaxAspectRatio": 1.78,
+    "safeMarginPx": {
+      "top": 28,
+      "end": 36,
+      "bottom": 28,
+      "start": 36
+    },
+    "minFontPx": 13,
+    "minHitTargetPx": 36,
+    "uiScaleMultiplier": 1,
+    "textScaleMultiplier": 1,
+    "navRepeatInitialMs": 360,
+    "navRepeatIntervalMs": 110,
+    "deviceSwitchHysteresisMs": 220
+  },
+  "console-10ft": {
+    "id": "console-10ft",
+    "name": "Living-Room TV (10-Foot Console)",
+    "description": "Couch distance (2.5~3.5m) requiring bold text floors and overscan safe zones.",
+    "targetDevice": "tv-console",
+    "refResolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "hudMaxAspectRatio": 1.78,
+    "safeMarginPx": {
+      "top": 54,
+      "end": 72,
+      "bottom": 54,
+      "start": 72
+    },
+    "minFontPx": 20,
+    "minHitTargetPx": 48,
+    "uiScaleMultiplier": 1.22,
+    "textScaleMultiplier": 1.32,
+    "navRepeatInitialMs": 380,
+    "navRepeatIntervalMs": 120,
+    "deviceSwitchHysteresisMs": 300
+  },
+  "handheld-deck": {
+    "id": "handheld-deck",
+    "name": "Handheld Gaming (Steam Deck / Switch)",
+    "description": "7~8 inch portable screen where micro-text blurs unless scaled up.",
+    "targetDevice": "handheld",
+    "refResolution": {
+      "width": 1280,
+      "height": 800
+    },
+    "hudMaxAspectRatio": 1.6,
+    "safeMarginPx": {
+      "top": 24,
+      "end": 28,
+      "bottom": 24,
+      "start": 28
+    },
+    "minFontPx": 16,
+    "minHitTargetPx": 44,
+    "uiScaleMultiplier": 1.15,
+    "textScaleMultiplier": 1.22,
+    "navRepeatInitialMs": 340,
+    "navRepeatIntervalMs": 105,
+    "deviceSwitchHysteresisMs": 250
+  },
+  "mobile-touch": {
+    "id": "mobile-touch",
+    "name": "Mobile Touch Landscape",
+    "description": "Thumb-reach ergonomics, notch clearance, and >=48px touch targets.",
+    "targetDevice": "mobile",
+    "refResolution": {
+      "width": 1600,
+      "height": 720
+    },
+    "hudMaxAspectRatio": 2,
+    "safeMarginPx": {
+      "top": 24,
+      "end": 64,
+      "bottom": 22,
+      "start": 64
+    },
+    "minFontPx": 15,
+    "minHitTargetPx": 48,
+    "uiScaleMultiplier": 1.18,
+    "textScaleMultiplier": 1.16,
+    "navRepeatInitialMs": 400,
+    "navRepeatIntervalMs": 130,
+    "deviceSwitchHysteresisMs": 250
+  },
+  "ultrawide-21x9": {
+    "id": "ultrawide-21x9",
+    "name": "Ultrawide 21:9 Cinema",
+    "description": "Centers UI overlays inside a 16:9 safe core while letting backdrops span 21:9.",
+    "targetDevice": "ultrawide",
+    "refResolution": {
+      "width": 2560,
+      "height": 1080
+    },
+    "hudMaxAspectRatio": 1.78,
+    "safeMarginPx": {
+      "top": 28,
+      "end": 320,
+      "bottom": 28,
+      "start": 320
+    },
+    "minFontPx": 14,
+    "minHitTargetPx": 36,
+    "uiScaleMultiplier": 1,
+    "textScaleMultiplier": 1.04,
+    "navRepeatInitialMs": 360,
+    "navRepeatIntervalMs": 110,
+    "deviceSwitchHysteresisMs": 220
+  }
+}

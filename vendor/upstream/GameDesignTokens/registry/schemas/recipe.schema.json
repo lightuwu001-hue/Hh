@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gamedesigntokens.dev/schemas/recipe.schema.json",
+  "title": "GDT Multi-Track SituationRecipe",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "domain",
+    "description",
+    "intensity",
+    "clockDomain",
+    "defaultSeed",
+    "tracks"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "domain": {
+      "type": "string",
+      "enum": [
+        "core-ui",
+        "combat",
+        "loot-progression",
+        "card-strategy",
+        "rhythm-arcade",
+        "narrative-world"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "intensity": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "clockDomain": {
+      "type": "string",
+      "enum": [
+        "unscaledUI",
+        "hitstopAware",
+        "worldScaled"
+      ]
+    },
+    "antiOverlapPolicy": {
+      "type": "string",
+      "enum": [
+        "none",
+        "verticalStack",
+        "fountainSpread",
+        "mergeSum"
+      ]
+    },
+    "defaultSeed": {
+      "type": "integer"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "usage": {
+      "type": "object",
+      "description": "Purpose note printed in the implementation guide",
+      "required": [
+        "when",
+        "avoid",
+        "interrupt"
+      ],
+      "properties": {
+        "when": {
+          "type": "string",
+          "minLength": 1
+        },
+        "avoid": {
+          "type": "string",
+          "minLength": 1
+        },
+        "interrupt": {
+          "enum": [
+            "retarget",
+            "reverse",
+            "snap",
+            "queue"
+          ],
+          "description": "What happens when it is interrupted"
+        }
+      }
+    },
+    "reducedFallback": {
+      "enum": [
+        "static",
+        "opacityOnly",
+        "borderOnly",
+        "none"
+      ],
+      "description": "Replacement when the player turns on reduced motion"
+    },
+    "staggerToken": {
+      "type": "string",
+      "pattern": "^\\{[a-zA-Z0-9_.-]+\\}$",
+      "description": "motion.phase token whose stagger settings apply when the recipe plays per list item, e.g. {motion.in.item}"
+    },
+    "tracks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "kind",
+          "phase",
+          "startMs",
+          "durationMs"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pose",
+              "surfaceFx",
+              "particle",
+              "flight",
+              "value",
+              "trauma",
+              "synth"
+            ]
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "anticipation",
+              "hitstop",
+              "impact",
+              "followThrough"
+            ]
+          },
+          "startMs": {
+            "type": "number",
+            "minimum": 0
+          },
+          "durationMs": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Overridden by durationToken or clipToken"
+          },
+          "durationToken": {
+            "type": "string",
+            "pattern": "^\\{[a-zA-Z0-9_.-]+\\}$",
+            "description": "duration token, so the track follows theme timing"
+          },
+          "startAfterTrack": {
+            "type": "string",
+            "description": "Id of the track this one follows; startMs then counts from the end of that track"
+          },
+          "clipToken": {
+            "type": "string",
+            "pattern": "^\\{[a-zA-Z0-9_.-]+\\}$",
+            "description": "Pose tracks only: motion.clip token supplying keyframes and duration (keyframes may then be [])"
+          },
+          "holdEnd": {
+            "type": "boolean",
+            "description": "Pose tracks only: keep the final pose until the recipe ends. Use it for exits"
+          }
+        }
+      }
+    }
+  }
+}

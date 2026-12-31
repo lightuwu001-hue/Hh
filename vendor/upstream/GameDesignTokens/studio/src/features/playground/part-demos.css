@@ -1,0 +1,144 @@
+/*
+ * Layout of the demos drawn from component.style. Colors, shape, outline, text size and state reactions
+ * come from the compiled .gdt-c-* rules, so do not set them here.
+ */
+.g-btn {
+  padding: 0 18px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.g-btn.icon-only {
+  width: var(--lab-control-h);
+  padding: 0;
+}
+
+.g-btn:disabled,
+.g-tab:disabled,
+.g-slot:disabled,
+.g-switch:disabled,
+.g-card[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.g-state-specimen {
+  padding: 0 6px;
+  pointer-events: none;
+  width: 100%;
+  max-width: 120px;
+}
+
+.g-card[data-lab-card] {
+  cursor: pointer;
+}
+
+.g-slot {
+  position: relative;
+  box-sizing: border-box;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.g-slot.empty {
+  border-style: dashed;
+  color: var(--lab-muted);
+}
+
+.g-tab {
+  min-height: calc(var(--lab-control-h) - 4px);
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Slider: the wrapper is the part, the native input only takes the pointer and keys */
+.g-slider {
+  position: relative;
+  display: block;
+  height: 12px;
+  margin: 5px 0;
+  border-radius: 999px;
+}
+
+.g-slider-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.g-slider-fill::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: inherit;
+  box-shadow: 0 0 0 2px var(--lab-panel);
+  transform: translateY(-50%);
+}
+
+.g-range {
+  position: absolute;
+  inset: -6px 0;
+  width: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.g-range:disabled {
+  cursor: not-allowed;
+}
+
+/* Toggle: the knob takes the part's text color */
+.g-switch {
+  appearance: none;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 38px;
+  height: 21px;
+  border-radius: 999px;
+  position: relative;
+  cursor: pointer;
+}
+
+.g-switch.needs-track {
+  border: 1.5px solid var(--lab-border);
+}
+
+.g-switch.needs-track:not(:checked) {
+  background-color: var(--lab-inset);
+}
+
+.g-switch::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translateY(-50%);
+  transition: left 0.14s;
+}
+
+.g-switch:checked::before {
+  left: calc(100% - 16px);
+}
+
+/* The motion tier is a lab setting, so it wins over the parts' own transitions */
+.gdt-pg-shell.tier-off [class*="gdt-c-"],
+.gdt-pg-shell.tier-off .g-switch::before {
+  transition-duration: 0ms !important;
+}

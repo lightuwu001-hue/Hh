@@ -206,3 +206,38 @@ display-referred → สีที่แต่งไว้ถูกบีบใ�
 
 คำสั่งตรวจ: `node tools/check-shaders.mjs` · `node tools/visual-audit.mjs` ·
 `timeout 400 node tools/headless.mjs` · `timeout 600 node tools/verify-stages.mjs`
+
+
+## รอบที่ 9 — กล้องบุคคลที่ 3 แบบ Roblox · ฟิสิกส์บ้าน · ไอคอน/ถุงผ้า · ติดตั้ง 3 repo ครบ · เอฟเฟกต์ AAA
+
+### 1) กล้องลากจอแล้วผิดปกติ → กล้องบุคคลที่ 3 แบบ Roblox + ปุ่มล็อก/ค้างสั้น
+- `Camera` เขียนใหม่ให้มี `yawT/pitchT` (เป้าหมาย) + `damp()` ตามเฟรม, `addDrag()` มีเดดโซน 1.5px, จำกัดความไว `LOOK_SENS=0.0032` และตัด delta `clamp(±0.22/±0.16)` ต่อเฟรม → ไม่กระตุก ไม่หมุนพลิกเมื่อลากจอ
+- ไม่ขอ pointer lock อัตโนมัติตอนคลิกตีอีกต่อไป (ต้นเหตุกล้องพริ้ว); คลิกซ้าย = ตี, คลิกขวา/ลาก = มอง, `KeyL` สลับล็อก, `KeyV` ค้างสั้น
+- กลุ่มปุ่ม `.cam-group` (`camFree`/`camLock`/`camHold`) ให้ «ล็อกมุมกล้อง» แบบ shift-lock (ตัวละครหันตามกล้อง) และ «ค้างสั้น · นิ่ง» ที่ตรึง `smooth`/`target` ไว้ 1.8 วินาทีและปิด shake เหมือน Roblox
+- `Camera.collideAt()` ใช้ `GamePhysics.nearby()` → กล้องชนบ้าน/ต้นไม้จริง ไม่ทะลุวัตถุ
+
+### 2) บ้านลอยขึ้นฟ้า / ฟิสิกส์แปลก ๆ → ฐานหิน + พื้น + ผนังชนได้
+- เดิม `y: terrainY(x,z)` ใช้ความสูงแค่ **จุดศูนย์กลาง** บนพื้นที่ลาดชัน (มุมต่างกันถึง 8.85 หน่วย) → บ้านลอย
+- `houseFoundation()` สุ่มตัวอย่างพื้นใต้ฐานหมุนทั้ง 18 จุด, `h.y = high+0.20`, `h.floor = high+0.45`, `h.plinth = high-low+0.50`; `25_layout.js` วาดฐานหินยืดลงถึงจุดต่ำสุดของพื้นจริง
+- `worldGround()` ให้ `GamePhysics.terrain` คืนพื้นฐานหินเมื่ออยู่ในรูปสี่เหลี่ยมหมุนของบ้าน; `houseColliders()` สร้างผนัง 277 ทรงกระบอก (เว้นช่องประตู) → แรงโน้มถ่วง/ชน/raycast ทำงานกับบ้านเหมือนวัตถุจริง
+
+### 3) สีไอคอนตามภาพอ้างอิง + ลบไอคอนเกิน + แขนยาวผ่ากลางมีถุงผ้า
+- ไอคอน/ปุ่มเปลี่ยนเป็นสีขาวงาช้าง `#f2ecdd` บนวงกลมโปร่งแสงเข้มตาม Where Winds Meet, ขอบโฟกัสและปุ่มตีใช้ทอง `#e6c98c`; ลบ **ปุ่มแผนที่ที่กดไม่ได้** (`data-act="map"`, `.t-map`) และกากบาท `.crosshair` (แผนที่ยังเปิดได้จากแถบ panel/KeyM)
+- `.arm-bag` = แขนยาว 2 ครึ่งผ่ากลาง (`.arm-half.arm-left/right`) ที่แยกออกเมื่อแตะ, มี `.arm-core[data-act="inv"]` เป็นถุงผ้าตรงกลาง → เข้าคลังของ; ใช้สูตร `ui.holdConfirm`/`ui.toggleChange`, อนิเมชัน `ui.modalOpen` 280 ms และ compound `ResourceHeaderBar` จาก `GameDesignTokens` แสดงเงิน/จำนวนของในแผง
+
+### 4) ติดตั้ง 3 GitHub repo **ครบทุกไฟล์** และทำให้เกมใช้ได้จริง
+| repo | HEAD | ไฟล์ |
+|---|---|---|
+| `Imeamangryang/GameDesignTokens` (ลิงก์ซ้ำ + `?fbclid` คือ repo เดียวกัน ลงเพิ่มเป็นแพ็กเดียวกัน) | `9eb9d7c760c5e68c6fde601907bd88e66d0d6712` | 390 |
+| `xirtus/mapsynth` | `4b2b4022cc9e6c66f907776ca4c65d90fd8e9e4d` | 370 |
+| `LordRasier/level-atmosphere` | `13ef046f72f5b0695f7e3c80d60dc41c31707658` | 40 |
+| **รวม** | | **800** |
+
+`node tools/install-upstream.mjs --clone` โคลน → คัดลอกทุกไฟล์ที่ git ติดตาม → เขียน `tools/upstream-manifest.json` (path, size, SHA-256, git blob SHA-1); `node tools/install-upstream.mjs` ตรวจ **800/800 ไบต์ตรงกิตบลอบ · หาย 0 · เปลี่ยน 0 · เกิน 0** (`eolNormalized` บันทึก CRLF ของ `.bat` ตาม `.gitattributes`)
+`tools/build.mjs` ฝังดัชนี 800 ทาง + โทเคน OKLCH→sRGB (24 สี + ขนาด/ระยะเวลา → CSS vars), 20 สูตร, 3 compound, 5 ergonomics ลง `07_upstream.js`; `applyDesignTokens(document)` เรียกตอนบูต และ `__wuxia.UPSTREAM_API` ให้ `has()/file()/files()/summary()/token()/recipe()` ใช้ได้ในเกมจริง
+
+### 5) 9 เทคนิคเรนเดอร์ + แสงเงาเอฟเฟกต์ AAA
+`RENDER_TECHNIQUES` ผูกชื่อเทคนิคกับโค้ดที่รันจริง: Procedural geometry (`buildWorldData`), PBR textures (`triplanarPBR`, `uAtlasPBR`), **Atmospheric scattering** (`SCATTER_UTIL/atmosphericScattering` Rayleigh+Mie), **Volumetric clouds** (`volumetricClouds` 4 ชั้น March), **GPU particles** (flutter ใน `part.vert`/PBatch), **Color grading** (`gradeColor` lift/gamma/gain + ACES), Planar reflections (`planarReflection`), **Volumetric light** (`godRays` radial march + `uSunScreen` จาก VP), Emissive bloom (`post()` threshold 1.05)
+คงสเปกเดิมครบ: หน้าผา/โดรน/ปืน high-poly, รอยแตกหิน + ริ้วทราย + สีลอกเห็นโลหะ, แคนยอนชั่วโมงทองส้ม, พายุฝุ่นเชิงปริมาตรที่ตาแดงโดรนรอดผ่าน bloom, ไฟ/ประกาย/เศษหินปลิว, เงา PCF 9-tap และ SSS/SSS hair; โหลดเดอร์กันจอดำและเลย์เอาต์ HUD รอบ 7–8 ไม่เปลี่ยน
+
+คำสั่งตรวจเพิ่ม: `node tools/install-upstream.mjs` · `node tools/build.mjs` · `node tools/check-shaders.mjs` · `node tools/visual-audit.mjs` · `node tools/headless.mjs` · `node tools/verify-stages.mjs` (รันโหลดเดอร์/เอนจิน/เอดิเตอร์/audit ทุกชุดด้วย)

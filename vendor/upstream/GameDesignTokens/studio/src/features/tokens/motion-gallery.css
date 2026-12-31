@@ -1,0 +1,115 @@
+/* Clip & situation recipe galleries (token sheet · motion section) */
+.gdt-motion-group-title {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--st-ink);
+}
+
+.gdt-motion-group-title span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--st-ink-muted);
+}
+
+.gdt-preview-stage {
+  height: 92px;
+  overflow: hidden;
+}
+
+.gdt-preview-stage.is-recipe {
+  height: 112px;
+}
+
+.gdt-preview-stage .gdt-motion-play-btn {
+  z-index: 2;
+}
+
+.gdt-clip-sample {
+  position: relative;
+  overflow: hidden;
+}
+
+.gdt-clip-sample.is-cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 0;
+}
+
+.gdt-clip-sample.cover-top {
+  bottom: 50%;
+}
+
+.gdt-clip-sample.cover-bottom {
+  top: 50%;
+}
+
+.gdt-clip-sheen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  opacity: 0;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+}
+
+.gdt-preview-scale {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  z-index: 2;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 9.5px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  pointer-events: none;
+}
+
+.gdt-recipe-items {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.gdt-recipe-items .is-list-item {
+  padding: 8px 10px;
+}
+
+.gdt-recipe-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.gdt-motion-usage {
+  padding: 0 2px 2px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--st-ink-sub);
+}
+
+.gdt-motion-usage p {
+  margin: 0;
+}
+
+.gdt-motion-usage details {
+  margin-top: 3px;
+}
+
+.gdt-motion-usage summary {
+  width: fit-content;
+  font-size: 10.5px;
+  color: var(--st-ink-muted);
+  cursor: pointer;
+}

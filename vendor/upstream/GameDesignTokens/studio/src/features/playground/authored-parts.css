@@ -1,0 +1,26 @@
+/* Parts made from the confirmed draft, on the same neutral backdrop their author checked them against */
+.lab-canvas.authored-parts-canvas {
+  background: #5b5f66;
+  padding: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+/* The page is made for 1200px (PARTS_PAGE_WIDTH), and its scrollbar takes up to 17px more.
+   A narrower canvas shows the whole page smaller; tan(atan2()) turns the two lengths into a plain number. */
+.authored-parts-frame {
+  --page-width: 1217px;
+  --fit: min(1, tan(atan2(100cqw, var(--page-width))));
+  display: block;
+  width: var(--page-width);
+  height: calc(100cqh / var(--fit));
+  margin-left: max(0px, (100cqw - var(--page-width)) / 2);
+  border: 0;
+  transform: scale(var(--fit));
+  transform-origin: 0 0;
+}
+
+.authored-parts-title {
+  font-size: 13px;
+  color: var(--st-ink);
+}

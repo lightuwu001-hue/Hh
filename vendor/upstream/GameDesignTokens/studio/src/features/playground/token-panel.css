@@ -1,0 +1,211 @@
+/* Component lab workspace: canvas + docked token panel (the panel reserves its own width) */
+.lab-workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.lab-workspace > .lab-canvas {
+  min-width: 0;
+}
+
+.lab-token-dock {
+  width: 332px;
+  flex-shrink: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--st-surface);
+  color: var(--st-ink);
+  border-left: 1px solid var(--st-border);
+}
+
+/* The shared token editor fills the dock instead of floating over the canvas */
+.lab-token-dock > .gdt-token-drawer {
+  position: static;
+  flex: 1;
+  width: auto;
+  min-height: 0;
+  border-left: none;
+  box-shadow: none;
+}
+
+.lab-tok-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--st-border);
+}
+
+.lab-tok-head > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 7px;
+  font-size: 12.5px;
+}
+
+.lab-tok-head small {
+  flex-basis: 100%;
+  font-size: 11px;
+  color: var(--st-ink-muted);
+}
+
+.lab-tok-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--st-accent);
+}
+
+.lab-tok-close {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--st-ink-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lab-tok-close:hover {
+  background: var(--st-surface-subtle);
+  color: var(--st-ink);
+}
+
+.lab-tok-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lab-tok-role {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.lab-tok-role h4 {
+  margin: 0 0 1px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--st-ink-sub);
+}
+
+.lab-tok-role h4 span {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--st-ink-muted);
+}
+
+.lab-tok-row {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 9px;
+  border: 1px solid var(--st-border);
+  border-radius: 7px;
+  background: var(--st-surface-subtle);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.lab-tok-row:hover {
+  border-color: var(--st-accent);
+  background: var(--st-surface);
+}
+
+.lab-tok-row:focus-visible,
+.lab-tok-close:focus-visible {
+  outline: 2px solid var(--st-accent);
+  outline-offset: 1px;
+}
+
+.lab-tok-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lab-tok-name code {
+  font-size: 11px;
+  color: var(--st-ink);
+  word-break: break-all;
+}
+
+.lab-tok-value {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.lab-tok-value strong {
+  margin-left: auto;
+  color: var(--st-ink-sub);
+  overflow-wrap: anywhere;
+}
+
+.lab-tok-alias {
+  color: var(--st-accent);
+  overflow-wrap: anywhere;
+}
+
+/* Section header: mouse users can click anywhere on it, keyboard users reach the button */
+.lab-group-label {
+  cursor: pointer;
+}
+
+.lab-group-peek {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border: 1px solid var(--lab-border-subtle);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--lab-sub);
+  font-family: var(--lab-font-ui), var(--font-sans);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.lab-group-tools + .lab-group-peek {
+  margin-inline-start: 0;
+}
+
+.lab-group-label:hover .lab-group-peek,
+.lab-group-peek[aria-pressed="true"] {
+  border-color: var(--lab-accent);
+  color: var(--lab-text);
+}
+
+.lab-group-peek:focus-visible {
+  outline: 2px solid var(--lab-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1100px) {
+  .lab-workspace {
+    flex-direction: column;
+  }
+
+  .lab-token-dock {
+    width: auto;
+    height: 45%;
+    border-left: none;
+    border-top: 1px solid var(--st-border);
+  }
+}

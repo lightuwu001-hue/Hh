@@ -193,11 +193,14 @@ await frames(3);
 check(!w.document.querySelector('.hud-hint'), 'bottom tutorial hint removed');
 check(!!w.document.querySelector('.t-attack') && w.document.querySelectorAll('.t-skill').length === 4,
   'mobile MOBA cluster: attack + 4 skills');
-// ---- รอบที่ 9: กล้องบุคคลที่ 3 แบบ Roblox / ไอคอน / แขนถุงผ้า / upstream ----
+// ---- รอบที่ 10: ลบปุ่มกระเป๋าออกจากเกมทั้งหมด (เลื่อนพัฒนาคลังของไปอนาคต) ----
 check(!w.document.querySelector('[data-act="map"]') && !w.document.querySelector('.t-map')
   && !w.document.querySelector('.crosshair'), 'removed unclickable map icon and unneeded crosshair');
-check(!!w.document.querySelector('.arm-bag .arm-half.arm-left') && !!w.document.querySelector('.arm-bag .arm-half.arm-right')
-  && !!w.document.querySelector('.arm-core[data-act="inv"]'), 'long arm split in the middle with a bag inside');
+check(!w.document.querySelector('.arm-bag') && !w.document.querySelector('.arm-half')
+  && !w.document.querySelector('.arm-core') && !w.document.querySelector('[data-act="inv"]')
+  && !w.document.querySelector('.inv-tokens') && !w.document.querySelector('.ptab[data-panel="inv"]')
+  && !/ถุงผ้า|arm-bag|arm-core|inv-tokens/.test(html.slice(html.indexOf('.t-weapon.on i'))),
+  'bag button/arm/inventory panel fully removed from the game DOM and bundle');
 check(!!w.document.querySelector('.cam-group [data-act="camLock"]') && !!w.document.querySelector('.cam-group [data-act="camHold"]')
   && !!w.document.querySelector('.cam-group [data-act="camFree"]'), 'Roblox third-person camera lock/short-hold group');
 const pd = (sel) => w.document.querySelector(sel).dispatchEvent(new w.Event('pointerdown', { bubbles: true, cancelable: true }));
@@ -223,11 +226,8 @@ check(cam.pos.x === holdPos[0] && cam.pos.y === holdPos[1] && cam.pos.z === hold
   'short hold keeps the third-person view perfectly steady while the player moves');
 X.game.player.pos.x -= 2;
 pd('[data-act="camFree"]');
-pd('.arm-core');
-check(X.ui.curPanel === 'inv' && w.document.querySelector('.arm-bag').classList.contains('open'),
-  'tapping the bag opens the arm and enters the inventory');
-check(!!w.document.querySelector('.inv-tokens[data-gdt-compound="ResourceHeaderBar"]'),
-  'inventory uses a GameDesignTokens compound');
+check(X.ui.curPanel === null && !!X.UPSTREAM_API.recipe('ui.modalOpen'),
+  'no bag panel opens; GameDesignTokens recipes still available in-game');
 check(!!w.document.getElementById('gdt-tokens') && Object.keys(X.GDT.css).length > 50,
   'GameDesignTokens CSS variables applied at boot');
 check(X.UPSTREAM.totalFiles === 800 && X.UPSTREAM.repos.length === 3
@@ -260,6 +260,28 @@ check(R.playerParts.length >= 20, 'player model parts recorded for the non-insta
   `${R.playerParts.length} parts`);
 check(!!R.progs.solid && R.playerParts.every((q) => R.solidMeshes[q.g] && q.m.length === 16
   && Number.isFinite(q.m[13])), 'solid program + per-part uniform matrices exist');
+// ---- รอบที่ 10: โมเดล↔แอนิเมชัน ชีวกลศาสตร์ ทำงานจริงในเกม ----
+const LOC = X.LOCOMOTION_API, p10 = X.game.player;
+check(!!LOC && LOC.summary().gaits.length === 4 && LOC.summary().gaits.every((g) =>
+  Math.abs(g.cadence * g.stride / 120 - g.speed) < 1e-9 && g.lean > 0 && g.stance > 0),
+  '4 biomechanical gaits with cadence × stride / 120 = speed, lean and stance duty exposed');
+check(X.ANIME_PILOT.files.length === 80 && X.ANIME_PILOT.gaits.length === 6
+  && X.ANIME_PILOT.files.some((f) => f[0] === '.claude/skills/anime-character-in-code/SKILL.md')
+  && X.ANIME_PILOT.files.some((f) => f[0] === 'models/gait.ts'),
+  'every anime-pilot file installed and addressable at runtime (80 files, 6 gaits, skill)');
+check(LOC.limits.elbow_flexion[1] === 150 && LOC.limits.wrist_deviation[0] === -20
+  && LOC.limits.wrist_deviation[1] === 30, 'anatomical joint limits incl. wrist deviation/elbow flexion');
+const clip10 = LOC.clip('walk');
+check(clip10.frames.length >= 30 && clip10.loop === true && clip10.in_place === true
+  && clip10.frames.every((f) => (f.feet.left.planted || f.feet.right.planted)
+    && Number.isFinite(f.feet.left.position[2])), 'exportable locomotion clip has planted feet');
+const c10 = p10.locomotion, ph0 = c10.phase;
+c10.apply(p10, 0.5, 10.4);
+check(c10.gait === 'jog' && Math.abs(c10.phase - ph0) > 0.01 && !!p10.locoPose
+  && p10.locoPose.gait === 'jog', 'player locomotion advances by travelled distance, not by wall-clock time');
+check(p10.locoPose.method.stance.indexOf('IK') === 0 && p10.locoPose.method.swing.indexOf('FK') === 0
+  && p10.locoPose.counterRotation.pelvis * p10.locoPose.counterRotation.torso <= 0,
+  'stance IK + hip-led FK swing + pelvis/torso counter-rotation active on the player');
 const solidDraws = drawLog.filter((d) => d.program === R.progs.solid.p && d.fb === R.hdr.fb).length;
 check(solidDraws >= 20, 'solid pass actually issues drawElements for the samurai parts',
   `${solidDraws} draws`);
@@ -339,7 +361,10 @@ console.log(`jump+dodge pos=(${p.pos.x.toFixed(1)},${p.pos.z.toFixed(1)}) state=
 // skills
 await tap('Digit1'); await frames(4); console.log(`skill wave projectiles=${g.projectiles.length} qi=${p.qi.toFixed(0)}`);
 // panel toggles must fully close (no stuck pause)
-for (const c of ['Tab','KeyM','KeyJ','KeyK','KeyO']) {
+check(!w.document.querySelector('.ptab[data-panel="inv"]'), 'bag panel tab removed from the game');
+await tap('Tab');
+check(ui.curPanel === null && g.state.paused === false, 'Tab no longer opens a bag/inventory panel (deferred)');
+for (const c of ['KeyM','KeyJ','KeyK','KeyO']) {
   await tap(c); const opened = ui.curPanel;
   await tap(c);
   check(!!opened && ui.curPanel === null && g.state.paused === false, `panel ${c} toggle`);
@@ -414,7 +439,7 @@ g.particles.weather = 'rain'; g.state.weather = 'rain'; await frames(30);
 console.log('rain particles:', g.particles.n);
 g.particles.weather = 'clear'; g.state.weather = 'clear';
 // panels render content
-for (const pn of ['inv','skills','quests','map','shop','opts','help']) {
+for (const pn of ['skills','quests','map','shop','opts','help']) {
   ui.openPanel(pn); await frames(2);
   console.log('panel', pn, 'body chars', ui.panelBody.innerHTML.length);
 }
@@ -438,7 +463,7 @@ console.log(`stage 3 น้ำ: sceneCopy=${!!X.R.refract} wave=${X.R.common.uWa
 console.log(`stage 4 ต้นไม้: trees=${X.world.stats.trees} grass=${X.world.stats.grass} instances=${st.instances} near=${st.lodNear} far=${st.lodFar} draws=${st.drawCalls}`);
 console.log(`stage 5 แต่งภาพรวม: fog=${g.state.fogDensity} exposure=${X.R.common.uExposure.toFixed(2)} bloom=${X.R.common.uBloomAmt.toFixed(2)} packs=${sm.packs.length} files=${sm.totalFiles}`);
 check(st.instances > 100, 'GPU instancing active');
-check(sm.packs.length === 4 && sm.totalFiles > 200, '4 skill packs embedded');
+check(sm.packs.length === 5 && sm.totalFiles > 200, '5 skill packs embedded (incl. character-locomotion-setup)');
 check(X.world.stats.lodTris[0] > X.world.stats.lodTris[2], 'LOD reduces geometry');
 
 // ---- regression: ข้อความกลางจอเมื่อกดวิชา / ดาเมจตัวเอง / เซฟเสีย / คูลดาวน์ ----

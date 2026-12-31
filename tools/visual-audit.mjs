@@ -277,7 +277,6 @@ const hudRects = [
   [310, CH - 52, 490, CH - 12],  // แถบพลัง
   [498, 198, 609, 223],   // แถบเปลี่ยนอาวุธ
   [10, CH - 96, 96, CH - 10],    // จอยสติ๊ก
-  [CW - 180, 188, CW - 10, 228], // แขนยาวผ่ากลาง + ถุงผ้า (แทนปุ่มแผนที่/ถุงเดิม)
   [CW / 2 - 95, 6, CW / 2 + 95, 46], // กลุ่มล็อกกล้องบุคคลที่ 3
 ];
 for (const [x0, y0, x1, y1] of hudRects) for (const b of circles) {
@@ -335,10 +334,15 @@ check(has(css9, '#f2ecdd') && has(css9, '--gdt-text') && !has(ui9, 'data-act="ma
   && !has(ui9, 'class="t-btn t-map"') && !has(css9, '.crosshair')
   && !has(ui9, '<div class="crosshair"'),
   'ไอคอนสีขาวงาช้างตามภาพอ้างอิง + ลบไอคอนแผนที่/กากบาทที่กดไม่ได้');
-check(has(ui9, 'class="arm-bag"') && has(ui9, 'class="arm-half arm-left"')
-  && has(ui9, 'class="arm-half arm-right"') && has(ui9, 'class="arm-core" data-act="inv"')
-  && has(css9, '.arm-bag.open .arm-left') && has(css9, '.arm-bag.open .arm-right')
-  && has(ui9, "data-gdt-compound"), 'แขนยาวผ่ากลางมีถุงผ้า → แตะเข้าคลังของด้วย GameDesignTokens');
+check(!has(ui9, 'arm-bag') && !has(ui9, 'arm-core') && !has(ui9, 'data-act="inv"')
+  && !has(ui9, "id: 'inv'") && !has(css9, '.arm-bag') && !has(css9, '.inv-tokens')
+  && !has(html9, 'class="arm-bag"') && !has(html9, 'class="arm-core"'),
+  'ลบปุ่มกระเป๋า/แขนยาวผ่ากลาง/แผงคลังของออกจากเกมทั้งหมด (รอบที่ 10)');
+const loco10 = read('src/js/08_locomotion.js'), ent10 = read('src/js/40_entities.js');
+check(has(loco10, 'stanceChain(') && has(loco10, 'swingChain(') && has(loco10, 'solveLegIK(')
+  && has(loco10, 'counterRotation') && has(loco10, 'headStabilization')
+  && has(loco10, 'armTiming') && has(ent10, 'new LocomotionController()'),
+  'IK เท้าเหยียบ + FK ขาแกว่ง + สวนrotation/ศีรษะนิ่ง/หน่วงไหล่→ข้อศอก→ข้อมือ เชื่อมผู้เล่นจริง');
 // ---- ฟิสิกส์บ้าน: ฐานต้องถึงพื้นจริงทุกมุม (ไม่ลอยขึ้นฟ้า) ----
 const lay9 = C.buildLayout();
 let worst = -1e9, bad9 = 0;

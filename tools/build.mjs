@@ -1,7 +1,7 @@
 // Build script: concatenates src/js/*.js (sorted) + src/style.css into a single
 // self-contained index.html. Also emits dist/core.mjs (pure, DOM-free modules)
 // so the world/geometry code can be unit-tested and previewed inside Node.
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -11,7 +11,7 @@ const cssPath = join(root, 'src', 'style.css');
 const shellPath = join(root, 'src', 'shell.html');
 
 // Files that must stay free of DOM/WebGL so they can run in Node.
-const PURE = ['00_core.js', '06_skillpacks.js', '07_upstream.js', '10_world.js', '15_physics.js', '20_mesh.js', '25_layout.js', '28_shaders.js', '40_entities.js', '07_trace.js'];
+const PURE = ['00_core.js', '06_skillpacks.js', '07_upstream.js', '08_locomotion.js', '10_world.js', '15_physics.js', '20_mesh.js', '25_layout.js', '28_shaders.js', '40_entities.js', '07_trace.js'];
 
 // Auto-discover top-level declarations so the export list never drifts.
 function discoverExports(src) {
@@ -37,6 +37,8 @@ const SKILL_LABELS = {
   'game-design-tokens': 'โทเคนออกแบบเกม',
   'gamedev': 'พัฒนาเกม',
   mapsynth: 'สังเคราะห์พื้นผิว',
+  'anime-character-in-code': 'ตัวละครอนิเมะจากโค้ด',
+  'character-locomotion-setup': 'ชีวกลศาสตร์ท่าเดิน/วิ่ง',
 };
 function skillManifest() {
   const packs = [];
@@ -70,6 +72,20 @@ function skillManifest() {
   return { packs, totalFiles, stages: ['รูปทรง','แสง','น้ำ','ต้นไม้','แต่งภาพรวม'] };
 }
 const manifestJSON = JSON.stringify(skillManifest());
+
+// ---- Complete anime-pilot / anime-character-in-code install ---------------
+// Every tracked file of https://github.com/andrewtdiz/anime-pilot is copied into
+// vendor/anime-pilot; its measured gait table is exposed to the game runtime.
+function animePilotIndex() {
+  const dir = join(root, 'vendor', 'anime-pilot');
+  if (!existsSync(dir)) return { url: 'github.com/andrewtdiz/anime-pilot', version: 'Clay 0.5.8', files: [], gaits: [] };
+  const files = walk(dir).map((f) => [f.slice(dir.length + 1), statSync(f).size]);
+  const src = readFileSync(join(dir, 'models', 'gaits.ts'), 'utf8');
+  const gaits = [...src.matchAll(/name:\s*"([^"]+)",\s*speed:\s*([\d.]+),\s*cycle:\s*([\d.]+),\s*stay:\s*([\d.]+),\s*ahead:\s*([\d.]+)/g)]
+    .map((m) => ({ name: m[1], speed: +m[2], cycle: +m[3], stay: +m[4], ahead: +m[5] }));
+  return { url: 'github.com/andrewtdiz/anime-pilot', version: 'Clay 0.5.8', files, gaits };
+}
+const animePilotJSON = JSON.stringify(animePilotIndex());
 
 // ---- Real resource indexes embedded into the game (no dead links) ---------
 // 1. 54 level-atmosphere techniques from skills/level-atmosphere/references.
@@ -219,6 +235,7 @@ chunks = chunks.map((c) => c.replace('/*__TEX_BARK__*/', 'data:image/png;base64,
   .replace('/*__TEX_ATLAS__*/', 'data:image/png;base64,' + texAtlas)
   .replace('/*__TEX_ATLAS_PBR__*/', 'data:image/png;base64,' + texAtlasPBR)
   .replace('/*__SKILLS__*/{ packs: [], totalFiles: 0, stages: [] }', manifestJSON)
+  .replace('/*__ANIME_PILOT__*/{ url: \'github.com/andrewtdiz/anime-pilot\', version: \'Clay 0.5.8\', files: [], gaits: [] }', animePilotJSON)
   .replace('/*__ATMOS__*/[]', atmosJSON)
   .replace('/*__PRESETS__*/[]', presetsJSON)
   .replace('/*__UPSTREAM__*/{ repos: [], totalFiles: 0, totalBytes: 0, paths: {}, stats: {} }', upstreamJSON)
@@ -239,7 +256,8 @@ writeFileSync(join(root, 'index.html'), html);
 writeFileSync(join(root, 'game.html'), html);
 
 const pureFiles = PURE.filter((f) => existsSync(join(jsDir, f)));
-const pureSrc = pureFiles.map((f) => `\n/* ===== ${f} ===== */\n` + readFileSync(join(jsDir, f), 'utf8')).join('\n');
+const pureSrc = pureFiles.map((f) => `\n/* ===== ${f} ===== */\n` + readFileSync(join(jsDir, f), 'utf8')).join('\n')
+  .replace('/*__ANIME_PILOT__*/{ url: \'github.com/andrewtdiz/anime-pilot\', version: \'Clay 0.5.8\', files: [], gaits: [] }', animePilotJSON);
 const CORE_EXPORTS = discoverExports(pureSrc);
 const core = pureSrc + `\n\nexport { ${CORE_EXPORTS.join(', ')} };\n`;
 writeFileSync(join(root, 'dist', 'core.mjs'), core);

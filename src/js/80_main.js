@@ -321,7 +321,7 @@
   }
 
   /* ------------------------------------------------------------ input -- */
-  const panelKey = { Tab: 'inv', KeyM: 'map', KeyJ: 'quests', KeyK: 'skills', KeyO: 'shop' };
+  const panelKey = { KeyM: 'map', KeyJ: 'quests', KeyK: 'skills', KeyO: 'shop' };
 
   function bindInput(g, ui) {
     const canvasEl = canvas;
@@ -475,7 +475,7 @@
 
   /* ------------------------------------------------------------- boot -- */
   async function bootGame() {
-    // ใช้โทเคนจริงจาก GameDesignTokens เป็น CSS variables ของทั้ง HUD/ถุงผ้า
+    // ใช้โทเคนจริงจาก GameDesignTokens เป็น CSS variables ของทั้ง HUD
     applyDesignTokens(document);
     progress(0); await nextFrame();
     // ความละเอียดภูมิประเทศขั้นสูงสุด (step 4 แทน 6 → ~245k สามเหลี่ยม)
@@ -530,6 +530,9 @@
       game: g, ui, R, world, audio, input, keys: input.keys,
       SKILLS: skillSummary(), STAGES, QUALITY_PRESETS, ATMOS, MAPSYNTH_PRESETS, SETTS,
       UPSTREAM, GDT, GDT_RECIPES, GDT_COMPOUNDS, GDT_ERGONOMICS, RENDER_TECHNIQUES,
+      ANIME_PILOT, GAITS, JOINT_LIMITS,
+      LOCOMOTION_API: { summary: locomotionSummary, gait: gaitSpec, gaitForSpeed, pose: locomotionPose,
+        clip: exportLocomotionClip, limits: JOINT_LIMITS, controller: () => g.player.locomotion.summary() },
       UPSTREAM_API: { has: upstreamHas, file: upstreamFile, files: upstreamFiles, summary: upstreamSummary,
         token: designToken, recipe: designRecipe },
       get fps() { return APP.fps; },

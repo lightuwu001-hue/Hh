@@ -129,6 +129,8 @@ class Character {
     this.animT = Math.random() * 10;
     this.stateT = 0;
     this.groundY = this.pos.y;
+    // COM bounce ของระบบ IK/FK (visual-only, physics ยังอยู่ที่ pos)
+    this.rootOffset = v3();
     this.hp = opts.hp || 100; this.maxHp = this.hp;
     this.dead = false;
     this.hitFlash = 0;
@@ -147,7 +149,7 @@ class Character {
   }
   clearPose() { this.pose.fill(0); }
   computeBones() {
-    const root = m4compose(this.tmpA, this.pos.x, this.pos.y, this.pos.z, 0, this.yaw, 0, this.scale, this.scale, this.scale);
+    const root = m4compose(this.tmpA, this.pos.x + this.rootOffset.x, this.pos.y + this.rootOffset.y, this.pos.z + this.rootOffset.z, 0, this.yaw, 0, this.scale, this.scale, this.scale);
     for (let i = 0; i < NB; i++) {
       const b = BONES[i], p = this.pose;
       const rx = p[i * 3], ry = p[i * 3 + 1], rz = p[i * 3 + 2];
@@ -441,6 +443,9 @@ class Player extends Character {
     this.model = 'samurai';
     this.palette = SAMURAI_PALETTE.map((c) => c.slice());
     this.gait = 'idle'; this.runStage = 0; this.runTime = 0;
+    // รอบที่ 10: ตัวควบคุมจังหวะแบบ distance-matched (เท้าเหยียบล็อกพื้นด้วย IK)
+    this.locomotion = new LocomotionController();
+    this.speedActual = 0;
     this.skillAnim = null;
     this.stamina = 100; this.maxStamina = 100;
     this.qi = 60; this.maxQi = 60;
@@ -498,8 +503,14 @@ class Player extends Character {
     } else if (this.airborne) {
       sampleAnim(this, 'air', this.animT, 1);
     } else {
-      const gait = this.moving ? (this.gait || (this.sprinting ? 'run2' : 'walk')) : 'idle';
-      sampleAnim(this, gait, this.animT, 1);
+      const l = this.locomotion;
+      const spd = this.moving ? (this.speedActual || this.speed) : 0;
+      const pose = l.apply(this, dt, spd);
+      if (!pose) {
+        // หยุดนิ่ง: คืน rootOffset แล้วใช้ท่า idle เดิม (หายใจ/กะพริบตา)
+        this.rootOffset.x = this.rootOffset.y = this.rootOffset.z = 0;
+        sampleAnim(this, 'idle', this.animT, 1);
+      }
     }
   }
   canAct() { return !this.dead && this.state !== 'attack' && this.state !== 'dodge' && this.state !== 'hit' && this.gcd <= 0; }

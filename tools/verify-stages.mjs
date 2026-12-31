@@ -96,8 +96,8 @@ check(has(shaderSrc, 'applyFog') && has(SHADERS.composite.frag, 'acesFilmic'), '
 check(has(shaderSrc, 'acesInputMat') && has(shaderSrc, 'rrtOdtFit'), 'เมทริกซ์สี ACES และ RRT/ODT fit');
 check(has(SHADERS.composite.frag, 'uBloomAmt') && has(SHADERS.composite.frag, 'vig') && has(SHADERS.composite.frag, 'grain'),
   'บลูม · วีเน็ต · เกรนภาพ');
-check(manifest.packs && manifest.packs.length === 4 && manifest.totalFiles > 200,
-  'ชุดสกิล 4 แพ็กฝังในเกม', `${manifest.packs && manifest.packs.length} แพ็ก / ${manifest.totalFiles} ไฟล์`);
+check(manifest.packs && manifest.packs.length === 5 && manifest.totalFiles > 200,
+  'ชุดสกิล 5 แพ็กฝังในเกม (เพิ่ม character-locomotion-setup)', `${manifest.packs && manifest.packs.length} แพ็ก / ${manifest.totalFiles} ไฟล์`);
 check(has(main80, 'const STAGES') || has(html, 'ห้าขั้นของการแต่งภาพ'), 'ห้าขั้นปรากฏในเกม (หน้าคู่มือ)');
 const i18n = (html.match(/const I18N = \{[\s\S]*?\n\};/) || [''])[0];
 check(/th:\s*\{/.test(i18n) && !/en:\s*\{/.test(i18n) && !/zh:\s*\{/.test(i18n), 'ภาษาไทยเท่านั้น (I18N)');
@@ -279,10 +279,22 @@ check(has(gameSrc, 'houseColliders(this.physics, h)') && has(gameSrc, 'worldGrou
 check(!has(ui9, 'data-act="map"') && !has(ui9, 't-map') && !has(css9, '.crosshair')
   && has(css9, '#f2ecdd') && has(css9, '--gdt-text'),
   'สีไอคอนตามภาพอ้างอิง + ลบไอคอนแผนที่ที่กดไม่ได้/ไอคอนเกิน');
-check(has(ui9, 'class="arm-bag"') && has(ui9, 'class="arm-core" data-act="inv"')
-  && has(css9, '.arm-bag.open .arm-left') && has(ui9, 'data-gdt-compound')
+check(!has(ui9, 'class="arm-bag"') && !has(ui9, 'class="arm-core" data-act="inv"')
+  && !has(ui9, "id: 'inv'") && !has(css9, '.arm-bag') && !has(css9, '.inv-tokens')
+  && !has(htmlAll, 'class="arm-bag"') && !has(htmlAll, 'class="arm-core"')
   && has(ui9, "designRecipe('ui.modalOpen')"),
-  'แขนยาวผ่ากลางมีถุงผ้า → แตะเข้าคลังของ ใช้ GameDesignTokens จริง');
+  'รอบที่ 10: ปุ่มกระเป๋า/แขนยาว/แผงคลังของหายไปจากเกมทั้งหมด แต่ GDT ยังใช้ได้');
+const loco10 = readFileSync(root + 'src/js/08_locomotion.js', 'utf8');
+const pilot10 = JSON.parse((htmlAll.match(/const ANIME_PILOT = (\{.*?\});\n/) || [])[1] || '{}');
+check(pilot10.files && pilot10.files.length === 80 && pilot10.gaits && pilot10.gaits.length === 6
+  && has(loco10, 'function stanceChain(') && has(loco10, 'function swingChain(')
+  && has(loco10, 'JOINT_LIMITS') && has(loco10, 'exportLocomotionClip')
+  && has(mainAll, 'LOCOMOTION_API:') && has(gameSrc, 'p.speedActual'),
+  'anime-pilot 80 ไฟล์ + สกิลวัดท่าทาง + IK/FK/ข้อจำกัดข้อต่อ เปิดให้เกมใช้จริง');
+const audit10 = execFileSync('node', ['tools/locomotion-audit.mjs'], { cwd: root, encoding: 'utf8' });
+console.log('  ' + audit10.trim().split('\n').slice(-2).join(' · '));
+check(/ผ่านทุกข้อ/.test(audit10) && !/FAIL/.test(audit10),
+  'ตรวจคลิป 4 จังหวะ: ไม่ลื่นเท้า/ไม่สแนปข้อต่อ/ลูปต่อเนื่อง + กระดูกตรงแอนิเมชัน 100%');
 check(has(shaderSrc, 'atmosphericScattering(') && has(shaderSrc, 'volumetricClouds(')
   && has(shaderSrc, 'vec3 godRays(') && has(shaderSrc, 'gradeColor(c,uGrade)')
   && has(shaderSrc, 'float flutter') && has(shaderSrc, 'layeredAtlas')

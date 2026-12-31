@@ -16,7 +16,6 @@ const ICON_PATHS = {
   coin: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6"/><rect x="10" y="10" width="4" height="4"/>',
   scroll: '<path d="M6 3 H17 A2 2 0 0 1 19 5 V19 A2 2 0 0 1 17 21 H6 A2 2 0 0 1 4 19 V5 A2 2 0 0 1 6 3 Z"/><path d="M8 8 H15 M8 12 H15 M8 16 H13"/>',
   gem: '<path d="M7 3 H17 L22 9 L12 22 L2 9 Z"/><path d="M2 9 H22 M7 3 L9 9 L12 22 L15 9 L17 3"/>',
-  bag: '<path d="M4 8 H20 L18 21 H6 Z"/><path d="M8 8 V5 A4 4 0 0 1 16 5 V8 M4 12 H20"/>',
   skills: '<path d="M12 2 L15 8 L22 9 L17 14 L18 21 L12 18 L6 21 L7 14 L2 9 L9 8 Z"/>',
   quest: '<path d="M5 3 H16 L20 7 V21 H5 Z"/><path d="M9 9 H16 M9 13 H16 M9 17 H13"/><path d="M16 3 V7 H20"/>',
   map: '<path d="M3 5 L9 3 L15 5 L21 3 V19 L15 21 L9 19 L3 21 Z"/><path d="M9 3 V19 M15 5 V21"/>',
@@ -59,7 +58,7 @@ const I18N = {
     title: 'ยุทธ์', subtitle: 'โลกเปิด · กำลังภายใน', start: 'เข้าสู่ยุทธภพ', continue: 'เดินทางต่อ',
     hp: 'พลังชีวิต', qi: 'ชี่', sta: 'กำลังกาย', level: 'ขั้น', coin: 'เงินตำลึง',
     interact: 'คุย / เปิด', attack: 'โจมตี', dodge: 'หลบเร็ว', jump: 'กระโดด', sprint: 'วิ่งเร็ว',
-    inventory: 'ถุงผ้า', skills: 'วิชา', quests: 'ภารกิจ', map: 'แผนที่', opts: 'ตั้งค่า', help: 'คู่มือ', shop: 'ร้านค้า',
+    skills: 'วิชา', quests: 'ภารกิจ', map: 'แผนที่', opts: 'ตั้งค่า', help: 'คู่มือ', shop: 'ร้านค้า',
     resume: 'เล่นต่อ', save: 'บันทึก', load: 'โหลด', title2: 'หน้าหลัก', quit: 'ปิด',
     death: 'สิ้นลม', respawn: 'ฟื้นคืน', dialogueHint: 'Space / คลิกเพื่อต่อ',
     quality: 'คุณภาพ', volume: 'เสียง', music: 'ดนตรี', lang: 'ภาษา',
@@ -72,7 +71,6 @@ const I18N = {
 };
 
 const PANELS = [
-  { id: 'inv', icon: 'bag', label: 'inventory', key: 'Tab' },
   { id: 'skills', icon: 'skills', label: 'skills', key: 'K' },
   { id: 'quests', icon: 'quest', label: 'quests', key: 'J' },
   { id: 'map', icon: 'map', label: 'map', key: 'M' },
@@ -206,19 +204,12 @@ class UI {
         <button class="cam-btn" data-act="camHold" title="ค้างสั้นให้อยู่นิ่ง">${svgIcon('pause', 17)}</button>
         <span class="cam-label">กล้องตามตัว</span>
       </div>
-      <div class="arm-bag" data-gdt-recipe="ui.holdConfirm">
-        <div class="arm-half arm-left"></div><div class="arm-half arm-right"></div>
-        <button class="arm-core" data-act="inv" title="เปิดถุงผ้า / คลังของ">${svgIcon('bag', 24)}<i class="arm-shine"></i></button>
-      </div>`;
+      `;
     R.appendChild(touch);
     this.touch = touch;
-    // กลุ่มล็อกกล้องบุคคลที่ 3 แบบ Roblox + แขนยาวผ่ากลางมีถุงผ้า
+    // กลุ่มล็อกกล้องบุคคลที่ 3 แบบ Roblox (รอบที่ 10: ไม่มีปุ่มกระเป๋า/แขนยาวอีกต่อไป)
     this.camGroup = touch.querySelector('.cam-group');
-    this.armBag = touch.querySelector('.arm-bag');
     this.cameraMode('follow');
-    const arm = this.armBag;
-    touch.addEventListener('pointerup', () => { if (arm) setTimeout(() => arm.classList.remove('open'), 320); });
-    touch.addEventListener('pointercancel', () => { if (arm) arm.classList.remove('open'); });
     let lastTouch = 0, lastAct = '';
     const fire = (e) => {
       const b = e.target.closest('[data-act]');
@@ -230,7 +221,6 @@ class UI {
       const act = b.dataset.act;
       if (act === lastAct && now - lastTouch < 90) return;
       lastTouch = now; lastAct = act;
-      if (act === 'inv' && this.armBag) { this.armBag.classList.add('open'); }
       this.touchAction(act);
     };
     touch.addEventListener('pointerdown', fire);
@@ -386,7 +376,7 @@ class UI {
   }
   updateWeather(w) { this.updateClock(); }
   updateAll() {
-    this.updateTracker(); this.updateInventory(); this.updateShop(); this.updateClock();
+    this.updateTracker(); this.updateShop(); this.updateClock();
     this.q('.pv-level').textContent = `${this.T('level')} ${this.g.player.level}`;
     this.q('.coin-n').textContent = this.g.player.coin;
   }
@@ -396,36 +386,12 @@ class UI {
     const b = this.panelBody;
     b.innerHTML = '';
     this.panelFoot.innerHTML = '';
-    if (name === 'inv') this.renderInv(b);
-    else if (name === 'skills') this.renderSkills(b);
+    if (name === 'skills') this.renderSkills(b);
     else if (name === 'quests') this.renderQuests(b);
     else if (name === 'map') this.renderBigMap(b);
     else if (name === 'shop') this.renderShop(b);
     else if (name === 'opts') this.renderOpts(b);
     else if (name === 'help') this.renderHelp(b);
-  }
-  renderInv(b) {
-    const inv = this.g.player.inventory;
-    const ids = Object.keys(inv).filter((k) => inv[k] > 0);
-    const compound = GDT_COMPOUNDS.find((c) => c.id === 'ResourceHeaderBar');
-    const head = `<div class="inv-tokens" data-gdt-compound="${compound ? compound.id : 'ResourceHeaderBar'}" data-gdt-tokens="${compound ? compound.tokens.join(' ') : ''}">
-      <span>${svgIcon('coin', 16)} เงินตำลึง ${this.g.player.coin}</span>
-      <span>${svgIcon('gem', 16)} ของ ${ids.length} ชนิด</span>
-      <span class="inv-tip">แตะของเพื่อใช้ / สวม</span></div>`;
-    if (!ids.length) b.innerHTML = head + `<div class="empty">ถุงผ้าว่างเปล่า</div>`;
-    else b.innerHTML = head + `<div class="item-grid">` + ids.map((id) => {
-      const it = ITEMS[id] || WEAPONS[id] || { name: id, desc: '', icon: 'gem' };
-      return `<div class="item" data-item="${id}">
-        <div class="item-ico">${svgIcon(it.icon || 'gem', 28)}</div>
-        <div class="item-n">${it.name}</div><div class="item-c">×${inv[id]}</div>
-        <div class="item-d">${it.desc || ('ความเสียหาย ' + (it.dmg || ''))}</div></div>`;
-    }).join('') + `</div>`;
-    b.onclick = (e) => {
-      const it = e.target.closest('.item'); if (!it) return;
-      this.g.useItem(it.dataset.item);
-      this.renderInv(b); this.updateHUD();
-    };
-    this.panelFoot.innerHTML = `<span>${this.T('coin')} ${this.g.player.coin}</span><span>${this.g.weapon().name}</span>`;
   }
   renderSkills(b) {
     const p = this.g.player;
@@ -513,7 +479,7 @@ class UI {
       ['W A S D', 'เดิน / เคลื่อนที่'], ['เมาส์', 'มองรอบ / กล้อง'], ['คลิกซ้าย / F', 'ฟัน (คอมโบสามชั้น)'],
       ['คลิกขวา', 'ฟันหนัก'], ['Space', 'กระโดด (ได้สองชั้น)'], ['Shift', 'วิ่งเร็ว'], ['Ctrl / Alt', 'หลบเร็ว'],
       ['E', 'คุย / เปิดหีบ'], ['1 2 3 4', 'คลื่นดาบ / ก้าวลม / ฝ่ามือเขย่าภู / ลมหายใจใน'],
-      ['Tab', 'ถุงผ้า'], ['K', 'วิชา'], ['J', 'ภารกิจ'], ['M', 'แผนที่'], ['O', 'ร้านค้า'],
+      ['K', 'วิชา'], ['J', 'ภารกิจ'], ['M', 'แผนที่'], ['O', 'ร้านค้า'],
       ['Esc', 'หยุดชั่วคราว / ปิด'], ['H', 'ซ่อนหน้าจอ'],
     ];
     b.innerHTML = `<div class="help-grid">${rows.map(([k, v]) => `<div class="help-k">${k}</div><div class="help-v">${v}</div>`).join('')}</div>
@@ -542,7 +508,6 @@ class UI {
     const g = this.g, p = g.player;
     if (g.state.dead) return;
     if (g.dialogue) { if (act === 'interact' || act === 'attack') g.advanceDialogue(); return; }
-    if (act === 'inv') { this.togglePanel('inv'); return; }
     if (act === 'camFree' || act === 'camLock' || act === 'camHold') {
       this.cameraMode(act === 'camFree' ? 'follow' : (act === 'camLock' ? 'lock' : 'hold'));
       return;
@@ -639,7 +604,6 @@ class UI {
     }).join('');
     this.q('.tracker-head').textContent = this.T('questTracker');
   }
-  updateInventory() { if (this.curPanel === 'inv') this.renderPanel('inv'); }
   updateShop() { if (this.curPanel === 'shop') this.renderPanel('shop'); }
   updateDamage() {
     const layer = this.q('.dmg-layer');

@@ -248,29 +248,6 @@ button,input{font-family:inherit}
 .t-weapon i{position:absolute;right:1px;bottom:0;font-style:normal;font-size:8px;color:var(--dim)}
 .t-weapon.on{color:#101a1a;border-color:#f0d69a;background:linear-gradient(160deg,rgba(230,196,120,.98),rgba(196,150,72,.96))}
 .t-weapon.on i{color:#101a1a}
-/* ---------- แขนยาวผ่ากลาง + ถุงผ้า (GameDesignTokens + assets) ---------- */
-.arm-bag{position:absolute;right:12px;top:248px;width:190px;height:48px;pointer-events:none;z-index:3}
-.arm-half{position:absolute;top:8px;width:82px;height:32px;border-radius:18px;
-  background:linear-gradient(180deg,rgba(38,46,44,.94),rgba(10,14,15,.96));
-  border:1px solid rgba(242,236,221,.26);box-shadow:0 3px 14px rgba(0,0,0,.65),inset 0 1px 0 rgba(242,236,221,.10);
-  transition:transform var(--gdt-dur-normal,240ms) cubic-bezier(.22,1.2,.36,1)}
-.arm-left{left:0;transform-origin:left center;border-right:2px solid var(--gdt-accent,#e6c98c)}
-.arm-right{right:0;transform-origin:right center;border-left:2px solid var(--gdt-accent,#e6c98c)}
-.arm-half:after{content:"";position:absolute;left:12px;right:12px;top:50%;height:1px;background:rgba(242,236,221,.13)}
-.arm-bag .arm-left{transform:translateX(-6px)}
-.arm-bag .arm-right{transform:translateX(6px)}
-.arm-bag.open .arm-left{transform:translateX(-22px) rotate(-11deg)}
-.arm-bag.open .arm-right{transform:translateX(22px) rotate(11deg)}
-.arm-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:46px;height:46px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;
-  color:var(--gdt-text,#f2ecdd);border:1px solid var(--gdt-focus,#f4e7c4);
-  background:radial-gradient(circle at 35% 30%,rgba(54,48,38,.96),rgba(14,16,16,.98));
-  box-shadow:0 0 18px rgba(230,201,140,.32),inset 0 0 16px rgba(230,201,140,.12);
-  pointer-events:auto;cursor:pointer;overflow:hidden;transition:transform var(--gdt-dur-fast,140ms)}
-.arm-core:active,.arm-bag.open .arm-core{transform:translate(-50%,-50%) scale(1.12)}
-.arm-shine{position:absolute;inset:0;border-radius:50%;background:linear-gradient(120deg,transparent 35%,rgba(255,246,214,.35) 50%,transparent 65%);
-  transform:translateX(-120%);animation:armShine 3.4s ease-in-out infinite}
-@keyframes armShine{0%,68%{transform:translateX(-120%)}88%,100%{transform:translateX(120%)}}
 /* ---------- กลุ่มล็อกกล้องบุคคลที่ 3 แบบ Roblox ---------- */
 .cam-group{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:5px;align-items:center;
   pointer-events:auto;padding:5px 8px;border-radius:20px;background:var(--gdt-surface,rgba(14,18,19,.78));
@@ -280,11 +257,6 @@ button,input{font-family:inherit}
   transition:transform var(--gdt-dur-fast,140ms),border-color var(--gdt-dur-fast,140ms)}
 .cam-btn.on{color:#151a18;background:var(--gdt-accent,#e6c98c);border-color:var(--gdt-focus,#f4e7c4);transform:scale(1.06)}
 .cam-label{font-size:10px;color:rgba(242,236,221,.72);white-space:nowrap;padding:0 4px}
-.inv-tokens{display:flex;gap:18px;align-items:center;padding:10px 14px;margin-bottom:16px;
-  background:var(--gdt-surface,rgba(18,22,22,.9));border:1px solid rgba(242,236,221,.18);
-  border-radius:8px;font-size:12px;color:var(--gdt-text,#f2ecdd)}
-.inv-tokens .ic{color:var(--gdt-accent,#e6c98c);margin-right:6px}
-.inv-tip{margin-left:auto;color:rgba(242,236,221,.55);font-size:11px}
 @media (pointer:coarse){
   .touch-ui{display:block}
   .hud-skills{display:none}
@@ -302,7 +274,6 @@ button,input{font-family:inherit}
   .t-joy{width:86px;height:86px;left:10px;bottom:10px}
   .t-joy i{width:36px;height:36px}
   .t-cluster{transform:scale(.78);transform-origin:bottom right;right:0;bottom:0}
-  .arm-bag{top:188px;right:10px;transform:scale(.84);transform-origin:top right}
   .cam-group{top:6px;transform:translateX(-50%) scale(.86);transform-origin:top center}
   .hud-right{transform:scale(.68);transform-origin:top right}
   .hud-left{transform:scale(.7);transform-origin:top left}
@@ -688,7 +659,7 @@ const TEX = {
 'use strict';
 
 // Injected at build time: { packs:[{id,name,files,rules}], totalFiles, stages }.
-const SKILL_MANIFEST = {"packs":[{"id":"game-design-tokens","name":"โทเคนออกแบบเกม","version":"1","files":9,"rules":["Game Design Tokens (`gdt`)","Welcome and briefing","The flow","`gdt next` and `gdt done`","With MCP tools instead of a shell","When the page does not open","Editing without the flow","Feedback and handoff","References"],"techniques":0},{"id":"gamedev","name":"พัฒนาเกม","version":"1","files":24,"rules":["Gamedev","Ask only what matters","Loop","Frame limit","Capture and compare","Which reference to read","Rules","Report"],"techniques":0},{"id":"level-atmosphere","name":"บรรยากาศฉาก","version":"1","files":20,"rules":["Level Atmosphere","Activation Contract","Hard Rules","Decision Gates","Execution Steps","Output Contract","References"],"techniques":54},{"id":"mapsynth","name":"สังเคราะห์พื้นผิว (Mapsynth)","version":"1","files":227,"rules":["พรีเซตเปลือกสน 2048","อ่านสแกนครั้งเดียวแล้วทิ้ง","เก็บขอบ สี และความขรุขระของหิน","MSY1 · 85 กิโลไบต์ต่อตารางเมตร"],"techniques":0}],"totalFiles":280,"stages":["รูปทรง","แสง","น้ำ","ต้นไม้","แต่งภาพรวม"]};
+const SKILL_MANIFEST = {"packs":[{"id":"character-locomotion-setup","name":"ชีวกลศาสตร์ท่าเดิน/วิ่ง","version":"1","files":11,"rules":["character-locomotion-setup","Set up the motion","Check the export","Two traps to check by hand","Report"],"techniques":0},{"id":"game-design-tokens","name":"โทเคนออกแบบเกม","version":"1","files":9,"rules":["Game Design Tokens (`gdt`)","Welcome and briefing","The flow","`gdt next` and `gdt done`","With MCP tools instead of a shell","When the page does not open","Editing without the flow","Feedback and handoff","References"],"techniques":0},{"id":"gamedev","name":"พัฒนาเกม","version":"1","files":24,"rules":["Gamedev","Ask only what matters","Loop","Frame limit","Capture and compare","Which reference to read","Rules","Report"],"techniques":0},{"id":"level-atmosphere","name":"บรรยากาศฉาก","version":"1","files":20,"rules":["Level Atmosphere","Activation Contract","Hard Rules","Decision Gates","Execution Steps","Output Contract","References"],"techniques":54},{"id":"mapsynth","name":"สังเคราะห์พื้นผิว (Mapsynth)","version":"1","files":227,"rules":["พรีเซตเปลือกสน 2048","อ่านสแกนครั้งเดียวแล้วทิ้ง","เก็บขอบ สี และความขรุขระของหิน","MSY1 · 85 กิโลไบต์ต่อตารางเมตร"],"techniques":0}],"totalFiles":291,"stages":["รูปทรง","แสง","น้ำ","ต้นไม้","แต่งภาพรวม"]};
 // 54 เทคนิคบรรยากาศจาก skills/level-atmosphere + พรีเซต Mapsynth ทั้งหมด 120 ชุด
 // ถูก inject ตอน build และอ่านจริงใน Game / 80_main (ไม่ใช่แค่รายชื่อ)
 const ATMOS = [[1,"Objects grouped by task","01-objects"],[2,"Personal signatures","01-objects"],[3,"Shared space","01-objects"],[4,"Visible absence","01-objects"],[5,"Wear from use","01-objects"],[6,"Interrupted activity","01-objects"],[7,"Specific evidence","01-objects"],[8,"A possession over time","01-objects"],[9,"Familiar scale reference","02-depth"],[10,"Background parallax","02-depth"],[11,"Aerial perspective","02-depth"],[12,"Concentrated detail","02-depth"],[13,"Local palette","02-depth"],[14,"Light with a visible source","03-light"],[15,"Selective backlighting","03-light"],[16,"Shadows that match the caster","03-light"],[17,"One daylight clock","03-light"],[18,"Low and localized fog","03-light"],[19,"Airborne material","03-light"],[20,"Shared wind direction","04-flow"],[21,"Traveling gust","04-flow"],[22,"Material response to wind","04-flow"],[23,"Variation in local sway","04-flow"],[24,"Water flow direction","04-flow"],[25,"Foam at boundaries","04-flow"],[26,"Waterfall stages","04-flow"],[27,"Reflections on moving water","04-flow"],[28,"Weather on surfaces","05-weather"],[29,"Shelter and exposure","05-weather"],[30,"Gradual seasonal change","05-weather"],[31,"Local holiday traditions","05-weather"],[32,"Wildlife by habitat","05-weather"],[33,"Wildlife by time of day","05-weather"],[34,"Work that fits the place","06-residents"],[35,"Distinct habits","06-residents"],[36,"Daily routine","06-residents"],[37,"Reaction to weather","06-residents"],[38,"Coordinated public activity","06-residents"],[39,"Acknowledging a passerby","06-residents"],[40,"Continuity off screen","06-residents"],[41,"Crowd detail by distance","06-residents"],[42,"Ambient sound bed","07-sound"],[43,"Irregular local sounds","07-sound"],[44,"Point sources beyond the frame","07-sound"],[45,"Continuous sound along a path","07-sound"],[46,"Ambient zones","07-sound"],[47,"Sound that follows world state","07-sound"],[48,"Material contact sounds","07-sound"],[49,"Transfer between tasks","08-processes"],[50,"Accumulation and clearing","08-processes"],[51,"Resource depletion and recovery","08-processes"],[52,"Visible construction","09-finish"],[53,"Surface transitions","09-finish"],[54,"Variation within a family","09-finish"]];
@@ -794,6 +765,360 @@ function upstreamSummary() {
     atmos: typeof ATMOS !== 'undefined' ? ATMOS.length : 0,
     presets: typeof MAPSYNTH_PRESETS !== 'undefined' ? MAPSYNTH_PRESETS.length : 0,
   };
+}
+
+
+/* ===== 08_locomotion.js ===== */
+/* ============================================================================
+ * 08_locomotion.js — ชีวกลศาสตร์การเดิน/วิ่งของซามูrai (pure, ไม่พึ่ง DOM/WebGL)
+ *
+ * ศึกษางานวิจัยก่อนวางท่า (docs/locomotion-biomechanics.md), ถอดตารางจังหวะจาก
+ * vendor/anime-pilot/models/gaits.ts และวิธี IK/FK จาก models/gait.ts,
+ * ใช้ขีดจำกัดทางกายวิภาคและชื่อช่องสัญญาณของสกิล character-locomotion-setup
+ *   · ฝั่งเหยียบ = IK ล็อกกับพื้น (distance-matched, ไม่มี foot sliding)
+ *   · ฝั่งลอย/แกว่ง = FK นำด้วยสะโพก, ต่อ C¹ ด้วย Hermite bow()
+ *   · เชิงกราน↔อก counter-rotation, ศีรษะทรงตัว, ไหล่→ข้อศอก→ข้อมือหน่วงเป็นชั้น
+ * ==========================================================================*/
+'use strict';
+
+/* ข้อมูลจาก repo ที่ติดตั้งครบ 80 ไฟล์ ฝังโดย tools/build.mjs */
+const ANIME_PILOT = {"url":"github.com/andrewtdiz/anime-pilot","version":"Clay 0.5.8","files":[[".claude/skills/anime-character-in-code/SKILL.md",6404],[".claude/skills/anime-character-in-code/references/body.md",6281],[".claude/skills/anime-character-in-code/references/clay.md",2638],[".claude/skills/anime-character-in-code/references/face.md",7693],[".claude/skills/anime-character-in-code/references/iterate.md",6186],[".claude/skills/anime-character-in-code/references/shading.md",5989],[".claude/skills/anime-character-in-code/scripts/compare.py",7120],[".gitignore",49],["LICENSE",1071],["README.md",4072],["assets/textures/clear.png",93],["assets/textures/coat.png",279707],["assets/textures/emblem.png",15618],["assets/textures/legs.png",189597],["clay.json",82],["docs/body.jpg",89715],["docs/edit.jpg",74538],["docs/eye.jpg",84123],["docs/face.jpg",131118],["docs/hair.jpg",69130],["docs/pilot.jpg",202611],["docs/rig.jpg",78161],["docs/run.jpg",73683],["main.ts",5092],["models/belt.ts",10512],["models/bones.ts",3320],["models/boots.ts",17836],["models/coat.ts",41445],["models/figure.ts",9994],["models/fingers.ts",5383],["models/form.ts",15843],["models/gait.ts",16047],["models/gaits.ts",6136],["models/hair.ts",40981],["models/hands.ts",9937],["models/harness.ts",8822],["models/head.ts",12024],["models/holster.ts",5629],["models/kit.ts",5355],["models/legs.ts",739],["models/moves.ts",20615],["models/pads.ts",4926],["models/pilot.ts",2812],["models/pistol.ts",7333],["models/poser.ts",16241],["models/rig.ts",7881],["models/sculpt.ts",16614],["models/seams.ts",5944],["models/shade.ts",8466],["models/torso.ts",5894],["models/trousers.ts",9603],["models/wrap.ts",9330],["prompt/README.md",1364],["prompt/character/1-bust-turnaround.webp",137850],["prompt/character/2-side-normal.webp",83826],["prompt/character/3-side.webp",89820],["prompt/character/4-front-normal.webp",120746],["prompt/character/5-front.webp",133330],["prompt/character/6-back-normal.webp",76574],["prompt/character/7-back.webp",90860],["prompt/character/8-back-2.webp",90860],["prompt/character/9-bust-turnaround-normal.webp",126590],["prompt/scene.webp",290142],["src/player/face.ts",25954],["src/player/knees.ts",2560],["src/player/look.ts",2042],["src/player/measures.ts",484],["src/player/paint/coat.ts",2386],["src/player/paint/hair.ts",13531],["src/player/paint/legs.ts",1812],["src/player/paint/torso.ts",8913],["src/player/springs.ts",30328],["src/player/tempo.ts",574],["src/player/toon.ts",15005],["src/world/light.ts",1402],["tests/studio.ts",7083],["tests/viewer.ts",594],["tools/coat_prints.py",20667],["tools/legs_prints.py",10767],["tsconfig.json",109]],"gaits":[{"name":"Stroll_Loop","speed":0.75,"cycle":1.24,"stay":0.57,"ahead":0.31},{"name":"Walk_Loop","speed":1.45,"cycle":0.93,"stay":0.55,"ahead":0.395},{"name":"Trot_Loop","speed":3,"cycle":0.74,"stay":0.29,"ahead":0.335},{"name":"Jog_Loop","speed":4.4,"cycle":0.68,"stay":0.23,"ahead":0.35},{"name":"Run_Loop","speed":5.7,"cycle":0.63,"stay":0.19,"ahead":0.35},{"name":"Sprint_Loop","speed":7,"cycle":0.585,"stay":0.165,"ahead":0.36}]};
+
+const LDEG = Math.PI / 180, LRAD = 180 / Math.PI;
+/* 1 เมตรชีวกลศาสตร์ = 3.6 หน่วยเกม: เดิน 1.21 m/s ≈ 4.4 หน่วย/วิ, วิ่งอัตโนมัติ 2.89 ≈ 10.4 */
+const LOCO_UNITS_PER_METRE = 3.6;
+
+/* ชื่อช่องสัญญาณตรงกับ skills/character-locomotion-setup/scripts/check_locomotion.py */
+const JOINT_LIMITS = {
+  wrist_deviation: [-20, 30], wrist_flexion: [-70, 80], wrist_rotation: [-90, 90],
+  elbow_flexion: [0, 150], shoulder_flexion: [-60, 180], hip_flexion: [-30, 125],
+  hip_rotation: [-45, 45], knee_flexion: [0, 150], ankle_flexion: [-50, 20],
+  spine_rotation: [-45, 45], neck_rotation: [-80, 80],
+};
+function clampJoint(kind, deg) {
+  const r = JOINT_LIMITS[kind];
+  return r ? Math.max(r[0], Math.min(r[1], deg)) : deg;
+}
+
+/* cadence = ก้าว/นาที (2 ก้าวต่อวัฏจักร), stride = เมตร/วัฏจักร,
+ * lean/angles เป็นองศา; duty = สัดส่วน stance ต่อวัฏจักร */
+const GAITS = [
+  { id: 'walk',   name: 'เดิน',    cadence: 112, stride: 1.30, lean: 3,  duty: 0.60,
+    twist: 4.0, counter: 6.0, tilt: 2.4, slope: 1.8, bounce: 0.012, sit: 0.010,
+    thighPeak: 28, kneePeak: 62, arm: 18, elbow: [11, 34], roll: -12, push: 10,
+    clearance: 0.030, sway: 0.022, headGain: 0.85 },
+  { id: 'jog',    name: 'จ๊อกกิ้ง', cadence: 160, stride: 2.10, lean: 8,  duty: 0.34,
+    twist: 6.0, counter: 9.0, tilt: 4.0, slope: 4.0, bounce: 0.026, sit: 0.036,
+    thighPeak: 42, kneePeak: 90, arm: 32, elbow: [46, 84], roll: -7, push: 11,
+    clearance: 0.055, sway: 0.016, headGain: 0.88 },
+  { id: 'run',    name: 'วิ่ง',    cadence: 180, stride: 3.00, lean: 12, duty: 0.28,
+    twist: 7.5, counter: 12.0, tilt: 3.8, slope: 3.6, bounce: 0.032, sit: 0.052,
+    thighPeak: 54, kneePeak: 102, arm: 40, elbow: [56, 108], roll: -3, push: 13,
+    clearance: 0.070, sway: 0.011, headGain: 0.90 },
+  { id: 'sprint', name: 'พุ่งตัว', cadence: 240, stride: 4.20, lean: 17, duty: 0.16,
+    twist: 8.0, counter: 13.0, tilt: 3.6, slope: 3.2, bounce: 0.031, sit: 0.060,
+    thighPeak: 64, kneePeak: 104, arm: 48, elbow: [62, 110], roll: -2, push: 16,
+    clearance: 0.085, sway: 0.009, headGain: 0.92 },
+];
+function gaitSpec(id) {
+  const g = GAITS.find((x) => x.id === id) || GAITS[0];
+  const cycle = 120 / g.cadence;                 // วินาทีต่อ 2 ก้าว
+  const speed = g.stride / cycle;                // m/s = cadence × stride / 120
+  const stanceTravel = g.stride * g.duty;        // ระยะที่เท้าเหยียบไหลถอยหลัง
+  return { ...g, cycle, speed, stanceTravel, ahead: stanceTravel / 2,
+    stepLength: g.stride / 2, stepTime: cycle / 2, gameStride: g.stride * LOCO_UNITS_PER_METRE };
+}
+/* เลือกจังหวะจากความเร็วจริงของ physics body (หน่วยเกม → m/s) */
+function gaitForSpeed(speed, units = LOCO_UNITS_PER_METRE) {
+  const mps = Math.max(0, speed) / units;
+  let best = GAITS[0];
+  for (const g of GAITS) if (mps >= gaitSpec(g.id).speed * 0.86) best = g;
+  return best.id;
+}
+function gaitPhaseAt(id, t) { return ((t / gaitSpec(id).cycle + 0.66) % 1 + 1) % 1; }
+
+/* ---- เรขาคณิต rig (BONES ใน 40_entities.js): ขา 0.44 + 0.42 ---- */
+const THIGH_LEN = 0.44, SHIN_LEN = 0.42, HIP_Y = 0.93, HIP_LOCAL_Y = -0.06,
+  HIP_SIDE = 0.14, ANKLE_Y = 0.14, FOOT_SIDE = 0.14, START = 0.66, LATE = 0.010, CALM = 0.93;
+
+/* ---- มุม/เมทริกซ์ของ rig ตาม m4compose ใน 00_core.js ---- */
+/* rot3 เก็บ 3 คอลัมน์ (column-major): c=[c0x,c0y,c0z,c1x,c1y,c1z,c2x,c2y,c2z] */
+function rot3(rx, ry, rz) {
+  const cx = Math.cos(rx), sxr = Math.sin(rx), cy = Math.cos(ry), syr = Math.sin(ry),
+    cz = Math.cos(rz), szr = Math.sin(rz);
+  // เก็บเป็น 3 คอลัมน์ของ m4compose: (m00,m01,m02), (m10,m11,m12), (m20,m21,m22)
+  return [cy * cz + syr * sxr * szr, cx * szr, -syr * cz + cy * sxr * szr,
+    -cy * szr + syr * sxr * cz, cx * cz, syr * szr + cy * sxr * cz,
+    syr * cx, -sxr, cy * cx];
+}
+function apply3(c, v) {
+  return [c[0] * v[0] + c[3] * v[1] + c[6] * v[2],
+    c[1] * v[0] + c[4] * v[1] + c[7] * v[2],
+    c[2] * v[0] + c[5] * v[1] + c[8] * v[2]];
+}
+function mul3(A, B) {
+  const o = new Array(9);
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++)
+    o[j * 3 + i] = A[i] * B[j * 3] + A[3 + i] * B[j * 3 + 1] + A[6 + i] * B[j * 3 + 2];
+  return o;
+}
+function inv3(A) { return [A[0], A[3], A[6], A[1], A[4], A[7], A[2], A[5], A[8]]; }
+function euler3(c) {
+  return [Math.asin(Math.max(-1, Math.min(1, -c[7]))),
+    Math.atan2(c[6], c[8]), Math.atan2(c[1], c[4])];
+}
+/* หมุนน้อยที่สุดจากเวกเตอร์ a ไป b (Rodrigues) */
+function rotFromTo(a, b) {
+  const k = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const s = Math.hypot(k[0], k[1], k[2]), d = Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+  if (s < 1e-9) return d > 0 ? [1, 0, 0, 0, 1, 0, 0, 0, 1] : rot3(Math.PI, 0, 0);
+  const x = k[0] / s, y = k[1] / s, z = k[2] / s, t = 1 - d, si = Math.sqrt(Math.max(0, 1 - d * d));
+  const K = [0, -z, y, z, 0, -x, -y, x, 0]; // row-major skew
+  const R = [d + K[0] * si + t * x * x, K[1] * si + t * x * y, K[2] * si + t * x * z,
+    K[3] * si + t * y * x, d + K[4] * si + t * y * y, K[5] * si + t * y * z,
+    K[6] * si + t * z * x, K[7] * si + t * z * y, d + K[8] * si + t * z * z];
+  return [R[0], R[3], R[6], R[1], R[4], R[7], R[2], R[5], R[8]]; // → column-major
+}
+const DOWN = [0, -1, 0], FORWARD = [0, 0, 1];
+function unit(v) { const n = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / n, v[1] / n, v[2] / n]; }
+
+/* IK วิเคราะห์ 2 ท่อน (law of cosines) ใช้เป็นค่าเริ่ม/ตรวจสอบ */
+function solveLegIK(hipY, hipZ, ankleY, ankleZ, l1 = THIGH_LEN, l2 = SHIN_LEN) {
+  const dy = ankleY - hipY, dz = ankleZ - hipZ;
+  const raw = Math.hypot(dy, dz), r = Math.max(Math.abs(l1 - l2) + 1e-4, Math.min(l1 + l2 - 1e-4, raw));
+  const theta = Math.atan2(dz, -dy);
+  const alpha = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + r * r - l2 * l2) / (2 * l1 * r))));
+  const beta = Math.acos(Math.max(-1, Math.min(1, (l2 * l2 + r * r - l1 * l1) / (2 * l2 * r))));
+  const thigh = theta + alpha, knee = alpha + beta, shinAbs = theta - beta;
+  return { thigh: thigh * LRAD, knee: knee * LRAD, shinAbs: shinAbs * LRAD,
+    reach: raw, reachClamped: raw > l1 + l2 - 1e-4 };
+}
+/* FK: ตำแหน่งข้อเท้าจากมุมสะโพก/เข่า (hip-led) */
+function legFK(g, thighDeg, kneeDeg) {
+  const a = thighDeg * LDEG, b = (thighDeg - kneeDeg) * LDEG;
+  return { y: HIP_LOCAL_Y - THIGH_LEN * Math.cos(a) - SHIN_LEN * Math.cos(b),
+    z: THIGH_LEN * Math.sin(a) + SHIN_LEN * Math.sin(b), shinAbsDeg: thighDeg - kneeDeg };
+}
+/* Hermite อันดับ 3 ที่รับความเร็วต้น/ปลาย (จาก models/gait.ts) */
+function bow(a, va, b, vb, h, t) {
+  const u = Math.max(0, Math.min(1, t / h)), u2 = u * u, u3 = u2 * u;
+  return a * (2 * u3 - 3 * u2 + 1) + va * h * (u3 - 2 * u2 + u)
+    + b * (3 * u2 - 2 * u3) + vb * h * (u3 - u2);
+}
+function curve(keys, x) {
+  let i = 0;
+  while (i < keys.length - 2 && x > keys[i + 1][0]) i++;
+  const a = keys[i], b = keys[i + 1];
+  const u = Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0] || 1)));
+  return a[1] + (b[1] - a[1]) * (u * u * (3 - 2 * u)); // smoothstep, อนุพันธ์ 0 ที่คีย์
+}
+function rollCurve(g, q) {
+  const u = q / g.duty;
+  return curve([[0, g.roll], [0.12, g.roll * 0.35], [0.24, 0], [0.45, 1.5], [0.72, 5], [1, g.push]], u);
+}
+function ride(g, p) { return -g.sit - g.bounce * Math.cos((p - 0.03) * 4 * Math.PI); }
+
+/* สร้างท่าขาแบบตรงกับ computeBones() ทุกประการ:
+ * R_abs = R_parent × R_local; ตำแหน่งข้อเท้า = hip + R_thigh·(0,−L1,0) + R_shin·(0,−L2,0)
+ * คืน Euler ของแต่ละข้อ (เรเดียน) + ตำแหน่งจริงของกระดูกเท้า → โมเดลกับแอนิเมชันตรงกัน 100% */
+function legChain(g, p, side, hipsE, dirThigh, dirShin, ankleDeg) {
+  const Rh = rot3(hipsE[0], hipsE[1], hipsE[2]);
+  const hipPos = apply3(Rh, [-side * HIP_SIDE, HIP_LOCAL_Y, 0]);
+  hipPos[1] += HIP_Y + ride(g, p);
+  const Rt = rotFromTo(DOWN, unit(dirThigh)), Rs = rotFromTo(DOWN, unit(dirShin));
+  const Rf = rot3(ankleDeg * LDEG, 0, 0);
+  const thighE = euler3(mul3(inv3(Rh), Rt));
+  const shinE = euler3(mul3(inv3(Rt), Rs));
+  const footE = euler3(mul3(inv3(Rs), Rf));
+  const dt = apply3(Rt, DOWN), ds = apply3(Rs, DOWN);
+  const pos = [hipPos[0] + THIGH_LEN * dt[0] + SHIN_LEN * ds[0],
+    hipPos[1] + THIGH_LEN * dt[1] + SHIN_LEN * ds[1],
+    hipPos[2] + THIGH_LEN * dt[2] + SHIN_LEN * ds[2]];
+  return { thighE, shinE, footE, position: pos,
+    thigh: Math.atan2(dt[2], -dt[1]) * LRAD,
+    shinAbs: Math.atan2(ds[2], -ds[1]) * LRAD,
+    dirThigh: dt, dirShin: ds };
+}
+/* IK ที่เหยียบ: แก้ 3 มิติจาก hip จริง (รวม rotation ของเชิงกราน) ไปตำแหน่งส้นเท้าที่ล็อกไว้ */
+function stanceChain(g, q, p, hipsE, side) {
+  const z = g.ahead - g.stride * q;
+  const target = [-side * FOOT_SIDE, ANKLE_Y, z];
+  const Rh = rot3(hipsE[0], hipsE[1], hipsE[2]);
+  const hip = apply3(Rh, [-side * HIP_SIDE, HIP_LOCAL_Y, 0]); hip[1] += HIP_Y + ride(g, p);
+  const d = [target[0] - hip[0], target[1] - hip[1], target[2] - hip[2]];
+  const raw = Math.hypot(d[0], d[1], d[2]);
+  const r = Math.max(Math.abs(THIGH_LEN - SHIN_LEN) + 1e-4, Math.min(THIGH_LEN + SHIN_LEN - 1e-4, raw));
+  const dir = unit(d), pole = unit(apply3(Rh, FORWARD));
+  let f = [pole[0] - dir[0] * (pole[0] * dir[0] + pole[1] * dir[1] + pole[2] * dir[2]),
+    pole[1] - dir[1] * (pole[0] * dir[0] + pole[1] * dir[1] + pole[2] * dir[2]),
+    pole[2] - dir[2] * (pole[0] * dir[0] + pole[1] * dir[1] + pole[2] * dir[2])];
+  if (Math.hypot(f[0], f[1], f[2]) < 1e-6) f = FORWARD.slice();
+  f = unit(f);
+  const alpha = Math.acos(Math.max(-1, Math.min(1, (THIGH_LEN ** 2 + r ** 2 - SHIN_LEN ** 2) / (2 * THIGH_LEN * r))));
+  const beta = Math.acos(Math.max(-1, Math.min(1, (SHIN_LEN ** 2 + r ** 2 - THIGH_LEN ** 2) / (2 * SHIN_LEN * r))));
+  const ca = Math.cos(alpha), sa = Math.sin(alpha), cb = Math.cos(beta), sb = Math.sin(beta);
+  const dt = unit([ca * dir[0] + sa * f[0], ca * dir[1] + sa * f[1], ca * dir[2] + sa * f[2]]);
+  const ds = unit([cb * dir[0] - sb * f[0], cb * dir[1] - sb * f[1], cb * dir[2] - sb * f[2]]);
+  const ankle = clampJoint('ankle_flexion', rollCurve(g, q));
+  const c = legChain(g, p, side, hipsE, dt, ds, ankle);
+  return { ...c, knee: c.thigh - c.shinAbs, ankle, q, z, mode: 'IK', planted: true,
+    reach: raw, reachClamped: raw > THIGH_LEN + SHIN_LEN - 1e-4 };
+}
+/* FK ที่ลอย: มุมสะโพกเป็นตัวนำ เข่า/ข้อเท้าตามหลัง; ตำแหน่งเท้ามาจาก FK ไม่ได้บังคับเป้าหมาย */
+const E = 0.002;
+function swingChain(g, q, p, hipsE, side) {
+  const all = 1 - g.duty, u = (q - g.duty) / all, bell = Math.sin(Math.PI * u) ** 2;
+  const off = stanceChain(g, g.duty, p, hipsE, side), on = stanceChain(g, 0, p, hipsE, side);
+  const offB = stanceChain(g, g.duty - E, p, hipsE, side), onA = stanceChain(g, E, p, hipsE, side);
+  // ความเร็วต้น/ปลายจาก IK แต่จำกัดไม่ให้ Hermite แกว่งเกินจนขาเหยียดทะลุพื้น
+  const vel = (a, b, k) => Math.max(-90, Math.min(90, (a[k] - b[k]) / E * all));
+  const th = clampJoint('hip_flexion', bow(off.thigh, vel(off, offB, 'thigh'), on.thigh, vel(onA, on, 'thigh'), 1, u) + g.thighPeak * bell);
+  const kn = clampJoint('knee_flexion', bow(off.knee, vel(off, offB, 'knee'), on.knee, vel(onA, on, 'knee'), 1, u) + g.kneePeak * bell);
+  const an = clampJoint('ankle_flexion', bow(off.ankle, vel(off, offB, 'ankle'), on.ankle, vel(onA, on, 'ankle'), 1, u) - 5 * bell);
+  const a = th * LDEG, s = (th - kn) * LDEG;
+  const dt = [0, -Math.cos(a), Math.sin(a)], ds = [0, -Math.cos(s), Math.sin(s)];
+  const c = legChain(g, p, side, hipsE, dt, ds, an);
+  return { ...c, knee: kn, ankle: an, q, z: c.position[2], mode: 'FK', planted: false,
+    reach: 0, reachClamped: false, clearanceBoost: g.clearance * bell };
+}
+/* q ของเท้าแต่ละข้างในวัฏจักร; ขวาช้ากว่าเล็กน้อย (LATE) */
+function legAt(g, p, side, hipsE) {
+  const begin = side > 0 ? 0 : 0.5 + LATE * 0.5;
+  const q = (((p - begin) % 1) + 1) % 1;
+  const calm = side > 0 ? 1 : CALM;
+  const a = q <= g.duty ? stanceChain(g, q, p, hipsE, side) : swingChain(g, q, p, hipsE, side);
+  return { ...a, side, calm };
+}
+
+/* ---- ท่าทั้งตัว: มุมเป็นเรเดียนสำหรับ Character.pose ---- */
+function locomotionPose(id, phase) {
+  const g = gaitSpec(id);
+  const p = ((phase % 1) + 1) % 1;
+  const once = (at) => Math.cos((p - at) * 2 * Math.PI);
+  const twice = (at) => Math.cos((p - at) * 4 * Math.PI);
+  const hipsLean = g.lean * 0.45 + 0.5 * twice(0.055);
+  const torsoLean = g.lean + 0.8 * twice(0.10);
+  const pelvisYaw = g.twist * once(0.01);
+  const torsoYaw = -g.counter * once(0.045);
+  const tilt = g.tilt * once(0.15), slope = -g.slope * once(0.20) - 0.3;
+  /* ศีรษะทรงตัว: หักล้าง lean รวม + lag อกเล็กน้อย */
+  const headLean = -g.headGain * (hipsLean + torsoLean) + g.lean * 0.12;
+  const headYaw = 0.16 * g.counter * once(0.10);
+  const hipsE = [hipsLean * LDEG, pelvisYaw * LDEG, tilt * LDEG];
+  // เชิงกรานหมุนจริง → IK/FK แก้ใน 3 มิติโดยอ้าง R_hips เดียวกับ computeBones()
+  const L = legAt(g, p, 1, hipsE), R = legAt(g, p, -1, hipsE);
+  /* ไหล่นำ → ข้อศอกตาม 0.06 cycle → ข้อมือตามอีก 0.06 cycle (≈2 เฟรม/ชั้นที่ 30 fps) */
+  const armSide = (s) => {
+    const late = s > 0 ? 0 : LATE, calm = s > 0 ? 1 : CALM;
+    const shoulder = -s * g.arm * calm * once(0.015 + late);
+    const elbow = g.elbow[0] + (g.elbow[1] - g.elbow[0]) * (0.5 + 0.5 * -s * once(0.075 + late));
+    const wrist = 6 * calm * once(0.135 + late);       // deviation ใกล้ neutral
+    const droop = -4 + 4 * once(0.195 + late);
+    return { shoulder: clampJoint('shoulder_flexion', shoulder),
+      elbow: clampJoint('elbow_flexion', elbow),
+      wristDev: clampJoint('wrist_deviation', wrist),
+      wristFlex: clampJoint('wrist_flexion', droop),
+      wristRot: clampJoint('wrist_rotation', 0.5 * wrist) };
+  };
+  const AL = armSide(1), AR = armSide(-1);
+  const angles = {
+    hips: hipsE.slice(),
+    torso: [torsoLean * LDEG, torsoYaw * LDEG, slope * LDEG],
+    head: [headLean * LDEG, headYaw * LDEG, 0.30 * tilt * LDEG],
+    // Euler ของแต่ละข้อจาก legChain(): ตรงกับ computeBones() ทุกแกน
+    legL: L.thighE.slice(), shinL: L.shinE.slice(), footL: L.footE.slice(),
+    legR: R.thighE.slice(), shinR: R.shinE.slice(), footR: R.footE.slice(),
+    armL: [-AL.shoulder * LDEG, 0, 0.14], foreL: [-AL.elbow * LDEG, 0, 0], handL: [-AL.wristFlex * LDEG, AL.wristRot * LDEG, AL.wristDev * LDEG],
+    armR: [-AR.shoulder * LDEG, 0, -0.14], foreR: [-AR.elbow * LDEG, 0, 0], handR: [-AR.wristFlex * LDEG, AR.wristRot * LDEG, AR.wristDev * LDEG],
+    hair: [-g.lean * 0.009, 0.10 * Math.sin((p - 0.05) * 2 * Math.PI), 0],
+    robe: [g.lean * 0.006, 0, 0.05 * once(0.02)],
+    sword: [-0.35 - g.lean * 0.005, 0.10, 0.12],
+  };
+  const channels = {
+    left_hip: { flexion_deg: L.thigh }, right_hip: { flexion_deg: R.thigh },
+    left_knee: { flexion_deg: L.knee }, right_knee: { flexion_deg: R.knee },
+    left_ankle: { flexion_deg: L.ankle }, right_ankle: { flexion_deg: R.ankle },
+    left_shoulder: { flexion_deg: AL.shoulder }, right_shoulder: { flexion_deg: AR.shoulder },
+    left_elbow: { flexion_deg: AL.elbow }, right_elbow: { flexion_deg: AR.elbow },
+    left_wrist: { deviation_deg: AL.wristDev, flexion_deg: AL.wristFlex, rotation_deg: AL.wristRot },
+    right_wrist: { deviation_deg: AR.wristDev, flexion_deg: AR.wristFlex, rotation_deg: AR.wristRot },
+    pelvis: { rotation_deg: pelvisYaw }, spine: { rotation_deg: torsoYaw },
+    neck: { rotation_deg: headYaw },
+  };
+  return { gait: g.id, phase: p, cycle: g.cycle, cadence: g.cadence, stride: g.stride,
+    speed: g.speed, lean: g.lean, stance: g.duty, angles, channels,
+    feet: { left: { position: L.position.slice(), planted: L.planted, mode: L.mode, q: L.q },
+      right: { position: R.position.slice(), planted: R.planted, mode: R.mode, q: R.q } },
+    counterRotation: { pelvis: pelvisYaw, torso: torsoYaw }, headStabilization: headLean,
+    armTiming: { shoulder: 0, elbow: 0.06, wrist: 0.12 },
+    method: { stance: 'IK (world-locked, distance matched)', swing: 'FK (hip-led, C1 Hermite)' },
+    ride: ride(g, p), sway: g.sway * once(0.26) };
+}
+/* ใช้ B ของ 40_entities.js ตอนรันจริง (โมดูลนี้โหลดก่อนจึงอ้างในฟังก์ชันเท่านั้น) */
+function applyLocomotion(ch, id, phase) {
+  const pose = locomotionPose(id, phase);
+  ch.clearPose();
+  const A = pose.angles;
+  const BB = typeof B !== 'undefined' ? B : null; // 40_entities.js ประกาศ B ไว้ในสโคปเดียวกัน
+  const set = (name, v) => { if (BB && BB[name] !== undefined) ch.poseSet(BB[name], v[0], v[1], v[2]); };
+  if (ch.rootOffset) { ch.rootOffset.x = 0; ch.rootOffset.y = pose.ride; ch.rootOffset.z = 0; }
+  set('HIPS', A.hips); set('TORSO', A.torso); set('HEAD', A.head);
+  set('LEGL', A.legL); set('SHINL', A.shinL); set('FOOTL', A.footL);
+  set('LEGR', A.legR); set('SHINR', A.shinR); set('FOOTR', A.footR);
+  set('ARML', A.armL); set('FOREL', A.foreL); set('HANDL', A.handL);
+  set('ARMR', A.armR); set('FORER', A.foreR); set('HANDR', A.handR);
+  set('HAIR', A.hair); set('ROBE', A.robe); set('SWORD', A.sword);
+  ch.locoPose = pose; // metadata (ห้ามทับ this.locomotion = controller)
+  return pose;
+}
+
+/* phase มาจากระยะทางจริง → ตีนเหยียบไม่มีทางลื่นแม้เร่ง/เบา/หยุดกะทันหัน */
+class LocomotionController {
+  constructor() { this.phase = START; this.gait = 'idle'; this.speed = 0; this.distance = 0; this.steps = 0; }
+  advance(dt, speed) {
+    this.speed = Math.max(0, speed || 0);
+    this.gait = this.speed > 0.02 ? gaitForSpeed(this.speed) : 'idle';
+    if (this.gait === 'idle') return this.phase;
+    const d = this.speed * Math.max(0, dt);
+    this.distance += d;
+    const g = gaitSpec(this.gait);
+    this.steps += d / (g.gameStride / 2);
+    this.phase = (this.phase + d / g.gameStride) % 1;
+    return this.phase;
+  }
+  apply(ch, dt, speed) {
+    this.advance(dt, speed);
+    if (this.gait === 'idle') { ch.locoPose = null; return null; }
+    return applyLocomotion(ch, this.gait, this.phase);
+  }
+  summary() {
+    return { gait: this.gait, phase: this.phase, speed: this.speed, distance: this.distance,
+      steps: this.steps, unitsPerMetre: LOCO_UNITS_PER_METRE };
+  }
+}
+
+/* ส่งออกคลิปตามฟอร์แมตของสกิล → ใช้กับ check_locomotion.py ได้เลย */
+function exportLocomotionClip(id, fpsWanted = 30) {
+  const g = gaitSpec(id);
+  const n = Math.max(12, Math.round(fpsWanted * g.cycle));
+  const fps = n / g.cycle;                     // เฟรมสุดท้าย = เฟรมก่อนท่าแรกพอดี (ไม่มี duplicate end)
+  const frames = [];
+  for (let i = 0; i < n; i++) {
+    const pose = locomotionPose(id, gaitPhaseAt(id, i / fps));
+    frames.push({ frame: i, joints: pose.channels, feet: {
+      left: { position: pose.feet.left.position, planted: pose.feet.left.planted },
+      right: { position: pose.feet.right.position, planted: pose.feet.right.planted } } });
+  }
+  return { name: 'samurai-' + id, fps, loop: true, in_place: true, up_axis: 'y',
+    ground_height: 0, root_speed: g.stride / g.cycle, frames };
+}
+function locomotionSummary() {
+  return { unitsPerMetre: LOCO_UNITS_PER_METRE,
+    gaits: GAITS.map((g) => { const s = gaitSpec(g.id); return { id: g.id, name: g.name,
+      cadence: g.cadence, cycle: s.cycle, stride: g.stride, speed: s.speed,
+      lean: g.lean, stance: g.duty, stanceTravel: s.stanceTravel,
+      gameStride: s.gameStride, thighPeak: g.thighPeak, kneePeak: g.kneePeak }; }),
+    limits: JOINT_LIMITS, source: ANIME_PILOT.url, skill: 'character-locomotion-setup' };
 }
 
 
@@ -4153,6 +4478,8 @@ class Character {
     this.animT = Math.random() * 10;
     this.stateT = 0;
     this.groundY = this.pos.y;
+    // COM bounce ของระบบ IK/FK (visual-only, physics ยังอยู่ที่ pos)
+    this.rootOffset = v3();
     this.hp = opts.hp || 100; this.maxHp = this.hp;
     this.dead = false;
     this.hitFlash = 0;
@@ -4171,7 +4498,7 @@ class Character {
   }
   clearPose() { this.pose.fill(0); }
   computeBones() {
-    const root = m4compose(this.tmpA, this.pos.x, this.pos.y, this.pos.z, 0, this.yaw, 0, this.scale, this.scale, this.scale);
+    const root = m4compose(this.tmpA, this.pos.x + this.rootOffset.x, this.pos.y + this.rootOffset.y, this.pos.z + this.rootOffset.z, 0, this.yaw, 0, this.scale, this.scale, this.scale);
     for (let i = 0; i < NB; i++) {
       const b = BONES[i], p = this.pose;
       const rx = p[i * 3], ry = p[i * 3 + 1], rz = p[i * 3 + 2];
@@ -4465,6 +4792,9 @@ class Player extends Character {
     this.model = 'samurai';
     this.palette = SAMURAI_PALETTE.map((c) => c.slice());
     this.gait = 'idle'; this.runStage = 0; this.runTime = 0;
+    // รอบที่ 10: ตัวควบคุมจังหวะแบบ distance-matched (เท้าเหยียบล็อกพื้นด้วย IK)
+    this.locomotion = new LocomotionController();
+    this.speedActual = 0;
     this.skillAnim = null;
     this.stamina = 100; this.maxStamina = 100;
     this.qi = 60; this.maxQi = 60;
@@ -4522,8 +4852,14 @@ class Player extends Character {
     } else if (this.airborne) {
       sampleAnim(this, 'air', this.animT, 1);
     } else {
-      const gait = this.moving ? (this.gait || (this.sprinting ? 'run2' : 'walk')) : 'idle';
-      sampleAnim(this, gait, this.animT, 1);
+      const l = this.locomotion;
+      const spd = this.moving ? (this.speedActual || this.speed) : 0;
+      const pose = l.apply(this, dt, spd);
+      if (!pose) {
+        // หยุดนิ่ง: คืน rootOffset แล้วใช้ท่า idle เดิม (หายใจ/กะพริบตา)
+        this.rootOffset.x = this.rootOffset.y = this.rootOffset.z = 0;
+        sampleAnim(this, 'idle', this.animT, 1);
+      }
     }
   }
   canAct() { return !this.dead && this.state !== 'attack' && this.state !== 'dodge' && this.state !== 'hit' && this.gcd <= 0; }
@@ -5337,6 +5673,8 @@ class Game {
     const wasAir = !b.grounded;
     ph.step(dt, (body) => { body.vx = vx; body.vz = vz; });
     p.pos.x = b.x; p.pos.y = b.y; p.pos.z = b.z;
+    // ความเร็วจริงของ physics body → ระบบ IK/FK เดินตามระยะทาง (ไม่ใช่ตามเวลา)
+    p.speedActual = Math.hypot(b.vx || 0, b.vz || 0);
     p.airborne = !b.grounded; p.jumpV = b.vy;
     if (wasAir && b.grounded && b.impact > 2) {
       this.particles.burst(PK.DUST, p.pos.x, p.pos.y + 0.1, p.pos.z, 8, { speed: 1.9, size: 0.18, life: 0.5 });
@@ -5815,7 +6153,6 @@ const ICON_PATHS = {
   coin: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6"/><rect x="10" y="10" width="4" height="4"/>',
   scroll: '<path d="M6 3 H17 A2 2 0 0 1 19 5 V19 A2 2 0 0 1 17 21 H6 A2 2 0 0 1 4 19 V5 A2 2 0 0 1 6 3 Z"/><path d="M8 8 H15 M8 12 H15 M8 16 H13"/>',
   gem: '<path d="M7 3 H17 L22 9 L12 22 L2 9 Z"/><path d="M2 9 H22 M7 3 L9 9 L12 22 L15 9 L17 3"/>',
-  bag: '<path d="M4 8 H20 L18 21 H6 Z"/><path d="M8 8 V5 A4 4 0 0 1 16 5 V8 M4 12 H20"/>',
   skills: '<path d="M12 2 L15 8 L22 9 L17 14 L18 21 L12 18 L6 21 L7 14 L2 9 L9 8 Z"/>',
   quest: '<path d="M5 3 H16 L20 7 V21 H5 Z"/><path d="M9 9 H16 M9 13 H16 M9 17 H13"/><path d="M16 3 V7 H20"/>',
   map: '<path d="M3 5 L9 3 L15 5 L21 3 V19 L15 21 L9 19 L3 21 Z"/><path d="M9 3 V19 M15 5 V21"/>',
@@ -5858,7 +6195,7 @@ const I18N = {
     title: 'ยุทธ์', subtitle: 'โลกเปิด · กำลังภายใน', start: 'เข้าสู่ยุทธภพ', continue: 'เดินทางต่อ',
     hp: 'พลังชีวิต', qi: 'ชี่', sta: 'กำลังกาย', level: 'ขั้น', coin: 'เงินตำลึง',
     interact: 'คุย / เปิด', attack: 'โจมตี', dodge: 'หลบเร็ว', jump: 'กระโดด', sprint: 'วิ่งเร็ว',
-    inventory: 'ถุงผ้า', skills: 'วิชา', quests: 'ภารกิจ', map: 'แผนที่', opts: 'ตั้งค่า', help: 'คู่มือ', shop: 'ร้านค้า',
+    skills: 'วิชา', quests: 'ภารกิจ', map: 'แผนที่', opts: 'ตั้งค่า', help: 'คู่มือ', shop: 'ร้านค้า',
     resume: 'เล่นต่อ', save: 'บันทึก', load: 'โหลด', title2: 'หน้าหลัก', quit: 'ปิด',
     death: 'สิ้นลม', respawn: 'ฟื้นคืน', dialogueHint: 'Space / คลิกเพื่อต่อ',
     quality: 'คุณภาพ', volume: 'เสียง', music: 'ดนตรี', lang: 'ภาษา',
@@ -5871,7 +6208,6 @@ const I18N = {
 };
 
 const PANELS = [
-  { id: 'inv', icon: 'bag', label: 'inventory', key: 'Tab' },
   { id: 'skills', icon: 'skills', label: 'skills', key: 'K' },
   { id: 'quests', icon: 'quest', label: 'quests', key: 'J' },
   { id: 'map', icon: 'map', label: 'map', key: 'M' },
@@ -6005,19 +6341,12 @@ class UI {
         <button class="cam-btn" data-act="camHold" title="ค้างสั้นให้อยู่นิ่ง">${svgIcon('pause', 17)}</button>
         <span class="cam-label">กล้องตามตัว</span>
       </div>
-      <div class="arm-bag" data-gdt-recipe="ui.holdConfirm">
-        <div class="arm-half arm-left"></div><div class="arm-half arm-right"></div>
-        <button class="arm-core" data-act="inv" title="เปิดถุงผ้า / คลังของ">${svgIcon('bag', 24)}<i class="arm-shine"></i></button>
-      </div>`;
+      `;
     R.appendChild(touch);
     this.touch = touch;
-    // กลุ่มล็อกกล้องบุคคลที่ 3 แบบ Roblox + แขนยาวผ่ากลางมีถุงผ้า
+    // กลุ่มล็อกกล้องบุคคลที่ 3 แบบ Roblox (รอบที่ 10: ไม่มีปุ่มกระเป๋า/แขนยาวอีกต่อไป)
     this.camGroup = touch.querySelector('.cam-group');
-    this.armBag = touch.querySelector('.arm-bag');
     this.cameraMode('follow');
-    const arm = this.armBag;
-    touch.addEventListener('pointerup', () => { if (arm) setTimeout(() => arm.classList.remove('open'), 320); });
-    touch.addEventListener('pointercancel', () => { if (arm) arm.classList.remove('open'); });
     let lastTouch = 0, lastAct = '';
     const fire = (e) => {
       const b = e.target.closest('[data-act]');
@@ -6029,7 +6358,6 @@ class UI {
       const act = b.dataset.act;
       if (act === lastAct && now - lastTouch < 90) return;
       lastTouch = now; lastAct = act;
-      if (act === 'inv' && this.armBag) { this.armBag.classList.add('open'); }
       this.touchAction(act);
     };
     touch.addEventListener('pointerdown', fire);
@@ -6185,7 +6513,7 @@ class UI {
   }
   updateWeather(w) { this.updateClock(); }
   updateAll() {
-    this.updateTracker(); this.updateInventory(); this.updateShop(); this.updateClock();
+    this.updateTracker(); this.updateShop(); this.updateClock();
     this.q('.pv-level').textContent = `${this.T('level')} ${this.g.player.level}`;
     this.q('.coin-n').textContent = this.g.player.coin;
   }
@@ -6195,36 +6523,12 @@ class UI {
     const b = this.panelBody;
     b.innerHTML = '';
     this.panelFoot.innerHTML = '';
-    if (name === 'inv') this.renderInv(b);
-    else if (name === 'skills') this.renderSkills(b);
+    if (name === 'skills') this.renderSkills(b);
     else if (name === 'quests') this.renderQuests(b);
     else if (name === 'map') this.renderBigMap(b);
     else if (name === 'shop') this.renderShop(b);
     else if (name === 'opts') this.renderOpts(b);
     else if (name === 'help') this.renderHelp(b);
-  }
-  renderInv(b) {
-    const inv = this.g.player.inventory;
-    const ids = Object.keys(inv).filter((k) => inv[k] > 0);
-    const compound = GDT_COMPOUNDS.find((c) => c.id === 'ResourceHeaderBar');
-    const head = `<div class="inv-tokens" data-gdt-compound="${compound ? compound.id : 'ResourceHeaderBar'}" data-gdt-tokens="${compound ? compound.tokens.join(' ') : ''}">
-      <span>${svgIcon('coin', 16)} เงินตำลึง ${this.g.player.coin}</span>
-      <span>${svgIcon('gem', 16)} ของ ${ids.length} ชนิด</span>
-      <span class="inv-tip">แตะของเพื่อใช้ / สวม</span></div>`;
-    if (!ids.length) b.innerHTML = head + `<div class="empty">ถุงผ้าว่างเปล่า</div>`;
-    else b.innerHTML = head + `<div class="item-grid">` + ids.map((id) => {
-      const it = ITEMS[id] || WEAPONS[id] || { name: id, desc: '', icon: 'gem' };
-      return `<div class="item" data-item="${id}">
-        <div class="item-ico">${svgIcon(it.icon || 'gem', 28)}</div>
-        <div class="item-n">${it.name}</div><div class="item-c">×${inv[id]}</div>
-        <div class="item-d">${it.desc || ('ความเสียหาย ' + (it.dmg || ''))}</div></div>`;
-    }).join('') + `</div>`;
-    b.onclick = (e) => {
-      const it = e.target.closest('.item'); if (!it) return;
-      this.g.useItem(it.dataset.item);
-      this.renderInv(b); this.updateHUD();
-    };
-    this.panelFoot.innerHTML = `<span>${this.T('coin')} ${this.g.player.coin}</span><span>${this.g.weapon().name}</span>`;
   }
   renderSkills(b) {
     const p = this.g.player;
@@ -6312,7 +6616,7 @@ class UI {
       ['W A S D', 'เดิน / เคลื่อนที่'], ['เมาส์', 'มองรอบ / กล้อง'], ['คลิกซ้าย / F', 'ฟัน (คอมโบสามชั้น)'],
       ['คลิกขวา', 'ฟันหนัก'], ['Space', 'กระโดด (ได้สองชั้น)'], ['Shift', 'วิ่งเร็ว'], ['Ctrl / Alt', 'หลบเร็ว'],
       ['E', 'คุย / เปิดหีบ'], ['1 2 3 4', 'คลื่นดาบ / ก้าวลม / ฝ่ามือเขย่าภู / ลมหายใจใน'],
-      ['Tab', 'ถุงผ้า'], ['K', 'วิชา'], ['J', 'ภารกิจ'], ['M', 'แผนที่'], ['O', 'ร้านค้า'],
+      ['K', 'วิชา'], ['J', 'ภารกิจ'], ['M', 'แผนที่'], ['O', 'ร้านค้า'],
       ['Esc', 'หยุดชั่วคราว / ปิด'], ['H', 'ซ่อนหน้าจอ'],
     ];
     b.innerHTML = `<div class="help-grid">${rows.map(([k, v]) => `<div class="help-k">${k}</div><div class="help-v">${v}</div>`).join('')}</div>
@@ -6341,7 +6645,6 @@ class UI {
     const g = this.g, p = g.player;
     if (g.state.dead) return;
     if (g.dialogue) { if (act === 'interact' || act === 'attack') g.advanceDialogue(); return; }
-    if (act === 'inv') { this.togglePanel('inv'); return; }
     if (act === 'camFree' || act === 'camLock' || act === 'camHold') {
       this.cameraMode(act === 'camFree' ? 'follow' : (act === 'camLock' ? 'lock' : 'hold'));
       return;
@@ -6438,7 +6741,6 @@ class UI {
     }).join('');
     this.q('.tracker-head').textContent = this.T('questTracker');
   }
-  updateInventory() { if (this.curPanel === 'inv') this.renderPanel('inv'); }
   updateShop() { if (this.curPanel === 'shop') this.renderPanel('shop'); }
   updateDamage() {
     const layer = this.q('.dmg-layer');
@@ -7126,7 +7428,7 @@ class AudioEngine {
   }
 
   /* ------------------------------------------------------------ input -- */
-  const panelKey = { Tab: 'inv', KeyM: 'map', KeyJ: 'quests', KeyK: 'skills', KeyO: 'shop' };
+  const panelKey = { KeyM: 'map', KeyJ: 'quests', KeyK: 'skills', KeyO: 'shop' };
 
   function bindInput(g, ui) {
     const canvasEl = canvas;
@@ -7280,7 +7582,7 @@ class AudioEngine {
 
   /* ------------------------------------------------------------- boot -- */
   async function bootGame() {
-    // ใช้โทเคนจริงจาก GameDesignTokens เป็น CSS variables ของทั้ง HUD/ถุงผ้า
+    // ใช้โทเคนจริงจาก GameDesignTokens เป็น CSS variables ของทั้ง HUD
     applyDesignTokens(document);
     progress(0); await nextFrame();
     // ความละเอียดภูมิประเทศขั้นสูงสุด (step 4 แทน 6 → ~245k สามเหลี่ยม)
@@ -7335,6 +7637,9 @@ class AudioEngine {
       game: g, ui, R, world, audio, input, keys: input.keys,
       SKILLS: skillSummary(), STAGES, QUALITY_PRESETS, ATMOS, MAPSYNTH_PRESETS, SETTS,
       UPSTREAM, GDT, GDT_RECIPES, GDT_COMPOUNDS, GDT_ERGONOMICS, RENDER_TECHNIQUES,
+      ANIME_PILOT, GAITS, JOINT_LIMITS,
+      LOCOMOTION_API: { summary: locomotionSummary, gait: gaitSpec, gaitForSpeed, pose: locomotionPose,
+        clip: exportLocomotionClip, limits: JOINT_LIMITS, controller: () => g.player.locomotion.summary() },
       UPSTREAM_API: { has: upstreamHas, file: upstreamFile, files: upstreamFiles, summary: upstreamSummary,
         token: designToken, recipe: designRecipe },
       get fps() { return APP.fps; },

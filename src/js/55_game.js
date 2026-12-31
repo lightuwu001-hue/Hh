@@ -373,6 +373,8 @@ class Game {
     const wasAir = !b.grounded;
     ph.step(dt, (body) => { body.vx = vx; body.vz = vz; });
     p.pos.x = b.x; p.pos.y = b.y; p.pos.z = b.z;
+    // ความเร็วจริงของ physics body → ระบบ IK/FK เดินตามระยะทาง (ไม่ใช่ตามเวลา)
+    p.speedActual = Math.hypot(b.vx || 0, b.vz || 0);
     p.airborne = !b.grounded; p.jumpV = b.vy;
     if (wasAir && b.grounded && b.impact > 2) {
       this.particles.burst(PK.DUST, p.pos.x, p.pos.y + 0.1, p.pos.z, 8, { speed: 1.9, size: 0.18, life: 0.5 });

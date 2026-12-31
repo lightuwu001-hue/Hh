@@ -28,7 +28,7 @@
 | E | คุย / เปิดหีบ |
 | 1 2 3 4 | คลื่นดาบ / ก้าวลม / ฝ่ามือเขย่าภู / ลมหายใจใน |
 | แถบเปลี่ยนอาวุธ (จอสัมผัส) | สลับดาบเหล็ก / ดาบหยกเขียว / ดาบขับลม / ดาวตก |
-| Tab / K / J / M / O | ถุงผ้า / วิชา / ภารกิจ / แผนที่ / ร้านค้า |
+| K / J / M / O | วิชา / ภารกิจ / แผนที่ / ร้านค้า (รอบ 10: ไม่มีปุ่มกระเป๋า / ไม่มี Tab) |
 | Esc | หยุดชั่วคราว / ปิดหน้าต่าง (เมนูมี «เริ่มใหม่» แทนปุ่มกลับหน้าหลัก) |
 | H | ซ่อนหน้าจอ |
 
@@ -73,7 +73,7 @@ node tools/verify-stages.mjs    # ตรวจ 5 ขั้นทีละขั�
 - **มินิแม็ปย้ายไปมุมซ้ายบน** (`.hud-minimap`) แถบพลังชีวิต/ชี่/กำลังกายย้ายลงด้านล่างกลางจอ (`.hud-vitals`)
   ให้บางลงตามภาพอ้างอิง; ปุ่มตี/วิชา 4 ปุ่ม/ปุ่ม dash จัดเป็นวงโค้งมุมขวาล่างแบบเดียวกับเกมอ้างอิง
   จอยสติ๊กอยู่ซ้ายล่าง และเพิ่ม **แถบเปลี่ยนอาวุธ** ข้างแถบพลัง (`equipWeapon()` สวมได้จริง)
-  ขยับเฉพาะกลุ่มที่กำหนด: ไม่ย้ายปุ่มแผนที่/ถุงผ้า/กระโดด/คุย/ตีหนัก/เหรียญ/ภารกิจ/พรอมต์/กากบาท
+  ขยับเฉพาะกลุ่มที่กำหนด: ไม่ย้ายปุ่มกระโดด/คุย/ตีหนัก/เหรียญ/ภารกิจ/พรอมต์ (รอบ 9–10 ลบปุ่มแผนที่ที่กดไม่ได้/กากบาท/ถุงผ้าออกแล้ว)
 - **ไม่มีปุ่มวิ่ง**: ลบ `.hud-run`, `.t-run`, `.t-jog`, คีย์ `Q`/`Shift`/`C` และ `toggleRun/toggleJog`
   ดันจอยหรือ `W` ไปข้างหน้า → `p.runTime` ตั้งเป็นช่วง «พุ่งตัว» ทันที (10.4 หน่วย/วินาที, ท่า `run3`)
   ไม่มีการสะสมเวลา/ไม่มีชั้นรอ ถอยหลังหรือเดิน sideways ยังเป็นท่าเดินปกติ
@@ -208,7 +208,7 @@ display-referred → สีที่แต่งไว้ถูกบีบใ�
 `timeout 400 node tools/headless.mjs` · `timeout 600 node tools/verify-stages.mjs`
 
 
-## รอบที่ 9 — กล้องบุคคลที่ 3 แบบ Roblox · ฟิสิกส์บ้าน · ไอคอน/ถุงผ้า · ติดตั้ง 3 repo ครบ · เอฟเฟกต์ AAA
+## รอบที่ 9 — กล้องบุคคลที่ 3 แบบ Roblox · ฟิสิกส์บ้าน · ไอคอน · ติดตั้ง 3 repo ครบ · เอฟเฟกต์ AAA
 
 ### 1) กล้องลากจอแล้วผิดปกติ → กล้องบุคคลที่ 3 แบบ Roblox + ปุ่มล็อก/ค้างสั้น
 - `Camera` เขียนใหม่ให้มี `yawT/pitchT` (เป้าหมาย) + `damp()` ตามเฟรม, `addDrag()` มีเดดโซน 1.5px, จำกัดความไว `LOOK_SENS=0.0032` และตัด delta `clamp(±0.22/±0.16)` ต่อเฟรม → ไม่กระตุก ไม่หมุนพลิกเมื่อลากจอ
@@ -221,9 +221,9 @@ display-referred → สีที่แต่งไว้ถูกบีบใ�
 - `houseFoundation()` สุ่มตัวอย่างพื้นใต้ฐานหมุนทั้ง 18 จุด, `h.y = high+0.20`, `h.floor = high+0.45`, `h.plinth = high-low+0.50`; `25_layout.js` วาดฐานหินยืดลงถึงจุดต่ำสุดของพื้นจริง
 - `worldGround()` ให้ `GamePhysics.terrain` คืนพื้นฐานหินเมื่ออยู่ในรูปสี่เหลี่ยมหมุนของบ้าน; `houseColliders()` สร้างผนัง 277 ทรงกระบอก (เว้นช่องประตู) → แรงโน้มถ่วง/ชน/raycast ทำงานกับบ้านเหมือนวัตถุจริง
 
-### 3) สีไอคอนตามภาพอ้างอิง + ลบไอคอนเกิน + แขนยาวผ่ากลางมีถุงผ้า
+### 3) สีไอคอนตามภาพอ้างอิง + ลบไอคอนเกิน (แขน/ถุงผ้าถูกยกเลิกในรอบที่ 10)
 - ไอคอน/ปุ่มเปลี่ยนเป็นสีขาวงาช้าง `#f2ecdd` บนวงกลมโปร่งแสงเข้มตาม Where Winds Meet, ขอบโฟกัสและปุ่มตีใช้ทอง `#e6c98c`; ลบ **ปุ่มแผนที่ที่กดไม่ได้** (`data-act="map"`, `.t-map`) และกากบาท `.crosshair` (แผนที่ยังเปิดได้จากแถบ panel/KeyM)
-- `.arm-bag` = แขนยาว 2 ครึ่งผ่ากลาง (`.arm-half.arm-left/right`) ที่แยกออกเมื่อแตะ, มี `.arm-core[data-act="inv"]` เป็นถุงผ้าตรงกลาง → เข้าคลังของ; ใช้สูตร `ui.holdConfirm`/`ui.toggleChange`, อนิเมชัน `ui.modalOpen` 280 ms และ compound `ResourceHeaderBar` จาก `GameDesignTokens` แสดงเงิน/จำนวนของในแผง
+- รอบ 9 เคยเพิ่ม `.arm-bag`/`.arm-core` (ถุงผ้า) แต่ **รอบ 10 ผู้ใช้สั่งลบออกทั้งหมด**: ตอนนี้ไม่มีปุ่มกระเป๋า/แขนผ่ากลาง/แท็บ `inv`/คีย์ `Tab`; สูตร `ui.modalOpen` ของ GDT ยังใช้กับแผงอื่น
 
 ### 4) ติดตั้ง 3 GitHub repo **ครบทุกไฟล์** และทำให้เกมใช้ได้จริง
 | repo | HEAD | ไฟล์ |
@@ -243,3 +243,38 @@ display-referred → สีที่แต่งไว้ถูกบีบใ�
 ดีพลอยรอบที่ 9: `dpl_C3aaRXHuaCQco373DRyNrjZn55dV` (READY/PROMOTED · alias `https://yuthaphop-round7.vercel.app/`) โหลดเดอร์ตรึง SHA `9bcd549483b5c4c8bf0752e40dba9ef22c53b7df` ซึ่งเป็นคอมมิตเกมรอบ 9; ตรวจจากภายนอกแล้วเจอ «กล้องตามตัว» ใน DOM
 
 คำสั่งตรวจเพิ่ม: `node tools/install-upstream.mjs` · `node tools/build.mjs` · `node tools/check-shaders.mjs` · `node tools/visual-audit.mjs` · `node tools/headless.mjs` · `node tools/verify-stages.mjs` (รันโหลดเดอร์/เอนจิน/เอดิเตอร์/audit ทุกชุดด้วย)
+
+
+## รอบที่ 10 — ลบปุ่มกระเป๋า · วิจัยชีวกลศาสตร์ · โมเดล/แอนิเมชันซามูไรแบบ IK/FK
+
+### 1) ลบปุ่มกระเป๋าออกจากเกมทั้งหมด (เลื่อนพัฒนาคลังของไปอนาคต)
+- ลบ `.arm-bag`/`.arm-half`/`.arm-core`/`.arm-shine`, ไอคอน `bag`, แท็บ `inv`, `renderInv()`, `.inv-tokens`/`.inv-tip`, คีย์ `Tab`, ตัวจัดการ `data-act="inv"` และ CSS ที่เกี่ยวข้องออกจาก `60_ui.js`/`style.css`/`80_main.js`
+- ภาพอ้างอิงโมเดลซามูไร 5 ไฟล์ **ไม่ถูกลบ**: คัดลอกเป็น `assets/references/samurai-01.jpg` … `samurai-04.jpg` (+ `samurai-02-duplicate.jpg`) ใช้กำหนดสัดส่วน ผมยาว เครา ฮาโอริเข้ม ฮากามะ ดาบคาตานะที่เอว ของ `SAMURAI_PARTS` 23 ชิ้น
+
+### 2) ติดตั้งลิงก์ GitHub ตามวิธีทางการ + วิธีก่อนวางท่า
+- `https://github.com/andrewtdiz/anime-pilot` (ลิงก์ที่พิมพ์ `anime-pilo` ในคำขอเป็นชื่อใกล้เคียง; repo จริงชื่อ `anime-pilot`) โคลนและคัดลอก **ครบ 80 ไฟล์** ไป `vendor/anime-pilot/` รวม `.claude/skills/anime-character-in-code/SKILL.md` + references 5 ไฟล์ + `scripts/compare.py`, ตาราง `models/gaits.ts` 6 จังหวะ, `models/gait.ts`, ภาพ docs/prompt และ texture ทั้งหมด; `tools/build.mjs` ฝังดัชนี 80 ทาง + ตาราง 6 จังหวะเป็น `ANIME_PILOT` ที่ `window.__wuxia` ใช้ได้จริง
+- `skill-smith/character-locomotion-setup` ติดตั้งครบ 11 ไฟล์ใน `skills/` (SKILL.md, `references/biomechanics-defaults.md`, `scripts/check_locomotion.py`, ตัวอย่าง/เทสต์) → สกิลแพ็กที่ 5 ในเกม (`packs=5 files=291`)
+- **Clay Engine**: หน้า `https://clayengine.com` ปุ่ม Install Launcher → `https://clayengine.com/download/launcher/linux-x64`; เอกสารทางการให้แตก archive, link `clay` เข้า PATH, `clay --version`, `clay run` (`clay.json` ของ anime-pilot ใช้ Clay 0.5.8) `tools/install-clay-engine.mjs` ทำตามนี้เป๊ะ แต่ sandbox อนุญาตเฉพาะโดเมน GitHub/npm/PyPI → ดาวน์โหลดไบนารีไม่สำเร็จ (ต้อง sign in + ใส่ archive เองผ่าน `CLAY_LAUNCHER_ARCHIVE`); จึงไม่มีไบนารี Clay ในเครื่อง แต่โปรเจกต์ สกิล และตารางจังหวะของมันถูกนำมาใช้ในเอนจินของเกมครบ
+- วิจัย **ก่อน** วางท่า: บันทึกค่าจริงใน `docs/locomotion-biomechanics.md` (stance 60–62 %, swing 38–40 %, running flight + cadence 160–190, ความเร็ว = cadence×stride/120, การหมุนเชิงกราน 4–8° และอกสวนทาง, ขีดจำกัด AAOS/AMA ทุกข้อต่อ) พร้อมแหล่งอ้างอิง
+
+### 3) ตารางจังหวะ + ขีดจำกัดข้อต่อ
+| gait | cadence | cycle | stride | speed | เอียงลำตัว | stance |
+|---|---|---|---|---|---|---|
+| walk | 112 ก้าว/นาที | 1.071 s | 1.30 m | 1.21 m/s | 3° | 60 % |
+| jog | 160 | 0.750 | 2.10 | 2.80 | 8° | 34 % |
+| run | 180 | 0.667 | 3.00 | 4.50 | 12° | 28 % |
+| sprint | 240 | 0.500 | 4.20 | 8.40 | 17° | 16 % |
+
+`JOINT_LIMITS` มี wrist deviation −20…30, wrist flexion −70…80, wrist rotation ±90, elbow flexion 0…150, shoulder −60…180, hip −30…125, knee 0…150, ankle −50…20, spine ±45, neck ±80 องศา (1 หน่วยเกม = 3.6 m ชีวกลศาสตร์)
+
+### 4) ท่าที่สร้างจริง (`src/js/08_locomotion.js`, pure)
+- **เท้าเหยียบ = IK**: `stanceChain()` แก้ 2 ท่อน 3 มิติด้วย law-of-cosines จากตำแหน่งสะโพกจริง (รวม rotation เชิงกราน) ไปส้นเท้าที่ล็อกไว้; ใช้ `legChain()` แปลงเมทริกซ์สัมบูรณ์เป็น Euler ของ `m4compose` ทุกแกน → ท่าที่ส่งเข้า `Character.poseSet()` ตรงกับ `computeBones()` ทุกไบต์
+- **ขาลอย/แกว่ง = FK นำด้วยสะโพก**: `swingChain()` ใช้ Hermite `bow()` รับมุม+ความเร็วจาก IK ตอน toe-off/heel-strike (จำกัดความเร็วกันแกว่งเกิน), บวก `sin²(πu)` สำหรับยกเข่า, แล้วคำนวณตำแหน่งเท้าจาก FK; ไม่มีการบังคับตำแหน่งเท้าก่อนแก้ IK
+- **เชิงกราน↔อกสวนrotation** (`pelvisYaw` vs `torsoYaw`), **ศีรษะทรงตัว** หักล้าง lean รวม 85–92 %, **ไหล่→ข้อศอก→ข้อมือ** หน่วง 0 / 0.06 / 0.12 วัฏจักร (≈2 เฟรมต่อชั้น), ฝั่งขวาช้ากว่า/นุ่มกว่า 7 %, สปริงผม/ฮาโอริ/ดาบคาตานะ
+- **distance matching**: `LocomotionController.advance()` เลื่อน phase ด้วย `ระยะทางจริง / (stride × 3.6)` ไม่ใช่ `dt` → เท้าเหยียบไม่ลื่นแม้เร่ง/เบา/หยุด; `p.speedActual` มาจาก `GamePhysics` และ `window.__wuxia.LOCOMOTION_API` เปิด `summary/gait/gaitForSpeed/pose/clip/limits/controller`
+
+### 5) ตรวจตัวเองด้วยตัวเลข (ไม่ใช่ดูด้วยตา)
+`node tools/locomotion-audit.mjs` ส่งออกคลิป JSON 4 จังหวะไป `tests/clips/` แล้วรัน `check_locomotion.py` ของสกิลจริง: `joint_limits`, `foot_sliding`, `joint_snapping`, `duplicate_end_frame`, `loop_continuity` **ผ่าน 5/5 ทุกจังหวะ**; เพิ่มการตรวจกระดูกเท้าจริงเทียบตำแหน่ง IK/FK (คลาดเคลื่อน <1e-6 m = **100 %**), IK เอื้อมถึงทุกเฟรม, เท้าไม่ทะลุพื้น, ลูป C¹, counter-rotation, ศีรษะ/แขนหน่วงเป็นชั้น
+`tools/headless.mjs` ตรวจ DOM ไม่มี `arm-bag`/`arm-core`/`data-act="inv"`/`inv-tokens`/แท็บ inv, `Tab` ไม่เปิดแผง, 80 ไฟล์ anime-pilot + 6 จังหวะ, `LOCOMOTION_API`, และ controller ขยับตามระยะทาง; `tools/visual-audit.mjs` + `tools/verify-stages.mjs` ตรวจซ้ำทุกชั้น
+
+คำสั่งตรวจเพิ่มรอบ 10: `node tools/install-clay-engine.mjs` (ต้องมี archive ทางการ) · `node tools/locomotion-audit.mjs` · `python3 skills/character-locomotion-setup/scripts/check_locomotion.py tests/clips/walk.json`

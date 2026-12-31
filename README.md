@@ -61,6 +61,19 @@ node tools/verify-stages.mjs    # ตรวจ 5 ขั้นทีละขั�
 ผลลัพธ์ล่าสุด: `shaders: 9 programs, 0 errors, 0 warnings`,
 `=== errors: 0 / failed checks: 0 ===`, ผ่านทุกขั้น ไม่มีบั๊ก, ~60 fps
 
+### ตรวจสอบและแก้บั๊กจอดำ (audit → fix)
+เรียงตามความรุนแรง:
+1. **เปิดแล้วจอดำ** — `Renderer.post()` เรียก `applyCommon(p)` ก่อน `p.use()` ทำให้ `gl.uniform*`
+   ถูกส่งตอนโปรแกรม `blur` ยังผูกอยู่ → GL_INVALID_OPERATION, `uExposure`/`uTint` คง 0 → จอ 3D ดำ
+   แก้ด้วย `this.progs.composite.use()` ก่อน `applyCommon`; เพิ่ม mock WebGL ที่จำลองกฎนี้ในฮาร์เนส
+   (โค้ดเก่าทำให้เกิด INVALID_OPERATION 3,750 ครั้ง/รัน, โค้ดใหม่ 0 ครั้ง)
+2. **กันจอดำบนมือถือ** — `makeTarget()` ตรวจ `checkFramebufferStatus` และถอยไป RGBA8;
+   `bootGame` จัดการ `webglcontextlost` / `webglcontextrestored`
+3. **ตรรกะ** — คลื่นดาบ (`friendly`) เคยชนผู้เล่นเองได้; เซฟเสียทำให้ HP ติดลบ/NaN และ cap เลเวลหาย;
+   คูลดาวน์ค้างหลังโหลด/คืนชีพ → แก้ใน `updateProjectiles`, `Game.load`, `Game.respawn`
+4. **UI** — ยกเลิก toast ชื่อวิชากลางจอ (`UI.toast` kind `skill`), ย่อ `.portrait-seal` ให้ข้อความไทยไม่ล้นกรอบ
+5. **ลิงก์/ดาวน์โหลด** — `tools/serve-download.py` เสิร์ฟไฟล์เดียวกันแบบ `Content-Disposition: attachment`
+
 ### การแก้บั๊ก «กดเริ่มเกมไม่ได้»
 ลบหน้าเริ่มเกมออกทั้งหมด (DOM, ปุ่ม, CSS ที่ตกค้าง) และตั้ง `state.started = true` ตั้งแต่บูต
 อีกทั้งแก้ `pointer-events`: เดิมกฎ `#ui button, #ui .screen, #ui .panel, #ui .dialogue`

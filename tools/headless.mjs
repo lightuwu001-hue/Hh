@@ -29,7 +29,7 @@ const glConstants = {
   FLOAT: 0x1406, UNSIGNED_INT: 0x1405, UNSIGNED_BYTE: 0x1401, TRIANGLES: 4, TEXTURE_2D: 0x0DE1,
   TEXTURE0: 0x84C0, RGBA: 0x1908, RGBA8: 0x8058, RGBA16F: 0x881A, HALF_FLOAT: 0x140B,
   DEPTH_COMPONENT: 0x1902, DEPTH_COMPONENT24: 0x81A6, DEPTH_ATTACHMENT: 0x8D00,
-  COLOR_ATTACHMENT0: 0x8CE0, FRAMEBUFFER: 0x8D40, RENDERBUFFER: 0x8D41, NONE: 0,
+  COLOR_ATTACHMENT0: 0x8CE0, FRAMEBUFFER: 0x8D40, FRAMEBUFFER_COMPLETE: 0x8CD5, RENDERBUFFER: 0x8D41, NONE: 0,
   TEXTURE_MIN_FILTER: 0x2801, TEXTURE_MAG_FILTER: 0x2800, LINEAR: 0x2601, NEAREST: 0x2600,
   TEXTURE_WRAP_S: 0x2802, TEXTURE_WRAP_T: 0x2803, CLAMP_TO_EDGE: 0x812F,
   DEPTH_TEST: 0x0B71, CULL_FACE: 0x0B44, BLEND: 0x0BE2, LEQUAL: 0x0203, BACK: 0x0405,
@@ -37,28 +37,53 @@ const glConstants = {
   SRC_ALPHA: 0x0302, ONE_MINUS_SRC_ALPHA: 0x0303, ONE: 1,
 };
 let drawCalls = 0;
-const gl = new Proxy({}, {
-  get(t, k) {
+// จำลองกฎของ WebGL จริง: gl.uniform* ใช้ได้เฉพาะโปรแกรมที่ผูกอยู่ (useProgram)
+// ถ้าส่ง location ของโปรแกรมอื่นเข้าไป GL จะตอบ INVALID_OPERATION แล้วค่าไม่เปลี่ยน
+let currentProgram = null;
+const programs = [];
+const t = {};
+t.createProgram = () => { const p = { id: 'program', uniforms: {} }; programs.push(p); return p; };
+t.useProgram = (p) => { currentProgram = p; };
+t.getUniformLocation = (p, name) => {
+  const loc = { id: 'uniform', program: p, name, value: null };
+  if (p && p.uniforms) p.uniforms[name] = loc;
+  return loc;
+};
+for (const fn of ['uniform1f', 'uniform1i', 'uniform2fv', 'uniform3fv', 'uniform4fv', 'uniformMatrix4fv']) {
+  t[fn] = (loc, ...args) => {
+    if (loc && loc.program !== currentProgram) {
+      errors.push(`gl.INVALID_OPERATION: ${fn} ${loc.name} while another program is bound`);
+      return;
+    }
+    if (loc) loc.value = args.length === 1 ? args[0] : args;
+  };
+}
+const gl = new Proxy(t, {
+  get(tt, k) {
     if (k in glConstants) return glConstants[k];
-    if (k in t) return t[k];
+    if (k in tt) return tt[k];
     const fn = (...args) => {
       switch (k) {
-        case 'createProgram': case 'createShader': case 'createBuffer': case 'createVertexArray':
+        case 'createShader': case 'createBuffer': case 'createVertexArray':
         case 'createFramebuffer': case 'createTexture': case 'createRenderbuffer': return { id: k };
         case 'getShaderParameter': case 'getProgramParameter': return true;
-        case 'getUniformLocation': return { id: 'uniform' };
         case 'getShaderInfoLog': case 'getProgramInfoLog': return '';
         case 'getExtension': return {};
+        case 'checkFramebufferStatus': return glConstants.FRAMEBUFFER_COMPLETE;
         case 'getParameter': return 4096;
         case 'drawElements': case 'drawElementsInstanced': case 'drawArrays': drawCalls++; return undefined;
         default: return undefined;
       }
     };
-    t[k] = fn;
+    tt[k] = fn;
     return fn;
   },
-  set(t, k, v) { t[k] = v; return true; },
+  set(tt, k, v) { tt[k] = v; return true; },
 });
+const compositeUniform = (name) => {
+  const p = programs.find((x) => x.uniforms && x.uniforms.uExposure);
+  return p && p.uniforms[name] ? p.uniforms[name].value : null;
+};
 
 // ---- mock 2D ---------------------------------------------------------------
 function mock2d() {
@@ -128,6 +153,13 @@ check(X.world.stats.trees > 2000 && X.game.npcs.length === 9 && X.game.enemies.l
 check(X.game.state.started === true && !X.game.state.paused, 'auto-start without clicking');
 check(!w.document.querySelector('.title-screen') && !X.ui.title, 'title screen removed');
 check(!w.document.querySelector('[data-act="start"]') && !w.document.querySelector('[data-act="continue"]'), 'no start/continue button on screen');
+await frames(3);
+const exposure = compositeUniform('uExposure');
+check(typeof exposure === 'number' && exposure > 0, 'composite uExposure is actually uploaded (not black screen)',
+  `uExposure=${exposure}`);
+check(JSON.stringify(compositeUniform('uTint')) === '[1,1,1]', 'composite uTint uploaded');
+const uniformLeaks = errors.filter((e) => e.startsWith('gl.INVALID_OPERATION')).length;
+check(uniformLeaks === 0, 'no uniforms set on the wrong program', `${uniformLeaks} violations`);
 for (const sel of ['.panel-wrap', '.pause-screen', '.death-screen', '.dialogue']) {
   const el = w.document.querySelector(sel);
   check(!!el && w.getComputedStyle(el).pointerEvents === 'none', `hidden overlay ${sel} does not block clicks`);
@@ -262,6 +294,26 @@ console.log(`stage 5 แต่งภาพรวม: fog=${g.state.fogDensity} e
 check(st.instances > 100, 'GPU instancing active');
 check(sm.packs.length === 4 && sm.totalFiles > 200, '4 skill packs embedded');
 check(X.world.stats.lodTris[0] > X.world.stats.lodTris[2], 'LOD reduces geometry');
+
+// ---- regression: ข้อความกลางจอเมื่อกดวิชา / ดาเมจตัวเอง / เซฟเสีย / คูลดาวน์ ----
+const beforeToasts = w.document.querySelectorAll('.toast-stack .toast').length;
+ui.toast('ไม่ควรเห็น', 'skill');
+check(w.document.querySelectorAll('.toast-stack .toast').length === beforeToasts, 'skill toast suppressed');
+p.invuln = 0;
+const hpSelfTest = p.hp;
+g.projectiles.push({ x: p.pos.x + 0.2, y: p.pos.y + 1.1, z: p.pos.z, vx: 0, vy: 0, vz: 0,
+  life: 1, dmg: 999, from: p, friendly: true, wave: true });
+await frames(2);
+check(p.hp === hpSelfTest, 'friendly wave cannot damage player');
+w.localStorage.setItem('wuxia_save_v1', JSON.stringify({ v: 1, hp: -999, qi: 'x', stamina: null,
+  level: 5, coin: -10, x: 'oops', skillCD: { wave: 99 } }));
+p.skillCD.wave = 8; p.gcd = 4;
+check(g.load() === true, 'malformed save loads');
+check(p.hp >= 1 && p.hp <= p.maxHp && p.qi >= 0 && p.coin === 0 && p.maxHp === 120 + 4 * 12,
+  'load clamps HP/qi/coin and rebuilds level caps', `hp=${p.hp} maxHp=${p.maxHp} qi=${p.qi}`);
+check(Object.values(p.skillCD).every((v) => v === 0) && p.gcd === 0, 'load resets cooldowns');
+p.skillCD.wave = 7; g.respawn();
+check(p.skillCD.wave === 0 && p.gcd === 0, 'respawn resets cooldowns');
 
 console.log(`=== errors: ${errors.length} / failed checks: ${failed.length} ===`);
 if (failed.length) console.log('FAILED: ' + failed.join(', '));

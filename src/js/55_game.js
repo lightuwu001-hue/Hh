@@ -360,7 +360,7 @@ class Game {
       p.vy -= 3 * dt;
       const pl = this.player;
       const d = Math.hypot(p.x - pl.pos.x, p.z - pl.pos.z);
-      if (d < 0.9 && Math.abs(p.y - (pl.pos.y + 1.1)) < 1.3) {
+      if (!p.friendly && d < 0.9 && Math.abs(p.y - (pl.pos.y + 1.1)) < 1.3) {
         if (pl.hurt(p.dmg, p.from)) {
           this.play('hurt'); this.camera.kick(0.2);
           this.addDamage(pl.pos.x, pl.pos.y + 2.1, pl.pos.z, p.dmg);
@@ -400,7 +400,7 @@ class Game {
     if (!p.canAct() && key !== 'dash') return false;
     p.qi -= sk.qi; p.skillCD[key] = sk.cd;
     this.play('skill');
-    this.toast(`「${sk.name}」`, 'skill');
+    // ไม่แสดงชื่อวิชากลางจอ (เสียง/อนุภาค/คูลดาวน์ยังทำงานเหมือนเดิม)
     const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
     if (key === 'wave') {
       p.state = 'cast'; p.stateT = 0;
@@ -587,7 +587,10 @@ class Game {
     const p = this.player;
     p.dead = false; p.hp = p.maxHp; p.qi = p.maxQi; p.stamina = p.maxStamina;
     p.pos.x = SPAWN.x; p.pos.z = SPAWN.z; p.pos.y = terrainY(SPAWN.x, SPAWN.z);
-    p.yaw = SPAWN.yaw; p.airborne = false; p.state = 'idle'; p.invuln = 2;
+    p.yaw = SPAWN.yaw; p.airborne = false; p.jumpV = 0; p.state = 'idle'; p.stateT = 0; p.invuln = 2;
+    for (const k in p.skillCD) p.skillCD[k] = 0;
+    p.gcd = 0; p.dodgeCD = 0; p.combo = 0; p.comboT = 0; p.attackT = 0;
+    this.healT = 0;
     this.state.dead = false;
     if (this.ui && this.ui.hideDeath) this.ui.hideDeath();
     this.toast('ตื่นขึ้นที่หมู่บ้านชิงซี', 'info');
@@ -615,15 +618,31 @@ class Game {
       const raw = localStorage.getItem('wuxia_save_v1');
       if (!raw) return false;
       const d = JSON.parse(raw), p = this.player;
-      p.pos.x = d.x || SPAWN.x; p.pos.z = d.z || SPAWN.z; p.yaw = d.yaw || 0;
+      // ค่าในเซฟอาจเสีย/ติดลบ/เป็น NaN: ตรวจก่อนใส่กลับเข้า player เสมอ
+      const num = (v, fallback, lo = -Infinity, hi = Infinity) =>
+        (typeof v === 'number' && Number.isFinite(v) ? clamp(v, lo, hi) : fallback);
+      p.pos.x = num(d.x, SPAWN.x, -WORLD_R, WORLD_R); p.pos.z = num(d.z, SPAWN.z, -WORLD_R, WORLD_R); p.yaw = num(d.yaw, 0);
       p.pos.y = terrainY(p.pos.x, p.pos.z);
-      p.hp = d.hp || p.maxHp; p.qi = d.qi || 0; p.stamina = d.stamina || p.maxStamina;
-      p.coin = d.coin || 0; p.level = d.level || 1; p.xp = d.xp || 0;
-      p.weapon = d.weapon || 'iron_sword'; p.inventory = d.inventory || {};
-      p.dead = false; p.state = 'idle';
-      this.kills = d.kills || 0;
+      p.level = Math.max(1, Math.floor(num(d.level, 1, 1, 999)));
+      p.maxHp = 120 + (p.level - 1) * 12;
+      p.maxQi = 60 + (p.level - 1) * 6;
+      p.maxStamina = 100 + (p.level - 1) * 4;
+      p.hp = num(d.hp, p.maxHp, 1, p.maxHp);
+      p.qi = num(d.qi, p.maxQi, 0, p.maxQi);
+      p.stamina = num(d.stamina, p.maxStamina, 0, p.maxStamina);
+      p.coin = Math.max(0, Math.floor(num(d.coin, 80))); p.xp = Math.max(0, num(d.xp, 0));
+      p.weapon = WEAPONS[d.weapon] ? d.weapon : 'iron_sword';
+      p.inventory = (d.inventory && typeof d.inventory === 'object') ? d.inventory : {};
+      p.dead = false; p.state = 'idle'; p.stateT = 0; p.hitFlash = 0;
+      // รีเซ็ตคูลดาวน์/สถานะแอ็กชัน ไม่ให้ค้างจากก่อนโหลด
+      for (const k in p.skillCD) p.skillCD[k] = 0;
+      p.gcd = 0; p.dodgeCD = 0; p.combo = 0; p.comboT = 0; p.attackT = 0;
+      p.airborne = false; p.jumpV = 0; p.invuln = 0.6;
+      this.healT = 0; this.dialogue = null; this.state.dead = false;
+      if (this.ui && this.ui.hideDeath) this.ui.hideDeath();
+      this.kills = Math.max(0, Math.floor(num(d.kills, 0)));
       if (d.quests) for (const id in d.quests) if (this.quests[id]) Object.assign(this.quests[id], d.quests[id]);
-      this.state.time = d.time || 8.4; this.playTime = d.playTime || 0;
+      this.state.time = num(d.time, 8.4, 0, 24); this.playTime = Math.max(0, num(d.playTime, 0));
       if (d.chests) d.chests.forEach((o, i) => { if (this.chests[i]) this.chests[i].opened = !!o; });
       if (d.enemies) d.enemies.forEach((o, i) => { if (this.enemies[i]) { this.enemies[i].dead = !!o; this.enemies[i].state = o ? 'dead' : 'idle'; } });
       if (d.lang) this.state.lang = d.lang;

@@ -396,6 +396,15 @@
       return;
     }
     APP.R = R;
+    // มือถืออาจระงับ/คืน WebGL context เมื่อสลับแอป: กันจอดำถาวร
+    canvas.addEventListener('webglcontextlost', (e) => {
+      if (e.preventDefault) e.preventDefault();
+      boot.classList.remove('off');
+      bootMsg.textContent = 'กำลังกู้คืนการแสดงผล 3D…';
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      try { window.location.reload(); } catch (err) { /* ถ้า reload ไม่ได้ รอรอบถัดไป */ }
+    });
     progress(2); await nextFrame();
 
     const audio = new AudioEngine();

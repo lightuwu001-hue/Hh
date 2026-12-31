@@ -277,6 +277,8 @@ class UI {
     if (!this.curPanel) this.g.state.paused = false;
   }
   toast(text, kind = 'info') {
+    // ตามคำขอ: กดวิชาแล้วไม่ต้องมีข้อความขึ้นกลางจอ (แต่ยังเก็บระบบ toast เดิมไว้)
+    if (kind === 'skill') return;
     const stack = this.q('.toast-stack');
     const t = el('div', 'toast t-' + kind, `<span class="toast-mark">${svgIcon(kind === 'good' ? 'check' : (kind === 'bad' ? 'close' : (kind === 'quest' ? 'quest' : 'chevron')), 15)}</span><span>${text}</span>`);
     stack.appendChild(t);

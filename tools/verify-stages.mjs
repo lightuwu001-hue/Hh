@@ -119,6 +119,21 @@ check(has(uiSrc, 'data-act="restart"') && !has(uiSrc, 'data-act="title"'), 'เ�
 check(has(mainSrc, 'wakeAudio'), 'เสียงเริ่มหลังท่าทางแรกของผู้ใช้');
 check(!has(html, 'ui.title'), 'ไม่มีการอ้างอิงหน้าเริ่มเกมตกค้าง');
 
+console.log('=== ตรวจบั๊กที่แก้ (audit → fix) ===');
+const glSrc = readFileSync(root + 'src/js/30_gl.js', 'utf8');
+const post = glSrc.slice(glSrc.indexOf('  post() {'), glSrc.indexOf('  resetBatches() {'));
+check(post.indexOf('.use()') !== -1 && post.indexOf('.use()') < post.indexOf('this.applyCommon(p)'),
+  'post(): useProgram ก่อน applyCommon (สาเหตุจอดำ)');
+check(has(glSrc, 'checkFramebufferStatus') && has(glSrc, 'float: false'),
+  'FBO ไม่สมบูรณ์บนมือถือ → ถอยไป RGBA8');
+check(has(mainSrc, 'webglcontextlost') && has(mainSrc, 'webglcontextrestored'), 'กู้คืน WebGL context');
+check(has(uiSrc, "if (kind === 'skill') return"), 'กดวิชาไม่มีข้อความกลางจอ');
+check(has(gameSrc, '!p.friendly && d < 0.9'), 'คลื่นดาบไม่ทำดาเมจตัวเอง');
+check(has(gameSrc, 'const num = (v, fallback') && has(gameSrc, "p.maxHp = 120 + (p.level - 1) * 12"),
+  'โหลดเซฟตรวจ/บีบค่า HP–ชี่–เลเวล');
+check(has(gameSrc, "for (const k in p.skillCD) p.skillCD[k] = 0"), 'คูลดาวน์รีเซ็ตตอนโหลด/คืนชีพ');
+check(/\.portrait-seal\{font-size:19px/.test(css), 'ตราตัวละครภาษาไทยไม่ล้นกรอบ');
+
 console.log('=== การตรวจสอบแบบรันจริง ===');
 const shaderCheck = execFileSync('node', ['tools/check-shaders.mjs'], { cwd: root, encoding: 'utf8' });
 console.log('  ' + shaderCheck.trim().split('\n').pop());

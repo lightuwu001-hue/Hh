@@ -209,7 +209,15 @@ function makeTarget(gl, w, h, opts = {}) {
     gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
   }
+  // มือถือบางรุ่นรายงาน EXT_color_buffer_float แต่ FBO RGBA16F ไม่สมบูรณ์
+  // → จะได้จอดำเงียบ ๆ ตรวจสถานะแล้วถอยไปใช้ RGBA8 แทน
+  const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  if (float && status !== gl.FRAMEBUFFER_COMPLETE) {
+    gl.deleteFramebuffer(fb); gl.deleteTexture(tex);
+    if (rb) gl.deleteRenderbuffer(rb);
+    return makeTarget(gl, w, h, { ...opts, float: false });
+  }
   return { fb, tex, rb, w, h };
 }
 
@@ -493,9 +501,11 @@ class Renderer {
     this.drawQuad(this.bloomB, this.bloomA.tex, { dir: [1.4 / bw, 0], threshold: 0 });
     this.drawQuad(this.bloomA, this.bloomB.tex, { dir: [0, 1.4 / bh], threshold: 0 });
     // Final composite to screen
-    const p = this.progs.composite;
+    // ต้อง useProgram ก่อน set uniform เสมอ: gl.uniform* ใช้โปรแกรมที่ผูกอยู่
+    // (เดิม applyCommon ถูกเรียกตอน blur ยังผูกอยู่ → uExposure/uTint เป็น 0 → จอดำ)
+    const p = this.progs.composite.use();
     this.applyCommon(p);
-    p.use().tex('uScene', 0, this.hdr.tex).tex('uBloom', 1, this.bloomA.tex);
+    p.tex('uScene', 0, this.hdr.tex).tex('uBloom', 1, this.bloomA.tex);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, this.w, this.h);
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);

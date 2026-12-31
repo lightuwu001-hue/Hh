@@ -90,3 +90,5 @@
 - หลังคา: ridge เริ่ม `cz − d*0.49` (ไม่โผล่ครึ่งเดียว), normal `(−dy/dx,1,−dy/dz)`, ชายคา `y=4.05` เสมอยอดคาน 4.03, max y 6.25 (ไม่มีชิ้นลอย)
 - บั๊กอื่น: WebAudio/pointer-lock catch ว่างได้รับการจัดการสถานะจริง (`70_audio.js`, `80_main.js`)
 - ดูตารางเส้น/บรรทัดและตัวเลข audit ทั้งหมดใน README หัวข้อ «รอบที่ 11»
+
+ดีพลอยรอบ 11: `dpl_DhYUEVEKHhi3yzjbVSAW7PmYVpTk` · READY/PROMOTED · `https://yuthaphop-round7.vercel.app/` · พิน `0001ed14a6bc737d78b212a146ef06c082ebd30b` (คอมมิตพิน `8a5f832`) · jsDelivr 972 ชังก์ · 4 พอร์ตพรีวิว 200

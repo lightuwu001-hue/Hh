@@ -319,3 +319,8 @@ display-referred → สีที่แต่งไว้ถูกบีบใ�
 
 ### 6) ผลตรวจรอบที่ 11
 `build` 18 ไฟล์ → `index.html` = `game.html` 7,615.4 KB · `dist/core.mjs` 195.4 KB · `cmp` เท่ากัน · `check-shaders` 10/0/0 · `headless` 0/0 · `visual-audit` ผ่านทุกข้อ · `locomotion-audit` ผ่านทุกข้อ (5/5 ทุกจังหวะ) · `static-audit` ผ่านทุกข้อ · `r11-audit` 28 ข้อ errors 0/failed 0 · `verify-stages` ผ่านทุกขั้น · loader/engine/editor-smoke 8/8 · `install-upstream` 800/800 · 4 พอร์ตพรีวิว 200
+
+### 7) ส่งมอบรอบที่ 11
+- คอมมิตโค้ด `0001ed14a6bc737d78b212a146ef06c082ebd30b` · พินโหลดเดอร์ `8a5f832` บน `arena/e13e410a-hh` (PR #1 ยังเปิด) · push `529d738..8a5f832`
+- ดีพลอย `dpl_DhYUEVEKHhi3yzjbVSAW7PmYVpTk` READY/PROMOTED · alias `https://yuthaphop-round7.vercel.app/` · `aliasAssigned=true` · timeToReady 3,016 ms
+- ตรวจจากภายนอก: หน้า alias แสดง HUD ไทย «กล้องตามตัว» แท็บ วิชา/ภารกิจ/แผนที่/ร้านค้า/ตั้งค่า/คู่มือ ไม่มี «ถุงผ้า»; jsDelivr@`0001ed14…` ตอบ `game.html` 972 ชังก์; `loader-smoke` 8/8 (พิน SHA ใหม่); 4 พอร์ตพรีวิว 200 (7,799,657 bytes)

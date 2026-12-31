@@ -1,7 +1,7 @@
 {
  "pin": "0001ed14a6bc737d78b212a146ef06c082ebd30b",
- "totalFiles": 1264,
- "totalBytes": 86366215,
+ "totalFiles": 1278,
+ "totalBytes": 86662921,
  "groups": [
   {
    "name": "vendor",
@@ -13,7 +13,7 @@
   },
   {
    "name": "tools",
-   "count": 27
+   "count": 29
   },
   {
    "name": "src",
@@ -28,8 +28,12 @@
    "count": 12
   },
   {
+   "name": "textures-100kb",
+   "count": 10
+  },
+  {
    "name": "(root)",
-   "count": 7
+   "count": 8
   },
   {
    "name": "tests",
@@ -38,6 +42,10 @@
   {
    "name": "docs",
    "count": 2
+  },
+  {
+   "name": "compact",
+   "count": 1
   },
   {
    "name": "dist",
@@ -66,6 +74,7 @@
   "assets/stone_ground_nor_gl.png",
   "assets/textures.json",
   "assets/trace_report.json",
+  "compact/index.html",
   "dist/core.mjs",
   "docs/locomotion-biomechanics.md",
   "docs/samurai-round7-brief.md",
@@ -176,6 +185,17 @@
   "tests/clips/run.json",
   "tests/clips/sprint.json",
   "tests/clips/walk.json",
+  "textures-100kb.zip",
+  "textures-100kb/atlas_albedo_2048.png",
+  "textures-100kb/atlas_pbr_2048.png",
+  "textures-100kb/pbr_512.png",
+  "textures-100kb/pine_bark.png",
+  "textures-100kb/pine_bark_disp.png",
+  "textures-100kb/pine_bark_nor_gl.png",
+  "textures-100kb/pine_bark_rough.png",
+  "textures-100kb/stone_ground.png",
+  "textures-100kb/stone_ground_512.png",
+  "textures-100kb/stone_ground_nor_gl.png",
   "tools/build-editor.mjs",
   "tools/build.mjs",
   "tools/check-shaders.mjs",
@@ -190,7 +210,9 @@
   "tools/loader-smoke.mjs",
   "tools/locomotion-audit.mjs",
   "tools/make-atlas.py",
+  "tools/make-core-100kb.mjs",
   "tools/make-download-page.mjs",
+  "tools/make-textures-100kb.py",
   "tools/make-textures.py",
   "tools/make-trace-js.py",
   "tools/mapsynth_trace.py",

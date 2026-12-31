@@ -340,3 +340,10 @@ display-referred → สีที่แต่งไว้ถูกบีบใ�
 - ไม่ใช่การบีบไฟล์เกมเต็ม 7.44 MB ให้เหลือ 100 KB แบบไม่สูญเสีย; ไฟล์นี้ดึงและ minify เฉพาะ pure core: math/RNG, anime-pilot gait metadata, IK/FK locomotion, terrain/world, physics, procedural meshes/layout, samurai rig, animations และ NPC/enemy AI
 - ตัด UI/HUD/CSS, WebGL renderer, audio, particles, texture PNG และ upstream indexes ออกแล้ว; ไฟล์เกมสเต็ม `index.html` ยังไม่ถูกเปลี่ยน
 - สร้างใหม่ด้วย `node tools/make-core-100kb.mjs` (ต้องการ `npx terser@5.39.0`) และตรวจขนาดไม่เกิน 100,000 ไบต์อัตโนมัติ
+
+## Texture PNG แยก · รวม 10 ไฟล์ไม่เกิน 100 KB
+
+- `textures-100kb/` มี PNG แยกครบ **10 ไฟล์** จาก `assets/` ทุกไฟล์ · ขนาดรวม **96,161 ไบต์**
+- `textures-100kb.zip` รวมไฟล์เดียวกัน 10 ไฟล์ · ขนาด **97,424 ไบต์** · ทั้งสองค่าต่ำกว่า 100,000 ไบต์
+- เพื่อให้ผ่านงบรวม จึง resize สูงสุด **128×128 px** และลดสี texture สีเหลือ **64 สี**; grayscale displacement/roughness คงเป็น grayscale; ชื่อไฟล์เดิมคงไว้เพื่อเทียบกับต้นฉบับ
+- ไฟล์ต้นฉบับใน `assets/` ไม่ถูกแก้ไข; สร้างใหม่ด้วย `/home/user/Hh/.venv/bin/python tools/make-textures-100kb.py`

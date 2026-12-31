@@ -1,0 +1,59 @@
+{
+  "size": 2048,
+  "quadrant": 1024,
+  "presets": [
+    {
+      "name": "pine_bark",
+      "engine": "bark",
+      "seed": 7,
+      "size_m": 2.0,
+      "albedo_mean": [
+        0.1143,
+        0.0811,
+        0.0508
+      ],
+      "rough_mean": 0.8318
+    },
+    {
+      "name": "rock_face",
+      "engine": "rock",
+      "seed": 7,
+      "size_m": 2.38,
+      "albedo_mean": [
+        0.1409,
+        0.0678,
+        0.0335
+      ],
+      "rough_mean": 0.8915
+    },
+    {
+      "name": "coast_sand_01",
+      "engine": "ground",
+      "seed": 7,
+      "size_m": 15.0,
+      "albedo_mean": [
+        0.1305,
+        0.0616,
+        0.0311
+      ],
+      "rough_mean": 0.861
+    },
+    {
+      "name": "worn_asphalt",
+      "engine": "masonry",
+      "seed": 7,
+      "size_m": 2.0,
+      "albedo_mean": [
+        0.4092,
+        0.2546,
+        0.1732
+      ],
+      "rough_mean": 0.7764
+    }
+  ],
+  "files": {
+    "atlas_albedo_2048.png": 1333098,
+    "atlas_pbr_2048.png": 2019924
+  },
+  "pbr_quantised": "normal 6-bit / roughness 4-bit"
+}

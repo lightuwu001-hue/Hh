@@ -52,6 +52,8 @@ const meshes = [
   ['trees', world.treeGeos[0]], ['trees1', world.treeLOD[1][0]], ['trees2', world.treeLOD[2][0]],
   ['rocks', world.rockGeos[0]], ['lantern', world.lanternGeos[0]], ['grass', world.grassLOD[0]],
   ['flower', world.flowerLOD[0]], ['chest', world.misc.chest], ['bird', world.misc.bird],
+  ['cliff', C.buildCliffCubeMesh(14)], ['drone', C.buildDroneMesh()],
+  ['rifle', C.buildRifleMesh()], ['sett', C.buildSettMesh()],
 ];
 let invTotal = 0, triTotal = 0;
 for (const [name, g] of meshes) {
@@ -110,10 +112,10 @@ check(has(gameSrc, 'lerp(0.36, 1.42, day)') && has(gameSrc, 'lerp(0.20, 0.34, da
 /* --------------------------------------------- 3. render passes ---------- */
 console.log('=== 3 · โครงสร้าง pass ===');
 const glSrc = read('src/js/30_gl.js');
-check(has(glSrc, "makeTarget(gl, Math.max(2, w >> 2), Math.max(2, h >> 2), { depth: true, float: flt })"),
-  'FBO planar reflection มี depth attachment');
-check(has(glSrc, 'gl.disable(gl.CULL_FACE);\n    const p = this.progs.shadow.use()'),
-  'shadow pass วาดทุกด้าน (หญ้า/หลังคา/ผิวน้ำบาง ๆ ก็ลงเงา)');
+check(has(glSrc, "makeTarget(gl, Math.max(2, w >> 1), Math.max(2, h >> 1), { depth: true, float: flt })"),
+  'FBO planar reflection มี depth attachment ที่ความละเอียดครึ่งจอ');
+check(has(glSrc, 'gl.enable(gl.CULL_FACE);\n    gl.cullFace(gl.BACK);\n    const p = this.progs.shadow.use()'),
+  'shadow pass คูลเหมือน pass หลัก → ไม่มีเงาที่สร้างขึ้นมาเองจากด้านหลัง');
 check(has(glSrc, 'gl.cullFace(gl.FRONT);          // mirrored geometry reverses winding'),
   'planar reflection กลับด้านคูลให้ตรงกระจก');
 check(has(mainSrc, 'uBloomAmt: 1.08'), 'emissive bloom แรงขึ้น');
@@ -130,6 +132,60 @@ const html = read('index.html'), game = read('game.html');
 check(game === html, 'game.html = index.html', `${(html.length / 1024).toFixed(1)} KB`);
 check(!/<(?:script|img|link)[^>]+(?:src|href)\s*=\s*["'](?!data:)/i.test(html) && !/https?:\/\//.test(html),
   'ไม่มีลิงก์ไฟล์/URL ภายนอก');
+
+
+/* ----------------------------------- 5. รอบที่ 6: canyon upgrade -------- */
+console.log('=== 5 · รอบที่ 6: โมเดล/เงา/วัสดุ/แสง/ฝุ่น/อนุภาค/ความละเอียด ===');
+const meshSrc = read('src/js/20_mesh.js'), main2 = read('src/js/80_main.js');
+const partSrc = read('src/js/50_particles.js');
+const canyon = C.buildWorldData(2);
+const cliffTris = C.buildCliffCubeMesh(14).i.length / 3;
+const droneTris = C.buildDroneMesh().i.length / 3;
+const rifleTris = C.buildRifleMesh().i.length / 3;
+console.log(`       high-poly: หน้าผา ${cliffTris} โดรน ${droneTris} ปืน ${rifleTris} สามเหลี่ยม · ภูมิประเทศ ${canyon.terrain.i.length / 3}`);
+check(cliffTris > 2000 && droneTris > 500 && rifleTris > 200,
+  'โมเดล high-poly จริง ไม่ใช่ลูกเต๋า', `${cliffTris}/${droneTris}/${rifleTris}`);
+check(canyon.terrain.i.length / 3 > 200000, 'ความละเอียดแผนที่เพิ่มขึ้น', `${canyon.terrain.i.length / 3} สามเหลี่ยม`);
+check(has(main2, "m4ortho(lightProj, -104, 104, -104, 104, 1, 420)"), 'แสงเงาครอบแคนยอนกว้างขึ้น');
+check(has(shader, 'for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++)') && has(shader, 'textureSize(uShadowMap,0)'),
+  'เงา PCF 9 tap ตาม texel + slope-scaled bias (ไม่เป็นก้อนเหลี่ยม)');
+check(has(shader, 'return mix(0.34,1.0,clamp(s,0.0,1.0));'), 'เงาไม่ดำสนิทและจางตามระยะ');
+check(has(glSrc, 'drawCharacters(upload = true)') && has(glSrc, 'gl.disable(gl.CULL_FACE);\n    for (const n of DYNAMIC_BATCHES)'),
+  'ตัวละครวาดสองด้าน + อัปโหลดเอง → ไม่หายไปอีก');
+check(has(shader, 'vec3 layeredAtlas(') && has(shader, 'atlasAlbedo') && has(shader, 'atlasPBR'),
+  'วัสดุชั้นซ้อนจาก atlas Mapsynth 4 ช่อง');
+check(has(shader, '// รอยแตกตามชั้นหิน') && has(shader, '// ริ้วคลื่นทรายหลายความถี่'),
+  'รอยแตกในหิน + ริ้วคลื่นในทราย');
+check(has(shader, '// Edge wear') && has(shader, 'wear'), 'สีลอกตามขอบเห็นเนื้อโลหะ');
+check(has(gameSrc, 'time: 17.15') && has(gameSrc, 'golden: 0.92') && has(shader, 'uGolden'),
+  'ชั่วโมงทองทั้งแคนยอนเป็นส้ม');
+check(has(shader, 'float eye = smoothstep(1.8,2.8,vCol.r)') && has(shader, 'uDust')
+  && has(shader, 'volumetricVeil') && has(shader, 'uFogHeight'),
+  'พายุฝุ่นเชิงปริมาตร + หมอกตามความสูง · ตาแดงโดรนรอด');
+check(has(shader, 'vec3 dustCol = vec3(0.72,0.44,0.25)') && has(shader, 'bloom*uBloomAmt*(1.0+uDust*2.1)'),
+  'ฝุ่นกลืนภาพ แต่บลูมตาโดรนยังเห็น');
+check(has(partSrc, 'DEBRIS: 14, EMBER: 15') && has(partSrc, 'PK.DEBRIS'),
+  'ไฟ / ประกายไฟ / เศษหินปลิว');
+check(has(main2, 'ATMOS, MAPSYNTH_PRESETS, SETTS') && has(read('tools/build.mjs'), 'atmosphereIndex')
+  && has(read('src/js/06_skillpacks.js'), '/*__ATMOS__*/[]'),
+  '54 เทคนิคบรรยากาศ + 120 พรีเซต + setts.trace ถูกฝังและเปิดเผย');
+check(has(read('src/js/06_skillpacks.js'), "shadow: 4096, dpr: 1.50") && has(main2, 'buildWorldData(2)'),
+  'พรีเซตสูง: เงา 4096² · DPR 1.50 · ภูมิประเทศ step 4');
+
+/* --------- 6. ความสอดคล้องเงา/ตัวละคร (สาเหตุภาพถ่าย 08:13) -------------- */
+console.log('=== 6 · เงาตรงตัวการ + ตัวละครไม่หาย ===');
+const all = (main2.match(/const ALL_BATCHES = \[([\s\S]*?)\];/) || [,''])[1];
+const shd = (main2.match(/const SHADOW_BATCHES = \[([\s\S]*?)\];/) || [,''])[1];
+const names = (x) => [...x.matchAll(/'([a-zA-Z0-9_]+)'/g)].map((m) => m[1]);
+const A = names(all), S = names(shd);
+console.log(`       pass หลัก ${A.length} แบตช์ · pass เงา ${S.length} แบตช์ · ตัดโคม/ดาบบางออก`);
+check(S.every((n) => A.includes(n)), 'ทุกตัวการเงาอยู่ใน pass หลัก (ไม่มีเงาจากสิ่งที่ไม่ได้วาด)');
+check(!S.includes('lanterns') && !S.includes('sword') && !S.includes('grass'),
+  'โคมลอย/ใบดาบ/ใบหญ้าไม่สร้างก้อนเงาลอยอีก');
+check(S.includes('cliff') && S.includes('drone') && S.includes('rifle') && S.includes('sett'),
+  'โมเดลใหม่ลงเงาด้วย');
+check(has(glSrc, 'DYNAMIC_BATCHES') && has(main2, "B.rifle.addTRS(pl.pos.x"),
+  'ปืนสลักหลัง + ตัวละครอัปโหลดเองทุกเฟรม');
 
 console.log(`\n=== สรุป audit ภาพ: ${failed ? failed + ' ข้อล้มเหลว' : 'ผ่านทุกข้อ'} ===`);
 process.exit(failed ? 1 : 0);

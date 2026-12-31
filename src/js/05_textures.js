@@ -7,5 +7,7 @@
 const TEX = {
   bark: '/*__TEX_BARK__*/',
   stone: '/*__TEX_STONE__*/',
-  pbr: '/*__TEX_PBR__*/', // RGB = normal map, A = roughness (PBR atlas)
+  pbr: '/*__TEX_PBR__*/',            // RGB = normal, A = roughness (pine bark)
+  atlas: '/*__TEX_ATLAS__*/',        // 4 Mapsynth presets, RGB albedo
+  atlasPBR: '/*__TEX_ATLAS_PBR__*/', // RGB = normal, A = roughness (4 quadrants)
 };

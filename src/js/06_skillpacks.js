@@ -7,6 +7,10 @@
 
 // Injected at build time: { packs:[{id,name,files,rules}], totalFiles, stages }.
 const SKILL_MANIFEST = /*__SKILLS__*/{ packs: [], totalFiles: 0, stages: [] };
+// 54 เทคนิคบรรยากาศจาก skills/level-atmosphere + พรีเซต Mapsynth ทั้งหมด 120 ชุด
+// ถูก inject ตอน build และอ่านจริงใน Game / 80_main (ไม่ใช่แค่รายชื่อ)
+const ATMOS = /*__ATMOS__*/[];
+const MAPSYNTH_PRESETS = /*__PRESETS__*/[];
 
 // The five-stage improvement loop requested for this build, in Thai.
 const STAGES = [
@@ -19,9 +23,9 @@ const STAGES = [
 
 // Graphics presets derived from skills/gamedev/references/quality-levels.md.
 const QUALITY_PRESETS = [
-  { name: 'ต่ำ',   shadow: 1024, dpr: 0.75, detail: 0.55, grassDist: 55,  treeDist: 170, sss: 1 },
-  { name: 'กลาง', shadow: 2048, dpr: 1.00, detail: 0.85, grassDist: 82,  treeDist: 250, sss: 1 },
-  { name: 'สูง',   shadow: 2048, dpr: 1.35, detail: 1.00, grassDist: 110, treeDist: 330, sss: 1 },
+  { name: 'ต่ำ',   shadow: 1024, dpr: 0.85, detail: 0.55, grassDist: 55,  treeDist: 170, sss: 1 },
+  { name: 'กลาง', shadow: 2048, dpr: 1.15, detail: 0.85, grassDist: 90,  treeDist: 280, sss: 1 },
+  { name: 'สูง',   shadow: 4096, dpr: 1.50, detail: 1.00, grassDist: 120, treeDist: 380, sss: 1 },
 ];
 
 function skillSummary() {
@@ -30,5 +34,6 @@ function skillSummary() {
     packs: SKILL_MANIFEST.packs,
     stages: STAGES,
     quality: QUALITY_PRESETS,
+    atmosphere: ATMOS.length, presets: MAPSYNTH_PRESETS.length,
   };
 }

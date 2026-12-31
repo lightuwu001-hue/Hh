@@ -134,3 +134,32 @@ display-referred → สีที่แต่งไว้ถูกบีบใ�
 - `UI.drawBigMap` ลดจำนวนจุดสุ่ม 129,600 → 57,600 และมี fallback เมื่อไม่มี `createImageData`
 - `tools/build.mjs` เขียน `game.html` พร้อม `index.html` เสมอ (ไม่มีทางคลาดเคลื่อน)
 - `tools/headless.mjs` จำลองสถานะ FBO/cull/program และใช้ PRNG คงที่; `tools/visual-audit.mjs` ตรวจ winding + โทนแมป + โครงสร้าง pass แบบตัวเลข
+
+
+## รอบที่ 6 — แคนยอนชั่วโมงทอง (แก้ภาพจริงจากภาพถ่ายหน้าจอ 08:13 + ใช้ทรัพยากรดีที่สุดทั้งหมด)
+
+### สาเหตุของ «โมเดลหาย / เงาบัคสร้างขึ้นมาเอง» ที่เหลือจากรอบที่ 5
+| จุด | สาเหตุที่ตรวจพบ | การแก้ |
+|---|---|---|
+| `Renderer.shadowPass()` | รอบที่ 5 ใช้ `gl.disable(CULL_FACE)` เพื่อให้เงามาจากทุกด้าน แต่ pass หลักยัง `cullFace(BACK)` → ด้านหลังของหญ้า/หลังคา/โคมลอยที่ **ถูกคูลจนมองไม่เห็น** ยังไปลง depth map เกิดเป็นก้อนเงาดำลอยเกลื่อนพื้น (ตรงกับภาพถ่าย) | กลับมา `enable(CULL_FACE)` + `cullFace(BACK)` ให้ตรง pass หลัก และตัด `lanterns`/`sword` ออกจาก `SHADOW_BATCHES` |
+| `shadowAt()` | ออฟเซ็ต PCF คงที่ 0.0018 ไม่สัมพันธ์กับ texel ของ shadow map, bias ไม่มี normal-offset → ขอบเงาเป็นขั้นบันได + acne | 9-tap PCF ตาม `textureSize(uShadowMap,0)`, normal-offset `0.085`, slope-scaled bias, เงาจางตามระยะ และไม่ดำสนิท (`mix(0.34,1.0,s)`) |
+| ตัวละคร | กระดูกที่สเกลไม่สม่ำเสมอ + การคูลด้านหลัง ทำให้บางส่วนของโมเดลหายไป ขณะที่เงายังอยู่ (เพราะ shadow pass ไม่คูล) | `Renderer.drawCharacters()` วาดแบบสองด้าน (`disable(CULL_FACE)`) และอัปโหลด VBO เองทุกเฟรม ไม่พึ่ง shadow pass |
+| ความละเอียด | terrain `step=6` (108,578 tris), DPR 1.00, reflect 1/4 จอ, big map 720² | `buildWorldData(2)` → 245,000 tris, DPR 1.15 (พรีเซตสูง 1.50), shadow 2048→4096, reflect 1/2 จอ, refract 3/4 จอ, big map 1080² พร้อมแคช |
+
+### 6 ฟีเจอร์ที่เพิ่ม
+1. **High-poly modeling** — `buildCliffCubeMesh(14)` 2,352 tris/ก้อน (ผิว FBM ทุก face), 54 ก้อนล้อมแคนยอน; `buildDroneMesh()` 1,228 tris พร้อม 4 ใบพัดและตาแดง HDR; `buildRifleMesh()` 216 tris สลักหลังผู้เล่น + วางที่เตาหลอม; แผ่นหินจาก `setts.trace`
+2. **Layered materials** — atlas 2048² (4 quadrant × 1024²) จากพรีเซตจริง `pine_bark`, `rock_face`, `coast_sand_01`, `worn_asphalt`; `layeredAtlas()` ซ้อนรอยแตกหิน/ริ้วทรายหลายความถี่ + normal/roughness จาก `atlas_pbr_2048.png`
+3. **Golden hour** — `time=17.15`, `uGolden=0.92`, แดด `[1.57,1.00,0.60]` / ท้องฟ้าและหมอกส้ม / เกรดภาพอุ่น แต่ยังสว่างจัด (exposure 1.62)
+4. **Volumetric dust** — `uDust`, `uFogHeight`, `volumetricVeil()` + เกลียวฝุ่นใน composite: ทุกอย่างจมหาย เหลือตาแดงโดรนที่เป็น HDR (`vCol.r=3.6`) รอดผ่าน bloom
+5. **Edge wear** — quadrant 3 สีลอกเห็นเนื้อโลหะ + `wear` ตามความโค้งขอบ/เสียงรบกวน FBM
+6. **Particles** — `PK.FIRE`, `PK.SPARK`, `PK.DEBRIS`, `PK.EMBER` (pool 5,200): ไฟคบเพลิง, ประกายเตา, เศษหินปลิวและถ่านไฟในพายุฝุ่น
+
+### ทรัพยากรชุดดีที่สุดที่ถูกนำมาใช้จริง
+- `tools/visual-audit.mjs`, `headless.mjs`, `verify-stages.mjs`, `check-shaders.mjs`, `dist/core.mjs`, `preview.mjs` — เพิ่มข้อตรวจรอบที่ 6 ทุกข้อ
+- `vendor/mapsynth` 120 พรีเซต → `MAPSYNTH_PRESETS` ฝังใน `06_skillpacks.js` และใช้กำหนดขนาด/โทนหน้าผา; 4 พรีเซตสร้าง atlas จริงด้วย `tools/make-atlas.py`
+- `assets/setts.trace` (115 ก้อน / 25,119 ไบต์จากสแกน 4k) → `tools/make-trace-js.py` → `07_trace.js` → แผ่นทางปูจริง
+- `skills/level-atmosphere` 54 เทคนิค → `ATMOS` (เทคนิค 18 หมอกต่ำ, 19 ฝุ่นในอากาศ, 16 เงาตรงตัวการ, 17 นาฬิกาแสงเดียว)
+- `uFogHeight` (เดิม common:1 shader:0) ถูกใช้จริงในเชเดอร์; `tools/build.mjs` inject atlas/atmos/presets; `game.html` ยังเป็นไฟล์เดียว ไม่มีลิงก์ภายนอก
+
+คำสั่งตรวจ: `node tools/check-shaders.mjs` · `node tools/visual-audit.mjs` ·
+`timeout 400 node tools/headless.mjs` · `timeout 600 node tools/verify-stages.mjs`

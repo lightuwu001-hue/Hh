@@ -132,8 +132,29 @@ check(has(glAll, 'planarReflection') && has(shaderSrc, 'uReflectTex') && has(mai
   'planar reflections: วาดฉากสะท้อนกระจกน้ำ');
 check(has(shaderSrc, 'vParams.x*1.9') && has(glAll, 'threshold: 0.62') && has(mainAll, 'uBloomAmt: 1.08'),
   'emissive bloom: วัสดุเรืองแสงเข้า pass บลูม');
-check(has(readFileSync(root + 'src/js/55_game.js', 'utf8'), "time: 11.0") && has(shaderSrc, 'smoothstep(0.99935, 0.99980, sun)') && has(mainAll, 'shadowSize: 2048'),
-  'กลางวัน + ดวงอาทิตย์ + เงาคมขึ้น');
+check(has(readFileSync(root + 'src/js/55_game.js', 'utf8'), "time: 17.15") && has(shaderSrc, 'smoothstep(0.99935, 0.99980, sun)') && has(mainAll, 'shadowSize: QUALITY_PRESETS[1].shadow'),
+  'ชั่วโมงทอง + ดวงอาทิตย์ + เงาคมขึ้นตามพรีเซต');
+// ---- รอบที่ 6: ฟีเจอร์แคนยอน --------------------------------------------
+const main6 = readFileSync(root + 'src/js/80_main.js', 'utf8');
+const gl6 = readFileSync(root + 'src/js/30_gl.js', 'utf8');
+const part6 = readFileSync(root + 'src/js/50_particles.js', 'utf8');
+const mesh6 = readFileSync(root + 'src/js/20_mesh.js', 'utf8');
+check(has(mesh6, 'buildCliffCubeMesh') && has(mesh6, 'buildDroneMesh') && has(mesh6, 'buildRifleMesh')
+  && has(main6, 'gatherCanyon'), 'high-poly หน้าผา/โดรน/ปืน ถูกสร้างและวางจริง');
+check(has(shaderSrc, 'layeredAtlas') && has(shaderSrc, 'atlasPBR') && has(shaderSrc, 'vec2 atlasUV'),
+  'วัสดุชั้นซ้อน: รอยแตกหิน / ริ้วทราย / สีลอกขอบ จาก atlas 4 พรีเซต');
+check(has(shaderSrc, 'uGolden') && has(shaderSrc, 'uDust') && has(shaderSrc, 'uFogHeight')
+  && has(shaderSrc, 'volumetricVeil'), 'แสงชั่วโมงทองส้ม + ฝุ่นเชิงปริมาตร + หมอกตามความสูง');
+check(has(shaderSrc, 'float eye =') && has(shaderSrc, 'uDust*2.1'), 'ตาแดงโดรนรอดพายุฝุ่นผ่านบลูม');
+check(has(gl6, 'drawCharacters(') && has(shaderSrc, 'textureSize(uShadowMap,0)')
+  && has(main6, 'const SHADOW_BATCHES'), 'ตัวละครไม่หาย + เงา PCF 9 tap ไม่มีเงาลอย');
+check(has(part6, 'DEBRIS: 14, EMBER: 15') && has(part6, 'PK.FIRE') && has(part6, 'PK.SPARK'),
+  'เอฟเฟกต์ไฟ / ประกาย / เศษหินปลิว');
+check(has(main6, 'buildWorldData(2)') && has(htmlAll, 'atlas_albedo') === false
+  && readFileSync(root + 'assets/atlas_report.json', 'utf8').includes('rock_face'),
+  'ความละเอียดแผนที่/เกมสูงขึ้น + พรีเซต Mapsynth จริง 4 ชุดใน atlas');
+check(has(htmlAll, '"level-atmosphere"') && has(htmlAll, 'worn_asphalt'),
+  '54 เทคนิคบรรยากาศ + ดัชนีพรีเซต 120 ชุด ฝังในไฟล์เดียว');
 check(has(uiAll, 'touchAction') && has(uiAll, 't-cluster') && has(htmlAll, 't-attack'),
   'ปุ่มมือถือแบบ MOBA ฝังในเกม');
 check(!has(htmlAll, 'class="hud-hint"'), 'ลบข้อความสอนเล่นด้านล่างแล้ว');

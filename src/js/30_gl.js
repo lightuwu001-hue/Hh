@@ -181,6 +181,8 @@ class PBatch {
   }
 }
 
+const DYNAMIC_BATCHES = ['box', 'blob', 'cyl', 'sword', 'drone', 'rifle'];
+
 const INST_ATTRS = [
   [4, 4, 0], [5, 4, 4], [6, 4, 8], [7, 4, 12], [8, 3, 16], [9, 3, 19],
 ];
@@ -265,6 +267,10 @@ class Renderer {
       blob: M(world.partGeos.blob, true),
       cyl: M(world.partGeos.cyl, true),
       sword: M(world.partGeos.sword, true),
+      cliff: M(buildCliffCubeMesh(14), true),
+      drone: M(buildDroneMesh(), true),
+      rifle: M(buildRifleMesh(), true),
+      sett: M(buildSettMesh(), true),
       quad: M(world.quad, true, PART_FLOATS, PART_ATTRS),
       screen: M(buildScreenQuad()),
     };
@@ -280,7 +286,9 @@ class Renderer {
     this.shadow = this.makeShadow(this.shadowSize);
     // Code-grown textures (base64 PNGs made by tools/make-textures.py).
     this.textures = { bark: this.loadTexture(TEX.bark, [110, 84, 62]), stone: this.loadTexture(TEX.stone, [100, 98, 92]),
-      pbr: this.loadTexture(TEX.pbr, [128, 128, 255]) };
+      pbr: this.loadTexture(TEX.pbr, [128, 128, 255]),
+      atlas: this.loadTexture(TEX.atlas, [140, 110, 80]),
+      atlasPBR: this.loadTexture(TEX.atlasPBR, [128, 128, 255]) };
     this.textureReady = 0;
     this.hdr = null; this.bloomA = null; this.bloomB = null; this.refract = null; this.reflect = null;
     this.w = 0; this.h = 0; this.dpr = 1;
@@ -341,6 +349,8 @@ class Renderer {
     p.tex('uBarkTex', 2, this.textures.bark);
     p.tex('uStoneTex', 3, this.textures.stone);
     p.tex('uPBRTex', 6, this.textures.pbr);
+    p.tex('uAtlasTex', 7, this.textures.atlas);
+    p.tex('uAtlasPBR', 8, this.textures.atlasPBR);
     return p;
   }
 
@@ -395,9 +405,9 @@ class Renderer {
     this.bloomA = makeTarget(gl, bw, bh, { float: flt });
     this.bloomB = makeTarget(gl, bw, bh, { float: flt });
     if (this.refract) disposeTarget(gl, this.refract);
-    this.refract = makeTarget(gl, Math.max(2, w >> 1), Math.max(2, h >> 1), { float: flt });
+    this.refract = makeTarget(gl, Math.max(2, Math.floor(w * 0.75)), Math.max(2, Math.floor(h * 0.75)), { float: flt });
     if (this.reflect) disposeTarget(gl, this.reflect);
-    this.reflect = makeTarget(gl, Math.max(2, w >> 2), Math.max(2, h >> 2), { depth: true, float: flt });
+    this.reflect = makeTarget(gl, Math.max(2, w >> 1), Math.max(2, h >> 1), { depth: true, float: flt });
     // เริ่มด้วยสีหมอก เพื่อให้เชเดอร์น้ำมีภาพสะท้อนที่ใช้ได้เสมอ
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.reflect.fb);
     gl.viewport(0, 0, this.reflect.w, this.reflect.h);
@@ -426,6 +436,7 @@ class Renderer {
     this.drawFar();
     this.drawTerrain();
     this.drawBatches(names);
+    this.drawCharacters(false);
     gl.cullFace(gl.BACK);
     this.common.uVP = oldVP;
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.hdr.fb);
@@ -449,13 +460,14 @@ class Renderer {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
-    // วางเงาจากทุกด้าน (รวมใบหญ้า/หลังคา/ผิวน้ำบาง ๆ) ไม่ต้องเดาทิศทางการคูล
-    gl.disable(gl.CULL_FACE);
+    // ต้องคูลเหมือน pass หลักพอดี: เมื่อก่อน disable(CULL_FACE) ทำให้ด้านหลัง
+    // ของหญ้า/หลังคา/โดมไปลง depth map → เกิด "เงาที่สร้างขึ้นมาเอง" ลอยเกลื่อนแผนที่
+    // (ตัวต้นไม้ถูกคูลแต่เงายังอยู่) นี่คือสาเหตุของเงาบัคในภาพจอมือถือ
+    gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.BACK);
     const p = this.progs.shadow.use();
     p.set('uLightVP', this.common.uLightVP);
     drawBatches(p, true);
-    gl.enable(gl.CULL_FACE);
-    gl.cullFace(gl.BACK);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
@@ -501,12 +513,24 @@ class Renderer {
     const p = this.progs.main.use(); this.applyCommon(p); this.bindTextures(p);
     for (const n of names) {
       const b = this.batches[n];
-      // ตัวละคร/ลูกธนู/ไอเทมถูกเติมใหม่ทุกเฟรม: อัปโหลดเองใน pass หลัก
-      // ไม่พึ่งพา shadow pass (ถ้า FBO เงาใช้ไม่ได้บนมือถือ ตัวละครจะได้ไม่หาย)
-      const upload = n === 'box' || n === 'blob' || n === 'cyl' || n === 'sword';
-      if (Array.isArray(b)) for (const x of b) x.flush(upload);
-      else b.flush(upload);
+      if (DYNAMIC_BATCHES.includes(n)) continue;   // วาดใน drawCharacters แทน
+      const up = n === 'cliff' || n === 'sett';
+      if (Array.isArray(b)) for (const x of b) x.flush(up);
+      else b.flush(up);
     }
+  }
+  // ตัวละคร = ส่วนที่ผู้ใช้รายงานว่าหายไป วาดแบบสองด้าน + อัปโหลดเองทุกเฟรม
+  // (ไม่พึ่ง shadow pass, ไม่สนทิศทาง winding ของกระดูกที่หมุน/สเกลไม่สม่ำเสมอ)
+  drawCharacters(upload = true) {
+    const gl = this.gl;
+    const p = this.progs.main.use(); this.applyCommon(p); this.bindTextures(p);
+    gl.disable(gl.CULL_FACE);
+    for (const n of DYNAMIC_BATCHES) {
+      const b = this.batches[n];
+      if (b) b.flush(upload);
+    }
+    gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.BACK);
   }
   // Copy the opaque scene for the water's refraction/reflection lookups.
   captureRefraction() {

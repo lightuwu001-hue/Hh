@@ -132,16 +132,17 @@ class Game {
   constructor(world, R, audio) {
     this.world = world; this.R = R; this.audio = audio;
     this.state = {
-      time: 11.0,          // hours 0..24 — เริ่มตอนกลางวันแดดจัด
+      time: 17.15,        // hours 0..24 — ชั่วโมงทอง (golden hour) แต่ยังสว่างจัด
       night: 0,
       weather: 'clear',
       weatherTimer: 90,
-      sunDir: v3(0.4, 0.8, 0.3), sunCol: [1.0, 0.92, 0.78],
-      ambient: [0.36, 0.40, 0.46], fogCol: [0.62, 0.68, 0.70], fogDensity: 0.0016,
-      skyTop: [0.18, 0.32, 0.48], skyHorizon: [0.72, 0.76, 0.74], cloud: 0.65,
+      sunDir: v3(0.62, 0.46, 0.30), sunCol: [1.62, 0.98, 0.52],
+      ambient: [0.44, 0.38, 0.34], fogCol: [0.94, 0.60, 0.34], fogDensity: 0.0016,
+      skyTop: [0.38, 0.30, 0.36], skyHorizon: [1.02, 0.64, 0.34], cloud: 0.65,
       t: 0, fps: 60, quality: 1, lang: 'th', volume: 0.7, music: true,
       paused: false, started: true, dead: false, curPanel: null,
       showHints: true, shadowSize: 1024,
+      golden: 0.92, dust: 0.10, dustTimer: 42, dustStorm: 0,
     };
     this.player = new Player({ x: SPAWN.x, y: terrainY(SPAWN.x, SPAWN.z), z: SPAWN.z, yaw: SPAWN.yaw });
     this.player.inventory = { herb: 1, qi_pill: 1 };
@@ -149,7 +150,7 @@ class Game {
     this.camera.smooth = v3(SPAWN.x, terrainY(SPAWN.x, SPAWN.z) + 4, SPAWN.z + 7);
     this.npcs = NPC_DEFS.map((d) => new NPC(d));
     this.enemies = ENEMY_DEFS.map((d) => new Enemy(d));
-    this.particles = new ParticleSystem(3200);
+    this.particles = new ParticleSystem(5200);
     this.projectiles = [];
     this.damageNumbers = [];
     this.pickups = [];
@@ -210,16 +211,29 @@ class Game {
     const day = smoothstep(-0.12, 0.30, sy);
     s.night = 1 - day;
     const dawn = Math.exp(-Math.pow((h - 6.2) / 1.1, 2)) + Math.exp(-Math.pow((h - 18.0) / 1.1, 2));
-    s.sunCol = [lerp(0.36, 1.42, day) + dawn * 0.3, lerp(0.42, 1.26, day) + dawn * 0.02, lerp(0.72, 1.02, day) - dawn * 0.10];
-    // แอมเบียนต์ต่ำกว่าแสงอาทิตย์มาก → เงามองเห็นชัดตอนกลางวัน
-    s.ambient = [lerp(0.20, 0.34, day), lerp(0.23, 0.38, day), lerp(0.32, 0.44, day)];
-    s.skyTop = [lerp(0.035, 0.26, day), lerp(0.055, 0.44, day), lerp(0.13, 0.70, day)];
-    s.skyHorizon = [lerp(0.10, 0.80, day) + dawn * 0.28, lerp(0.13, 0.85, day) + dawn * 0.05, lerp(0.24, 0.90, day) - dawn * 0.06];
-    s.fogCol = [lerp(0.20, 0.78, day) + dawn * 0.14, lerp(0.24, 0.82, day) + dawn * 0.04, lerp(0.32, 0.84, day)];
+    // ชั่วโมงทอง: ทั้งแคนยอนเป็นส้ม แต่ยังคงความสว่าง (แสงอาทิตย์แรงกว่าแอมเบียนต์)
+    const G = s.golden;
+    const warmSun = [lerp(0.36, 1.68, day) + dawn * 0.30, lerp(0.42, 1.02, day) + dawn * 0.02, lerp(0.72, 0.56, day)];
+    s.sunCol = lerpColor([lerp(0.36, 1.42, day) + dawn * 0.3, lerp(0.42, 1.26, day) + dawn * 0.02, lerp(0.72, 1.02, day) - dawn * 0.10], warmSun, G);
+    s.ambient = lerpColor([lerp(0.20, 0.34, day), lerp(0.23, 0.38, day), lerp(0.32, 0.44, day)],
+      [lerp(0.22, 0.46, day), lerp(0.21, 0.39, day), lerp(0.26, 0.35, day)], G);
+    s.skyTop = lerpColor([lerp(0.035, 0.26, day), lerp(0.055, 0.44, day), lerp(0.13, 0.70, day)],
+      [lerp(0.05, 0.42, day), lerp(0.06, 0.31, day), lerp(0.14, 0.38, day)], G);
+    s.skyHorizon = lerpColor([lerp(0.10, 0.80, day) + dawn * 0.28, lerp(0.13, 0.85, day) + dawn * 0.05, lerp(0.24, 0.90, day) - dawn * 0.06],
+      [lerp(0.14, 1.06, day), lerp(0.12, 0.66, day), lerp(0.20, 0.36, day)], G);
+    s.fogCol = lerpColor([lerp(0.20, 0.78, day) + dawn * 0.14, lerp(0.24, 0.82, day) + dawn * 0.04, lerp(0.32, 0.84, day)],
+      [lerp(0.22, 0.98, day), lerp(0.20, 0.62, day), lerp(0.24, 0.36, day)], G);
     s.cloud = 0.42 + 0.14 * Math.sin(s.t * 0.013);
     if (s.weather === 'rain') { s.fogDensity = 0.0030; s.cloud = 0.95; s.fogCol = shadeColor(s.fogCol, 0.78); }
     else if (s.weather === 'snow') { s.fogDensity = 0.0026; s.cloud = 0.9; s.fogCol = lerpColor(s.fogCol, [0.84, 0.87, 0.90], 0.35); }
     else s.fogDensity = 0.0012 + s.night * 0.0005;
+    // Volumetric dust storm (level-atmosphere 18/19): ทุกอย่างจมหาย เหลือตาแดงโดรน
+    s.dustTimer -= dt;
+    if (s.dustTimer <= 0) { s.dustStorm = s.dustStorm ? 0 : 1; s.dustTimer = s.dustStorm ? 15 : 78; }
+    const wantDust = s.dustStorm ? 0.96 : 0.10;
+    s.dust += clamp(wantDust - s.dust, -dt * 0.34, dt * 0.34);
+    s.fogDensity += s.dust * 0.0022;
+    if (s.dust > 0.35) s.fogCol = lerpColor(s.fogCol, [0.72, 0.44, 0.25], (s.dust - 0.35) * 0.55);
   }
   updateWeather(dt) {
     const s = this.state;

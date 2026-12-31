@@ -418,7 +418,7 @@ class UI {
     }).join('') + `</div>`;
   }
   renderBigMap(b) {
-    b.innerHTML = `<div class="bigmap-wrap"><canvas class="bigmap" width="720" height="720"></canvas>
+    b.innerHTML = `<div class="bigmap-wrap"><canvas class="bigmap" width="1080" height="1080"></canvas>
       <div class="map-legend">${PLACES.map((p) => `<span>${svgIcon(p.icon, 14)} ${p.name}</span>`).join('')}</div></div>`;
     const c = b.querySelector('.bigmap');
     if (c && c.getContext) this.drawBigMap(c);
@@ -676,8 +676,13 @@ class UI {
     const S = W / (R * 2);
     ctx.fillStyle = '#0e1618'; ctx.fillRect(0, 0, W, H);
     const img = ctx.createImageData ? ctx.createImageData(W, H) : null;
-    const STEP = 3;   // 57,600 จุดแทน 129,600 จุด → เปิดแผนที่เร็วขึ้นบนมือถือ
-    if (img) {
+    const STEP = 2;   // 1080² พิกเซล · สุ่มตัวอย่างทุก 2 พิกเซล = 291,600 จุด (ละเอียดกว่าเดิม 5 เท่า)
+    // ภูมิประเทศไม่เปลี่ยน: แคช image ไว้ เปิดแผนที่ครั้งต่อไปไม่ต้องคำนวณใหม่
+    this._bigmapKey = this._bigmapKey || '';
+    const key = W + 'x' + H;
+    if (img && this._bigmapCache && this._bigmapKey === key) {
+      ctx.putImageData(this._bigmapCache, 0, 0);
+    } else if (img) {
       for (let y = 0; y < H; y += STEP) for (let x = 0; x < W; x += STEP) {
         const wx = (x / S) - R, wz = (y / S) - R;
         const h = terrainY(wx, wz);
@@ -690,6 +695,7 @@ class UI {
         }
       }
       ctx.putImageData(img, 0, 0);
+      this._bigmapCache = img; this._bigmapKey = key;
     } else {
       // อุปกรณ์บางรุ่นไม่มี createImageData: วาดแผนที่เป็นช่องสีแทน
       for (let y = 0; y < H; y += STEP) for (let x = 0; x < W; x += STEP) {

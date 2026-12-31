@@ -611,6 +611,86 @@ function buildBlobGeom() { return new MeshBuilder().blob(0, 0, 0, 0.5, 0.5, 0.5,
 function buildCylGeom() { return new MeshBuilder().cyl(0, -0.5, 0, 0.5, 0.5, 1, 8, [1, 1, 1], { shade: false }).build(); }
 
 // Rain/snow/splash particle quad, billboarded in the shader.
+
+/* ---------------------------------------------- high-poly canyon assets -- */
+// A cube turned into a cliff: every face is subdivided and pushed along its
+// normal by multi-octave FBM, so silhouettes are genuinely high-poly rock.
+function buildCliffCubeMesh(seg = 14) {
+  const mb = new MeshBuilder();
+  const faces = [
+    [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]],
+    [[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]],
+    [[0, 1, 0], [1, 0, 0], [0, 0, -1]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]],
+  ];
+  for (const [n, u, v] of faces) {
+    const base = mb.vertexCount;
+    for (let j = 0; j <= seg; j++) for (let i = 0; i <= seg; i++) {
+      const a = (i / seg - 0.5) * 2, b = (j / seg - 0.5) * 2;
+      let x = n[0] * 0.5 + u[0] * a * 0.5 + v[0] * b * 0.5;
+      let y = n[1] * 0.5 + u[1] * a * 0.5 + v[1] * b * 0.5;
+      let z = n[2] * 0.5 + u[2] * a * 0.5 + v[2] * b * 0.5;
+      const d = (NOISE.fbm(x * 3.4 + 17, z * 3.4 + y * 2.1, 5) - 0.5) * 0.30
+        + (NOISE.ridged(x * 7 + 4, z * 7 - y * 3, 3) - 0.5) * 0.11;
+      x += n[0] * d; y += n[1] * d; z += n[2] * d;
+      const shade = 0.72 + 0.30 * NOISE.fbm(x * 9 + y * 4, z * 9 - y * 3, 3);
+      mb.vert(x, y, z, n[0], n[1], n[2], shadeColor([0.46, 0.30, 0.20], shade), i / seg, j / seg);
+    }
+    for (let j = 0; j < seg; j++) for (let i = 0; i < seg; i++) {
+      const a = base + j * (seg + 1) + i;
+      mb.quad(a, a + 1, a + seg + 2, a + seg + 1);
+    }
+  }
+  return mb.build();
+}
+
+// Surveillance drone: faceted hull, 4 arms, 4 rotors, HDR red optic eyes.
+function buildDroneMesh() {
+  const mb = new MeshBuilder();
+  const hull = [0.30, 0.33, 0.37], dark = [0.13, 0.15, 0.18];
+  mb.blob(0, 0, 0, 0.52, 0.26, 0.52, 16, 10, hull, { jitter: 0.10, seed: 5 });
+  mb.blob(0, 0.20, 0, 0.28, 0.16, 0.28, 12, 6, shadeColor(hull, 1.35));
+  for (let k = 0; k < 4; k++) {
+    const a = k * TAU / 4 + PI / 4;
+    const x = Math.cos(a) * 0.62, z = Math.sin(a) * 0.62;
+    mb.box(x * 0.45, -0.02, z * 0.45, 0.10, 0.09, 0.72, dark, -a + PI / 2);
+    mb.cyl(x, 0.06, z, 0.30, 0.30, 0.045, 16, shadeColor(hull, 0.8), { capBottom: false });
+    mb.cyl(x, 0.11, z, 0.07, 0.07, 0.10, 8, [0.62, 0.66, 0.70]);
+    for (let r = 0; r < 3; r++) {
+      const ra = r * TAU / 3;
+      mb.box(x + Math.cos(ra) * 0.22, 0.09, z + Math.sin(ra) * 0.22,
+        0.34, 0.018, 0.055, [0.20, 0.22, 0.25], ra);
+    }
+  }
+  // ตาแดง HDR: รอดผ่านพายุฝุ่นและเข้าบลูม (สี >1 ไม่ถูก clamp ก่อนโทนแมป)
+  for (const sx of [-1, 1]) mb.blob(sx * 0.17, -0.03, 0.43, 0.085, 0.07, 0.06, 10, 6,
+    [3.6, 0.10, 0.07], { shade: false });
+  mb.box(0, -0.18, 0.12, 0.24, 0.14, 0.20, dark);
+  return mb.build();
+}
+
+// Rifle: receiver, barrel, stock, magazine, scope — painted metal with edges.
+function buildRifleMesh() {
+  const mb = new MeshBuilder();
+  const metal = [0.36, 0.39, 0.43], paint = [0.17, 0.19, 0.21];
+  mb.box(0, 0, 0, 0.14, 0.18, 0.92, paint);
+  mb.box(0, 0.13, -0.05, 0.10, 0.10, 0.70, [0.40, 0.43, 0.46]);
+  mb.cyl(0, 0.02, 0.86, 0.035, 0.030, 0.90, 12, metal, { tilt: PI / 2 });
+  mb.cyl(0, 0.02, 1.72, 0.055, 0.045, 0.16, 12, [0.24, 0.26, 0.29], { tilt: PI / 2 });
+  mb.box(0, -0.04, -0.62, 0.13, 0.22, 0.52, [0.24, 0.18, 0.14]);
+  mb.box(0, -0.22, 0.20, 0.10, 0.30, 0.20, [0.22, 0.24, 0.26], 0.25);
+  mb.cyl(0, 0.20, 0.12, 0.055, 0.055, 0.42, 12, metal, { tilt: PI / 2 });
+  mb.box(0, 0.28, -0.20, 0.05, 0.09, 0.16, paint);
+  mb.box(0, -0.14, -0.22, 0.06, 0.12, 0.09, [0.52, 0.44, 0.22]);
+  return mb.build();
+}
+
+// One traced granite sett (used as an instanced paving tile).
+function buildSettMesh() {
+  const mb = new MeshBuilder();
+  mb.box(0, 0.035, 0, 0.86, 0.07, 0.86, [0.52, 0.50, 0.47], 0, false);
+  return mb.build();
+}
+
 function buildParticleQuad() {
   const mb = new MeshBuilder();
   const base = mb.vertexCount;

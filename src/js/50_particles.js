@@ -7,6 +7,7 @@
 const PK = {
   PETAL: 0, LEAF: 1, SPARK: 2, SLASH: 3, DUST: 4, SMOKE: 5, FIRE: 6,
   FIREFLY: 7, RAIN: 8, SNOW: 9, SPLASH: 10, QI: 11, GOLD: 12, IMPACT: 13,
+  DEBRIS: 14, EMBER: 15,
 };
 
 // kind -> [mode, additive, base colour, drag, gravity, spin]
@@ -25,6 +26,8 @@ const PK_INFO = [
   [0, true, [0.42, 0.86, 0.92], 1.1, 0.15, 1.0],     // qi
   [3, true, [1.0, 0.84, 0.38], 1.6, -1.2, 3],        // gold
   [3, true, [1.0, 0.92, 0.74], 2.6, -1.0, 4],        // impact
+  [2, false, [0.48, 0.36, 0.26], 0.55, -9.0, 7],     // flying debris (ชิ้นหินปลิว)
+  [3, true, [1.0, 0.32, 0.08], 1.1, 1.9, 2],        // ถ่านไฟลอย (ember)
 ];
 
 class ParticleSystem {
@@ -113,6 +116,11 @@ class ParticleSystem {
         this.vz[i] += (windZ + Math.cos(this.seed[i] * 1.3 + this.windPhase * 1.7) * 0.3) * dt;
       }
       if (k === PK.RAIN) { this.vx[i] = windX * 1.8; this.vz[i] = windZ * 1.8; this.vy[i] = -24; }
+      if (k === PK.DEBRIS) { this.vx[i] += windX * 3.4 * dt; this.vz[i] += windZ * 3.4 * dt; }
+      if (k === PK.DEBRIS && this.y[i] < terrainY(this.x[i], this.z[i]) + 0.12) {
+        this.vy[i] *= -0.28; this.vx[i] *= 0.6; this.vz[i] *= 0.6;
+        this.y[i] = terrainY(this.x[i], this.z[i]) + 0.12;
+      }
       this.x[i] += this.vx[i] * dt; this.y[i] += this.vy[i] * dt; this.z[i] += this.vz[i] * dt;
       this.rot[i] += this.spin[i] * dt;
       const t = this.life[i] / this.maxLife[i];
@@ -160,6 +168,18 @@ class ParticleSystem {
             (Math.random() - 0.5) * 0.3, 0.9 + Math.random() * 0.7, (Math.random() - 0.5) * 0.3,
             0.45 + Math.random() * 0.4, 0.16 + Math.random() * 0.12);
           if (i >= 0 && Math.random() < 0.3) this.spawn(PK.SMOKE, l.x, l.y + 3.2, l.z, 0, 0.6, 0, 1.2, 0.25, [0.24, 0.24, 0.26]);
+        }
+      }
+      // Fire / sparks / flying debris: ไฟจากคบเพลิง ประกายจากเตา เศษหินในพายุฝุ่น
+      const storm = game ? game.state.dust : 0;
+      if (storm > 0.28 && this.n < this.max * 0.94) {
+        for (let j = 0; j < 3; j++) {
+          const x = cam.x + (Math.random() - 0.5) * 34, z = cam.z + (Math.random() - 0.5) * 34;
+          const y = terrainY(x, z) + 1 + Math.random() * 7;
+          this.spawn(PK.DEBRIS, x, y, z, (Math.random() - 0.5) * 5 + 3, 1 + Math.random() * 3,
+            (Math.random() - 0.5) * 5, 1.4 + Math.random() * 1.3, 0.10 + Math.random() * 0.16);
+          if (Math.random() < 0.32) this.spawn(PK.EMBER, x, y, z, 1 + Math.random() * 2,
+            0.6 + Math.random(), (Math.random() - 0.5) * 2, 0.8, 0.07);
         }
       }
       // Forge sparks.

@@ -57,6 +57,67 @@ vec3 acesFilmic(vec3 x){
 }
 `;
 
+
+// ----------------------------------------------------------------------------
+// MATERIAL_UTIL — 4-quadrant MapSynth atlas, height fog, volumetric dust.
+// Quadrants: 0 pine_bark · 1 rock_face (cracks) · 2 coast_sand_01 (ripples)
+//            3 worn_asphalt (chipped paint over bare metal)
+const MATERIAL_UTIL = `
+uniform sampler2D uAtlasTex;
+uniform sampler2D uAtlasPBR;
+uniform float uGolden;
+uniform float uDust;
+uniform float uFogHeight;
+vec2 atlasUV(vec2 uv, float q){
+  vec2 o = vec2(mod(q,2.0), floor(q*0.5))*0.5;
+  return o + fract(uv)*0.5;
+}
+vec4 atlasAlbedo(vec2 uv, float q){ return texture(uAtlasTex, atlasUV(uv,q)); }
+vec4 atlasPBR(vec2 uv, float q){ return texture(uAtlasPBR, atlasUV(uv,q)); }
+// Exponential height fog + airborne layer: uFogHeight is the vertical
+// extinction, uDust the storm density (level-atmosphere techniques 18/19).
+// --- Layered materials: real MapSynth quadrants + a second procedural layer --
+// q=1 cracked cliff rock · q=2 wind-rippled sand · q=3 chipped paint / metal
+vec3 layeredAtlas(vec3 lit, vec3 n, vec3 wp, float q, float sc, vec3 V, float sh){
+  vec3 w = pow(abs(n),vec3(4.0)); w /= max(w.x+w.y+w.z,0.001);
+  vec2 a = vec2(wp.x,wp.z)*sc, b = vec2(wp.z,wp.y)*sc, c = vec2(wp.x,wp.y)*sc;
+  vec3 alb = atlasAlbedo(a,q).rgb*w.y + atlasAlbedo(b,q).rgb*w.x + atlasAlbedo(c,q).rgb*w.z;
+  vec4 pb  = atlasPBR(a,q)*w.y + atlasPBR(b,q)*w.x + atlasPBR(c,q)*w.z;
+  vec3 nn = normalize(n + (pb.rgb*2.0-1.0)*0.48);
+  float layer2 = 1.0;
+  if(q < 1.5){
+    // รอยแตกตามชั้นหิน: เส้นมืดวิ่งตามความสูง + FBM ทำให้ไม่ตรงเกินไป
+    float seam = abs(fract(wp.y*0.42 + fbm2(wp.xz*0.7)*1.7)-0.5);
+    float crack = 1.0-smoothstep(0.010,0.060,seam);
+    float micro = 1.0-smoothstep(0.0,0.10,abs(fbm2(wp.xz*2.3+wp.y)-0.5));
+    layer2 = 1.0-clamp(crack*0.62+micro*0.16,0.0,0.78);
+  } else if(q < 2.5){
+    // ริ้วคลื่นทรายหลายความถี่ซ้อนกัน
+    float rip = sin((wp.z*2.7 + fbm2(wp.xz*0.35)*3.0 + wp.x*0.35)*6.2831)*0.5+0.5;
+    float rip2 = sin((wp.z*9.3 + wp.x*0.8)*6.2831)*0.5+0.5;
+    layer2 = 0.78+0.30*rip+0.10*rip2;
+  }
+  vec3 H = normalize(uSunDir+V);
+  float rough = clamp(0.20+pb.a*0.70,0.20,0.95);
+  lit *= (0.55+1.05*alb)*layer2;
+  lit += uSunCol*pow(max(dot(nn,H),0.0),mix(90.0,8.0,rough))*(1.0-rough)*1.05*sh;
+  if(q > 2.5){
+    // Edge wear: ขอบที่สึกจะโผล่เนื้อโลหะและสะท้อนแสงอาทิตย์แรงขึ้น
+    float edge = pow(1.0-max(dot(n,V),0.0),1.6);
+    float wear = smoothstep(0.34,0.78,edge + fbm2(wp.xz*1.7)*0.26);
+    lit += vec3(0.58,0.62,0.66)*wear*0.30;
+    lit += uSunCol*pow(max(dot(nn,H),0.0),48.0)*wear*0.85*sh;
+  }
+  return lit;
+}
+float volumetricVeil(vec3 wp, vec3 cam, float density){
+  float d = length(cam-wp);
+  float low = exp(-max(wp.y-2.0,0.0)*0.018);
+  float f = 1.0-exp(-pow(d*density,2.0) - d*uFogHeight*low*24.0);
+  return clamp(f + uDust*(0.18+0.82*(1.0-exp(-d*0.045))),0.0,1.0);
+}
+`;
+
 const SUN_UNIFORMS = `
 uniform vec3 uSunDir;
 uniform vec3 uSunCol;
@@ -72,17 +133,24 @@ uniform sampler2D uShadowMap;
 
 const SHADOW_FN = `
 float shadowAt(vec3 wp, vec3 n){
-  vec4 lp = uLightVP * vec4(wp,1.0);
+  // Normal-offset + slope-scaled bias: กันเงาลอย (acne) ที่เคยเกิดเองบนพื้น
+  vec4 lp = uLightVP * vec4(wp + n*0.085, 1.0);
   vec3 q = lp.xyz/lp.w*0.5+0.5;
-  if(q.x<0.0||q.x>1.0||q.y<0.0||q.y>1.0||q.z>1.0) return 1.0;
-  float bias = max(0.0016*(1.0-dot(n,uSunDir)), 0.0006);
+  if(q.x<0.0||q.x>1.0||q.y<0.0||q.y>1.0||q.z>1.0||q.z<0.0) return 1.0;
+  float nd = clamp(dot(n,uSunDir),0.0,1.0);
+  float bias = 0.00055 + 0.0022*(1.0-nd);
+  float texel = 1.0/float(textureSize(uShadowMap,0).x);
   float s = 0.0;
-  for(int i=0;i<4;i++){
-    vec2 o = vec2(float(i%2),float(i/2))*0.0018 - 0.0009;
-    float d = texture(uShadowMap, q.xy+o).r;
-    s += (q.z-bias > d) ? 0.0 : 0.25;
+  // 9-tap PCF in shadow-map texels (ไม่ใช่ offset คงที่ → ขอบเงาเนียนทุกความละเอียด)
+  for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){
+    vec2 o = vec2(float(x),float(y))*texel*1.25;
+    float d = texture(uShadowMap, clamp(q.xy+o,0.0005,0.9995)).r;
+    s += (q.z-bias > d) ? 0.0 : 0.111111;
   }
-  return s;
+  // เงาไกลจางเข้าหมอก + ไม่มีเงาดำสนิท (เงาที่สมจริงต้องมีแสงสะท้อน)
+  float dist = length(uCamPos-wp);
+  s = mix(s,1.0,clamp(dist/260.0,0.0,0.78));
+  return mix(0.34,1.0,clamp(s,0.0,1.0));
 }
 `;
 
@@ -121,7 +189,7 @@ void main(){
   vLight = uLightVP*wp;
   gl_Position = uVP*wp;
 }`,
-    frag: GLSL_HEAD + COMMON_NOISE + FOG_UTIL + SUN_UNIFORMS + SHADOW_FN + `
+    frag: GLSL_HEAD + COMMON_NOISE + FOG_UTIL + SUN_UNIFORMS + MATERIAL_UTIL + SHADOW_FN + `
 in vec3 vWorld;
 in vec3 vNormal;
 in vec3 vCol;
@@ -179,6 +247,12 @@ void main(){
     lit *= 0.62 + 1.05*stone;
     lit += uSunCol*pbrSpec(n, triplanarPBR(uPBRTex, vWorld, n, 0.16), vWorld)*sh*0.8;
   }
+  vec3 Vdir = normalize(uCamPos-vWorld);
+  // High-poly cliff / drone-rifle / rippled sand / traced paving all get
+  // distinct atlas quadrants, i.e. genuinely layered materials.
+  if(mat > 4.5 && mat < 5.5) lit = layeredAtlas(lit,n,vWorld,1.0,0.085,Vdir,sh);
+  else if(mat > 5.5 && mat < 6.5) lit = layeredAtlas(lit,n,vWorld,2.0,0.070,Vdir,sh);
+  else if(mat > 6.5) lit = layeredAtlas(lit,n,vWorld,3.0,0.13,Vdir,sh);
   // Subsurface scattering: light through leaves, petals and character hair.
   float sss = 0.0;
   if(mat > 0.5 && mat < 1.5) sss = (1.0-vert)*0.62;      // tree canopy
@@ -194,7 +268,7 @@ void main(){
   }
   // Hemisphere bounce + rim light for an ink-wash silhouette.
   lit += vCol*vec3(0.05,0.07,0.09)*max(-n.y,0.0);
-  vec3 V = normalize(uCamPos-vWorld);
+  vec3 V = Vdir;
   float rim = pow(1.0-max(dot(n,V),0.0),3.0);
   lit += uSunCol*rim*0.09;
   // Procedural material grain (no textures).
@@ -202,12 +276,18 @@ void main(){
   lit *= 1.0+grain;
   // Emissive: lanterns, qi glows, petals.
   lit += vCol*vParams.x*1.9;   // emissive surfaces burn into the bloom pass
+  // ตาโดรนแดง HDR: ทะลุพายุฝุ่นได้เพราะเป็นแสงที่ปล่อยเอง ไม่ใช่ผิวรับแสง
+  float eye = smoothstep(1.8,2.8,vCol.r)*(1.0-smoothstep(0.35,0.95,vCol.g));
+  lit += vCol*eye*2.4;
   float dist = length(uCamPos-vWorld);
-  lit = applyFog(lit,dist,uFogCol,uFogDensity);
+  lit = applyFog(lit,dist,uFogCol,uFogDensity+uDust*0.0048);
+  float veil = volumetricVeil(vWorld,uCamPos,uFogDensity);
+  lit = mix(lit, uFogCol*(0.86+0.20*uGolden), veil*uDust*0.92*(1.0-eye));
+  lit = mix(lit, vCol*2.8+vec3(0.30,0.02,0.01), eye);
   float fade = clamp((dist-uNearFade)*0.35,0.0,1.0);
   outColor = vec4(lit, vParams.y*fade);
 }`,
-    uniforms: ['uVP','uLightVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uShadowMap','uNearFade','uDetail','uSSS','uBarkTex','uStoneTex','uPBRTex'],
+    uniforms: ['uVP','uLightVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uShadowMap','uNearFade','uDetail','uSSS','uBarkTex','uStoneTex','uPBRTex','uAtlasTex','uAtlasPBR','uGolden','uDust','uFogHeight','uShadowMap'],
   },
 
   /* ------------------------------------------------------- terrain ---- */
@@ -226,7 +306,7 @@ void main(){
   vWorld = aPos; vNormal = aNormal; vCol = aCol; vUV = aUV;
   gl_Position = uVP*vec4(aPos,1.0);
 }`,
-    frag: GLSL_HEAD + COMMON_NOISE + FOG_UTIL + SUN_UNIFORMS + SHADOW_FN + `
+    frag: GLSL_HEAD + COMMON_NOISE + FOG_UTIL + SUN_UNIFORMS + MATERIAL_UTIL + SHADOW_FN + `
 in vec3 vWorld;
 in vec3 vNormal;
 in vec3 vCol;
@@ -266,13 +346,22 @@ void main(){
   vec3 H = normalize(uSunDir+V);
   float roughG = clamp(0.30 + pbrG.a*0.65, 0.25, 0.95);
   lit += uSunCol*pow(max(dot(nG,H),0.0), mix(60.0,6.0,roughG))*(1.0-roughG)*0.48*sh;
+  // Layered ground: รอยแตกหินบนทางลาดชัน · ริ้วทรายบนพื้นราบ · สีส้มชั่วโมงทอง
+  float sand = smoothstep(0.12,0.02,slope)*(1.0-smoothstep(28.0,42.0,vWorld.y));
+  float rocky = smoothstep(0.18,0.55,slope);
+  vec3 Vg = normalize(uCamPos-vWorld);
+  if(rocky > 0.25) lit = mix(lit, layeredAtlas(lit,n,vWorld,1.0,0.055,Vg,sh), rocky*0.72);
+  else lit = mix(lit, layeredAtlas(lit,n,vWorld,2.0,0.045,Vg,sh), sand*0.78);
+  lit *= mix(vec3(1.0), vec3(1.16,0.98,0.78), uGolden*0.55);
   float dist = length(uCamPos-vWorld);
-  lit = applyFog(lit,dist,uFogCol,uFogDensity*1.06);
-  // Distance haze toward blue-grey, like washed ink.
+  lit = applyFog(lit,dist,uFogCol,uFogDensity*1.06+uDust*0.0052);
+  // Distance haze toward warm canyon air.
   lit = mix(lit, uFogCol, clamp(dist/900.0,0.0,0.72));
+  lit = mix(lit, uFogCol*(0.86+0.20*uGolden),
+            volumetricVeil(vWorld,uCamPos,uFogDensity)*uDust*0.92);
   outColor = vec4(lit,1.0);
 }`,
-    uniforms: ['uVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uLightVP','uShadowMap','uDetail','uStoneTex','uPBRTex'],
+    uniforms: ['uVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uLightVP','uShadowMap','uDetail','uStoneTex','uPBRTex','uAtlasTex','uAtlasPBR','uGolden','uDust','uFogHeight','uShadowMap'],
   },
 
   /* --------------------------------------------------------- water ---- */
@@ -317,7 +406,8 @@ void main(){
   vWorld = p; vUV = aUV; vCol = aCol;
   gl_Position = uVP*vec4(p,1.0);
 }`,
-    frag: GLSL_HEAD + COMMON_NOISE + FOG_UTIL + SUN_UNIFORMS + `
+    frag: GLSL_HEAD + COMMON_NOISE + FOG_UTIL + SUN_UNIFORMS + `uniform float uDust;
+
 in vec3 vWorld;
 in vec2 vUV;
 in vec3 vCol;
@@ -366,9 +456,10 @@ void main(){
   col += vec3(0.82,0.88,0.86)*foam;
   float dist = length(uCamPos-vWorld);
   col = applyFog(col,dist,uFogCol,uFogDensity*0.85);
+  col = mix(col, uFogCol, uDust*0.90);
   outColor = vec4(col, 0.93);
 }`,
-    uniforms: ['uVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uLightVP','uShadowMap','uSceneTex','uReflectTex','uResolution','uWaveAmp'],
+    uniforms: ['uVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uLightVP','uShadowMap','uSceneTex','uReflectTex','uResolution','uWaveAmp','uDust'],
   },
 
   /* ----------------------------------------------------------- sky ---- */
@@ -387,7 +478,8 @@ void main(){
   vDir = normalize(aPos); vUV = aUV;
   gl_Position = uVP*vec4(p,1.0);
 }`,
-    frag: GLSL_HEAD + COMMON_NOISE + SUN_UNIFORMS + `
+    frag: GLSL_HEAD + COMMON_NOISE + SUN_UNIFORMS + `uniform float uDust;
+
 in vec3 vDir;
 in vec2 vUV;
 uniform vec3 uSkyTop;
@@ -414,9 +506,11 @@ void main(){
   float night = clamp(1.0-uSunCol.r*1.2,0.0,1.0);
   float star = step(0.9988, hash21(floor(d.xz*760.0+d.y*330.0)))*smoothstep(0.05,0.5,d.y);
   col += vec3(0.8,0.86,1.0)*star*night*0.55;
+  // ชั่วโมงทอง: ขอบฟ้าส้ม + พายุฝุ่นกลืนท้องฟ้า (ตาโดรนยังรอดผ่านบลูม)
+  col = mix(col, uFogCol*(0.90+0.16*uDust), uDust*0.88);
   outColor = vec4(col,1.0);
 }`,
-    uniforms: ['uVP','uCamPos','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uLightVP','uShadowMap','uSkyTop','uSkyHorizon','uCloud'],
+    uniforms: ['uVP','uCamPos','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uLightVP','uShadowMap','uSkyTop','uSkyHorizon','uCloud','uDust'],
   },
 
   /* ----------------------------------------------------------- far ---- */
@@ -430,7 +524,8 @@ uniform mat4 uVP;
 out vec3 vCol;
 out vec3 vWorld;
 void main(){ vCol=aCol; vWorld=aPos; gl_Position=uVP*vec4(aPos,1.0); }`,
-    frag: GLSL_HEAD + SUN_UNIFORMS + `
+    frag: GLSL_HEAD + SUN_UNIFORMS + `uniform float uDust;
+
 in vec3 vCol;
 in vec3 vWorld;
 out vec4 outColor;
@@ -438,9 +533,10 @@ void main(){
   float h = clamp(vWorld.y/150.0,0.0,1.0);
   vec3 col = mix(vCol*0.82,uFogCol,0.62-h*0.18);
   col += uSunCol*h*0.035;
+  col = mix(col, uFogCol*(0.86+0.20*uDust), uDust*0.92);
   outColor = vec4(col,1.0);
 }`,
-    uniforms: ['uVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uLightVP','uShadowMap'],
+    uniforms: ['uVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uLightVP','uShadowMap','uDust'],
   },
 
   /* ----------------------------------------------------- particles ---- */
@@ -559,17 +655,27 @@ uniform float uExposure;
 uniform float uBloomAmt;
 uniform float uVignette;
 uniform float uTime;
+uniform float uGolden;
+uniform float uDust;
 uniform vec3 uTint;
 out vec4 outColor;
 vec3 acesTone(vec3 x){ return acesFilmic(x); }
 void main(){
-  vec3 c = texture(uScene,vUV).rgb + texture(uBloom,vUV).rgb*uBloomAmt;
+  // Volumetric dust storm: ทุกอย่างจมหายไปในฝุ่นส้ม มีเพียงแสงเรือง (ตาโดรนแดง)
+  // จากบลูมที่ถูกบวกทีหลังยังมองเห็น — ตามเทคนิค 19 airborne material.
+  vec3 scene = texture(uScene,vUV).rgb;
+  float swirl = fbm2(vUV*3.2 + vec2(uTime*0.05,-uTime*0.03));
+  vec3 dustCol = vec3(0.72,0.44,0.25)*mix(0.86,1.16,swirl);
+  float veil = clamp(uDust*(0.86+0.10*swirl),0.0,0.97);
+  scene = mix(scene, dustCol, veil);
+  vec3 bloom = texture(uBloom,vUV).rgb;
+  vec3 c = scene + bloom*uBloomAmt*(1.0+uDust*2.1);
   c *= uExposure;
   c = acesTone(c);
   // ACES ให้ค่า linear display-referred: ต้องผ่าน sRGB OETF ก่อนส่งจอ
   // (เดิมไม่มีขั้นตอนนี้ → สีที่แต่งไว้ถูกบีบให้มืด/เทาทั้งเกม)
   c = pow(max(c,vec3(0.0)), vec3(1.0/2.2));
-  c *= uTint;
+  c *= uTint*mix(vec3(1.0),vec3(1.12,0.96,0.78),uGolden);
   // เพิ่มความอิ่มตัวเล็กน้อยให้แสงแดดกลางวัน ไม่ใช่ภาพหมึกซีด
   float lum = dot(c,vec3(0.299,0.587,0.114));
   c = mix(vec3(lum),c,1.06);
@@ -581,7 +687,7 @@ void main(){
   c += grain;
   outColor = vec4(clamp(c,0.0,1.0),1.0);
 }`,
-    uniforms: ['uScene','uBloom','uExposure','uBloomAmt','uVignette','uTime','uTint'],
+    uniforms: ['uScene','uBloom','uExposure','uBloomAmt','uVignette','uTime','uTint','uGolden','uDust'],
   },
 };
 

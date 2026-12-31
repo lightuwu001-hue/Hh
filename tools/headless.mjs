@@ -199,10 +199,21 @@ const sceneDraws = drawLog.filter((d) => d.fb === R.hdr.fb).length;
 check(reflectionDraws > 5, 'planar reflection actually renders mirrored geometry', `${reflectionDraws} draws`);
 check(shadowDraws > 5, 'shadow pass renders every batch', `${shadowDraws} draws`);
 check(sceneDraws > 20, 'main scene renders into HDR', `${sceneDraws} draws`);
-check(drawLog.filter((d) => d.fb === R.shadow.fb).every((d) => !d.cull),
-  'shadow pass draws both faces (thin geometry casts shadows)');
+check(drawLog.filter((d) => d.fb === R.shadow.fb).every((d) => d.cull && d.mode === 0x0405),
+  'shadow pass culls exactly like the main pass (no self-generated shadow blobs)');
+
 // ---- โมเดลตัวละครถูกเติมลง batch จริง (ไม่ใช่แค่มีฟังก์ชัน) ----
 const B = R.batches;
+check(R.meshes.cliff && R.meshes.drone && R.meshes.rifle && R.meshes.sett,
+  'high-poly cliff / drone / rifle / traced sett meshes exist');
+check(B.cliff.n >= 50 && B.drone.n >= 10 && B.rifle.n >= 5 && B.sett.n >= 100,
+  'canyon instances actually emitted', `cliff=${B.cliff.n} drone=${B.drone.n} rifle=${B.rifle.n} sett=${B.sett.n}`);
+check(Number.isFinite(X.game.state.golden) && Number.isFinite(X.game.state.dust)
+  && Number.isFinite(R.common.uGolden) && Number.isFinite(R.common.uDust)
+  && Number.isFinite(R.common.uFogHeight) && R.common.uFogHeight > 0,
+  'golden-hour / volumetric dust / height-fog uniforms uploaded');
+check(X.ATMOS.length >= 50 && X.MAPSYNTH_PRESETS.length >= 100 && X.SETTS.length >= 100,
+  '54 atmosphere techniques, MapSynth presets and stone trace are embedded and exposed');
 check(B.box.n > 0 && B.blob.n > 0 && B.cyl.n > 0 && B.sword.n > 0,
   'player model emits box/blob/cyl/sword parts', `box=${B.box.n} blob=${B.blob.n} cyl=${B.cyl.n} sword=${B.sword.n}`);
 // ---- เอฟเฟกต์สกิล: กดปุ่ม MOBA แล้วต้องมีอนุภาคจริง ----
@@ -343,7 +354,7 @@ check(g.state.fps > 0, 'fps reported');
 console.log('soak done. pos', p.pos.x.toFixed(1), p.pos.z.toFixed(1), 'particles', g.particles.n, 'fps', X.fps);
 // ---- stage-by-stage runtime verification (real numbers from the renderer) ----
 const st = X.R.stats, sm = X.SKILLS;
-console.log(`stage 1 รูปทรง: terrainVerts=${X.world.stats.terrainVerts} staticVerts=${X.world.stats.staticVerts} lodTris=${X.world.stats.lodTris.join('/')} textures=${X.R.textureReady}/3`);
+console.log(`stage 1 รูปทรง: terrainVerts=${X.world.stats.terrainVerts} staticVerts=${X.world.stats.staticVerts} lodTris=${X.world.stats.lodTris.join('/')} textures=${X.R.textureReady}/5`);
 console.log(`stage 2 แสง: detail=${X.R.common.uDetail.toFixed(2)} sss=${X.R.common.uSSS} shadow=${X.R.shadow.size}`);
 console.log(`stage 3 น้ำ: sceneCopy=${!!X.R.refract} wave=${X.R.common.uWaveAmp} res=${X.R.common.uResolution.join('x')}`);
 console.log(`stage 4 ต้นไม้: trees=${X.world.stats.trees} grass=${X.world.stats.grass} instances=${st.instances} near=${st.lodNear} far=${st.lodFar} draws=${st.drawCalls}`);

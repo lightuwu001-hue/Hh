@@ -147,6 +147,56 @@
     }
   }
 
+  // ---- Canyon upgrade: high-poly cliffs, drones, rifle, traced paving -----
+  function gatherCanyon(g, R) {
+    const B = R.batches, t = g.state.t;
+    B.cliff.reset(); B.sett.reset(); B.drone.reset(); B.rifle.reset();
+    // 54 eroded cliff-cubes (14x14 quads per face = 2352 tris each) ring the canyon.
+    // วัสดุมาจากพรีเซต rock_face ใน atlas quadrant 1 (mat 5).
+    for (let i = 0; i < 54; i++) {
+      const a = i * TAU / 54 + 0.13;
+      const r = 288 + (i % 7) * 19;
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      const h = terrainY(x, z);
+      // พรีเซต Mapsynth จริง 120 ชุดมากำหนดขนาด/โทนของหน้าผาแต่ละก้อน
+      const pr = MAPSYNTH_PRESETS.length ? MAPSYNTH_PRESETS[(i * 7) % MAPSYNTH_PRESETS.length] : null;
+      const sm = pr ? clamp(pr[3] || 2, 1, 8) / 2 : 1;
+      const s = (26 + (i % 5) * 9) * (0.82 + sm * 0.18);
+      B.cliff.addTRS(x, h + s * 0.38, z, 0.04 * (i % 3 - 1), a, 0.05 * (i % 3 - 1),
+        s, s * (1.30 + (i % 4) * 0.22), s * 0.86,
+        [1.02 + (pr ? pr[2] % 7 : 3) * 0.01, 0.92, 0.76], 0, 1, 5, tmpM);
+    }
+    // 115 แผ่นหินจาก assets/setts.trace: โทนสี/ความหยาบ/รัศมีจริงจากสแกน 4k
+    // วางเป็นทางปูรอบหมู่บ้าน (mat 6 = ทรายริ้วคลื่น, mat 7 = สีลอก/โลหะ)
+    for (let i = 0; i < SETTS.length; i++) {
+      const st = SETTS[i];
+      const col = Math.floor(i / 12), row = i % 12;
+      const x = (st[0] - 0.5) * 26 + (col % 2 ? 12 : 0);
+      const z = 46 + (st[1] - 0.5) * 26 - 12;
+      const y = terrainY(x, z) + 0.02;
+      const sc = 0.9 + st[4] * 0.012;
+      B.sett.addTRS(x, y, z, 0, (st[2] - 0.5) * 0.5, 0, sc, 1, sc,
+        [0.72 + st[2] * 0.45, 0.62 + st[2] * 0.36, 0.52 + st[2] * 0.28],
+        0, 1, i % 5 === 0 ? 7 : 6, tmpM);
+    }
+    // โดรน 12 ตัว: ฮัลล์ 16 ส่วน + 4 ใบพัด + ตาแดง HDR (vCol.r > 2)
+    for (let i = 0; i < 12; i++) {
+      const a = t * (0.10 + i * 0.009) + i * TAU / 12;
+      const rad = 42 + (i % 4) * 22;
+      const x = Math.cos(a) * rad + 8, z = 46 + Math.sin(a) * rad * 0.65;
+      const y = terrainY(x, z) + 9 + (i % 3) * 4.5 + Math.sin(t * 1.7 + i) * 0.8;
+      B.drone.addTRS(x, y, z, Math.sin(t * 2 + i) * 0.08, -a + PI / 2, Math.sin(t * 1.4 + i) * 0.12,
+        1.5 + (i % 3) * 0.35, 1.5 + (i % 3) * 0.35, 1.5 + (i % 3) * 0.35,
+        [1, 0.94, 0.86], 0, 1, 7, tmpM);
+    }
+    // ปืนไรเฟิล high-poly วางตามเตา/ค่าย (mat 7 = สีลอกเห็นเนื้อโลหะ)
+    for (let i = 0; i < 5; i++) {
+      const x = FORGE.x - 5 + i * 2.4, z = FORGE.z + 2 + (i % 2) * 1.4;
+      B.rifle.addTRS(x, terrainY(x, z) + 0.55, z, PI / 2, i * 0.7, 0,
+        0.9, 0.9, 0.9, [1, 0.98, 0.94], 0, 1, 7, tmpM);
+    }
+  }
+
   function gatherChars(g, R) {
     const B = R.batches;
     for (const k of ['box', 'blob', 'cyl', 'sword']) B[k].reset();
@@ -163,6 +213,11 @@
       if (fade <= 0) continue;
       e.emit(B, { emissive: e.type === 'shade' ? 0.16 : 0, alpha: fade });
     }
+    // ปืนไรเฟิลสลักหลังผู้เล่น (โมเดล high-poly ไม่ใช่ลูกเต๋า)
+    const pl = g.player;
+    B.rifle.addTRS(pl.pos.x - Math.sin(pl.yaw) * 0.22, pl.pos.y + 1.06,
+      pl.pos.z - Math.cos(pl.yaw) * 0.22, 0.28, pl.yaw + 0.55, 0.22,
+      0.92, 0.92, 0.92, [1, 0.96, 0.90], 0, 1, 7, tmpM);
     // Projectiles: a small blade-like quad for arrows and a glowing wave
     for (const p of g.projectiles) {
       if (p.friendly) {
@@ -188,10 +243,12 @@
     }
   }
 
-  const ALL_BATCHES = ['static','trees','trees1','trees2','rocks','rocks1','lanterns',
-    'grass','grass1','grass2','flower','flower1','chest','bird','box','blob','cyl','sword'];
+  const ALL_BATCHES = ['static','cliff','sett','trees','trees1','trees2','rocks','rocks1','lanterns',
+    'grass','grass1','grass2','flower','flower1','chest','bird','box','blob','cyl','sword','drone','rifle'];
   // Small or translucent detail need not cast shadows.
-  const SHADOW_BATCHES = ['static','trees','trees1','trees2','rocks','rocks1','lanterns','chest','box','blob','cyl','sword'];
+  // เงาเฉพาะจากรูปทรงทึบที่มองเห็นจริง: ไม่เอาโคมลอย/ใบดาบบาง ๆ ที่สร้างเงาลอย
+  const SHADOW_BATCHES = ['static','cliff','sett','trees','trees1','trees2','rocks','rocks1',
+    'chest','box','blob','cyl','drone','rifle'];
 
   function setupCommon(g, R) {
     const s = g.state, cam = g.camera;
@@ -200,7 +257,7 @@
     // Light view follows the player.
     const sd = s.sunDir;
     const cx = g.player.pos.x, cy = g.player.pos.y, cz = g.player.pos.z;
-    m4ortho(lightProj, -70, 70, -70, 70, 1, 320);
+    m4ortho(lightProj, -104, 104, -104, 104, 1, 420);
     m4lookAt(lightView, v3(cx + sd.x * 120, cy + sd.y * 120, cz + sd.z * 120), v3(cx, cy, cz), v3(0, 1, 0));
     m4mul(lightVP, lightProj, lightView);
     cam.basis(camRight, camUp);
@@ -214,7 +271,8 @@
       uSkyTop: s.skyTop, uSkyHorizon: s.skyHorizon, uCloud: s.cloud,
       uResolution: [R.w, R.h], uWaveAmp: s.weather === 'rain' ? 1.5 : 1.0,
       uDetail: QUALITY_PRESETS[clamp(APP.quality | 0, 0, 2)].detail,
-      uSSS: 1, uFogHeight: 0.0022,
+      uSSS: 1, uFogHeight: 0.0017 + s.dust * 0.0011,
+      uGolden: s.golden, uDust: s.dust,
       uExposure: 1.62 + s.night * 0.18, uBloomAmt: 1.08 + s.night * 0.35,
       uVignette: 0.46, uTint: [1.04, 1.01, 0.98], uNearFade: 0.4,
     });
@@ -222,6 +280,7 @@
 
   function renderFrame(g, R) {
     gatherProps(g, R, g.camera);
+    gatherCanyon(g, R);
     gatherChars(g, R);
     setupCommon(g, R);
     R.shadowPass(() => flushInstanced(R, SHADOW_BATCHES, true));
@@ -230,8 +289,10 @@
     R.drawFar();
     R.drawTerrain();
     R.drawBatches(ALL_BATCHES);
-    // Planar reflection at quarter resolution (middle/high quality only).
-    if (APP.quality >= 1) R.planarReflection(['static','trees','rocks','rocks1','lanterns','chest','box','blob','cyl','sword']);
+    // ตัวละคร/โดรน/ปืน: วาดสองด้านและอัปโหลดเอง → ไม่มีทางหายจากการคูล
+    R.drawCharacters(true);
+    // Planar reflection at half resolution (middle/high quality only).
+    if (APP.quality >= 1) R.planarReflection(['static','cliff','sett','trees','rocks','rocks1','lanterns','chest']);
     R.captureRefraction();
     R.drawWater();
     // Particle passes
@@ -384,13 +445,14 @@
   /* ------------------------------------------------------------- boot -- */
   async function bootGame() {
     progress(0); await nextFrame();
-    const world = buildWorldData(1);
+    // ความละเอียดภูมิประเทศขั้นสูงสุด (step 4 แทน 6 → ~245k สามเหลี่ยม)
+    const world = buildWorldData(2);
     APP.world = world;
     progress(1); await nextFrame();
 
     let R;
     try {
-      R = new Renderer(canvas, world, { dpr: 1, shadowSize: 2048 });
+      R = new Renderer(canvas, world, { dpr: QUALITY_PRESETS[1].dpr, shadowSize: QUALITY_PRESETS[1].shadow });
     } catch (err) {
       bootMsg.textContent = 'ต้องใช้เบราว์เซอร์ที่รองรับ WebGL2 จึงจะเข้าสู่ยุทธภพได้ (โปรดอัปเดตเบราว์เซอร์หรือเปิดเร่งฮาร์ดแวร์)';
       bootBar.style.width = '100%';
@@ -433,7 +495,7 @@
     // Debug hook for automated smoke tests / tinkering.
     window.__wuxia = {
       game: g, ui, R, world, audio, input, keys: input.keys,
-      SKILLS: skillSummary(), STAGES, QUALITY_PRESETS,
+      SKILLS: skillSummary(), STAGES, QUALITY_PRESETS, ATMOS, MAPSYNTH_PRESETS, SETTS,
       get fps() { return APP.fps; },
       start(load = false) { ui.startGame(load); },
       APP,

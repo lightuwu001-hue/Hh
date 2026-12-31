@@ -324,3 +324,12 @@ display-referred → สีที่แต่งไว้ถูกบีบใ�
 - คอมมิตโค้ด `0001ed14a6bc737d78b212a146ef06c082ebd30b` · พินโหลดเดอร์ `8a5f832` บน `arena/e13e410a-hh` (PR #1 ยังเปิด) · push `529d738..8a5f832`
 - ดีพลอย `dpl_DhYUEVEKHhi3yzjbVSAW7PmYVpTk` READY/PROMOTED · alias `https://yuthaphop-round7.vercel.app/` · `aliasAssigned=true` · timeToReady 3,016 ms
 - ตรวจจากภายนอก: หน้า alias แสดง HUD ไทย «กล้องตามตัว» แท็บ วิชา/ภารกิจ/แผนที่/ร้านค้า/ตั้งค่า/คู่มือ ไม่มี «ถุงผ้า»; jsDelivr@`0001ed14…` ตอบ `game.html` 972 ชังก์; `loader-smoke` 8/8 (พิน SHA ใหม่); 4 พอร์ตพรีวิว 200 (7,799,657 bytes)
+
+## ดาวน์โหลดไฟล์เกมเดียว `index.html`
+
+- `index.html` = `game.html` เป็น HTML ไฟล์เดียวที่เล่นได้จริง ขนาด **7,799,657 ไบต์ (7.44 MB)** · SHA-256 `cca115cfac6733f125fbb528fe7414d5611f0eee82c82fff7ee821bfd5be3f0d`
+- ลิงก์ไฟล์เกมแบบตรึงคอมมิต: <https://cdn.jsdelivr.net/gh/lightuwu001-hue/Hh@0001ed14a6bc737d78b212a146ef06c082ebd30b/index.html>
+- `download.html` เป็นหน้าปุ่ม «ดาวน์โหลด index.html» ที่ fetch→Blob→`<a download="index.html">`; มีลิงก์สำรอง CDN/GitHub เมื่อเปิดบน Vercel ซึ่ง `index.html` เป็นโหลดเดอร์
+- โค้ดเกม 18 โมดูล + CSS + โมเดลซามูไร 23 ชิ้น + ระบบแอนิเมชัน/IK/FK + texture PNG 5 รายการฝัง base64 อยู่ในไฟล์เดียวแล้ว; ไม่มี `fetch`/`import`/script src/link href/URL ภายนอกขณะเล่น
+- ไฟล์ต้นฉบับทั้งหมด (รวม `tests/clips/`, `assets/references/`, `vendor/anime-pilot/`, `skills/`, `engine/`, `tools/` และ `vendor/upstream/`) มีบัญชีอยู่ใน `tools/project-inventory.json`; หน้า download แสดงบัญชีและลิงก์บัญชีเต็ม
+- สร้าง/ตรวจหน้าปุ่ม: `node tools/make-download-page.mjs` → `node tools/download-smoke.mjs` (10/10) · พรีวิวดาวน์โหลด: `python3 tools/serve-download.py 8081` → `/download.html` และ `/index.html` (header `Content-Disposition: attachment; filename="index.html"`)

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="th-TH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1113">
+<title>ดาวน์โหลด index.html · ยุทธ์ วู่เซี่ย — ไฟล์เกมเดียวครบชุด</title>
+<style>
+:root{--paper:#e8dfc8;--gold:#c9a45c;--gold2:#e6c98c;--dim:rgba(232,223,200,.62);--line:rgba(214,196,158,.28)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;background:radial-gradient(circle at 50% 0%,#1d2b2c 0%,#0b1113 62%);color:var(--paper);
+  font-family:"Noto Sans Thai","Leelawadee UI","Sarabun",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+body{padding:26px 18px 60px}
+.wrap{max-width:760px;margin:0 auto}
+header{text-align:center;margin-bottom:26px}
+.seal{display:inline-flex;align-items:center;justify-content:center;width:88px;height:88px;border:2px solid var(--gold);
+  border-radius:8px;color:var(--gold2);font-size:52px;transform:rotate(-3deg);box-shadow:0 0 42px rgba(201,164,92,.16),inset 0 0 24px rgba(201,164,92,.1)}
+h1{font-size:23px;letter-spacing:.12em;margin:20px 0 6px;font-weight:600}
+.sub{font-size:12.5px;letter-spacing:.16em;color:var(--dim)}
+.card{background:linear-gradient(160deg,rgba(34,46,46,.86),rgba(12,18,20,.92));border:1px solid var(--line);
+  padding:22px;margin:20px 0;position:relative}
+.card:before,.card:after{content:"";position:absolute;width:14px;height:14px;border:1px solid var(--gold);opacity:.6}
+.card:before{top:6px;left:6px;border-right:0;border-bottom:0}
+.card:after{bottom:6px;right:6px;border-left:0;border-top:0}
+h2{font-size:15px;letter-spacing:.14em;color:var(--gold2);margin:0 0 14px;font-weight:600}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;cursor:pointer;border:1px solid var(--gold);
+  background:linear-gradient(160deg,rgba(201,164,92,.28),rgba(201,164,92,.10));color:var(--gold2);
+  font-size:19px;font-weight:600;letter-spacing:.08em;padding:18px 12px;transition:transform .12s,box-shadow .12s;
+  font-family:inherit;box-shadow:0 6px 26px rgba(0,0,0,.35)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 34px rgba(201,164,92,.22)}
+.btn:active{transform:translateY(0)}
+.btn small{display:block;font-size:11.5px;letter-spacing:.06em;color:var(--dim);font-weight:400;margin-top:7px}
+.btn.alt{font-size:13px;padding:11px;background:rgba(12,18,20,.5);letter-spacing:.1em;margin-top:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.row a{flex:1 1 200px;text-align:center;text-decoration:none;color:var(--paper);border:1px solid var(--line);
+  padding:10px;font-size:12.5px;letter-spacing:.06em}
+.row a:hover{border-color:var(--gold);color:var(--gold2)}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:8px 12px;font-size:12.5px;line-height:1.6}
+.kv dt{color:var(--dim);letter-spacing:.06em}
+.kv dd{margin:0;word-break:break-all}
+code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--gold2)}
+ul.clean{list-style:none;padding:0;margin:0;font-size:12.5px;line-height:1.95}
+ul.clean li:before{content:"◆";color:var(--gold);font-size:9px;margin-right:9px;vertical-align:2px}
+#status{margin-top:14px;font-size:12px;color:var(--dim);letter-spacing:.05em;min-height:20px;text-align:center}
+#bar{height:3px;background:rgba(232,223,200,.14);margin-top:12px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .2s}
+details{margin:12px 0;font-size:12.5px}
+summary{cursor:pointer;color:var(--gold2);letter-spacing:.08em;padding:6px 0}
+#filelist{columns:2;column-gap:22px;font-size:10.5px;line-height:1.65;color:var(--dim);max-height:260px;overflow:auto;
+  font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;white-space:pre-wrap}
+.grp{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.grp span{border:1px solid var(--line);padding:5px 9px;font-size:11px;color:var(--paper)}
+.grp b{color:var(--gold2);font-weight:600}
+footer{text-align:center;font-size:11px;color:var(--dim);letter-spacing:.08em;margin-top:28px;line-height:1.9}
+@media(max-width:560px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}#filelist{columns:1}h1{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="seal">ยุทธ์</div>
+    <h1>ไฟล์เกมเดียว · พร้อมเล่นทันที</h1>
+    <div class="sub">ยุทธ์ · วู่เซี่ย — โลกเปิดยุทธภพ · รวมโค้ดทั้งหมดไว้ใน <b>index.html</b></div>
+  </header>
+
+  <div class="card">
+    <h2>ดาวน์โหลดไฟล์ .html</h2>
+    <button class="btn" id="dl" type="button">
+      ⬇ &nbsp;ดาวน์โหลด index.html
+      <small>ชื่อไฟล์ index.html · __SIZE_MB__ MB · ไฟล์เดียว ไม่มีลิงก์ภายนอก ไม่ต้องติดตั้ง</small>
+    </button>
+    <a class="btn alt" id="fallback" href="index.html" download="index.html">ดาวน์โหลดแบบตรง (ไม่ใช้สคริปต์)</a>
+    <div id="bar"><i id="barI"></i></div>
+    <div id="status">กดปุ่มเพื่อบันทึกไฟล์เกมทั้งหมดลงเครื่อง แล้วเปิดด้วยเบราว์เซอร์ใดก็ได้</div>
+  </div>
+
+  <div class="card">
+    <h2>ข้อมูลไฟล์</h2>
+    <dl class="kv">
+      <dt>ชื่อไฟล์</dt><dd>index.html</dd>
+      <dt>ขนาด</dt><dd>__SIZE_BYTES__ ไบต์ (__SIZE_MB__ MB)</dd>
+      <dt>SHA-256</dt><dd class="mono">__SHA256__</dd>
+      <dt>โครงสร้าง</dt><dd>HTML 1 ไฟล์ · CSS ฝัง · JS 18 โมดูลฝัง · texture PNG ฝัง base64 · ไม่มี fetch/import/script src/link href/URL ภายนอก</dd>
+      <dt>คอมมิตเกม</dt><dd class="mono">__PIN__</dd>
+    </dl>
+  </div>
+
+  <div class="card">
+    <h2>สิ่งที่ถูกรวมอยู่ในไฟล์นี้แล้ว</h2>
+    <ul class="clean">
+      <li>โมเดลซามูไรตัวละครหลัก 23 ชิ้นทึบ: คาตานะ ผมยาว เครา ฮาโอริ ฮากามะ + geometry `katana/hair/beard/haori`</li>
+      <li>แอนิเมชันทั้งหมด: ท่ายืน/เดิน/วิ่ง 3 ช่วง/กระโดด/โจมตีคอมโบ/หลบ/โดน/วิชา 4 ท่า/นั่งสมาธิ/ตาย</li>
+      <li>ระบบ locomotion จาก anime-pilot: IK เท้าเหยียบ, FK ขาแกว่งนำสะโพก, เชิงกราน↔อกสวน rotation, ศีรษะนิ่ง, หน่วงไหล่→ข้อศอก→ข้อมือ, สปริงผม/ชุด/ดาบ, 4 จังหวะ + ขีดจำกัดข้อต่อ</li>
+      <li>ฟิสิกส์จริง: 3 substeps, ฐานหินบ้าน 11 หลัง, ผนัง 471 colliders, พื้นเดิน, กระโดด, raycast, กล้องบุคคลที่ 3 แบบ Roblox พร้อมล็อก/ค้างสั้นนิ่ง</li>
+      <li>9 เทคนิคเรนเดอร์ + เชเดอร์ 10 โปรแกรม: procedural geometry, PBR/atlas, atmospheric scattering, volumetric clouds, GPU particles, color grading, planar reflections, volumetric light, emissive bloom + เงา PCF / แสงทอง / ฝุ่น / ไฟ / เศษหิน / โดรน</li>
+      <li>HUD ภาษาไทยครบ: มินิแม็ป, วิชา/โจมตี/ก้าวลม, พลังชีวิต-ชี่-กำลังกาย, แถบอาวุธ, จอย/ลากจอ, วิ่งอัตโนมัติ (ไม่มีปุ่มวิ่ง), ไม่มีปุ่มกระเป๋า</li>
+      <li>ดัชนีในเกม: 800 ไฟล์ upstream, 80 ไฟล์ anime-pilot, 20 สูตร GDT, 5 กองสกิล, 9 เทคนิค, โทเคนสี/ระยะ/เวลา, 5 ภาพ texture PNG แบบ base64</li>
+      <li>ตัวกันจอดำ/กันโมเดลหายบนมือถือ: solid pass แยก, หน้าโหลด, watchdog, จัดการ WebGL context lost</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>ลิงก์อื่น ๆ</h2>
+    <div class="row">
+      <a href="index.html" target="_blank" rel="noopener">▶ เปิดเกมในแท็บใหม่</a>
+      <a href="https://yuthaphop-round7.vercel.app/" target="_blank" rel="noopener">🌐 เล่นบน Vercel</a>
+      <a href="https://cdn.jsdelivr.net/gh/lightuwu001-hue/Hh@__PIN__/index.html" target="_blank" rel="noopener">📦 jsDelivr (ตรึงคอมมิต)</a>
+      <a href="https://raw.githubusercontent.com/lightuwu001-hue/Hh/__PIN__/index.html" target="_blank" rel="noopener">🐙 GitHub raw</a>
+      <a href="https://github.com/lightuwu001-hue/Hh/blob/arena/e13e410a-hh/tools/project-inventory.json" target="_blank" rel="noopener">📋 บัญชีไฟล์ครบ __TOTAL_FILES__ ทาง</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>บัญชีไฟล์ต้นฉบับของโปรเจกต์</h2>
+    <p style="font-size:12.5px;color:var(--dim);line-height:1.8;margin:0">
+      ไฟล์เกมที่เล่นได้คือ <b style="color:var(--gold2)">index.html</b> เพียงไฟล์เดียว (โค้ดทุกโมดูลถูกประกอบรวมเข้าไปแล้ว)
+      ด้านล่างคือบัญชีไฟล์ต้นฉบับ __TOTAL_FILES__ ไฟล์ / __TOTAL_MB__ MB ที่เราสร้างและติดตั้งร่วมกัน
+      รวมซอร์ส แอนิเมชัน โมเดล ภาพอ้างอิง สกิล เอนจิน เอดิเตอร์ ชุดทดสอบ และ repo ภายนอกครบ 800+80 ไฟล์
+      (บัญชีนี้ไม่รวมไฟล์ผลลัพธ์ download.html กับ project-inventory.json เอง เพื่อให้จำนวนไม่เปลี่ยนตอนสร้างซ้ำ)
+    </p>
+    <div class="grp" id="grp"></div>
+    <details>
+      <summary>▸ แสดงรายชื่อไฟล์เกม/เครื่องมือหลัก + ลิงก์บัญชีครบ __TOTAL_FILES__ ทาง</summary>
+      <div id="filelist">กำลังโหลด…</div>
+    </details>
+  </div>
+
+  <footer>
+    รวมโดย <span class="mono">tools/make-download-page.mjs</span> จาก <span class="mono">tools/build.mjs</span><br>
+    ตรวจแล้ว: 0 ลิงก์ภายนอก · 0 fetch/import · เปิดได้แบบออฟไลน์ (file://) · ชื่อไฟล์ index.html
+  </footer>
+</div>
+
+<script>
+(function () {
+  var PIN = '__PIN__';
+  var SIZE = __SIZE_BYTES__, SHA = '__SHA256__';
+  var INVENTORY = __INVENTORY__;
+  var status = document.getElementById('status'), barI = document.getElementById('barI');
+  function say(t, p) { status.textContent = t; if (p !== undefined) barI.style.width = Math.round(p * 100) + '%'; }
+  function sameOrigin() { return 'index.html'; }
+  function sources() {
+    return [sameOrigin(),
+      'https://cdn.jsdelivr.net/gh/lightuwu001-hue/Hh@' + PIN + '/index.html',
+      'https://cdn.jsdelivr.net/gh/lightuwu001-hue/Hh@arena/e13e410a-hh/index.html',
+      'https://raw.githubusercontent.com/lightuwu001-hue/Hh/' + PIN + '/index.html'];
+  }
+  async function getBlob() {
+    var urls = sources(), last;
+    for (var i = 0; i < urls.length; i++) {
+      try {
+        say('กำลังดึงไฟล์เกมจากแหล่งที่ ' + (i + 1) + '/' + urls.length + ' …', (i + 0.2) / urls.length);
+        var r = await fetch(urls[i], { cache: 'reload' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        var b = await r.blob();
+        // Vercel: index.html คือโหลดเดอร์ 5.8 KB → ต้องใช้ไฟล์เกมจริงจาก CDN ที่ตรึงคอมมิต
+        if (b.size < 1000000) throw new Error('เป็นหน้าโหลดเดอร์ ไม่ใช่ไฟล์เกม (' + b.size + ' ไบต์)');
+        var head = await b.slice(0, 20).text();
+        if (head.indexOf('<!DOCTYPE html>') !== 0) throw new Error('ไม่ใช่ HTML');
+        say('ได้ไฟล์เกม ' + b.size.toLocaleString() + ' ไบต์ · กำลังบันทึก…', 0.96);
+        return b;
+      } catch (e) { last = e; }
+    }
+    throw last || new Error('ไม่พบไฟล์เกม');
+  }
+  document.getElementById('dl').addEventListener('click', async function () {
+    var btn = this; btn.disabled = true;
+    try {
+      var b = await getBlob();
+      var url = URL.createObjectURL(b);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'index.html';       // ชื่อไฟล์ตามที่ผู้ใช้ต้องการ
+      a.style.display = 'none'; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 60000);
+      say('✅ บันทึก index.html แล้ว (' + b.size.toLocaleString() + ' ไบต์) · เปิดไฟล์เพื่อเล่นได้เลย', 1);
+    } catch (e) {
+      say('ดาวน์โหลดอัตโนมัติไม่สำเร็จ: ' + (e && e.message ? e.message : e) + ' · กด «ดาวน์โหลดแบบตรง» หรือลิงก์ CDN แทน');
+    } finally { btn.disabled = false; }
+  });
+  // บัญชีไฟล์ (ไม่มีผลต่อเกม)
+  var grp = document.getElementById('grp');
+  (INVENTORY.groups || []).forEach(function (g) {
+    var s = document.createElement('span');
+    s.innerHTML = g.name + ' <b>' + g.count + '</b>';
+    grp.appendChild(s);
+  });
+  document.querySelector('details').addEventListener('toggle', function (e) {
+    if (!e.target.open) return;
+    document.getElementById('filelist').textContent = (INVENTORY.paths || []).join('\n');
+  });
+  document.getElementById('filelist').textContent = (INVENTORY.paths || []).join('\n');
+  say('พร้อมดาวน์โหลด · SHA-256 ' + SHA.slice(0, 16) + '… · ' + SIZE.toLocaleString() + ' ไบต์');
+})();
+</script>
+</body>
+</html>

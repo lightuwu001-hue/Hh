@@ -301,6 +301,16 @@ check(has(shaderSrc, 'atmosphericScattering(') && has(shaderSrc, 'volumetricClou
   && has(shaderSrc, 'triplanarPBR') && has(glAll, 'planarReflection')
   && has(glAll, 'threshold: 1.05'), '9 เทคนิค + แสงเงาเอฟเฟกต์ AAA ครบในเชเดอร์/เรนเดอร์');
 
+// ---- ไฟล์เดียว + ปุ่มดาวน์โหลดชื่อ index.html ----
+const dlPage = readFileSync(root + 'download.html', 'utf8');
+check(has(dlPage, 'download="index.html"') && has(dlPage, "a.download = 'index.html'")
+  && has(dlPage, '__SIZE_BYTES__') === false && has(dlPage, 'cca115cfac6733f125fbb528fe7414d5611f0eee82c82fff7ee821bfd5be3f0d'),
+  'หน้าปุ่ม Download บันทึกชื่อ index.html + SHA-256 ของไฟล์เกมจริง');
+const dlSmoke = execFileSync('node', ['tools/download-smoke.mjs'], { cwd: root, encoding: 'utf8' });
+check(/ผ่านทุกข้อ/.test(dlSmoke) && !/FAIL/.test(dlSmoke), 'download-smoke: กดปุ่มแล้วได้ไฟล์เกมทั้งก้อนชื่อ index.html');
+check(readFileSync(root + 'tools/serve-download.py', 'utf8').includes("FILE_NAME = 'index.html'"),
+  'พอร์ตดาวน์โหลดส่ง Content-Disposition filename="index.html"');
+
 // ---- รอบที่ 11: ตรวจทุกบรรทัด + บั๊กที่ผู้ใช้รายงาน 4 รายการ ----
 for (const [tool, re] of [
   ['tools/static-audit.mjs', /ผ่านทุกข้อ/],

@@ -17,8 +17,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def end_headers(self):
         path = self.path.split('?', 1)[0]
-        if path in ('/', '/index.html', '/wuxia.html'):
-            self.send_header('Content-Disposition', 'attachment; filename="wuxia.html"')
+        name = 'game.html' if path in ('/', '/game.html') else ('wuxia.html' if path in ('/index.html', '/wuxia.html') else None)
+        if name:
+            if path == '/':
+                self.path = '/game.html'
+            self.send_header('Content-Disposition', f'attachment; filename="{name}"')
             self.send_header('Cache-Control', 'no-store')
         super().end_headers()
 

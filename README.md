@@ -79,3 +79,14 @@ node tools/verify-stages.mjs    # ตรวจ 5 ขั้นทีละขั�
 อีกทั้งแก้ `pointer-events`: เดิมกฎ `#ui button, #ui .screen, #ui .panel, #ui .dialogue`
 ทำให้หน้าจอ/แผง/บทสนทนาที่ซ่อนอยู่ยังรับคลิกและบังทั้งจอ ตอนนี้เฉพาะ `.screen.on`,
 `.panel-wrap.on`, `.dialogue.on` และช่องวิชาใน HUD เท่านั้นที่รับคลิก (คุณสมบัติสืบทอด)
+
+
+## ปรับปรุงรอบที่ 4 (โหลดครบ / ปุ่มมือถือ / แสงกลางวัน / กราฟิก 3 อย่าง)
+
+- **โหลดครบทุกเฟรม**: แบตช์ตัวละคร/ไอเทม (`box`, `blob`, `cyl`, `sword`) อัปโหลด VBO ใน pass หลักเอง ไม่รอ shadow pass; แผนที่ใหญ่มีทางสำรองเมื่อ `createImageData` ใช้ไม่ได้; เอฟเฟกต์คาสต์สกิล (`PK.QI` + `slash` + `camera.kick`) ทำงานกับทุกวิชา
+- **ปุ่มมือถือแบบ MOBA**: ปุ่มตีอยู่ซ้ายล่างพร้อมสกิล 4 ปุ่มเรียงเป็นครึ่งวงกลมล้อมรอบ (มุม -78°, -26°, 26°, 78°), จอยสติ๊ก, ปุ่มกระโดด/หลบ/พูดคุย/ตีหนัก/แผนที่/ถุง; เฉพาะ `pointer:coarse` และลบข้อความสอนเล่นด้านล่าง (`hud-hint`) ออก
+- **กลางวัน**: เริ่ม `time=11.0`, ambient/fog สว่างขึ้น, `uExposure=1.38`, vignette อ่อนลง, ดวงอาทิตย์ `pow(sun,2400.0)*3.4`, shadow map 2048, fog density ลดลง
+- **1. PBR Textures**: `assets/pbr_512.png` = normal (RGB) + roughness (A) ฝังเป็น base64 ใน `TEX.pbr` หน่วย texture 6; เชเดอร์ `pbrSpec()`/`triplanarPBR()` ใช้ GGX-ish specular บนตัวละคร อาคาร และพื้น
+- **2. Planar reflections**: `Renderer.planarReflection()` วาดฉาก mirrored (`y' = 2*WATER_LEVEL - y`) ลง `reflect` target ที่ 1/4 ความละเอียด; เชเดอร์น้ำ mix กับ `uReflectTex`
+- **3. Emissive bloom**: วัตถุเรืองแสง `*1.9`, พาร์ติเคิล `*1.10+glow*0.95`, bloom threshold `0.62`, `uBloomAmt=0.95`
+- **ไฟล์เดียว**: `game.html` = `index.html` (CSS/JS/PNG/PBR ฝังในตัว ไม่มีลิงก์ภายนอก); ดาวน์โหลดผ่าน `python3 tools/serve-download.py 8081` ที่ `/game.html`

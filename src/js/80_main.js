@@ -215,8 +215,8 @@
       uResolution: [R.w, R.h], uWaveAmp: s.weather === 'rain' ? 1.5 : 1.0,
       uDetail: QUALITY_PRESETS[clamp(APP.quality | 0, 0, 2)].detail,
       uSSS: 1, uFogHeight: 0.0022,
-      uExposure: 1.08 + s.night * 0.22, uBloomAmt: 0.62 + s.night * 0.3,
-      uVignette: 0.82, uTint: [1, 1, 1], uNearFade: 0.4,
+      uExposure: 1.38 + s.night * 0.18, uBloomAmt: 0.95 + s.night * 0.35,
+      uVignette: 0.62, uTint: [1.03, 1.0, 0.97], uNearFade: 0.4,
     });
   }
 
@@ -230,6 +230,8 @@
     R.drawFar();
     R.drawTerrain();
     R.drawBatches(ALL_BATCHES);
+    // Planar reflection at quarter resolution (middle/high quality only).
+    if (APP.quality >= 1) R.planarReflection(['static','trees','rocks','rocks1','lanterns','chest','box','blob','cyl','sword']);
     R.captureRefraction();
     R.drawWater();
     // Particle passes
@@ -321,7 +323,7 @@
       if (e.preventDefault) e.preventDefault();
       for (const t of e.changedTouches) {
         const x = t.clientX, y = t.clientY;
-        if (x < window.innerWidth * 0.45 && joyId === null) { joyId = t.identifier; joyOx = x; joyOy = y; }
+        if (!window.__wuxiaTouch && x < window.innerWidth * 0.45 && joyId === null) { joyId = t.identifier; joyOx = x; joyOy = y; }
         else if (lookId === null) { lookId = t.identifier; lookX = x; lookY = y; }
       }
     }, touchOpts);
@@ -388,7 +390,7 @@
 
     let R;
     try {
-      R = new Renderer(canvas, world, { dpr: 1, shadowSize: 1024 });
+      R = new Renderer(canvas, world, { dpr: 1, shadowSize: 2048 });
     } catch (err) {
       bootMsg.textContent = 'ต้องใช้เบราว์เซอร์ที่รองรับ WebGL2 จึงจะเข้าสู่ยุทธภพได้ (โปรดอัปเดตเบราว์เซอร์หรือเปิดเร่งฮาร์ดแวร์)';
       bootBar.style.width = '100%';

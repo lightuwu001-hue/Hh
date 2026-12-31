@@ -262,11 +262,18 @@ def main():
     # Runtime copy: a 512² version embedded in the single-file HTML build.
     Image.fromarray(s['albedo'], 'RGB').resize((512, 512), Image.LANCZOS).save(
         os.path.join(ASSETS, 'stone_ground_512.png'), optimize=True, compress_level=9)
+    # PBR atlas for the game: RGB = tangent-space normal, A = roughness.
+    # Packed into one RGBA PNG so a single sampler carries both PBR channels.
+    nor = Image.fromarray(b['normal'], 'RGB').resize((512, 512), Image.LANCZOS)
+    rough = Image.fromarray(b['rough'], 'L').resize((512, 512), Image.LANCZOS)
+    pbr = nor.convert('RGBA')
+    pbr.putalpha(rough)
+    pbr.save(os.path.join(ASSETS, 'pbr_512.png'), optimize=True, compress_level=9)
     report = {
         'preset': PRESET['name'], 'seed': SEED, 'size': SIZE,
         'albedo': 'assets/pine_bark.png',
         'maps': ['pine_bark_nor_gl.png', 'pine_bark_rough.png', 'pine_bark_disp.png',
-                 'stone_ground.png', 'stone_ground_nor_gl.png', 'stone_ground_512.png'],
+                 'stone_ground.png', 'stone_ground_nor_gl.png', 'stone_ground_512.png', 'pbr_512.png'],
         'seam_albedo': seam(b['albedo']), 'seam_normal': seam(b['normal']),
         'seam_stone': seam(s['albedo']),
         'seam_normal_mean': round(float(np.abs(b['normal'][0].astype(int) - b['normal'][-1].astype(int)).mean()), 2),

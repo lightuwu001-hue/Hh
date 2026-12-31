@@ -154,10 +154,19 @@ check(X.game.state.started === true && !X.game.state.paused, 'auto-start without
 check(!w.document.querySelector('.title-screen') && !X.ui.title, 'title screen removed');
 check(!w.document.querySelector('[data-act="start"]') && !w.document.querySelector('[data-act="continue"]'), 'no start/continue button on screen');
 await frames(3);
+// ---- ปุ่มมือถือ / ไม่มีข้อความสอนเล่นด้านล่าง ----
+check(!w.document.querySelector('.hud-hint'), 'bottom tutorial hint removed');
+check(!!w.document.querySelector('.t-attack') && w.document.querySelectorAll('.t-skill').length === 4,
+  'mobile MOBA cluster: attack + 4 skills');
+check(!!w.document.querySelector('[data-act="map"]'), 'mobile map button');
+const atkBtn = w.document.querySelector('.t-attack');
+atkBtn.dispatchEvent(new w.Event('pointerdown', { bubbles: true, cancelable: true }));
+await frames(2);
+check(X.game.player.state === 'attack', 'mobile attack button triggers attack');
 const exposure = compositeUniform('uExposure');
 check(typeof exposure === 'number' && exposure > 0, 'composite uExposure is actually uploaded (not black screen)',
   `uExposure=${exposure}`);
-check(JSON.stringify(compositeUniform('uTint')) === '[1,1,1]', 'composite uTint uploaded');
+check(JSON.stringify(compositeUniform('uTint')) === '[1.03,1,0.97]', 'composite uTint uploaded (daylight warmth)');
 const uniformLeaks = errors.filter((e) => e.startsWith('gl.INVALID_OPERATION')).length;
 check(uniformLeaks === 0, 'no uniforms set on the wrong program', `${uniformLeaks} violations`);
 for (const sel of ['.panel-wrap', '.pause-screen', '.death-screen', '.dialogue']) {
@@ -286,7 +295,7 @@ check(g.state.fps > 0, 'fps reported');
 console.log('soak done. pos', p.pos.x.toFixed(1), p.pos.z.toFixed(1), 'particles', g.particles.n, 'fps', X.fps);
 // ---- stage-by-stage runtime verification (real numbers from the renderer) ----
 const st = X.R.stats, sm = X.SKILLS;
-console.log(`stage 1 รูปทรง: terrainVerts=${X.world.stats.terrainVerts} staticVerts=${X.world.stats.staticVerts} lodTris=${X.world.stats.lodTris.join('/')} textures=${X.R.textureReady}/2`);
+console.log(`stage 1 รูปทรง: terrainVerts=${X.world.stats.terrainVerts} staticVerts=${X.world.stats.staticVerts} lodTris=${X.world.stats.lodTris.join('/')} textures=${X.R.textureReady}/3`);
 console.log(`stage 2 แสง: detail=${X.R.common.uDetail.toFixed(2)} sss=${X.R.common.uSSS} shadow=${X.R.shadow.size}`);
 console.log(`stage 3 น้ำ: sceneCopy=${!!X.R.refract} wave=${X.R.common.uWaveAmp} res=${X.R.common.uResolution.join('x')}`);
 console.log(`stage 4 ต้นไม้: trees=${X.world.stats.trees} grass=${X.world.stats.grass} instances=${st.instances} near=${st.lodNear} far=${st.lodFar} draws=${st.drawCalls}`);

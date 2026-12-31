@@ -133,6 +133,7 @@ uniform float uDetail;
 uniform float uSSS;
 uniform sampler2D uBarkTex;
 uniform sampler2D uStoneTex;
+uniform sampler2D uPBRTex;   // RGB = tangent normal, A = roughness (PBR atlas)
 out vec4 outColor;
 // Fractal relief: the derivative of 3-octave FBM bends the normal, so ground
 // and rock never read as smooth plastic.
@@ -147,6 +148,18 @@ vec3 triplanar(sampler2D t, vec3 wp, vec3 n, float sc){
   vec3 w = pow(abs(n), vec3(4.0)); w /= max(w.x+w.y+w.z, 0.001);
   return texture(t, wp.zy*sc).rgb*w.x + texture(t, wp.xz*sc).rgb*w.y + texture(t, wp.xy*sc).rgb*w.z;
 }
+vec4 triplanarPBR(sampler2D t, vec3 wp, vec3 n, float sc){
+  vec3 w = pow(abs(n), vec3(4.0)); w /= max(w.x+w.y+w.z, 0.001);
+  return texture(t, wp.zy*sc)*w.x + texture(t, wp.xz*sc)*w.y + texture(t, wp.xy*sc)*w.z;
+}
+// GGX-ish specular using the packed normal + roughness maps (PBR textures).
+float pbrSpec(vec3 n, vec4 pbr, vec3 wp){
+  vec3 V = normalize(uCamPos-wp);
+  vec3 nn = normalize(n + (pbr.rgb*2.0-1.0)*0.42);
+  vec3 H = normalize(uSunDir+V);
+  float rough = clamp(0.18 + pbr.a*0.72, 0.18, 0.95);
+  return pow(max(dot(nn,H),0.0), mix(90.0, 7.0, rough)) * (1.0-rough) * 0.72;
+}
 void main(){
   vec3 n = normalize(vNormal);
   n = fractalBump(n, vWorld, uDetail*(0.55+0.65*(1.0-n.y)));
@@ -160,9 +173,11 @@ void main(){
     vec2 buv = vec2(atan(n.z,n.x)*0.15915 + vWorld.x*0.013, vWorld.y*0.46);
     vec3 bark = pow(texture(uBarkTex, buv).rgb, vec3(1.7));
     lit *= mix(1.0, 0.52 + 1.30*bark, vert*0.88);
+    lit += uSunCol*pbrSpec(n, texture(uPBRTex, buv), vWorld)*sh;
   } else if(mat > 1.5 && mat < 2.5){
     vec3 stone = triplanar(uStoneTex, vWorld, n, 0.11);
     lit *= 0.62 + 1.05*stone;
+    lit += uSunCol*pbrSpec(n, triplanarPBR(uPBRTex, vWorld, n, 0.16), vWorld)*sh*0.8;
   }
   // Subsurface scattering: light through leaves, petals and character hair.
   float sss = 0.0;
@@ -186,13 +201,13 @@ void main(){
   float grain = noise2(vWorld.xz*3.7 + vWorld.y*1.3)*0.06 - 0.03;
   lit *= 1.0+grain;
   // Emissive: lanterns, qi glows, petals.
-  lit += vCol*vParams.x;
+  lit += vCol*vParams.x*1.9;   // emissive surfaces burn into the bloom pass
   float dist = length(uCamPos-vWorld);
   lit = applyFog(lit,dist,uFogCol,uFogDensity);
   float fade = clamp((dist-uNearFade)*0.35,0.0,1.0);
   outColor = vec4(lit, vParams.y*fade);
 }`,
-    uniforms: ['uVP','uLightVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uShadowMap','uNearFade','uDetail','uSSS','uBarkTex','uStoneTex'],
+    uniforms: ['uVP','uLightVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uShadowMap','uNearFade','uDetail','uSSS','uBarkTex','uStoneTex','uPBRTex'],
   },
 
   /* ------------------------------------------------------- terrain ---- */
@@ -218,6 +233,7 @@ in vec3 vCol;
 in vec2 vUV;
 uniform float uDetail;
 uniform sampler2D uStoneTex;
+uniform sampler2D uPBRTex;
 out vec4 outColor;
 vec3 triStone(){
   vec3 w = pow(abs(normalize(vNormal)), vec3(4.0)); w /= max(w.x+w.y+w.z,0.001);
@@ -244,13 +260,19 @@ void main(){
   vec3 lit = base*(uAmbient + uSunCol*ndl*sh);
   vec3 V = normalize(uCamPos-vWorld);
   lit += uSunCol*pow(1.0-max(dot(n,V),0.0),4.0)*0.045;
+  // PBR normal + roughness atlas drives a sun glint on the ground.
+  vec4 pbrG = texture(uPBRTex, vWorld.xz*0.055);
+  vec3 nG = normalize(n + (pbrG.rgb*2.0-1.0)*0.30);
+  vec3 H = normalize(uSunDir+V);
+  float roughG = clamp(0.30 + pbrG.a*0.65, 0.25, 0.95);
+  lit += uSunCol*pow(max(dot(nG,H),0.0), mix(60.0,6.0,roughG))*(1.0-roughG)*0.30*sh;
   float dist = length(uCamPos-vWorld);
   lit = applyFog(lit,dist,uFogCol,uFogDensity*1.06);
   // Distance haze toward blue-grey, like washed ink.
   lit = mix(lit, uFogCol, clamp(dist/900.0,0.0,0.72));
   outColor = vec4(lit,1.0);
 }`,
-    uniforms: ['uVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uLightVP','uShadowMap','uDetail','uStoneTex'],
+    uniforms: ['uVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uLightVP','uShadowMap','uDetail','uStoneTex','uPBRTex'],
   },
 
   /* --------------------------------------------------------- water ---- */
@@ -302,6 +324,7 @@ in vec3 vCol;
 in vec3 vWaveN;
 in float vCrest;
 uniform sampler2D uSceneTex;   // opaque scene copied before the water pass
+uniform sampler2D uReflectTex; // planar mirror pass (geometry reflected about y=WATER_LEVEL)
 uniform vec2 uResolution;
 uniform float uWaveAmp;
 out vec4 outColor;
@@ -329,7 +352,10 @@ void main(){
   vec2 ruv = vec2(uv.x + n.x*0.055, 1.0-uv.y + n.z*0.045);
   vec3 sceneRefl = texture(uSceneTex, clamp(ruv,0.001,0.999)).rgb;
   vec3 skyRefl = mix(uFogCol, uSunCol*0.9+vec3(0.16,0.20,0.24), 0.45);
-  vec3 refl = mix(sceneRefl, skyRefl, 0.58);
+  // True planar reflection: mirrored scene rendered from the reflected camera.
+  vec2 puv = clamp(uv + n.xz*0.038, 0.001, 0.999);
+  vec3 planar = texture(uReflectTex, puv).rgb;
+  vec3 refl = mix(mix(sceneRefl, skyRefl, 0.58), mix(planar, skyRefl, 0.20), 0.78);
   vec3 H = normalize(uSunDir+V);
   float spec = pow(max(dot(n,H),0.0), 210.0)*1.7;
   float glint = pow(max(dot(reflect(-uSunDir,n),V),0.0), 64.0)*0.7;
@@ -342,7 +368,7 @@ void main(){
   col = applyFog(col,dist,uFogCol,uFogDensity*0.85);
   outColor = vec4(col, 0.93);
 }`,
-    uniforms: ['uVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uLightVP','uShadowMap','uSceneTex','uResolution','uWaveAmp'],
+    uniforms: ['uVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uLightVP','uShadowMap','uSceneTex','uReflectTex','uResolution','uWaveAmp'],
   },
 
   /* ----------------------------------------------------------- sky ---- */
@@ -373,8 +399,9 @@ void main(){
   float h = clamp(d.y,0.0,1.0);
   vec3 col = mix(uSkyHorizon,uSkyTop,pow(h,0.62));
   float sun = max(dot(d,normalize(uSunDir)),0.0);
-  col += uSunCol*pow(sun,900.0)*1.9;
-  col += uSunCol*pow(sun,26.0)*0.24;
+  col += uSunCol*pow(sun,2400.0)*3.4;   // ดวงอาทิตย์ชัดเจนตอนกลางวัน
+  col += uSunCol*pow(sun,900.0)*1.6;
+  col += uSunCol*pow(sun,26.0)*0.34;
   col += uSunCol*pow(sun,4.0)*0.055;
   // Layered procedural clouds (ink smears).
   vec2 cp = d.xz/(max(d.y,0.07)+0.28)*1.15;
@@ -459,7 +486,7 @@ void main(){
   else mask = step(max(abs(p.x),abs(p.y)),0.75)*smoothstep(1.0,0.1,r);
   if(mask<=0.001) discard;
   float glow = vMode>2.5 ? 1.0 : 0.72;
-  outColor = vec4(vCol*(0.85+glow*0.5), mask*vAlpha);
+  outColor = vec4(vCol*(1.10+glow*0.95), mask*vAlpha);  // emissive particles feed bloom
 }`,
     uniforms: ['uVP','uCamRight','uCamUp','uTime'],
   },

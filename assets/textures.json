@@ -9,7 +9,8 @@
     "pine_bark_disp.png",
     "stone_ground.png",
     "stone_ground_nor_gl.png",
-    "stone_ground_512.png"
+    "stone_ground_512.png",
+    "pbr_512.png"
   ],
   "seam_albedo": 7,
   "seam_normal": 62,
@@ -22,6 +23,7 @@
     "pine_bark_disp.png": 1091567,
     "stone_ground.png": 1396006,
     "stone_ground_nor_gl.png": 3559031,
-    "stone_ground_512.png": 177898
+    "stone_ground_512.png": 177898,
+    "pbr_512.png": 380595
   }
 }

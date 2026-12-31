@@ -132,7 +132,7 @@ class Game {
   constructor(world, R, audio) {
     this.world = world; this.R = R; this.audio = audio;
     this.state = {
-      time: 8.4,          // hours 0..24
+      time: 11.0,          // hours 0..24 — เริ่มตอนกลางวันแดดจัด
       night: 0,
       weather: 'clear',
       weatherTimer: 90,
@@ -199,7 +199,7 @@ class Game {
   updateSky(dt) {
     const s = this.state;
     s.t += dt;
-    s.time = mod(s.time + dt * (1 / 90), 24);  // 90 s per in-game hour-ish (24 min/day)
+    s.time = mod(s.time + dt * (1 / 260), 24);  // ช้าลงเพื่อคงแสงกลางวันไว้นาน
     const h = s.time;
     const sunAngle = ((h - 6) / 12) * PI;
     const sy = Math.sin(sunAngle);
@@ -209,14 +209,14 @@ class Game {
     s.night = 1 - day;
     const dawn = Math.exp(-Math.pow((h - 6.2) / 1.1, 2)) + Math.exp(-Math.pow((h - 18.0) / 1.1, 2));
     s.sunCol = [lerp(0.36, 1.06, day) + dawn * 0.3, lerp(0.42, 0.94, day) + dawn * 0.02, lerp(0.72, 0.80, day) - dawn * 0.10];
-    s.ambient = [lerp(0.14, 0.42, day), lerp(0.17, 0.45, day), lerp(0.28, 0.48, day)];
+    s.ambient = [lerp(0.22, 0.58, day), lerp(0.25, 0.60, day), lerp(0.34, 0.62, day)];
     s.skyTop = [lerp(0.035, 0.20, day), lerp(0.055, 0.36, day), lerp(0.13, 0.56, day)];
     s.skyHorizon = [lerp(0.10, 0.76, day) + dawn * 0.28, lerp(0.13, 0.78, day) + dawn * 0.05, lerp(0.24, 0.78, day) - dawn * 0.06];
-    s.fogCol = [lerp(0.18, 0.68, day) + dawn * 0.14, lerp(0.22, 0.72, day) + dawn * 0.04, lerp(0.30, 0.74, day)];
+    s.fogCol = [lerp(0.20, 0.78, day) + dawn * 0.14, lerp(0.24, 0.82, day) + dawn * 0.04, lerp(0.32, 0.84, day)];
     s.cloud = 0.55 + 0.2 * Math.sin(s.t * 0.013);
     if (s.weather === 'rain') { s.fogDensity = 0.0030; s.cloud = 0.95; s.fogCol = shadeColor(s.fogCol, 0.78); }
     else if (s.weather === 'snow') { s.fogDensity = 0.0026; s.cloud = 0.9; s.fogCol = lerpColor(s.fogCol, [0.84, 0.87, 0.90], 0.35); }
-    else s.fogDensity = 0.0015 + s.night * 0.0006;
+    else s.fogDensity = 0.0012 + s.night * 0.0005;
   }
   updateWeather(dt) {
     const s = this.state;
@@ -400,6 +400,12 @@ class Game {
     if (!p.canAct() && key !== 'dash') return false;
     p.qi -= sk.qi; p.skillCD[key] = sk.cd;
     this.play('skill');
+    // เอฟเฟกต์เริ่มคาสต์ที่เห็นได้ชัดทุกวิชา (ไม่พึ่งพาเฉพาะ branch ด้านล่าง)
+    this.particles.burst(PK.QI, p.pos.x, p.pos.y + 1.0, p.pos.z, 34,
+      { speed: 6.5, size: 0.22, life: 0.85, col: [0.62, 0.94, 1.0] });
+    this.particles.slash(p.pos.x, p.pos.y + 0.9, p.pos.z, p.yaw,
+      { count: 16, col: [0.72, 0.96, 1.0] });
+    this.camera.kick(0.12);
     // ไม่แสดงชื่อวิชากลางจอ (เสียง/อนุภาค/คูลดาวน์ยังทำงานเหมือนเดิม)
     const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
     if (key === 'wave') {
@@ -642,7 +648,7 @@ class Game {
       if (this.ui && this.ui.hideDeath) this.ui.hideDeath();
       this.kills = Math.max(0, Math.floor(num(d.kills, 0)));
       if (d.quests) for (const id in d.quests) if (this.quests[id]) Object.assign(this.quests[id], d.quests[id]);
-      this.state.time = num(d.time, 8.4, 0, 24); this.playTime = Math.max(0, num(d.playTime, 0));
+      this.state.time = num(d.time, 11.0, 0, 24); this.playTime = Math.max(0, num(d.playTime, 0));
       if (d.chests) d.chests.forEach((o, i) => { if (this.chests[i]) this.chests[i].opened = !!o; });
       if (d.enemies) d.enemies.forEach((o, i) => { if (this.enemies[i]) { this.enemies[i].dead = !!o; this.enemies[i].state = o ? 'dead' : 'idle'; } });
       if (d.lang) this.state.lang = d.lang;

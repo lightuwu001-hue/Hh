@@ -76,8 +76,10 @@ let chunks = files.map((f) => `\n/* ===== ${f} ===== */\n` + readFileSync(join(j
 // Inject code-grown texture PNGs as base64 data URIs (keeps index.html self-contained).
 const texBark = readFileSync(join(root, 'assets', 'pine_bark.png')).toString('base64');
 const texStone = readFileSync(join(root, 'assets', 'stone_ground_512.png')).toString('base64');
+const texPBR = readFileSync(join(root, 'assets', 'pbr_512.png')).toString('base64');
 chunks = chunks.map((c) => c.replace('/*__TEX_BARK__*/', 'data:image/png;base64,' + texBark)
   .replace('/*__TEX_STONE__*/', 'data:image/png;base64,' + texStone)
+  .replace('/*__TEX_PBR__*/', 'data:image/png;base64,' + texPBR)
   .replace('/*__SKILLS__*/{ packs: [], totalFiles: 0, stages: [] }', manifestJSON));
 const js = chunks.join('\n');
 
@@ -96,5 +98,5 @@ const core = pureSrc + `\n\nexport { ${CORE_EXPORTS.join(', ')} };\n`;
 writeFileSync(join(root, 'dist', 'core.mjs'), core);
 
 const kb = (n) => (n / 1024).toFixed(1) + ' KB';
-console.log(`bundled ${files.length} js files -> index.html (${kb(html.length)}) [bark ${kb(texBark.length)}, stone ${kb(texStone.length)}, skills ${kb(manifestJSON.length)}]`);
+console.log(`bundled ${files.length} js files -> index.html (${kb(html.length)}) [bark ${kb(texBark.length)}, stone ${kb(texStone.length)}, pbr ${kb(texPBR.length)}, skills ${kb(manifestJSON.length)}]`);
 console.log(`pure core -> dist/core.mjs (${kb(core.length)}) [${PURE.join(', ')}]`);

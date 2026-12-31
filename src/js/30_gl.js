@@ -278,9 +278,10 @@ class Renderer {
     this.shadowSize = opts.shadowSize || 1024;
     this.shadow = this.makeShadow(this.shadowSize);
     // Code-grown textures (base64 PNGs made by tools/make-textures.py).
-    this.textures = { bark: this.loadTexture(TEX.bark, [110, 84, 62]), stone: this.loadTexture(TEX.stone, [100, 98, 92]) };
+    this.textures = { bark: this.loadTexture(TEX.bark, [110, 84, 62]), stone: this.loadTexture(TEX.stone, [100, 98, 92]),
+      pbr: this.loadTexture(TEX.pbr, [128, 128, 255]) };
     this.textureReady = 0;
-    this.hdr = null; this.bloomA = null; this.bloomB = null; this.refract = null;
+    this.hdr = null; this.bloomA = null; this.bloomB = null; this.refract = null; this.reflect = null;
     this.w = 0; this.h = 0; this.dpr = 1;
 
     this.common = {
@@ -338,6 +339,7 @@ class Renderer {
     p.tex('uShadowMap', 0, this.shadow.tex);
     p.tex('uBarkTex', 2, this.textures.bark);
     p.tex('uStoneTex', 3, this.textures.stone);
+    p.tex('uPBRTex', 6, this.textures.pbr);
     return p;
   }
 
@@ -375,6 +377,40 @@ class Renderer {
     this.bloomB = makeTarget(gl, bw, bh, { float: flt });
     if (this.refract) disposeTarget(gl, this.refract);
     this.refract = makeTarget(gl, Math.max(2, w >> 1), Math.max(2, h >> 1), { float: flt });
+    if (this.reflect) disposeTarget(gl, this.reflect);
+    this.reflect = makeTarget(gl, Math.max(2, w >> 2), Math.max(2, h >> 2), { float: flt });
+    // เริ่มด้วยสีหมอก เพื่อให้เชเดอร์น้ำมีภาพสะท้อนที่ใช้ได้เสมอ
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.reflect.fb);
+    gl.viewport(0, 0, this.reflect.w, this.reflect.h);
+    gl.clearColor(this.common.uFogCol[0], this.common.uFogCol[1], this.common.uFogCol[2], 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  // ---- planar reflections: render the world mirrored about the water plane ----
+  planarReflection(names) {
+    const gl = this.gl, t = this.reflect;
+    if (!t) return;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb);
+    gl.viewport(0, 0, t.w, t.h);
+    gl.clearColor(this.common.uFogCol[0], this.common.uFogCol[1], this.common.uFogCol[2], 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+    // y' = 2*WATER_LEVEL - y ; composed with the real camera VP.
+    const M = m4();
+    M[0] = 1; M[5] = -1; M[10] = 1; M[15] = 1; M[13] = 2 * WATER_LEVEL;
+    const reflVP = m4();
+    m4mul(reflVP, this.common.uVP, M);
+    const oldVP = this.common.uVP;
+    this.common.uVP = reflVP;
+    gl.cullFace(gl.FRONT);          // mirrored geometry reverses winding
+    this.drawFar();
+    this.drawTerrain();
+    this.drawBatches(names);
+    gl.cullFace(gl.BACK);
+    this.common.uVP = oldVP;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.hdr.fb);
+    gl.viewport(0, 0, this.w, this.h);
   }
 
   setCommon(obj) { Object.assign(this.common, obj); }
@@ -445,8 +481,11 @@ class Renderer {
     const p = this.progs.main.use(); this.applyCommon(p); this.bindTextures(p);
     for (const n of names) {
       const b = this.batches[n];
-      if (Array.isArray(b)) for (const x of b) x.flush(false);
-      else b.flush(false);
+      // ตัวละคร/ลูกธนู/ไอเทมถูกเติมใหม่ทุกเฟรม: อัปโหลดเองใน pass หลัก
+      // ไม่พึ่งพา shadow pass (ถ้า FBO เงาใช้ไม่ได้บนมือถือ ตัวละครจะได้ไม่หาย)
+      const upload = n === 'box' || n === 'blob' || n === 'cyl' || n === 'sword';
+      if (Array.isArray(b)) for (const x of b) x.flush(upload);
+      else b.flush(upload);
     }
   }
   // Copy the opaque scene for the water's refraction/reflection lookups.
@@ -464,6 +503,7 @@ class Renderer {
     gl.depthMask(false);
     const p = this.progs.water.use(); this.applyCommon(p);
     p.tex('uSceneTex', 4, this.refract.tex);
+    p.tex('uReflectTex', 5, this.reflect.tex);
     this.meshes.water.bind().draw();
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
@@ -497,7 +537,7 @@ class Renderer {
   post() {
     const gl = this.gl, bw = this.bloomA.w, bh = this.bloomA.h;
     // Bright extract + first blur
-    this.drawQuad(this.bloomA, this.hdr.tex, { dir: [1 / bw, 0], threshold: 0.78 });
+    this.drawQuad(this.bloomA, this.hdr.tex, { dir: [1 / bw, 0], threshold: 0.62 });
     this.drawQuad(this.bloomB, this.bloomA.tex, { dir: [1.4 / bw, 0], threshold: 0 });
     this.drawQuad(this.bloomA, this.bloomB.tex, { dir: [0, 1.4 / bh], threshold: 0 });
     // Final composite to screen

@@ -119,6 +119,28 @@ check(has(uiSrc, 'data-act="restart"') && !has(uiSrc, 'data-act="title"'), 'เ�
 check(has(mainSrc, 'wakeAudio'), 'เสียงเริ่มหลังท่าทางแรกของผู้ใช้');
 check(!has(html, 'ui.title'), 'ไม่มีการอ้างอิงหน้าเริ่มเกมตกค้าง');
 
+console.log('=== ฟีเจอร์ที่เพิ่ม (PBR / planar reflections / emissive bloom / มือถือ) ===');
+const htmlAll = html;
+const uiAll = readFileSync(root + 'src/js/60_ui.js', 'utf8');
+const glAll = readFileSync(root + 'src/js/30_gl.js', 'utf8');
+const mainAll = readFileSync(root + 'src/js/80_main.js', 'utf8');
+const pbrB64 = readFileSync(root + 'assets/pbr_512.png').toString('base64');
+check(has(htmlAll, pbrB64), 'PBR atlas (normal RGB + roughness A) ฝังใน HTML', `${(pbrB64.length / 1024).toFixed(1)} KB`);
+check(has(shaderSrc, 'pbrSpec') && has(shaderSrc, 'triplanarPBR') && has(shaderSrc, 'uPBRTex'),
+  'เชเดอร์ใช้ normal + roughness จริง (PBR)');
+check(has(glAll, 'planarReflection') && has(shaderSrc, 'uReflectTex') && has(mainAll, 'R.planarReflection'),
+  'planar reflections: วาดฉากสะท้อนกระจกน้ำ');
+check(has(shaderSrc, 'vParams.x*1.9') && has(glAll, 'threshold: 0.62') && has(mainAll, 'uBloomAmt: 0.95'),
+  'emissive bloom: วัสดุเรืองแสงเข้า pass บลูม');
+check(has(readFileSync(root + 'src/js/55_game.js', 'utf8'), "time: 11.0") && has(shaderSrc, 'pow(sun,2400.0)') && has(mainAll, 'shadowSize: 2048'),
+  'กลางวัน + ดวงอาทิตย์ + เงาคมขึ้น');
+check(has(uiAll, 'touchAction') && has(uiAll, 't-cluster') && has(htmlAll, 't-attack'),
+  'ปุ่มมือถือแบบ MOBA ฝังในเกม');
+check(!has(htmlAll, 'class="hud-hint"'), 'ลบข้อความสอนเล่นด้านล่างแล้ว');
+check(readFileSync(root + 'game.html', 'utf8') === htmlAll, 'game.html = ไฟล์เดียวกับ index.html');
+check(!/<(?:script|img|link)[^>]+(?:src|href)\s*=\s*["'](?!data:)/i.test(htmlAll) && !/https?:\/\//.test(htmlAll),
+  'HTML ไฟล์เดียว ไม่มีลิงก์ไฟล์/URL ภายนอก');
+
 console.log('=== ตรวจบั๊กที่แก้ (audit → fix) ===');
 const glSrc = readFileSync(root + 'src/js/30_gl.js', 'utf8');
 const post = glSrc.slice(glSrc.indexOf('  post() {'), glSrc.indexOf('  resetBatches() {'));

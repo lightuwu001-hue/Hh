@@ -128,7 +128,6 @@ class UI {
       </div>
       <div class="hud-tracker"><div class="tracker-head">ภารกิจปัจจุบัน</div><div class="tracker-body"></div></div>
       <div class="hud-skills"></div>
-      <div class="hud-hint"></div>
       <div class="hud-prompt"></div>
       <div class="hud-coin">${svgIcon('coin', 16)}<span class="coin-n">80</span></div>
       <div class="crosshair"></div>
@@ -171,6 +170,72 @@ class UI {
       </div>`;
     R.appendChild(dia); this.dia = dia;
     dia.addEventListener('click', () => this.g.advanceDialogue());
+
+    // ---- ปุ่มสำหรับมือถือเท่านั้น (สไตล์เกม MOBA) ----
+    this.touchMode = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+      || ('ontouchstart' in window && Math.min(window.innerWidth, window.innerHeight) < 900);
+    window.__wuxiaTouch = this.touchMode;
+    const touch = el('div', 'touch-ui');
+    const skillKeys = Object.keys(SKILLS);
+    const angles = [-78, -26, 26, 78];   // ครึ่งวงกลมรอบปุ่มตี
+    const rad = 74;
+    const skillBtns = skillKeys.map((k, i) => {
+      const a = angles[i] * Math.PI / 180;
+      const x = 70 + Math.cos(a) * rad, y = 100 + Math.sin(a) * rad;
+      return `<button class="t-btn t-skill" data-act="${k}" data-skill="${k}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">
+        ${svgIcon(SKILLS[k].icon, 24)}<i class="t-cd"></i></button>`;
+    }).join('');
+    touch.innerHTML = `
+      <div class="t-joy" data-touch="joy"><i></i></div>
+      <div class="t-cluster">
+        <button class="t-btn t-attack" data-act="attack" style="left:70px;top:100px">${svgIcon('sword', 30)}</button>
+        ${skillBtns}
+        <button class="t-btn t-util" data-act="jump" style="left:12px;top:12px">${svgIcon('arrow', 20)}</button>
+        <button class="t-btn t-util" data-act="dodge" style="left:12px;top:172px">${svgIcon('dash', 20)}</button>
+        <button class="t-btn t-util" data-act="interact" style="left:196px;top:12px">${svgIcon('palm', 20)}</button>
+        <button class="t-btn t-util" data-act="heavy" style="left:196px;top:172px">${svgIcon('bolt', 20)}</button>
+      </div>
+      <button class="t-btn t-map" data-act="map">${svgIcon('map', 22)}</button>
+      <button class="t-btn t-bag" data-act="inv">${svgIcon('bag', 20)}</button>`;
+    R.appendChild(touch);
+    this.touch = touch;
+    let lastTouch = 0;
+    const fire = (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      if (e.preventDefault) e.preventDefault();
+      if (e.stopPropagation) e.stopPropagation();
+      const now = (window.performance && performance.now ? performance.now() : Date.now());
+      if (now - lastTouch < 90) return;   // กัน pointerdown + touchstart ซ้ำ
+      lastTouch = now;
+      this.touchAction(b.dataset.act);
+    };
+    touch.addEventListener('pointerdown', fire);
+    touch.addEventListener('touchstart', fire, { passive: false });
+    // จอยสติ๊ก: ส่งค่าเข้า input.joyX / joyY ที่ movePlayer ใช้อยู่แล้ว
+    const joy = touch.querySelector('.t-joy'), knob = joy.querySelector('i');
+    let joyId = null, jx = 0, jy = 0;
+    const joyMove = (e, cx, cy) => {
+      const r = joy.getBoundingClientRect();
+      jx = clamp((cx - (r.left + r.width / 2)) / (r.width * 0.36), -1, 1);
+      jy = clamp((cy - (r.top + r.height / 2)) / (r.height * 0.36), -1, 1);
+      if (this.g.input) { this.g.input.joyX = jx; this.g.input.joyY = jy; }
+      knob.style.transform = `translate(${jx * 32}px,${jy * 32}px)`;
+    };
+    joy.addEventListener('pointerdown', (e) => {
+      joyId = e.pointerId; if (joy.setPointerCapture) joy.setPointerCapture(joyId);
+      joyMove(e, e.clientX, e.clientY); if (e.preventDefault) e.preventDefault();
+    });
+    joy.addEventListener('pointermove', (e) => { if (e.pointerId === joyId) joyMove(e, e.clientX, e.clientY); });
+    const joyEnd = (e) => {
+      if (joyId !== null && e.pointerId !== undefined && e.pointerId !== joyId) return;
+      joyId = null; jx = 0; jy = 0;
+      if (this.g.input) { this.g.input.joyX = 0; this.g.input.joyY = 0; }
+      knob.style.transform = '';
+    };
+    joy.addEventListener('pointerup', joyEnd);
+    joy.addEventListener('pointercancel', joyEnd);
+    joy.addEventListener('pointerleave', joyEnd);
 
     // Panels
     const panel = el('div', 'panel-wrap');
@@ -419,13 +484,39 @@ class UI {
       <div class="help-grid">${SKILL_MANIFEST.packs.map((x) => `<div class="help-k">${x.name}</div><div class="help-v">${x.files} ไฟล์${x.techniques ? ' · ' + x.techniques + ' เทคนิค' : ''}</div>`).join('')}</div>
       <div class="help-note">ฟ้าดิน ขุนเขา บ้านเรือน ผู้คน ต้นหญ้า หมอกเมฆ ล้วนสร้างจากโค้ดทันที ไม่ใช้ภาพหรือฟอนต์ภายนอก</div>`;
   }
+  touchAction(act) {
+    const g = this.g, p = g.player;
+    if (g.state.dead) return;
+    if (g.dialogue) { if (act === 'interact' || act === 'attack') g.advanceDialogue(); return; }
+    if (act === 'map') { this.togglePanel('map'); return; }
+    if (act === 'inv') { this.togglePanel('inv'); return; }
+    if (g.state.paused) return;
+    switch (act) {
+      case 'attack': if (p.attack()) g.audio.play('slash'); break;
+      case 'heavy': if (p.attack('heavy')) g.audio.play('heavy'); break;
+      case 'jump': if (p.jump()) g.audio.play('jump'); break;
+      case 'dodge': if (p.dodge()) { g.audio.play('dodge'); g.particles.burst(PK.DUST, p.pos.x, p.pos.y + 0.15, p.pos.z, 10, { speed: 2.6, size: 0.2, life: 0.55 }); } break;
+      case 'interact': g.interact(); break;
+      default: if (SKILLS[act]) g.useSkill(act); break;
+    }
+  }
+  updateTouch() {
+    if (!this.touch || !this.touchMode) return;
+    const p = this.g.player;
+    for (const b of this.touch.querySelectorAll('.t-skill')) {
+      const k = b.dataset.skill, cd = p.skillCD[k] || 0, max = SKILLS[k].cd;
+      b.classList.toggle('cooling', cd > 0);
+      b.classList.toggle('noqi', p.qi < SKILLS[k].qi);
+      const fill = b.querySelector('.t-cd');
+      if (fill) fill.style.height = pct(cd / max);
+    }
+  }
   rebuildLabels() {
     this.panelTabs.innerHTML = PANELS.map((p) => `<div class="ptab" data-panel="${p.id}" title="${this.T(p.label)}">${svgIcon(p.icon, 19)}<span>${this.T(p.label)}</span></div>`).join('');
     for (const t of this.panelTabs.children) t.classList.toggle('sel', t.dataset.panel === this.curPanel);
     const p = PANELS.find((x) => x.id === this.curPanel);
     if (p) this.panelTitle.textContent = this.T(p.label);
     this.q('.tracker-head').textContent = this.T('questTracker');
-    this.q('.hud-hint').textContent = this.T('hint');
   }
 
   /* ------------------------------------------------------------ HUD ---- */
@@ -455,7 +546,7 @@ class UI {
       pr.innerHTML = `<span class="key">E</span> ${txt.replace('E · ', '')}`;
       pr.classList.add('on');
     } else { pr.innerHTML = ''; pr.classList.remove('on'); }
-    this.q('.hud-hint').textContent = s.showHints ? this.T('hint') : '';
+    this.updateTouch();
     this.updateClock();
     this.updateDamage();
     if (this.t - (this.mmLast || -1) > 0.085) { this.mmLast = this.t; this.drawMinimap(); }
@@ -596,6 +687,14 @@ class UI {
         }
       }
       ctx.putImageData(img, 0, 0);
+    } else {
+      // อุปกรณ์บางรุ่นไม่มี createImageData: วาดแผนที่เป็นช่องสีแทน
+      for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4) {
+        const wx = (x / S) - R, wz = (y / S) - R;
+        const col = biomeColor(wx, wz, terrainY(wx, wz), biomeAt(wx, wz, terrainY(wx, wz)));
+        ctx.fillStyle = rgb2css(shadeColor(col, 0.8), 1);
+        ctx.fillRect(x, y, 4, 4);
+      }
     }
     const P = (x, z) => [W / 2 + x * S, H / 2 + z * S];
     ctx.strokeStyle = 'rgba(226,204,152,0.55)'; ctx.lineWidth = 2;

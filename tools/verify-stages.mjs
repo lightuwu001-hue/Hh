@@ -219,8 +219,15 @@ check(has(ents7, "case 'jog': case 'run1': case 'run2': case 'run3'") && has(ent
   'แอนิเมชันใช้สกิล / เดิน / จ๊อกกิ้ง / วิ่ง 3 ช่วง / สกิลแต่ละวิชา');
 check(has(phys7, 'RUN_STAGES') && has(phys7, 'class GamePhysics') && has(gameSrc, 'this.physics = new GamePhysics(')
   && has(gameSrc, 'ph.step(dt,') && has(readFileSync(root + 'tools/build.mjs', 'utf8'), "'15_physics.js'"), 'ระบบฟิสิกส์ถูกรวมเข้าการเคลื่อนที่จริง');
-check(has(uiAll, 'data-act="run"') && has(uiAll, '.hud-run .run-btn') && has(mainAll, "case 'KeyQ': g.toggleRun()")
-  && has(gameSrc, 'toggleRun(') && has(uiAll, 'data-act="jog"'), 'มีปุ่มวิ่ง (3 ช่วง) และปุ่มจ๊อกกิ้ง');
+check(!has(uiAll, 'data-act="run"') && !has(uiAll, 'data-act="jog"') && !has(uiAll, '.hud-run')
+  && !has(mainAll, "case 'KeyQ':") && !has(gameSrc, 'toggleRun(')
+  && has(gameSrc, 'p.runTime = canRun ? RUN_STAGES[2].from : 0')
+  && has(gameSrc, 'const forward = iz < -0.05'),
+  'ไม่มีปุ่มวิ่ง: ดันเดินหน้าแล้ววิ่งทันที (ไม่มีช่วงรอ)');
+check(has(uiAll, '<div class="hud-minimap">') && has(readFileSync(root + 'src/style.css', 'utf8'), '.hud-minimap{position:absolute;left:26px;top:22px')
+  && has(uiAll, 'class="hud-vitals"') && has(uiAll, 'class="t-weapons"')
+  && has(uiAll, 't-dash') && has(uiAll, 'equipWeapon('),
+  'เลย์เอาต์ตามภาพอ้างอิง: มินิแม็ปซ้ายบน / แถบพลังล่าง / วิชา-ตี-dash / แถบเปลี่ยนอาวุธ');
 check(has(gameSrc, 's.fogDensity = 0.00004') && has(mainAll, 'uFogHeight: 0.000015')
   && has(shaderSrc, 'clamp(f*0.16,0.0,0.12)') && has(mainAll, 'uExposure: 1.42'),
   'ลบหมอก/ลดบลูม · สว่างขึ้น ดู realistic ขึ้น');

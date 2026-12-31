@@ -410,45 +410,39 @@ check(Object.values(p.skillCD).every((v) => v === 0) && p.gcd === 0, 'load reset
 p.skillCD.wave = 7; g.respawn();
 check(p.skillCD.wave === 0 && p.gcd === 0, 'respawn resets cooldowns');
 
-// ---- ตรวจการใช้งานจริงหลัง build: ปุ่มวิ่ง 3 ช่วง / จ๊อกกิ้ง / สกิล / ฟิสิกส์ / หมอก ----
+// ---- ตรวจการใช้งานจริงหลัง build: วิ่งอัตโนมัติ / ไม่มีปุ่มวิ่ง / สกิล / ฟิสิกส์ / หมอก ----
 g.state.paused = false; g.state.dead = false;
 p.dead = false; p.hp = p.maxHp; p.stamina = 100; p.qi = 60;
 p.state = 'idle'; p.stateT = 0; p.gcd = 0; p.invuln = 0; p.runTime = 0;
 for (const k in p.skillCD) p.skillCD[k] = 0;
-g.runToggle = false; g.jogToggle = false;
-const runBtn = w.document.querySelector('.hud-run .run-btn');
-const jogBtn = w.document.querySelector('.hud-run .jog-btn');
-const tRun = w.document.querySelector('.t-run');
-check(!!runBtn && !!jogBtn && !!tRun, 'run/jog buttons exist in the built HTML');
-runBtn.dispatchEvent(new w.Event('click', { bubbles: true }));
-check(g.runToggle === true, 'HUD run button actually enables the run system');
+check(!w.document.querySelector('.hud-run .run-btn') && !w.document.querySelector('.t-run')
+  && !w.document.querySelector('.t-jog') && !w.document.querySelector('[data-act="run"]')
+  && !w.document.querySelector('[data-act="jog"]'), 'no run/jog button anywhere in the built HTML');
+const wbar = w.document.querySelector('.t-weapons');
+check(!!wbar && wbar.querySelectorAll('.t-weapon').length === 4, 'touch weapon-switch bar has 4 weapons');
 key('KeyW');
-await frames(12);
-const pose1 = Array.from(p.pose).join(',');
-check(p.sprinting && p.runStage === 1 && p.gait === 'run1', 'run stage 1 (เร่งตัว) while moving',
+await frames(2);
+check(p.sprinting && p.runStage === 3 && p.gait === 'run3', 'forward movement auto-runs immediately (no button, no staged wait)',
   `stage=${p.runStage} gait=${p.gait}`);
-await frames(55);
-const pose2 = Array.from(p.pose).join(',');
-check(p.runStage === 2 && p.gait === 'run2', 'run stage 2 (ทรงตัว)', `stage=${p.runStage} gait=${p.gait}`);
-await frames(160);
-const pose3 = Array.from(p.pose).join(',');
-check(p.runStage === 3 && p.gait === 'run3', 'run stage 3 (พุ่งตัว)', `stage=${p.runStage} gait=${p.gait}`);
-console.log(`run poses (HIPS lean): ${[pose1,pose2,pose3].map(x=>x.split(',')[3]).join(' / ')} · runTime=${p.runTime.toFixed(2)}s`);
-check(new Set([pose1, pose2, pose3]).size === 3
-  && [pose1, pose2, pose3].every((x) => x.split(',').every((v) => Number.isFinite(+v))),
-  'all 3 run phases produce distinct finite skeletal poses');
-check(p.stamina < 100, 'running consumes stamina', `stamina=${p.stamina.toFixed(1)}`);
-const runBtnLabel = runBtn.querySelector('.run-stage');
-check(runBtn.classList.contains('on') && runBtnLabel && /ช่วง 3/.test(runBtnLabel.textContent),
-  'run button shows active state and live phase', runBtnLabel ? runBtnLabel.textContent : '-');
-tRun.dispatchEvent(new w.Event('pointerdown', { bubbles: true, cancelable: true }));
-check(g.runToggle === false, 'touch run button toggles the run system off');
+const runPose = Array.from(p.pose).join(',');
+check(runPose.split(',').every((v) => Number.isFinite(+v)), 'auto-run pose is finite');
+await frames(12);
+check(p.stamina < 100, 'auto-running consumes stamina', `stamina=${p.stamina.toFixed(1)}`);
 key('KeyW', false); await frames(2);
-jogBtn.dispatchEvent(new w.Event('click', { bubbles: true }));
-key('KeyW'); await frames(10);
-check(g.jogToggle && !p.sprinting && p.gait === 'jog', 'jog button produces the jog animation',
+g.input.joyY = -1;
+await frames(2);
+check(p.sprinting && p.runStage === 3 && p.gait === 'run3', 'joystick pushed forward auto-runs immediately',
   `gait=${p.gait}`);
-key('KeyW', false); jogBtn.dispatchEvent(new w.Event('click', { bubbles: true }));
+g.input.joyY = 1;
+await frames(3);
+const walkPose = Array.from(p.pose).join(',');
+check(!p.sprinting && p.gait === 'walk' && walkPose !== runPose, 'backward stays a walk; no run toggle remains',
+  `gait=${p.gait}`);
+g.input.joyY = 0; await frames(2);
+const wbtn = wbar.querySelector('[data-weapon="jade_sword"]');
+wbtn.dispatchEvent(new w.Event('pointerdown', { bubbles: true, cancelable: true }));
+await frames(2);
+check(p.weapon === 'jade_sword' && wbtn.classList.contains('on'), 'weapon-switch bar actually equips a weapon');
 // สกิลแต่ละวิชาต้องมีแอนิเมชันของตัวเองจริง ๆ ขณะเล่น
 const skillPose = {};
 for (const k of ['wave', 'dash', 'palm', 'heal']) {

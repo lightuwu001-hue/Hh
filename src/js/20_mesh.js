@@ -85,23 +85,29 @@ class MeshBuilder {
       const a = rings[0][j], b = rings[0][j + 1], c = rings[1][j + 1], d = rings[1][j];
       this.quad(a, b, c, d);
     }
+    // Caps must follow the same tilt as the barrel: otherwise a tilted cylinder
+    // (roof ridge, sword/rifle parts) grows a flat disc at cy + h — a dark slab
+    // floating high above the house. Rotate the cap normal (0,±1,0) by tilt too.
+    const Q = (x, y, z) => [x, cy + (y - cy) * cc - (z - cz) * cs, cz + (y - cy) * cs + (z - cz) * cc];
     if (capTop && r1 > 0.001) {
       const base = this.vertexCount;
-      this.vert(cx, y1, cz, 0, 1, 0, shadeColor(col, 1.12), 0.5, 0.5);
+      const q0 = Q(cx, y1, cz);
+      this.vert(q0[0], q0[1], q0[2], 0, cc, cs, shadeColor(col, 1.12), 0.5, 0.5);
       for (let j = 0; j <= seg; j++) {
         const a = phase + twist + j * TAU / seg;
-        const p = P(r1, a, y1);
-        this.vert(p[0], p[1], p[2], 0, 1, 0, shadeColor(col, 1.08), 0.5 + Math.cos(a) * 0.5, 0.5 + Math.sin(a) * 0.5);
+        const p = P(r1, a, y1), q = Q(p[0], p[1], p[2]);
+        this.vert(q[0], q[1], q[2], 0, cc, cs, shadeColor(col, 1.08), 0.5 + Math.cos(a) * 0.5, 0.5 + Math.sin(a) * 0.5);
       }
       for (let j = 0; j < seg; j++) this.tri(base, base + 1 + j, base + 2 + j);
     }
     if (capBottom && r0 > 0.001) {
       const base = this.vertexCount;
-      this.vert(cx, y0, cz, 0, -1, 0, shadeColor(col, 0.68), 0.5, 0.5);
+      const q0 = Q(cx, y0, cz);
+      this.vert(q0[0], q0[1], q0[2], 0, -cc, -cs, shadeColor(col, 0.68), 0.5, 0.5);
       for (let j = 0; j <= seg; j++) {
         const a = phase + j * TAU / seg;
-        const p = P(r0, a, y0);
-        this.vert(p[0], p[1], p[2], 0, -1, 0, shadeColor(col, 0.7), 0.5 + Math.cos(a) * 0.5, 0.5 + Math.sin(a) * 0.5);
+        const p = P(r0, a, y0), q = Q(p[0], p[1], p[2]);
+        this.vert(q[0], q[1], q[2], 0, -cc, -cs, shadeColor(col, 0.7), 0.5 + Math.cos(a) * 0.5, 0.5 + Math.sin(a) * 0.5);
       }
       for (let j = 0; j < seg; j++) this.tri(base, base + 2 + j, base + 1 + j);
     }
@@ -160,10 +166,15 @@ class MeshBuilder {
     const { upturn = 0.65, tiles = 6, ridge = true } = opts;
     const segX = tiles, segZ = tiles;
     const rows = [];
+    // Eaves must START on the supporting wall/box (y = cy) instead of floating
+    // above it. The old curve began at cy + 0.45*h + 0.9*upturn, which lifted
+    // every roof (village houses, gates, lanterns, chests, pagoda) off its
+    // walls: from a distance only a detached dark slab was visible. The curl is
+    // now a corner-only upturn, so the eave line stays seated on the wall top.
     const yAt = (u, v) => {
-      const eu = Math.pow(Math.abs(u * 2 - 1), 3) * upturn;
-      const ev = Math.pow(Math.abs(v * 2 - 1), 3) * upturn;
-      return cy + h * (1 - Math.abs(u * 2 - 1) * 0.55) + eu * 0.9 + ev * 0.55;
+      const au = Math.abs(u * 2 - 1), av = Math.abs(v * 2 - 1);
+      const curl = Math.pow(au, 3) * Math.pow(av, 3) * upturn * 1.35;
+      return cy + h * (1 - au) + curl;
     };
     for (let k = 0; k <= segZ; k++) {
       const v = k / segZ;

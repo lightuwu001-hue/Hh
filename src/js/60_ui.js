@@ -64,7 +64,7 @@ const I18N = {
     death: 'สิ้นลม', respawn: 'ฟื้นคืน', dialogueHint: 'Space / คลิกเพื่อต่อ',
     quality: 'คุณภาพ', volume: 'เสียง', music: 'ดนตรี', lang: 'ภาษา',
     time: 'เวลา', weather: 'อากาศ', clear: 'แจ่มใส', rain: 'ฝน', snow: 'หิมะ',
-    hint: 'WASD เคลื่อนที่ · เมาส์มอง · คลิกซ้ายฟัน · Space กระโดด · Q/Shift วิ่ง 3 ช่วง · C จ๊อกกิ้ง · Ctrl หลบ · 1-4 วิชา',
+    hint: 'WASD เคลื่อนที่ · เมาส์มอง · คลิกซ้ายฟัน · Space กระโดด · ดันหน้าวิ่งอัตโนมัติ · Ctrl หลบ · 1-4 วิชา',
     questTracker: 'ภารกิจปัจจุบัน', noQuest: 'ไม่มีภารกิจ', ready: 'ส่งภารกิจ',
     buy: 'ซื้อ', use: 'ใช้', equip: 'สวม', equipped: 'สวมอยู่',
     camp: 'ค่ายลมดำ', village: 'หมู่บ้านชิงซี', shrine: 'วัดยอดเมฆ',
@@ -111,26 +111,24 @@ class UI {
     hud.innerHTML = `
       <div class="hud-left">
         <div class="portrait"><span class="portrait-seal">ยุทธ์</span></div>
-        <div class="vitals">
-          <div class="vital-name"><span class="pv-name">ยุทธ์นิรนาม</span><span class="pv-level">ขั้น 1</span></div>
-          <div class="bar bar-hp"><i class="fill-hp"></i><span class="bar-txt">พลังชีวิต</span></div>
-          <div class="bar bar-qi"><i class="fill-qi"></i><span class="bar-txt">ชี่</span></div>
-          <div class="bar bar-sta"><i class="fill-sta"></i><span class="bar-txt">กำลังกาย</span></div>
-        </div>
       </div>
-      <div class="hud-right">
+      <div class="hud-minimap">
         <div class="minimap-wrap">
           <canvas class="minimap" width="220" height="220"></canvas>
           <div class="minimap-ring"></div>
           <div class="mm-n">น.</div>
         </div>
+      </div>
+      <div class="hud-right">
         <div class="place-line"><span class="place-name">หมู่บ้านชิงซี</span><span class="place-time">ยามเช้า · แจ่มใส</span></div>
       </div>
       <div class="hud-tracker"><div class="tracker-head">ภารกิจปัจจุบัน</div><div class="tracker-body"></div></div>
       <div class="hud-skills"></div>
-      <div class="hud-run">
-        <button class="run-btn" data-act="run">${svgIcon('dash', 18)}<span>วิ่ง</span><i class="run-stage">Q</i></button>
-        <button class="run-btn jog-btn" data-act="jog">${svgIcon('arrow', 16)}<span>จ๊อกกิ้ง</span><i>C</i></button>
+      <div class="hud-vitals">
+        <div class="vital-name"><span class="pv-name">ยุทธ์นิรนาม</span><span class="pv-level">ขั้น 1</span></div>
+        <div class="bar bar-hp"><i class="fill-hp"></i><span class="bar-txt">พลังชีวิต</span></div>
+        <div class="bar bar-qi"><i class="fill-qi"></i><span class="bar-txt">ชี่</span></div>
+        <div class="bar bar-sta"><i class="fill-sta"></i><span class="bar-txt">กำลังกาย</span></div>
       </div>
       <div class="hud-prompt"></div>
       <div class="hud-coin">${svgIcon('coin', 16)}<span class="coin-n">80</span></div>
@@ -140,11 +138,6 @@ class UI {
     R.appendChild(hud);
     this.hud = hud;
     this.q = (s) => hud.querySelector(s);
-    hud.addEventListener('click', (e) => {
-      const b = e.target.closest('.run-btn'); if (!b) return;
-      if (b.dataset.act === 'run') this.g.toggleRun();
-      else this.g.toggleJog();
-    });
     this.mmCanvas = this.q('.minimap');
     this.mmCtx = this.mmCanvas.getContext ? this.mmCanvas.getContext('2d') : null;
 
@@ -186,26 +179,28 @@ class UI {
     window.__wuxiaTouch = this.touchMode;
     const touch = el('div', 'touch-ui');
     const skillKeys = Object.keys(SKILLS);
-    const angles = [-78, -26, 26, 78];   // ครึ่งวงกลมรอบปุ่มตี
-    const rad = 74;
+    // จัดเลย์เอาต์ตามภาพอ้างอิง Where Winds Meet (มือถือ):
+    // ปุ่มตีอยู่มุมขวาล่าง วิชาเรียงเป็นครึ่งวงกลมด้านบน/ซ้าย ปุ่ม dash อยู่ซ้ายล่าง
+    const ATK = { x: 152, y: 108 }, rad = 86;
+    const angles = [130, 175, 220, 265];
     const skillBtns = skillKeys.map((k, i) => {
       const a = angles[i] * Math.PI / 180;
-      const x = 70 + Math.cos(a) * rad, y = 100 + Math.sin(a) * rad;
+      const x = ATK.x + Math.cos(a) * rad, y = ATK.y + Math.sin(a) * rad;
       return `<button class="t-btn t-skill" data-act="${k}" data-skill="${k}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">
         ${svgIcon(SKILLS[k].icon, 24)}<i class="t-cd"></i></button>`;
     }).join('');
     touch.innerHTML = `
       <div class="t-joy" data-touch="joy"><i></i></div>
       <div class="t-cluster">
-        <button class="t-btn t-attack" data-act="attack" style="left:70px;top:100px">${svgIcon('sword', 30)}</button>
+        <button class="t-btn t-attack" data-act="attack" style="left:${ATK.x}px;top:${ATK.y}px">${svgIcon('sword', 30)}</button>
         ${skillBtns}
         <button class="t-btn t-util" data-act="jump" style="left:12px;top:12px">${svgIcon('arrow', 20)}</button>
-        <button class="t-btn t-util" data-act="dodge" style="left:12px;top:172px">${svgIcon('dash', 20)}</button>
+        <button class="t-btn t-util t-dash" data-act="dodge" style="left:20px;top:202px">${svgIcon('dash', 20)}</button>
         <button class="t-btn t-util" data-act="interact" style="left:196px;top:12px">${svgIcon('palm', 20)}</button>
         <button class="t-btn t-util" data-act="heavy" style="left:196px;top:172px">${svgIcon('bolt', 20)}</button>
-        <button class="t-btn t-util t-run" data-act="run" style="left:104px;top:12px">${svgIcon('dash', 20)}<i class="t-run-label">วิ่ง</i></button>
-        <button class="t-btn t-util t-jog" data-act="jog" style="left:104px;top:172px">${svgIcon('arrow', 18)}<i class="t-run-label">จ๊อก</i></button>
       </div>
+      <div class="t-weapons">` + Object.entries(WEAPONS).map(([k, w], i) => `
+        <button class="t-weapon" data-weapon="${k}" title="${w.name}">${svgIcon('sword', 16)}<i>${i + 1}</i></button>`).join('') + `</div>
       <button class="t-btn t-map" data-act="map">${svgIcon('map', 22)}</button>
       <button class="t-btn t-bag" data-act="inv">${svgIcon('bag', 20)}</button>`;
     R.appendChild(touch);
@@ -225,6 +220,14 @@ class UI {
     };
     touch.addEventListener('pointerdown', fire);
     touch.addEventListener('touchstart', fire, { passive: false });
+    // แถบเปลี่ยนอาวุธ (กดแล้วสวมเลย ไม่มีปุ่มวิ่งอีกต่อไป)
+    const wbar = touch.querySelector('.t-weapons');
+    wbar.addEventListener('pointerdown', (e) => {
+      const b = e.target.closest('[data-weapon]'); if (!b) return;
+      if (e.preventDefault) e.preventDefault();
+      if (e.stopPropagation) e.stopPropagation();
+      this.g.equipWeapon(b.dataset.weapon);
+    });
     // จอยสติ๊ก: ส่งค่าเข้า input.joyX / joyY ที่ movePlayer ใช้อยู่แล้ว
     const joy = touch.querySelector('.t-joy'), knob = joy.querySelector('i');
     let joyId = null, jx = 0, jy = 0;
@@ -510,8 +513,6 @@ class UI {
       case 'jump': if (p.jump()) g.audio.play('jump'); break;
       case 'dodge': if (p.dodge()) { g.audio.play('dodge'); g.particles.burst(PK.DUST, p.pos.x, p.pos.y + 0.15, p.pos.z, 10, { speed: 2.6, size: 0.2, life: 0.55 }); } break;
       case 'interact': g.interact(); break;
-      case 'run': g.toggleRun(); break;
-      case 'jog': g.toggleJog(); break;
       default: if (SKILLS[act] && !g.useSkill(act)) g.bufferSkill(act); break;
     }
   }
@@ -542,17 +543,9 @@ class UI {
     this.q('.fill-sta').style.width = pct(p.stamina / p.maxStamina);
     this.q('.pv-level').textContent = `${this.T('level')} ${p.level}`;
     this.q('.coin-n').textContent = p.coin;
-    // ปุ่มวิ่ง + ช่วงวิ่ง (1 เร่งตัว / 2 ทรงตัว / 3 พุ่งตัว) แสดงผลจริงทุกเฟรม
-    const rb = this.q('.hud-run .run-btn'), jb = this.q('.hud-run .jog-btn');
-    if (rb) {
-      rb.classList.toggle('on', !!(this.g.runToggle || p.sprinting));
-      const st = rb.querySelector('.run-stage');
-      if (st) st.textContent = p.runStage ? `ช่วง ${p.runStage}` : 'Q';
-      rb.title = `วิ่ง 3 ช่วง (${runStageFor(p.runTime).name}) · Q หรือ Shift`;
-    }
-    if (jb) jb.classList.toggle('on', !!this.g.jogToggle && !this.g.runToggle);
-    for (const b of this.touch ? this.touch.querySelectorAll('.t-run,.t-jog') : []) {
-      b.classList.toggle('on', b.dataset.act === 'run' ? !!(this.g.runToggle || p.sprinting) : !!this.g.jogToggle);
+    // แถบเปลี่ยนอาวุธแสดงศาสตราที่สวมอยู่ (วิ่งเกิดอัตโนมัติจากการดันจอยไปหน้า)
+    for (const b of this.touch ? this.touch.querySelectorAll('.t-weapon') : []) {
+      b.classList.toggle('on', b.dataset.weapon === p.weapon);
     }
     const slots = this.q('.hud-skills').children;
     for (const sl of slots) {

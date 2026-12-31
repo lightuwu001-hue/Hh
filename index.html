@@ -40,11 +40,11 @@ button,input{font-family:inherit}
 
 /* ------------------------------------------------------------------- HUD */
 .hud{position:absolute;inset:0}
-.hud-left{position:absolute;left:26px;top:22px;display:flex;gap:12px;align-items:flex-start;filter:drop-shadow(0 2px 8px rgba(0,0,0,.7))}
+.hud-left{position:absolute;left:172px;top:22px;display:flex;gap:12px;align-items:flex-start;filter:drop-shadow(0 2px 8px rgba(0,0,0,.7))}
 .portrait{width:62px;height:62px;border:1px solid var(--line);background:linear-gradient(150deg,rgba(38,52,52,.88),rgba(16,24,26,.92));display:flex;align-items:center;justify-content:center;position:relative;clip-path:polygon(0 0,100% 0,100% 84%,84% 100%,0 100%)}
 .portrait:after{content:"";position:absolute;inset:5px;border:1px solid rgba(201,164,92,.35)}
 .portrait-seal{font-size:19px;line-height:1;white-space:nowrap;letter-spacing:-.02em;color:var(--gold2);text-shadow:0 0 18px rgba(201,164,92,.4)}
-.vitals{width:212px}
+.hud-vitals{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:212px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.75))}
 .vital-name{display:flex;justify-content:space-between;font-size:12px;color:var(--paper);margin-bottom:5px;letter-spacing:.08em}
 .pv-level{color:var(--gold2);font-size:11px}
 .bar{height:11px;background:rgba(10,16,18,.78);border:1px solid rgba(214,196,158,.24);margin-bottom:4px;position:relative;overflow:hidden}
@@ -53,7 +53,9 @@ button,input{font-family:inherit}
 .fill-hp{background:linear-gradient(90deg,#8c2f2a,#c9584a)}
 .fill-qi{background:linear-gradient(90deg,#2c6e78,#60b6b6)}
 .fill-sta{background:linear-gradient(90deg,#7c6a34,#c6ab5c)}
-.hud-right{position:absolute;right:26px;top:22px;text-align:center;filter:drop-shadow(0 2px 10px rgba(0,0,0,.8))}
+.hud-right{position:absolute;right:26px;top:22px;text-align:right;filter:drop-shadow(0 2px 10px rgba(0,0,0,.8))}
+/* มินิแม็ปย้ายมาที่มุมซ้ายบนตามภาพอ้างอิง (ไม่ทับกลุ่มปุ่มขวาล่าง) */
+.hud-minimap{position:absolute;left:26px;top:22px;width:128px;height:128px;filter:drop-shadow(0 2px 10px rgba(0,0,0,.8))}
 .minimap-wrap{width:128px;height:128px;position:relative;border-radius:50%;overflow:hidden;border:1px solid rgba(201,164,92,.45);box-shadow:0 0 0 5px rgba(12,20,22,.6),0 0 26px rgba(0,0,0,.6)}
 .minimap{width:128px;height:128px;display:block;image-rendering:auto;transform:scale(1.78)}
 .minimap-ring{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 26px 10px rgba(8,14,16,.72);pointer-events:none}
@@ -70,7 +72,7 @@ button,input{font-family:inherit}
 .tr-o b{color:var(--gold2)}
 .tr-ready{font-size:10px;color:var(--jade);letter-spacing:.2em}
 .tracker-empty{font-size:11px;color:var(--dim)}
-.hud-skills{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;gap:9px;filter:drop-shadow(0 3px 10px rgba(0,0,0,.7))}
+.hud-skills{position:absolute;bottom:26px;right:26px;display:flex;gap:9px;filter:drop-shadow(0 3px 10px rgba(0,0,0,.7))}
 .slot{width:56px;height:56px;background:linear-gradient(160deg,rgba(34,46,46,.86),rgba(12,18,20,.9));border:1px solid rgba(201,164,92,.42);position:relative;display:flex;align-items:center;justify-content:center;color:var(--gold2);cursor:pointer;clip-path:polygon(0 0,100% 0,100% 84%,84% 100%,0 100%);transition:transform .12s,border-color .12s}
 .slot:hover{transform:translateY(-3px);border-color:var(--gold2)}
 .slot-ico{opacity:.92}
@@ -80,16 +82,6 @@ button,input{font-family:inherit}
 .slot.cooling{color:rgba(232,223,200,.35)}
 .slot.noqi{opacity:.6}
 .hud-hint{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:10.5px;color:rgba(232,223,200,.42);letter-spacing:.06em;white-space:nowrap;text-shadow:0 1px 4px #000}
-.hud-run{position:absolute;right:26px;bottom:26px;display:flex;gap:8px;z-index:5}
-.run-btn{display:flex;align-items:center;gap:6px;padding:8px 12px;font-size:12px;letter-spacing:.08em;
-  color:var(--gold2);background:linear-gradient(160deg,rgba(34,46,46,.92),rgba(12,18,20,.94));
-  border:1px solid rgba(201,164,92,.55);border-radius:4px;cursor:pointer;text-shadow:0 1px 3px #000;
-  box-shadow:0 3px 12px rgba(0,0,0,.6);pointer-events:auto}
-.run-btn i{font-style:normal;font-size:9px;color:var(--dim);border:1px solid var(--line);padding:1px 4px;border-radius:2px}
-.run-btn:hover{border-color:var(--gold2)}
-.run-btn.on{color:#101a1a;background:linear-gradient(160deg,rgba(230,196,120,.98),rgba(196,150,72,.96));border-color:#f0d69a}
-.run-btn.on i{color:#101a1a;border-color:rgba(16,26,26,.4)}
-.run-btn.jog-btn.on{background:linear-gradient(160deg,rgba(150,205,190,.96),rgba(90,150,138,.95))}
 .hud-prompt{position:absolute;bottom:120px;left:50%;transform:translateX(-50%);background:rgba(12,20,22,.78);border:1px solid var(--line);padding:8px 16px;font-size:13px;letter-spacing:.1em;opacity:0;transition:opacity .2s;white-space:nowrap}
 .hud-prompt.on{opacity:1}
 .hud-prompt .key{display:inline-block;border:1px solid var(--gold);color:var(--gold2);padding:1px 6px;margin-right:8px;font-size:11px}
@@ -207,11 +199,11 @@ button,input{font-family:inherit}
 
 /* -------------------------------------------------------------- mobile */
 @media (max-width:760px){
-  .hud-left{left:12px;top:12px;gap:8px;transform:scale(.82);transform-origin:top left}
+  .hud-left{left:112px;top:12px;gap:8px;transform:scale(.82);transform-origin:top left}
+  .hud-minimap{left:12px;top:12px;transform:scale(.78);transform-origin:top left}
   .hud-right{right:12px;top:12px;transform:scale(.78);transform-origin:top right}
   .hud-tracker{display:none}
-  .hud-run{right:8px;bottom:8px;transform:scale(.82);transform-origin:bottom right}
-  .hud-skills{bottom:70px;gap:5px;transform:translateX(-50%) scale(.8)}
+  .hud-skills{bottom:70px;right:8px;gap:5px;transform:scale(.8);transform-origin:bottom right}
   .hud-hint{display:none}
   .hud-coin{left:14px;bottom:16px}
   .hud-prompt{bottom:150px}
@@ -228,10 +220,10 @@ button,input{font-family:inherit}
 /* ---------------------------------------------- มือถือเท่านั้น (MOBA) */
 .touch-ui{position:absolute;inset:0;pointer-events:none;display:none;z-index:6}
 .touch-ui button,.t-joy{pointer-events:auto;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
-.t-joy{position:absolute;left:22px;bottom:22px;width:118px;height:118px;border-radius:50%;
+.t-joy{position:absolute;left:18px;bottom:18px;width:110px;height:110px;border-radius:50%;
   border:1px solid rgba(201,164,92,.42);background:radial-gradient(circle,rgba(28,42,44,.5),rgba(8,14,16,.72));
   display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 26px rgba(0,0,0,.55)}
-.t-joy i{display:block;width:48px;height:48px;border-radius:50%;border:1px solid rgba(201,164,92,.65);
+.t-joy i{display:block;width:44px;height:44px;border-radius:50%;border:1px solid rgba(201,164,92,.65);
   background:radial-gradient(circle,rgba(201,164,92,.30),rgba(20,30,32,.85));transition:transform .05s}
 .t-cluster{position:absolute;right:8px;bottom:8px;width:250px;height:230px}
 .t-btn{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;padding:0;
@@ -247,9 +239,14 @@ button,input{font-family:inherit}
 .t-skill.noqi{opacity:.62}
 .t-cd{position:absolute;left:0;right:0;bottom:0;height:0%;background:rgba(6,12,14,.72);pointer-events:none}
 .t-util{width:42px;height:42px;margin:-21px 0 0 -21px;border-color:rgba(201,164,92,.34);color:rgba(232,223,200,.8)}
-.t-run-label{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-style:normal;font-size:8px;letter-spacing:.06em;color:var(--dim)}
-.t-util.on{color:#101a1a;background:radial-gradient(circle at 35% 30%,rgba(230,196,120,.98),rgba(180,138,64,.96));border-color:#f0d69a}
-.t-util.on .t-run-label{color:#101a1a}
+.t-dash{border-color:rgba(230,196,120,.55);color:var(--gold2)}
+/* แถบเปลี่ยนอาวุธ: แถบเล็กข้างแถบพลังด้านล่าง (ตามภาพอ้างอิง) */
+.t-weapons{position:absolute;left:50%;bottom:16px;transform:translateX(120px);display:flex;gap:5px;pointer-events:auto}
+.t-weapon{position:relative;width:30px;height:30px;padding:0;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  color:var(--dim);border:1px solid rgba(201,164,92,.36);background:rgba(10,18,20,.72);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.t-weapon i{position:absolute;right:1px;bottom:0;font-style:normal;font-size:8px;color:var(--dim)}
+.t-weapon.on{color:#101a1a;border-color:#f0d69a;background:linear-gradient(160deg,rgba(230,196,120,.98),rgba(196,150,72,.96))}
+.t-weapon.on i{color:#101a1a}
 .t-map,.t-bag{position:absolute;width:44px;height:44px;margin:0;border-radius:10px;right:16px}
 .t-map{top:196px}.t-bag{top:248px}
 @media (pointer:coarse){
@@ -257,7 +254,12 @@ button,input{font-family:inherit}
   .hud-skills{display:none}
   .hud-hint{display:none}
   .hud-tracker{display:none}
-  .hud-run{right:8px;bottom:8px;transform:scale(.82);transform-origin:bottom right}
+  .hud-minimap{left:12px;top:12px;transform:scale(.78);transform-origin:top left}
+  .hud-left{left:112px;top:12px;transform:scale(.78);transform-origin:top left}
+  .hud-vitals{width:180px;bottom:12px}
+  .hud-vitals .bar{height:7px;margin-bottom:3px}
+  .hud-vitals .bar-txt{display:none}
+  .hud-vitals .vital-name{font-size:10px;margin-bottom:3px}
   .hud-prompt{bottom:190px}
 }
 @media (pointer:coarse) and (max-height:560px){
@@ -267,6 +269,8 @@ button,input{font-family:inherit}
   .t-map{top:140px;right:10px}.t-bag{top:188px;right:10px}
   .hud-right{transform:scale(.68);transform-origin:top right}
   .hud-left{transform:scale(.7);transform-origin:top left}
+  .hud-minimap{transform:scale(.68);transform-origin:top left}
+  .t-weapons{bottom:10px;transform:translateX(120px) scale(.82);transform-origin:bottom left}
 }
 
 </style>
@@ -1375,23 +1379,29 @@ class MeshBuilder {
       const a = rings[0][j], b = rings[0][j + 1], c = rings[1][j + 1], d = rings[1][j];
       this.quad(a, b, c, d);
     }
+    // Caps must follow the same tilt as the barrel: otherwise a tilted cylinder
+    // (roof ridge, sword/rifle parts) grows a flat disc at cy + h — a dark slab
+    // floating high above the house. Rotate the cap normal (0,±1,0) by tilt too.
+    const Q = (x, y, z) => [x, cy + (y - cy) * cc - (z - cz) * cs, cz + (y - cy) * cs + (z - cz) * cc];
     if (capTop && r1 > 0.001) {
       const base = this.vertexCount;
-      this.vert(cx, y1, cz, 0, 1, 0, shadeColor(col, 1.12), 0.5, 0.5);
+      const q0 = Q(cx, y1, cz);
+      this.vert(q0[0], q0[1], q0[2], 0, cc, cs, shadeColor(col, 1.12), 0.5, 0.5);
       for (let j = 0; j <= seg; j++) {
         const a = phase + twist + j * TAU / seg;
-        const p = P(r1, a, y1);
-        this.vert(p[0], p[1], p[2], 0, 1, 0, shadeColor(col, 1.08), 0.5 + Math.cos(a) * 0.5, 0.5 + Math.sin(a) * 0.5);
+        const p = P(r1, a, y1), q = Q(p[0], p[1], p[2]);
+        this.vert(q[0], q[1], q[2], 0, cc, cs, shadeColor(col, 1.08), 0.5 + Math.cos(a) * 0.5, 0.5 + Math.sin(a) * 0.5);
       }
       for (let j = 0; j < seg; j++) this.tri(base, base + 1 + j, base + 2 + j);
     }
     if (capBottom && r0 > 0.001) {
       const base = this.vertexCount;
-      this.vert(cx, y0, cz, 0, -1, 0, shadeColor(col, 0.68), 0.5, 0.5);
+      const q0 = Q(cx, y0, cz);
+      this.vert(q0[0], q0[1], q0[2], 0, -cc, -cs, shadeColor(col, 0.68), 0.5, 0.5);
       for (let j = 0; j <= seg; j++) {
         const a = phase + j * TAU / seg;
-        const p = P(r0, a, y0);
-        this.vert(p[0], p[1], p[2], 0, -1, 0, shadeColor(col, 0.7), 0.5 + Math.cos(a) * 0.5, 0.5 + Math.sin(a) * 0.5);
+        const p = P(r0, a, y0), q = Q(p[0], p[1], p[2]);
+        this.vert(q[0], q[1], q[2], 0, -cc, -cs, shadeColor(col, 0.7), 0.5 + Math.cos(a) * 0.5, 0.5 + Math.sin(a) * 0.5);
       }
       for (let j = 0; j < seg; j++) this.tri(base, base + 2 + j, base + 1 + j);
     }
@@ -1450,10 +1460,15 @@ class MeshBuilder {
     const { upturn = 0.65, tiles = 6, ridge = true } = opts;
     const segX = tiles, segZ = tiles;
     const rows = [];
+    // Eaves must START on the supporting wall/box (y = cy) instead of floating
+    // above it. The old curve began at cy + 0.45*h + 0.9*upturn, which lifted
+    // every roof (village houses, gates, lanterns, chests, pagoda) off its
+    // walls: from a distance only a detached dark slab was visible. The curl is
+    // now a corner-only upturn, so the eave line stays seated on the wall top.
     const yAt = (u, v) => {
-      const eu = Math.pow(Math.abs(u * 2 - 1), 3) * upturn;
-      const ev = Math.pow(Math.abs(v * 2 - 1), 3) * upturn;
-      return cy + h * (1 - Math.abs(u * 2 - 1) * 0.55) + eu * 0.9 + ev * 0.55;
+      const au = Math.abs(u * 2 - 1), av = Math.abs(v * 2 - 1);
+      const curl = Math.pow(au, 3) * Math.pow(av, 3) * upturn * 1.35;
+      return cy + h * (1 - au) + curl;
     };
     for (let k = 0; k <= segZ; k++) {
       const v = k / segZ;
@@ -4222,7 +4237,7 @@ class Player extends Character {
     this.model = 'samurai';
     this.palette = SAMURAI_PALETTE.map((c) => c.slice());
     this.gait = 'idle'; this.runStage = 0; this.runTime = 0;
-    this.skillAnim = null; this.runHeld = false;
+    this.skillAnim = null;
     this.stamina = 100; this.maxStamina = 100;
     this.qi = 60; this.maxQi = 60;
     this.coin = 80; this.level = 1; this.xp = 0;
@@ -4876,8 +4891,6 @@ class Game {
     for (const l of gs.lanterns || []) this.physics.addObstacle(l.x, l.z, 0.24, null, 2.2);
     this.body = this.physics.addBody({ x: this.player.pos.x, y: this.player.pos.y, z: this.player.pos.z,
       radius: 0.40, height: 1.75, player: true, name: 'samurai' });
-    // ปุ่มวิ่ง/จ๊อกกิ้ง (ทั้งคีย์บอร์ดและหน้าจอสัมผัส)
-    this.runToggle = false; this.jogToggle = false;
     this.camera = new Camera();
     this.camera.smooth = v3(SPAWN.x, terrainY(SPAWN.x, SPAWN.z) + 4, SPAWN.z + 7);
     this.npcs = NPC_DEFS.map((d) => new NPC(d));
@@ -5005,18 +5018,17 @@ class Game {
     const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
     // forward = (-sin(yaw), -cos(yaw)) in XZ when camera is behind player
     let wx = (-sy * -iz + cy * ix), wz = (-cy * -iz - sy * ix);
-    // ---- ระบบวิ่ง: ปุ่มวิ่ง (ค้าง / กดสลับ) + คีย์ Shift · แบ่ง 3 ช่วง ----
-    const wanted = !!(input && (input.keys['ShiftLeft'] || input.keys['ShiftRight'] || input.runHeld)) || this.runToggle;
-    const jog = !wanted && (this.jogToggle || !!(input && input.keys['KeyV']));
+    // ---- วิ่งอัตโนมัติ: ดันจอย/ปุ่มเดินไปข้างหน้า = วิ่งทันที (ไม่มีปุ่มวิ่ง) ----
+    // ไม่มีการสะสมเวลา / ไม่มีช่วงรอ / ไม่มีปุ่ม Q-Shift-C อีกต่อไป
     const blocked = p.state === 'meditate' || !!this.dialogue;
-    const canRun = wanted && il > 0.05 && p.stamina > 5 && !blocked;
-    if (canRun) p.runTime += dt;
-    else p.runTime = Math.max(0, p.runTime - dt * 2.5);
+    const forward = iz < -0.05;           // ทิศหน้าสัมพัทธ์กับกล้อง (W / จอยดันขึ้น)
+    const canRun = forward && il > 0.05 && p.stamina > 5 && !blocked;
+    p.runTime = canRun ? RUN_STAGES[2].from : 0;
     const stage = runStageFor(p.runTime);
     p.runStage = canRun ? stage.id : 0;
     p.sprinting = canRun;
-    p.gait = il > 0.05 ? (canRun ? ['run1', 'run2', 'run3'][stage.id - 1] : (jog ? 'jog' : 'walk')) : 'idle';
-    let spd = canRun ? stage.speed : (jog ? 5.8 : 4.7);
+    p.gait = il > 0.05 ? (canRun ? ['run1', 'run2', 'run3'][stage.id - 1] : 'walk') : 'idle';
+    let spd = canRun ? stage.speed : 4.7;
     if (p.state === 'attack') spd *= 0.32;
     if (p.state === 'dodge') spd = 12.5;
     if (p.state === 'hit' || p.state === 'cast' || p.state === 'skill') spd *= 0.20;
@@ -5045,18 +5057,14 @@ class Game {
       this.particles.burst(PK.SPLASH, p.pos.x, WATER_LEVEL, p.pos.z, 2, { speed: 1.5, size: 0.14, life: 0.5 });
     }
   }
-  // ปุ่มวิ่งบนหน้าจอสัมผัส / ปุ่มสลับวิ่งบน HUD
-  toggleRun(force) {
-    this.runToggle = force === undefined ? !this.runToggle : !!force;
-    if (this.runToggle) this.jogToggle = false;
-    this.toast(this.runToggle ? 'เปิดระบบวิ่ง · 3 ช่วง' : 'ปิดระบบวิ่ง', 'info');
-    return this.runToggle;
-  }
-  toggleJog(force) {
-    this.jogToggle = force === undefined ? !this.jogToggle : !!force;
-    if (this.jogToggle) this.runToggle = false;
-    this.toast(this.jogToggle ? 'เดินแบบจ๊อกกิ้ง' : 'เดินปกติ', 'info');
-    return this.jogToggle;
+  // สลับศาสตราจากแถบเปลี่ยนอาวุธ (ไม่มีปุ่มวิ่งในระบบควบคุมอีกต่อไป)
+  equipWeapon(id) {
+    if (!WEAPONS[id]) return false;
+    this.player.weapon = id;
+    this.player.tags.sword = true;
+    this.toast(`สวมใส่ · ${WEAPONS[id].name}`, 'good');
+    if (this.ui && this.ui.updateHUD) this.ui.updateHUD();
+    return true;
   }
 
   /* ------------------------------------------------------------ combat -- */
@@ -5563,7 +5571,7 @@ const I18N = {
     death: 'สิ้นลม', respawn: 'ฟื้นคืน', dialogueHint: 'Space / คลิกเพื่อต่อ',
     quality: 'คุณภาพ', volume: 'เสียง', music: 'ดนตรี', lang: 'ภาษา',
     time: 'เวลา', weather: 'อากาศ', clear: 'แจ่มใส', rain: 'ฝน', snow: 'หิมะ',
-    hint: 'WASD เคลื่อนที่ · เมาส์มอง · คลิกซ้ายฟัน · Space กระโดด · Q/Shift วิ่ง 3 ช่วง · C จ๊อกกิ้ง · Ctrl หลบ · 1-4 วิชา',
+    hint: 'WASD เคลื่อนที่ · เมาส์มอง · คลิกซ้ายฟัน · Space กระโดด · ดันหน้าวิ่งอัตโนมัติ · Ctrl หลบ · 1-4 วิชา',
     questTracker: 'ภารกิจปัจจุบัน', noQuest: 'ไม่มีภารกิจ', ready: 'ส่งภารกิจ',
     buy: 'ซื้อ', use: 'ใช้', equip: 'สวม', equipped: 'สวมอยู่',
     camp: 'ค่ายลมดำ', village: 'หมู่บ้านชิงซี', shrine: 'วัดยอดเมฆ',
@@ -5610,26 +5618,24 @@ class UI {
     hud.innerHTML = `
       <div class="hud-left">
         <div class="portrait"><span class="portrait-seal">ยุทธ์</span></div>
-        <div class="vitals">
-          <div class="vital-name"><span class="pv-name">ยุทธ์นิรนาม</span><span class="pv-level">ขั้น 1</span></div>
-          <div class="bar bar-hp"><i class="fill-hp"></i><span class="bar-txt">พลังชีวิต</span></div>
-          <div class="bar bar-qi"><i class="fill-qi"></i><span class="bar-txt">ชี่</span></div>
-          <div class="bar bar-sta"><i class="fill-sta"></i><span class="bar-txt">กำลังกาย</span></div>
-        </div>
       </div>
-      <div class="hud-right">
+      <div class="hud-minimap">
         <div class="minimap-wrap">
           <canvas class="minimap" width="220" height="220"></canvas>
           <div class="minimap-ring"></div>
           <div class="mm-n">น.</div>
         </div>
+      </div>
+      <div class="hud-right">
         <div class="place-line"><span class="place-name">หมู่บ้านชิงซี</span><span class="place-time">ยามเช้า · แจ่มใส</span></div>
       </div>
       <div class="hud-tracker"><div class="tracker-head">ภารกิจปัจจุบัน</div><div class="tracker-body"></div></div>
       <div class="hud-skills"></div>
-      <div class="hud-run">
-        <button class="run-btn" data-act="run">${svgIcon('dash', 18)}<span>วิ่ง</span><i class="run-stage">Q</i></button>
-        <button class="run-btn jog-btn" data-act="jog">${svgIcon('arrow', 16)}<span>จ๊อกกิ้ง</span><i>C</i></button>
+      <div class="hud-vitals">
+        <div class="vital-name"><span class="pv-name">ยุทธ์นิรนาม</span><span class="pv-level">ขั้น 1</span></div>
+        <div class="bar bar-hp"><i class="fill-hp"></i><span class="bar-txt">พลังชีวิต</span></div>
+        <div class="bar bar-qi"><i class="fill-qi"></i><span class="bar-txt">ชี่</span></div>
+        <div class="bar bar-sta"><i class="fill-sta"></i><span class="bar-txt">กำลังกาย</span></div>
       </div>
       <div class="hud-prompt"></div>
       <div class="hud-coin">${svgIcon('coin', 16)}<span class="coin-n">80</span></div>
@@ -5639,11 +5645,6 @@ class UI {
     R.appendChild(hud);
     this.hud = hud;
     this.q = (s) => hud.querySelector(s);
-    hud.addEventListener('click', (e) => {
-      const b = e.target.closest('.run-btn'); if (!b) return;
-      if (b.dataset.act === 'run') this.g.toggleRun();
-      else this.g.toggleJog();
-    });
     this.mmCanvas = this.q('.minimap');
     this.mmCtx = this.mmCanvas.getContext ? this.mmCanvas.getContext('2d') : null;
 
@@ -5685,26 +5686,28 @@ class UI {
     window.__wuxiaTouch = this.touchMode;
     const touch = el('div', 'touch-ui');
     const skillKeys = Object.keys(SKILLS);
-    const angles = [-78, -26, 26, 78];   // ครึ่งวงกลมรอบปุ่มตี
-    const rad = 74;
+    // จัดเลย์เอาต์ตามภาพอ้างอิง Where Winds Meet (มือถือ):
+    // ปุ่มตีอยู่มุมขวาล่าง วิชาเรียงเป็นครึ่งวงกลมด้านบน/ซ้าย ปุ่ม dash อยู่ซ้ายล่าง
+    const ATK = { x: 152, y: 108 }, rad = 86;
+    const angles = [130, 175, 220, 265];
     const skillBtns = skillKeys.map((k, i) => {
       const a = angles[i] * Math.PI / 180;
-      const x = 70 + Math.cos(a) * rad, y = 100 + Math.sin(a) * rad;
+      const x = ATK.x + Math.cos(a) * rad, y = ATK.y + Math.sin(a) * rad;
       return `<button class="t-btn t-skill" data-act="${k}" data-skill="${k}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">
         ${svgIcon(SKILLS[k].icon, 24)}<i class="t-cd"></i></button>`;
     }).join('');
     touch.innerHTML = `
       <div class="t-joy" data-touch="joy"><i></i></div>
       <div class="t-cluster">
-        <button class="t-btn t-attack" data-act="attack" style="left:70px;top:100px">${svgIcon('sword', 30)}</button>
+        <button class="t-btn t-attack" data-act="attack" style="left:${ATK.x}px;top:${ATK.y}px">${svgIcon('sword', 30)}</button>
         ${skillBtns}
         <button class="t-btn t-util" data-act="jump" style="left:12px;top:12px">${svgIcon('arrow', 20)}</button>
-        <button class="t-btn t-util" data-act="dodge" style="left:12px;top:172px">${svgIcon('dash', 20)}</button>
+        <button class="t-btn t-util t-dash" data-act="dodge" style="left:20px;top:202px">${svgIcon('dash', 20)}</button>
         <button class="t-btn t-util" data-act="interact" style="left:196px;top:12px">${svgIcon('palm', 20)}</button>
         <button class="t-btn t-util" data-act="heavy" style="left:196px;top:172px">${svgIcon('bolt', 20)}</button>
-        <button class="t-btn t-util t-run" data-act="run" style="left:104px;top:12px">${svgIcon('dash', 20)}<i class="t-run-label">วิ่ง</i></button>
-        <button class="t-btn t-util t-jog" data-act="jog" style="left:104px;top:172px">${svgIcon('arrow', 18)}<i class="t-run-label">จ๊อก</i></button>
       </div>
+      <div class="t-weapons">` + Object.entries(WEAPONS).map(([k, w], i) => `
+        <button class="t-weapon" data-weapon="${k}" title="${w.name}">${svgIcon('sword', 16)}<i>${i + 1}</i></button>`).join('') + `</div>
       <button class="t-btn t-map" data-act="map">${svgIcon('map', 22)}</button>
       <button class="t-btn t-bag" data-act="inv">${svgIcon('bag', 20)}</button>`;
     R.appendChild(touch);
@@ -5724,6 +5727,14 @@ class UI {
     };
     touch.addEventListener('pointerdown', fire);
     touch.addEventListener('touchstart', fire, { passive: false });
+    // แถบเปลี่ยนอาวุธ (กดแล้วสวมเลย ไม่มีปุ่มวิ่งอีกต่อไป)
+    const wbar = touch.querySelector('.t-weapons');
+    wbar.addEventListener('pointerdown', (e) => {
+      const b = e.target.closest('[data-weapon]'); if (!b) return;
+      if (e.preventDefault) e.preventDefault();
+      if (e.stopPropagation) e.stopPropagation();
+      this.g.equipWeapon(b.dataset.weapon);
+    });
     // จอยสติ๊ก: ส่งค่าเข้า input.joyX / joyY ที่ movePlayer ใช้อยู่แล้ว
     const joy = touch.querySelector('.t-joy'), knob = joy.querySelector('i');
     let joyId = null, jx = 0, jy = 0;
@@ -6009,8 +6020,6 @@ class UI {
       case 'jump': if (p.jump()) g.audio.play('jump'); break;
       case 'dodge': if (p.dodge()) { g.audio.play('dodge'); g.particles.burst(PK.DUST, p.pos.x, p.pos.y + 0.15, p.pos.z, 10, { speed: 2.6, size: 0.2, life: 0.55 }); } break;
       case 'interact': g.interact(); break;
-      case 'run': g.toggleRun(); break;
-      case 'jog': g.toggleJog(); break;
       default: if (SKILLS[act] && !g.useSkill(act)) g.bufferSkill(act); break;
     }
   }
@@ -6041,17 +6050,9 @@ class UI {
     this.q('.fill-sta').style.width = pct(p.stamina / p.maxStamina);
     this.q('.pv-level').textContent = `${this.T('level')} ${p.level}`;
     this.q('.coin-n').textContent = p.coin;
-    // ปุ่มวิ่ง + ช่วงวิ่ง (1 เร่งตัว / 2 ทรงตัว / 3 พุ่งตัว) แสดงผลจริงทุกเฟรม
-    const rb = this.q('.hud-run .run-btn'), jb = this.q('.hud-run .jog-btn');
-    if (rb) {
-      rb.classList.toggle('on', !!(this.g.runToggle || p.sprinting));
-      const st = rb.querySelector('.run-stage');
-      if (st) st.textContent = p.runStage ? `ช่วง ${p.runStage}` : 'Q';
-      rb.title = `วิ่ง 3 ช่วง (${runStageFor(p.runTime).name}) · Q หรือ Shift`;
-    }
-    if (jb) jb.classList.toggle('on', !!this.g.jogToggle && !this.g.runToggle);
-    for (const b of this.touch ? this.touch.querySelectorAll('.t-run,.t-jog') : []) {
-      b.classList.toggle('on', b.dataset.act === 'run' ? !!(this.g.runToggle || p.sprinting) : !!this.g.jogToggle);
+    // แถบเปลี่ยนอาวุธแสดงศาสตราที่สวมอยู่ (วิ่งเกิดอัตโนมัติจากการดันจอยไปหน้า)
+    for (const b of this.touch ? this.touch.querySelectorAll('.t-weapon') : []) {
+      b.classList.toggle('on', b.dataset.weapon === p.weapon);
     }
     const slots = this.q('.hud-skills').children;
     for (const sl of slots) {
@@ -6821,8 +6822,6 @@ class AudioEngine {
         case 'Digit2': g.useSkill('dash'); break;
         case 'Digit3': g.useSkill('palm'); break;
         case 'Digit4': g.useSkill('heal'); break;
-        case 'KeyQ': g.toggleRun(); break;
-        case 'KeyC': g.toggleJog(); break;
         case 'KeyH':
           A.hudHidden = !A.hudHidden;
           ui.hud.style.display = A.hudHidden ? 'none' : '';

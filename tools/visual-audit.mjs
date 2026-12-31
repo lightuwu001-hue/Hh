@@ -225,11 +225,69 @@ check(has(gameSrc, "p.skillAnim = key; p.state = 'skill'") && has(ents, "this.st
 check(C.RUN_STAGES.length === 3 && C.RUN_STAGES.every((x, i, a) => i === 0 || x.speed > a[i - 1].speed)
   && C.runStageFor(0.2).id === 1 && C.runStageFor(1.2).id === 2 && C.runStageFor(4).id === 3,
   'วิ่ง 3 ช่วง: เร่งตัว → ทรงตัว → พุ่งตัว (ความเร็วเพิ่มตามลำดับ)');
-check(has(gameSrc, 'toggleRun(') && has(ui, 'data-act="run"') && has(ui, '.hud-run .run-btn')
-  && has(mainSrc, "case 'KeyQ': g.toggleRun()") && has(ui, "case 'run': g.toggleRun()"),
-  'มีปุ่มวิ่งบน HUD + จอสัมผัส + คีย์ Q (และ Shift เดิม)');
-check(has(gameSrc, 'toggleJog(') && has(ui, 'data-act="jog"') && has(ents, "case 'jog':"),
-  'มีปุ่ม/ท่าเดินแบบจ๊อกกิ้ง');
+check(!has(gameSrc, 'toggleRun(') && !has(gameSrc, 'toggleJog(') && !has(ui, 'data-act="run"')
+  && !has(ui, 'data-act="jog"') && !has(ui, '.hud-run') && !has(mainSrc, "case 'KeyQ':"),
+  'ไม่มีปุ่มวิ่ง/จ๊อกกิ้งและคีย์ Q/C อีกต่อไป');
+check(has(gameSrc, 'p.runTime = canRun ? RUN_STAGES[2].from : 0') && has(gameSrc, 'const forward = iz < -0.05')
+  && has(gameSrc, 'const canRun = forward &&'), 'ดันเดินไปข้างหน้า = วิ่งทันที (ไม่มีการสะสมช่วง)');
+const css = read('src/style.css');
+check(has(css, '.hud-minimap{position:absolute;left:26px;top:22px') && has(ui, '<div class="hud-minimap">')
+  && has(css, '.hud-vitals{position:absolute;left:50%;bottom:22px'),
+  'มินิแม็ปมุมซ้ายบน + แถบพลังด้านล่างตามภาพอ้างอิง');
+check(has(ui, 'const ATK = { x: 152, y: 108 }, rad = 86') && has(ui, 't-dash')
+  && has(ui, 'class="t-weapons"') && has(css, '.t-weapons{'),
+  'จัดปุ่มตี/วิชา/dash เป็นวงโค้ง + แถบเปลี่ยนอาวุธ');
+// บ้าน: หลังคาต้องต่อกับผนัง (เดิมลอยขึ้น ~1.7 หน่วย เห็นเป็นแผ่นสีเข้มลอยได้)
+const hg = C.buildHouseMesh(0), HF = C.VERT_FLOATS;
+let eaveMin = 1e9, roofMax = -1e9, roofV = 0, underside = 0;
+for (let k = 0; k < hg.v.length; k += HF) {
+  const y = hg.v[k + 1], ny = hg.v[k + 4], cr = hg.v[k + 6], cb = hg.v[k + 8];
+  if (cr < 0.36 && cb > cr && ny > 0.3) { eaveMin = Math.min(eaveMin, y); roofMax = Math.max(roofMax, y); roofV++; }
+  if (cr < 0.36 && cb > cr && ny < -0.9) underside++;
+}
+const wallTop = 4.03;   // คานบนผนัง (3.9 + 0.26/2)
+let houseMaxY = -1e9;
+for (let k = 0; k < hg.v.length; k += HF) houseMaxY = Math.max(houseMaxY, hg.v[k + 1]);
+check(roofV > 20 && underside > 20 && eaveMin - wallTop < 0.15 && roofMax - wallTop > 1.2,
+  'หลังคาบ้านวางบนผนังจริง ไม่ลอยเป็นแผ่นแยก', `ชายคา y=${eaveMin.toFixed(2)} สัน y=${roofMax.toFixed(2)} ผนัง y=${wallTop}`);
+check(houseMaxY < wallTop + 3, 'ไม่มีฝาปิดสันหลังคา (cap ของ cyl เอียง) ลอยขึ้นไปบนฟ้า',
+  `จุดสูงสุด y=${houseMaxY.toFixed(2)}`);
+// เลย์เอาต์จอสัมผัส: ไม่มีปุ่มทับกัน / ไม่ทับมินิแม็ป แถบพลัง จอย แถบอาวุธ
+const btnRe = /<button class="([^"]+)" data-act="([^"]+)"(?: data-skill="[^"]+")? style="left:([\d.]+)px;top:([\d.]+)px"/g;
+const tbtns = [];
+let bm;
+while ((bm = btnRe.exec(ui))) tbtns.push({ cls: bm[1], act: bm[2], x: +bm[3], y: +bm[4] });
+tbtns.push({ cls: 't-btn t-attack', act: 'attack', x: 152, y: 108 });  // ตำแหน่งจากตัวแปร ATK
+for (const [i, k] of ['wave', 'dash', 'palm', 'heal'].entries()) {
+  const a = [130, 175, 220, 265][i] * Math.PI / 180;
+  tbtns.push({ cls: 't-btn t-skill', act: k, x: 152 + Math.cos(a) * 86, y: 108 + Math.sin(a) * 86 });
+}
+const CS = 0.78, CW = 800, CH = 233;   // จอ landscape สั้นที่สุดที่รองรับ (media max-height:560)
+const circles = tbtns.map((b) => ({ ...b,
+  x: CW - 250 + b.x * CS, y: CH - 230 + b.y * CS,
+  r: (b.cls.includes('t-attack') ? 38 : b.cls.includes('t-skill') ? 29 : 21) * CS }));
+let minGap = 1e9, clashes = 0;
+for (let i = 0; i < circles.length; i++) for (let j = i + 1; j < circles.length; j++) {
+  const d = Math.hypot(circles[i].x - circles[j].x, circles[i].y - circles[j].y) - (circles[i].r + circles[j].r);
+  minGap = Math.min(minGap, d); if (d < 0) clashes++;
+}
+const hudRects = [
+  [12, 12, 99, 99],       // มินิแม็ป (scale .68)
+  [112, 12, 155, 55],     // รูปเหรียญยุทธ์
+  [310, CH - 52, 490, CH - 12],  // แถบพลัง
+  [498, 198, 609, 223],   // แถบเปลี่ยนอาวุธ
+  [10, CH - 96, 96, CH - 10],    // จอยสติ๊ก
+  [CW - 54, 140, CW - 10, 184],  // ปุ่มแผนที่
+  [CW - 54, 188, CW - 10, 232],  // ปุ่มถุงผ้า
+];
+for (const [x0, y0, x1, y1] of hudRects) for (const b of circles) {
+  const dx = Math.max(x0 - b.x, 0, b.x - x1), dy = Math.max(y0 - b.y, 0, b.y - y1);
+  if (Math.hypot(dx, dy) < b.r) clashes++;
+}
+check(tbtns.length === 9 && clashes === 0,
+  'UI ไม่ล้น/ไม่ทับกัน: ปุ่มตี+วิชา+dash+util แยกจากมินิแม็ป/แถบพลัง/จอย/แถบอาวุธ',
+  `${tbtns.length} ปุ่ม · ระยะห่างน้อยสุด ${minGap.toFixed(1)}px · ทับกัน ${clashes} คู่`);
+
 // ฟิสิกส์: gravity/ชน/พื้น/raycast ทำงานกับตัวเลขจริง
 const phys = new C.GamePhysics({ terrain: () => 0, gravity: 20, substeps: 3 });
 phys.addObstacle(2, 0, 0.8, 0, 3);

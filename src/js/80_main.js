@@ -350,8 +350,6 @@
         case 'Digit2': g.useSkill('dash'); break;
         case 'Digit3': g.useSkill('palm'); break;
         case 'Digit4': g.useSkill('heal'); break;
-        case 'KeyQ': g.toggleRun(); break;
-        case 'KeyC': g.toggleJog(); break;
         case 'KeyH':
           A.hudHidden = !A.hudHidden;
           ui.hud.style.display = A.hudHidden ? 'none' : '';

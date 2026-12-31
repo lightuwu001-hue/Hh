@@ -441,7 +441,7 @@ class Player extends Character {
     this.model = 'samurai';
     this.palette = SAMURAI_PALETTE.map((c) => c.slice());
     this.gait = 'idle'; this.runStage = 0; this.runTime = 0;
-    this.skillAnim = null; this.runHeld = false;
+    this.skillAnim = null;
     this.stamina = 100; this.maxStamina = 100;
     this.qi = 60; this.maxQi = 60;
     this.coin = 80; this.level = 1; this.xp = 0;

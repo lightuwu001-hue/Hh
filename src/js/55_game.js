@@ -155,8 +155,6 @@ class Game {
     for (const l of gs.lanterns || []) this.physics.addObstacle(l.x, l.z, 0.24, null, 2.2);
     this.body = this.physics.addBody({ x: this.player.pos.x, y: this.player.pos.y, z: this.player.pos.z,
       radius: 0.40, height: 1.75, player: true, name: 'samurai' });
-    // ปุ่มวิ่ง/จ๊อกกิ้ง (ทั้งคีย์บอร์ดและหน้าจอสัมผัส)
-    this.runToggle = false; this.jogToggle = false;
     this.camera = new Camera();
     this.camera.smooth = v3(SPAWN.x, terrainY(SPAWN.x, SPAWN.z) + 4, SPAWN.z + 7);
     this.npcs = NPC_DEFS.map((d) => new NPC(d));
@@ -284,18 +282,17 @@ class Game {
     const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
     // forward = (-sin(yaw), -cos(yaw)) in XZ when camera is behind player
     let wx = (-sy * -iz + cy * ix), wz = (-cy * -iz - sy * ix);
-    // ---- ระบบวิ่ง: ปุ่มวิ่ง (ค้าง / กดสลับ) + คีย์ Shift · แบ่ง 3 ช่วง ----
-    const wanted = !!(input && (input.keys['ShiftLeft'] || input.keys['ShiftRight'] || input.runHeld)) || this.runToggle;
-    const jog = !wanted && (this.jogToggle || !!(input && input.keys['KeyV']));
+    // ---- วิ่งอัตโนมัติ: ดันจอย/ปุ่มเดินไปข้างหน้า = วิ่งทันที (ไม่มีปุ่มวิ่ง) ----
+    // ไม่มีการสะสมเวลา / ไม่มีช่วงรอ / ไม่มีปุ่ม Q-Shift-C อีกต่อไป
     const blocked = p.state === 'meditate' || !!this.dialogue;
-    const canRun = wanted && il > 0.05 && p.stamina > 5 && !blocked;
-    if (canRun) p.runTime += dt;
-    else p.runTime = Math.max(0, p.runTime - dt * 2.5);
+    const forward = iz < -0.05;           // ทิศหน้าสัมพัทธ์กับกล้อง (W / จอยดันขึ้น)
+    const canRun = forward && il > 0.05 && p.stamina > 5 && !blocked;
+    p.runTime = canRun ? RUN_STAGES[2].from : 0;
     const stage = runStageFor(p.runTime);
     p.runStage = canRun ? stage.id : 0;
     p.sprinting = canRun;
-    p.gait = il > 0.05 ? (canRun ? ['run1', 'run2', 'run3'][stage.id - 1] : (jog ? 'jog' : 'walk')) : 'idle';
-    let spd = canRun ? stage.speed : (jog ? 5.8 : 4.7);
+    p.gait = il > 0.05 ? (canRun ? ['run1', 'run2', 'run3'][stage.id - 1] : 'walk') : 'idle';
+    let spd = canRun ? stage.speed : 4.7;
     if (p.state === 'attack') spd *= 0.32;
     if (p.state === 'dodge') spd = 12.5;
     if (p.state === 'hit' || p.state === 'cast' || p.state === 'skill') spd *= 0.20;
@@ -324,18 +321,14 @@ class Game {
       this.particles.burst(PK.SPLASH, p.pos.x, WATER_LEVEL, p.pos.z, 2, { speed: 1.5, size: 0.14, life: 0.5 });
     }
   }
-  // ปุ่มวิ่งบนหน้าจอสัมผัส / ปุ่มสลับวิ่งบน HUD
-  toggleRun(force) {
-    this.runToggle = force === undefined ? !this.runToggle : !!force;
-    if (this.runToggle) this.jogToggle = false;
-    this.toast(this.runToggle ? 'เปิดระบบวิ่ง · 3 ช่วง' : 'ปิดระบบวิ่ง', 'info');
-    return this.runToggle;
-  }
-  toggleJog(force) {
-    this.jogToggle = force === undefined ? !this.jogToggle : !!force;
-    if (this.jogToggle) this.runToggle = false;
-    this.toast(this.jogToggle ? 'เดินแบบจ๊อกกิ้ง' : 'เดินปกติ', 'info');
-    return this.jogToggle;
+  // สลับศาสตราจากแถบเปลี่ยนอาวุธ (ไม่มีปุ่มวิ่งในระบบควบคุมอีกต่อไป)
+  equipWeapon(id) {
+    if (!WEAPONS[id]) return false;
+    this.player.weapon = id;
+    this.player.tags.sword = true;
+    this.toast(`สวมใส่ · ${WEAPONS[id].name}`, 'good');
+    if (this.ui && this.ui.updateHUD) this.ui.updateHUD();
+    return true;
   }
 
   /* ------------------------------------------------------------ combat -- */

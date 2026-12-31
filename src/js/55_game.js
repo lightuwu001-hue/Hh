@@ -137,15 +137,26 @@ class Game {
       weather: 'clear',
       weatherTimer: 90,
       sunDir: v3(0.62, 0.46, 0.30), sunCol: [1.62, 0.98, 0.52],
-      ambient: [0.44, 0.38, 0.34], fogCol: [0.94, 0.60, 0.34], fogDensity: 0.0016,
+      ambient: [0.58, 0.56, 0.52], fogCol: [0.94, 0.76, 0.58], fogDensity: 0.00004,
       skyTop: [0.38, 0.30, 0.36], skyHorizon: [1.02, 0.64, 0.34], cloud: 0.65,
       t: 0, fps: 60, quality: 1, lang: 'th', volume: 0.7, music: true,
       paused: false, started: true, dead: false, curPanel: null,
       showHints: true, shadowSize: 1024,
-      golden: 0.92, dust: 0.10, dustTimer: 42, dustStorm: 0,
+      golden: 0.92, dust: 0.012, dustTimer: 42, dustStorm: 0,
     };
     this.player = new Player({ x: SPAWN.x, y: terrainY(SPAWN.x, SPAWN.z), z: SPAWN.z, yaw: SPAWN.yaw });
     this.player.inventory = { herb: 1, qi_pill: 1 };
+    // ---- ระบบฟิสิกส์จริงในเกม (แรงโน้มถ่วง/ชน/พื้น/raycast) ----
+    this.physics = new GamePhysics({ terrain: terrainY, gravity: 20, substeps: 3 });
+    const gs = world.groups || {};
+    for (const t of gs.trees || []) this.physics.addObstacle(t.x, t.z, 0.35 * (t.s || 1), null, 5 * (t.s || 1));
+    for (const r of gs.rocks || []) this.physics.addObstacle(r.x, r.z, 0.75 * (r.s || 1), null, 1.6 * (r.s || 1));
+    for (const b of gs.bamboo || []) this.physics.addObstacle(b.x, b.z, 0.20 * (b.s || 1), null, 6);
+    for (const l of gs.lanterns || []) this.physics.addObstacle(l.x, l.z, 0.24, null, 2.2);
+    this.body = this.physics.addBody({ x: this.player.pos.x, y: this.player.pos.y, z: this.player.pos.z,
+      radius: 0.40, height: 1.75, player: true, name: 'samurai' });
+    // ปุ่มวิ่ง/จ๊อกกิ้ง (ทั้งคีย์บอร์ดและหน้าจอสัมผัส)
+    this.runToggle = false; this.jogToggle = false;
     this.camera = new Camera();
     this.camera.smooth = v3(SPAWN.x, terrainY(SPAWN.x, SPAWN.z) + 4, SPAWN.z + 7);
     this.npcs = NPC_DEFS.map((d) => new NPC(d));
@@ -215,25 +226,25 @@ class Game {
     const G = s.golden;
     const warmSun = [lerp(0.36, 1.68, day) + dawn * 0.30, lerp(0.42, 1.02, day) + dawn * 0.02, lerp(0.72, 0.56, day)];
     s.sunCol = lerpColor([lerp(0.36, 1.42, day) + dawn * 0.3, lerp(0.42, 1.26, day) + dawn * 0.02, lerp(0.72, 1.02, day) - dawn * 0.10], warmSun, G);
-    s.ambient = lerpColor([lerp(0.20, 0.34, day), lerp(0.23, 0.38, day), lerp(0.32, 0.44, day)],
-      [lerp(0.22, 0.46, day), lerp(0.21, 0.39, day), lerp(0.26, 0.35, day)], G);
+    s.ambient = shadeColor(lerpColor([lerp(0.28, 0.52, day), lerp(0.30, 0.55, day), lerp(0.34, 0.58, day)],
+      [lerp(0.30, 0.66, day), lerp(0.29, 0.58, day), lerp(0.30, 0.52, day)], G), 1.0);
     s.skyTop = lerpColor([lerp(0.035, 0.26, day), lerp(0.055, 0.44, day), lerp(0.13, 0.70, day)],
       [lerp(0.05, 0.42, day), lerp(0.06, 0.31, day), lerp(0.14, 0.38, day)], G);
     s.skyHorizon = lerpColor([lerp(0.10, 0.80, day) + dawn * 0.28, lerp(0.13, 0.85, day) + dawn * 0.05, lerp(0.24, 0.90, day) - dawn * 0.06],
       [lerp(0.14, 1.06, day), lerp(0.12, 0.66, day), lerp(0.20, 0.36, day)], G);
-    s.fogCol = lerpColor([lerp(0.20, 0.78, day) + dawn * 0.14, lerp(0.24, 0.82, day) + dawn * 0.04, lerp(0.32, 0.84, day)],
-      [lerp(0.22, 0.98, day), lerp(0.20, 0.62, day), lerp(0.24, 0.36, day)], G);
-    s.cloud = 0.42 + 0.14 * Math.sin(s.t * 0.013);
-    if (s.weather === 'rain') { s.fogDensity = 0.0030; s.cloud = 0.95; s.fogCol = shadeColor(s.fogCol, 0.78); }
-    else if (s.weather === 'snow') { s.fogDensity = 0.0026; s.cloud = 0.9; s.fogCol = lerpColor(s.fogCol, [0.84, 0.87, 0.90], 0.35); }
-    else s.fogDensity = 0.0012 + s.night * 0.0005;
-    // Volumetric dust storm (level-atmosphere 18/19): ทุกอย่างจมหาย เหลือตาแดงโดรน
+    // ลบหมอก: สีฟ้าสดใส ความหนาแน่นต่ำมาก (เฉพาะขอบฟ้าไกล ๆ ที่ยังจำเป็น)
+    s.fogCol = lerpColor([lerp(0.40, 0.86, day), lerp(0.46, 0.88, day), lerp(0.56, 0.92, day)],
+      [lerp(0.42, 0.98, day), lerp(0.40, 0.80, day), lerp(0.42, 0.64, day)], G);
+    s.cloud = 0.16 + 0.06 * Math.sin(s.t * 0.013);
+    if (s.weather === 'rain') { s.fogDensity = 0.00012; s.cloud = 0.55; s.fogCol = shadeColor(s.fogCol, 0.88); }
+    else if (s.weather === 'snow') { s.fogDensity = 0.00010; s.cloud = 0.48; s.fogCol = lerpColor(s.fogCol, [0.88, 0.91, 0.94], 0.35); }
+    else s.fogDensity = 0.00004 + s.night * 0.00002;
+    // ฝุ่นเป็นอนุภาคจริงในอากาศ ไม่ใช่หมอกทึบที่บดบังภาพ (เทคนิค 18/19 คงไว้แบบเบา)
     s.dustTimer -= dt;
-    if (s.dustTimer <= 0) { s.dustStorm = s.dustStorm ? 0 : 1; s.dustTimer = s.dustStorm ? 15 : 78; }
-    const wantDust = s.dustStorm ? 0.96 : 0.10;
-    s.dust += clamp(wantDust - s.dust, -dt * 0.34, dt * 0.34);
-    s.fogDensity += s.dust * 0.0022;
-    if (s.dust > 0.35) s.fogCol = lerpColor(s.fogCol, [0.72, 0.44, 0.25], (s.dust - 0.35) * 0.55);
+    if (s.dustTimer <= 0) { s.dustStorm = s.dustStorm ? 0 : 1; s.dustTimer = s.dustStorm ? 12 : 90; }
+    const wantDust = s.dustStorm ? 0.075 : 0.012;
+    s.dust += clamp(wantDust - s.dust, -dt * 0.06, dt * 0.06);
+    s.fogDensity += s.dust * 0.00002;
   }
   updateWeather(dt) {
     const s = this.state;
@@ -252,8 +263,13 @@ class Game {
 
   /* ------------------------------------------------------------ physics - */
   movePlayer(dt, input) {
-    const p = this.player, cam = this.camera;
+    const p = this.player, cam = this.camera, ph = this.physics, b = this.body;
     if (p.dead) return;
+    // ตำแหน่งที่ถูกย้ายทันที (ก้าวลม / ฟื้นคืน / โหลดเซฟ / teleport) ต้อง sync กับร่างฟิสิกส์
+    if (Math.hypot(p.pos.x - b.x, p.pos.z - b.z) > 2.5 || Math.abs(p.pos.y - b.y) > 4) {
+      b.x = p.pos.x; b.z = p.pos.z; b.y = Math.max(p.pos.y, ph.ground(p.pos.x, p.pos.z));
+      b.vx = b.vy = b.vz = 0; b.grounded = b.y <= ph.ground(b.x, b.z) + 0.001;
+    }
     // Camera-relative input basis
     let ix = 0, iz = 0;
     if (input) {
@@ -268,37 +284,58 @@ class Game {
     const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
     // forward = (-sin(yaw), -cos(yaw)) in XZ when camera is behind player
     let wx = (-sy * -iz + cy * ix), wz = (-cy * -iz - sy * ix);
-    const sprint = input && (input.keys['ShiftLeft'] || input.keys['ShiftRight']) && (ix || iz) && p.stamina > 5;
-    p.sprinting = !!sprint;
-    let spd = sprint ? 8.2 : 4.7;
+    // ---- ระบบวิ่ง: ปุ่มวิ่ง (ค้าง / กดสลับ) + คีย์ Shift · แบ่ง 3 ช่วง ----
+    const wanted = !!(input && (input.keys['ShiftLeft'] || input.keys['ShiftRight'] || input.runHeld)) || this.runToggle;
+    const jog = !wanted && (this.jogToggle || !!(input && input.keys['KeyV']));
+    const blocked = p.state === 'meditate' || !!this.dialogue;
+    const canRun = wanted && il > 0.05 && p.stamina > 5 && !blocked;
+    if (canRun) p.runTime += dt;
+    else p.runTime = Math.max(0, p.runTime - dt * 2.5);
+    const stage = runStageFor(p.runTime);
+    p.runStage = canRun ? stage.id : 0;
+    p.sprinting = canRun;
+    p.gait = il > 0.05 ? (canRun ? ['run1', 'run2', 'run3'][stage.id - 1] : (jog ? 'jog' : 'walk')) : 'idle';
+    let spd = canRun ? stage.speed : (jog ? 5.8 : 4.7);
     if (p.state === 'attack') spd *= 0.32;
     if (p.state === 'dodge') spd = 12.5;
-    if (p.state === 'hit' || p.state === 'cast') spd *= 0.2;
-    if (p.state === 'meditate' || this.dialogue) { spd = 0; wx = 0; wz = 0; }
+    if (p.state === 'hit' || p.state === 'cast' || p.state === 'skill') spd *= 0.20;
+    if (blocked) { spd = 0; wx = 0; wz = 0; }
     const moving = il > 0.05 && spd > 0;
     p.moving = moving;
-    if (moving) {
-      p.yaw = damp(p.yaw, Math.atan2(wx, wz), 12, dt);
-      const nx = p.pos.x + wx * spd * dt, nz = p.pos.z + wz * spd * dt;
-      if (canWalk(nx, p.pos.z)) p.pos.x = nx;
-      if (canWalk(p.pos.x, nz)) p.pos.z = nz;
-      if (sprint) p.stamina = Math.max(0, p.stamina - dt * 13);
+    if (moving) p.yaw = damp(p.yaw, Math.atan2(wx, wz), 12, dt);
+    // เป้าหมายความเร็วส่งเข้าระบบฟิสิกส์ (fixed substeps) ไม่ขยับ p.pos ตรง ๆ
+    let vx = wx * spd, vz = wz * spd;
+    if (vx && !canWalk(b.x + vx * dt, b.z)) vx = 0;
+    if (vz && !canWalk(b.x, b.z + vz * dt)) vz = 0;
+    // กระโดดที่กดจาก Player.jump() แปลเป็นแรงใน PhysicsWorld
+    if (p.airborne && b.grounded && p.jumpV > 0) ph.jump(b, p.jumpV);
+    const wasAir = !b.grounded;
+    ph.step(dt, (body) => { body.vx = vx; body.vz = vz; });
+    p.pos.x = b.x; p.pos.y = b.y; p.pos.z = b.z;
+    p.airborne = !b.grounded; p.jumpV = b.vy;
+    if (wasAir && b.grounded && b.impact > 2) {
+      this.particles.burst(PK.DUST, p.pos.x, p.pos.y + 0.1, p.pos.z, 8, { speed: 1.9, size: 0.18, life: 0.5 });
     }
-    // Jump / gravity
-    if (p.airborne) {
-      p.jumpV -= 20 * dt;
-      p.pos.y += p.jumpV * dt;
-      const gy = terrainY(p.pos.x, p.pos.z);
-      if (p.pos.y <= gy) { p.pos.y = gy; p.airborne = false; p.jumpV = 0; this.particles.burst(PK.DUST, p.pos.x, gy + 0.1, p.pos.z, 6, { speed: 1.7, size: 0.18, life: 0.5 }); }
-    } else {
-      p.pos.y = damp(p.pos.y, terrainY(p.pos.x, p.pos.z), 18, dt);
-    }
-    // Swimming/water edge: gentle push back to shore
+    if (canRun) p.stamina = Math.max(0, p.stamina - dt * stage.stamina);
+    // กันตัวจมน้ำ/ลอยเกินขอบโลก (physics ยังคงเป็นคนคำนวณน้ำหนัก)
     const gy = terrainY(p.pos.x, p.pos.z);
     if (gy < WATER_LEVEL - 0.2) {
-      p.pos.y = Math.max(p.pos.y, WATER_LEVEL - 0.3);
+      p.pos.y = Math.max(p.pos.y, WATER_LEVEL - 0.3); b.y = p.pos.y;
       this.particles.burst(PK.SPLASH, p.pos.x, WATER_LEVEL, p.pos.z, 2, { speed: 1.5, size: 0.14, life: 0.5 });
     }
+  }
+  // ปุ่มวิ่งบนหน้าจอสัมผัส / ปุ่มสลับวิ่งบน HUD
+  toggleRun(force) {
+    this.runToggle = force === undefined ? !this.runToggle : !!force;
+    if (this.runToggle) this.jogToggle = false;
+    this.toast(this.runToggle ? 'เปิดระบบวิ่ง · 3 ช่วง' : 'ปิดระบบวิ่ง', 'info');
+    return this.runToggle;
+  }
+  toggleJog(force) {
+    this.jogToggle = force === undefined ? !this.jogToggle : !!force;
+    if (this.jogToggle) this.runToggle = false;
+    this.toast(this.jogToggle ? 'เดินแบบจ๊อกกิ้ง' : 'เดินปกติ', 'info');
+    return this.jogToggle;
   }
 
   /* ------------------------------------------------------------ combat -- */
@@ -416,6 +453,8 @@ class Game {
     if (!sk || p.skillCD[key] > 0 || p.qi < sk.qi || p.dead || this.dialogue) return false;
     if (!p.canAct() && key !== 'dash') return false;
     p.qi -= sk.qi; p.skillCD[key] = sk.cd;
+    // ผสานสกิลเข้ากับแอนิเมชัน: ทุกวิชามีท่าเฉพาะของตัวเอง
+    p.skillAnim = key; p.state = 'skill'; p.stateT = 0;
     this.play('skill');
     // เอฟเฟกต์เริ่มคาสต์ที่เห็นได้ชัดทุกวิชา (ไม่พึ่งพาเฉพาะ branch ด้านล่าง)
     this.particles.burst(PK.QI, p.pos.x, p.pos.y + 1.0, p.pos.z, 34,
@@ -426,7 +465,6 @@ class Game {
     // ไม่แสดงชื่อวิชากลางจอ (เสียง/อนุภาค/คูลดาวน์ยังทำงานเหมือนเดิม)
     const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
     if (key === 'wave') {
-      p.state = 'cast'; p.stateT = 0;
       this.projectiles.push({ x: p.pos.x + fx * 1.2, y: p.pos.y + 1.2, z: p.pos.z + fz * 1.2,
         vx: fx * 22, vy: 0, vz: fz * 22, life: 1.1, dmg: sk.dmg + p.level * 3, from: p, friendly: true, wave: true });
       this.particles.slash(p.pos.x, p.pos.y, p.pos.z, p.yaw, { count: 18, col: [0.52, 0.92, 1.0] });
@@ -444,7 +482,6 @@ class Game {
           this.hitEnemy(e, sk.dmg + p.level * 2, false, { x: fx, z: fz }, 'dash');
       }
     } else if (key === 'palm') {
-      p.state = 'cast'; p.stateT = 0;
       this.camera.kick(0.4);
       this.particles.burst(PK.QI, p.pos.x, p.pos.y + 0.8, p.pos.z, 40, { speed: 8, size: 0.20, life: 0.9, col: [0.60, 0.88, 1.0] });
       for (const e of this.enemies) {
@@ -453,7 +490,6 @@ class Game {
         if (d < 5.2) this.hitEnemy(e, sk.dmg + p.level * 3, false, { x: dx / (d || 1) * 2, z: dz / (d || 1) * 2 }, 'palm');
       }
     } else if (key === 'heal') {
-      p.state = 'meditate'; p.stateT = 0;
       this.healT = 3.0;
       this.particles.burst(PK.QI, p.pos.x, p.pos.y + 1, p.pos.z, 24, { speed: 2, size: 0.13, life: 1.5, col: [0.52, 0.94, 0.72] });
     }

@@ -64,7 +64,7 @@ const I18N = {
     death: 'สิ้นลม', respawn: 'ฟื้นคืน', dialogueHint: 'Space / คลิกเพื่อต่อ',
     quality: 'คุณภาพ', volume: 'เสียง', music: 'ดนตรี', lang: 'ภาษา',
     time: 'เวลา', weather: 'อากาศ', clear: 'แจ่มใส', rain: 'ฝน', snow: 'หิมะ',
-    hint: 'WASD เคลื่อนที่ · เมาส์มอง · คลิกซ้ายฟัน · Space กระโดด · Shift วิ่ง · Ctrl หลบ · E คุย · 1-4 วิชา · Tab ถุงผ้า',
+    hint: 'WASD เคลื่อนที่ · เมาส์มอง · คลิกซ้ายฟัน · Space กระโดด · Q/Shift วิ่ง 3 ช่วง · C จ๊อกกิ้ง · Ctrl หลบ · 1-4 วิชา',
     questTracker: 'ภารกิจปัจจุบัน', noQuest: 'ไม่มีภารกิจ', ready: 'ส่งภารกิจ',
     buy: 'ซื้อ', use: 'ใช้', equip: 'สวม', equipped: 'สวมอยู่',
     camp: 'ค่ายลมดำ', village: 'หมู่บ้านชิงซี', shrine: 'วัดยอดเมฆ',
@@ -128,6 +128,10 @@ class UI {
       </div>
       <div class="hud-tracker"><div class="tracker-head">ภารกิจปัจจุบัน</div><div class="tracker-body"></div></div>
       <div class="hud-skills"></div>
+      <div class="hud-run">
+        <button class="run-btn" data-act="run">${svgIcon('dash', 18)}<span>วิ่ง</span><i class="run-stage">Q</i></button>
+        <button class="run-btn jog-btn" data-act="jog">${svgIcon('arrow', 16)}<span>จ๊อกกิ้ง</span><i>C</i></button>
+      </div>
       <div class="hud-prompt"></div>
       <div class="hud-coin">${svgIcon('coin', 16)}<span class="coin-n">80</span></div>
       <div class="crosshair"></div>
@@ -136,6 +140,11 @@ class UI {
     R.appendChild(hud);
     this.hud = hud;
     this.q = (s) => hud.querySelector(s);
+    hud.addEventListener('click', (e) => {
+      const b = e.target.closest('.run-btn'); if (!b) return;
+      if (b.dataset.act === 'run') this.g.toggleRun();
+      else this.g.toggleJog();
+    });
     this.mmCanvas = this.q('.minimap');
     this.mmCtx = this.mmCanvas.getContext ? this.mmCanvas.getContext('2d') : null;
 
@@ -194,6 +203,8 @@ class UI {
         <button class="t-btn t-util" data-act="dodge" style="left:12px;top:172px">${svgIcon('dash', 20)}</button>
         <button class="t-btn t-util" data-act="interact" style="left:196px;top:12px">${svgIcon('palm', 20)}</button>
         <button class="t-btn t-util" data-act="heavy" style="left:196px;top:172px">${svgIcon('bolt', 20)}</button>
+        <button class="t-btn t-util t-run" data-act="run" style="left:104px;top:12px">${svgIcon('dash', 20)}<i class="t-run-label">วิ่ง</i></button>
+        <button class="t-btn t-util t-jog" data-act="jog" style="left:104px;top:172px">${svgIcon('arrow', 18)}<i class="t-run-label">จ๊อก</i></button>
       </div>
       <button class="t-btn t-map" data-act="map">${svgIcon('map', 22)}</button>
       <button class="t-btn t-bag" data-act="inv">${svgIcon('bag', 20)}</button>`;
@@ -499,6 +510,8 @@ class UI {
       case 'jump': if (p.jump()) g.audio.play('jump'); break;
       case 'dodge': if (p.dodge()) { g.audio.play('dodge'); g.particles.burst(PK.DUST, p.pos.x, p.pos.y + 0.15, p.pos.z, 10, { speed: 2.6, size: 0.2, life: 0.55 }); } break;
       case 'interact': g.interact(); break;
+      case 'run': g.toggleRun(); break;
+      case 'jog': g.toggleJog(); break;
       default: if (SKILLS[act] && !g.useSkill(act)) g.bufferSkill(act); break;
     }
   }
@@ -529,6 +542,18 @@ class UI {
     this.q('.fill-sta').style.width = pct(p.stamina / p.maxStamina);
     this.q('.pv-level').textContent = `${this.T('level')} ${p.level}`;
     this.q('.coin-n').textContent = p.coin;
+    // ปุ่มวิ่ง + ช่วงวิ่ง (1 เร่งตัว / 2 ทรงตัว / 3 พุ่งตัว) แสดงผลจริงทุกเฟรม
+    const rb = this.q('.hud-run .run-btn'), jb = this.q('.hud-run .jog-btn');
+    if (rb) {
+      rb.classList.toggle('on', !!(this.g.runToggle || p.sprinting));
+      const st = rb.querySelector('.run-stage');
+      if (st) st.textContent = p.runStage ? `ช่วง ${p.runStage}` : 'Q';
+      rb.title = `วิ่ง 3 ช่วง (${runStageFor(p.runTime).name}) · Q หรือ Shift`;
+    }
+    if (jb) jb.classList.toggle('on', !!this.g.jogToggle && !this.g.runToggle);
+    for (const b of this.touch ? this.touch.querySelectorAll('.t-run,.t-jog') : []) {
+      b.classList.toggle('on', b.dataset.act === 'run' ? !!(this.g.runToggle || p.sprinting) : !!this.g.jogToggle);
+    }
     const slots = this.q('.hud-skills').children;
     for (const sl of slots) {
       const k = sl.dataset.skill;

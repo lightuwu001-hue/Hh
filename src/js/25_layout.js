@@ -228,7 +228,8 @@ function buildWorldData(quality = 1) {
   const flowerLOD = [0, 1].map((l) => buildFlowerMesh(l));
   const treeGeos = treeLOD[0];
   const rockGeos = rockLOD[0];
-  const partGeos = { box: buildBoxGeom(), blob: buildBlobGeom(), cyl: buildCylGeom(), sword: buildSwordGeom() };
+  const partGeos = { box: buildBoxGeom(), blob: buildBlobGeom(), cyl: buildCylGeom(), sword: buildSwordGeom(),
+    katana: buildKatanaMesh(), hair: buildHairMesh(), beard: buildBeardMesh(), haori: buildHaoriMesh() };
   const misc = {
     grass: grassLOD[0], flower: flowerLOD[0], chest: buildChestMesh(),
     bird: buildBirdMesh(), petal: buildPetalMesh(), tent: buildTentMesh(),

@@ -11,7 +11,7 @@ const cssPath = join(root, 'src', 'style.css');
 const shellPath = join(root, 'src', 'shell.html');
 
 // Files that must stay free of DOM/WebGL so they can run in Node.
-const PURE = ['00_core.js', '10_world.js', '20_mesh.js', '25_layout.js', '28_shaders.js', '40_entities.js', '07_trace.js'];
+const PURE = ['00_core.js', '10_world.js', '15_physics.js', '20_mesh.js', '25_layout.js', '28_shaders.js', '40_entities.js', '07_trace.js'];
 
 // Auto-discover top-level declarations so the export list never drifts.
 function discoverExports(src) {

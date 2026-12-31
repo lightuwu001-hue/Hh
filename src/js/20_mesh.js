@@ -691,6 +691,111 @@ function buildSettMesh() {
   return mb.build();
 }
 
+
+/* ---------------------------------------------- ตัวละครซามูไร (ใหม่) ---- */
+// ดาบคาตานะโค้ง: ใบดาบสันหลัง + คม + ร่องฮามอน + การ์ดสึบะ + ด้ามพันเชือก
+function buildKatanaMesh() {
+  const mb = new MeshBuilder();
+  const steel = [0.86, 0.90, 0.94], edge = [1.02, 1.05, 1.08];
+  const seg = 18;
+  for (let k = 0; k < seg; k++) {
+    const t0 = k / seg, t1 = (k + 1) / seg;
+    const P = (t, side, lift) => {
+      const len = 1.05 * t;
+      const curve = 0.10 * t * t;               // โค้งโซริ
+      return [curve + side * 0.026, lift, len];
+    };
+    const w0 = 0.030 * (1 - t0 * 0.85) + 0.004, w1 = 0.030 * (1 - t1 * 0.85) + 0.004;
+    // ใบดาบสี่เหลี่ยมแบน 3 ชั้น (สัน / ข้าง / คม)
+    const a = mb.vertexCount;
+    mb.vert(P(t0,-w0,0.012)[0], 0.012, P(t0,-w0,0.012)[2], 0, 1, 0, steel, t0, 0);
+    mb.vert(P(t0, w0,0.012)[0], 0.012, P(t0, w0,0.012)[2], 0, 1, 0, steel, t0, 1);
+    mb.vert(P(t1, w1,0.012)[0], 0.012, P(t1, w1,0.012)[2], 0, 1, 0, steel, t1, 1);
+    mb.vert(P(t1,-w1,0.012)[0], 0.012, P(t1,-w1,0.012)[2], 0, 1, 0, steel, t1, 0);
+    mb.quad(a, a+1, a+2, a+3);
+    const b = mb.vertexCount;
+    mb.vert(P(t0,-w0,0.012)[0], 0.012, P(t0,-w0,0.012)[2], -1, 0, 0, shadeColor(steel,0.75), t0, 0);
+    mb.vert(P(t0,-w0,-0.014)[0], -0.014, P(t0,-w0,-0.014)[2], -1, 0, 0, shadeColor(steel,0.75), t0, 1);
+    mb.vert(P(t1,-w1,-0.014)[0], -0.014, P(t1,-w1,-0.014)[2], -1, 0, 0, shadeColor(steel,0.75), t1, 1);
+    mb.vert(P(t1,-w1,0.012)[0], 0.012, P(t1,-w1,0.012)[2], -1, 0, 0, shadeColor(steel,0.75), t1, 0);
+    mb.quad(b, b+1, b+2, b+3);
+    const c = mb.vertexCount;
+    mb.vert(P(t0, w0,0.012)[0], 0.012, P(t0, w0,0.012)[2], 1, 0, 0, edge, t0, 0);
+    mb.vert(P(t0, w0,-0.014)[0], -0.014, P(t0, w0,-0.014)[2], 1, 0, 0, edge, t0, 1);
+    mb.vert(P(t1, w1,-0.014)[0], -0.014, P(t1, w1,-0.014)[2], 1, 0, 0, edge, t1, 1);
+    mb.vert(P(t1, w1,0.012)[0], 0.012, P(t1, w1,0.012)[2], 1, 0, 0, edge, t1, 0);
+    mb.quad(c, c+1, c+2, c+3);
+    // ฮามอน (ร่องคลื่นคมดาบ)
+    if (k % 2 === 0) {
+      const d = mb.vertexCount;
+      const hy = -0.015 + Math.sin(t0 * 22) * 0.004;
+      mb.vert(P(t0, w0*0.7, hy)[0], hy, P(t0, w0*0.7, hy)[2], 0, -1, 0, [0.62,0.70,0.78], t0, 0);
+      mb.vert(P(t0, w0*0.7,-0.014)[0], -0.014, P(t0, w0*0.7,-0.014)[2], 0, -1, 0, [0.62,0.70,0.78], t0, 1);
+      mb.vert(P(t1, w1*0.7,-0.014)[0], -0.014, P(t1, w1*0.7,-0.014)[2], 0, -1, 0, [0.62,0.70,0.78], t1, 1);
+      mb.vert(P(t1, w1*0.7, hy)[0], hy, P(t1, w1*0.7, hy)[2], 0, -1, 0, [0.62,0.70,0.78], t1, 0);
+      mb.quad(d, d+1, d+2, d+3);
+    }
+  }
+  // สึบะ (การ์ดกลม) + ด้าม + โคจิริ
+  mb.cyl(0, -0.06, -0.045, 0.085, 0.085, 0.10, 12, [0.24, 0.22, 0.20], { shade: false });
+  mb.cyl(0, -0.075, -0.36, 0.028, 0.030, 0.31, 8, [0.15, 0.13, 0.12], { tilt: PI/2, shade: false });
+  for (let k = 0; k < 7; k++) {
+    const z = -0.34 + k * 0.043;
+    mb.cyl(0, -0.075, z, 0.033, 0.033, 0.014, 8, [0.42, 0.36, 0.26], { tilt: PI/2, shade: false });
+  }
+  mb.cyl(0, -0.075, -0.38, 0.036, 0.030, 0.025, 8, [0.30, 0.27, 0.22], { tilt: PI/2, shade: false });
+  return mb.build();
+}
+
+// ผมยาวสลวย: เส้นผมหลายชั้นพริ้วตามความยาว (อ้างอิงภาพซามูไรผมยาว)
+function buildHairMesh() {
+  const mb = new MeshBuilder();
+  const dark = [0.085, 0.075, 0.070];
+  for (let k = 0; k < 14; k++) {
+    const a = k * TAU / 14;
+    const x = Math.cos(a) * 0.34, z = Math.sin(a) * 0.32;
+    const len = 0.42 + (k % 4) * 0.13;
+    const sway = 0.06 * Math.sin(k * 1.7);
+    mb.cyl(x, -0.03, z, 0.055, 0.010, len, 6, shadeColor(dark, 0.85 + (k % 3) * 0.08),
+      { tilt: 0, phase: a, shade: false });
+    mb.blob(x + sway, -len, z, 0.045, 0.07, 0.045, 6, 4, shadeColor(dark, 0.9), { shade: false });
+  }
+  mb.blob(0, 0.16, 0, 0.37, 0.24, 0.35, 12, 7, dark, { jitter: 0.08, seed: 3, shade: false });
+  mb.blob(0, 0.34, -0.04, 0.22, 0.12, 0.22, 10, 5, shadeColor(dark, 1.15), { shade: false });
+  return mb.build();
+}
+
+// เครา + หนวด (ซามูไรในภาพมีเครายาว)
+function buildBeardMesh() {
+  const mb = new MeshBuilder();
+  const c = [0.10, 0.09, 0.085];
+  mb.blob(0, -0.20, 0.12, 0.20, 0.22, 0.13, 10, 6, c, { shade: false });
+  for (let k = 0; k < 5; k++) {
+    const x = (k - 2) * 0.075;
+    mb.cyl(x, -0.18, 0.20, 0.030, 0.008, 0.22 + (k % 2) * 0.08, 5,
+      shadeColor(c, 0.9 + k * 0.02), { shade: false });
+  }
+  for (const sx of [-1, 1]) mb.box(sx * 0.11, -0.04, 0.17, 0.15, 0.028, 0.05, c, sx * 0.25, false);
+  return mb.build();
+}
+
+// ฮาโอริคลุมไหล่กว้าง + ชายผ้าพับหลายชั้น
+function buildHaoriMesh() {
+  const mb = new MeshBuilder();
+  const cloth = [0.105, 0.105, 0.115];
+  mb.cyl(0, -0.44, 0, 0.62, 0.46, 0.86, 14, cloth, { capTop: true, capBottom: false, shade: true });
+  for (let k = 0; k < 6; k++) {
+    const a = k * TAU / 6;
+    mb.cyl(Math.cos(a) * 0.50, -0.46, Math.sin(a) * 0.48, 0.10, 0.03, 0.55, 6,
+      shadeColor(cloth, 0.82 + (k % 3) * 0.07), { shade: false });
+  }
+  for (const sx of [-1, 1]) {
+    mb.box(sx * 0.44, -0.10, 0, 0.42, 0.52, 0.44, shadeColor(cloth, 1.12), 0, false);
+    mb.box(sx * 0.26, 0.20, 0.16, 0.20, 0.06, 0.05, [0.55, 0.47, 0.32], 0, false);
+  }
+  return mb.build();
+}
+
 function buildParticleQuad() {
   const mb = new MeshBuilder();
   const base = mb.vertexCount;

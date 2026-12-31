@@ -33,7 +33,8 @@ const FOG_UTIL = `
 // Exponential-squared distance fog with a warm sun in-scattering lobe.
 vec3 applyFog(vec3 col, float dist, vec3 fogCol, float density){
   float f = 1.0 - exp(-pow(dist*density, 2.0));
-  return mix(col, fogCol, clamp(f,0.0,0.94));
+  // ลบหมอกทึบ: จำกัดการผสมไว้ที่ขอบฟ้าไกลสุดเท่านั้น
+  return mix(col, fogCol, clamp(f*0.16,0.0,0.12));
 }
 // Full ACES filmic RRT + ODT fit (Stephen Hill / ACEScg colour matrices).
 vec3 acesInputMat(vec3 v){
@@ -114,7 +115,7 @@ float volumetricVeil(vec3 wp, vec3 cam, float density){
   float d = length(cam-wp);
   float low = exp(-max(wp.y-2.0,0.0)*0.018);
   float f = 1.0-exp(-pow(d*density,2.0) - d*uFogHeight*low*24.0);
-  return clamp(f + uDust*(0.18+0.82*(1.0-exp(-d*0.045))),0.0,1.0);
+  return clamp(f*0.08 + uDust*0.04*(1.0-exp(-d*0.045)),0.0,0.10);
 }
 `;
 
@@ -280,9 +281,9 @@ void main(){
   float eye = smoothstep(1.8,2.8,vCol.r)*(1.0-smoothstep(0.35,0.95,vCol.g));
   lit += vCol*eye*2.4;
   float dist = length(uCamPos-vWorld);
-  lit = applyFog(lit,dist,uFogCol,uFogDensity+uDust*0.0048);
+  lit = applyFog(lit,dist,uFogCol,uFogDensity*0.35+uDust*0.00004);
   float veil = volumetricVeil(vWorld,uCamPos,uFogDensity);
-  lit = mix(lit, uFogCol*(0.86+0.20*uGolden), veil*uDust*0.92*(1.0-eye));
+  lit = mix(lit, uFogCol*(0.86+0.20*uGolden), veil*uDust*0.10*(1.0-eye));
   lit = mix(lit, vCol*2.8+vec3(0.30,0.02,0.01), eye);
   float fade = clamp((dist-uNearFade)*0.35,0.0,1.0);
   outColor = vec4(lit, vParams.y*fade);
@@ -354,11 +355,11 @@ void main(){
   else lit = mix(lit, layeredAtlas(lit,n,vWorld,2.0,0.045,Vg,sh), sand*0.78);
   lit *= mix(vec3(1.0), vec3(1.16,0.98,0.78), uGolden*0.55);
   float dist = length(uCamPos-vWorld);
-  lit = applyFog(lit,dist,uFogCol,uFogDensity*1.06+uDust*0.0052);
+  lit = applyFog(lit,dist,uFogCol,uFogDensity*0.36+uDust*0.00005);
   // Distance haze toward warm canyon air.
-  lit = mix(lit, uFogCol, clamp(dist/900.0,0.0,0.72));
+  lit = mix(lit, uFogCol, clamp(dist/1600.0,0.0,0.16));
   lit = mix(lit, uFogCol*(0.86+0.20*uGolden),
-            volumetricVeil(vWorld,uCamPos,uFogDensity)*uDust*0.92);
+            volumetricVeil(vWorld,uCamPos,uFogDensity)*uDust*0.10);
   outColor = vec4(lit,1.0);
 }`,
     uniforms: ['uVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uLightVP','uShadowMap','uDetail','uStoneTex','uPBRTex','uAtlasTex','uAtlasPBR','uGolden','uDust','uFogHeight','uShadowMap'],
@@ -456,7 +457,7 @@ void main(){
   col += vec3(0.82,0.88,0.86)*foam;
   float dist = length(uCamPos-vWorld);
   col = applyFog(col,dist,uFogCol,uFogDensity*0.85);
-  col = mix(col, uFogCol, uDust*0.90);
+  col = mix(col, uFogCol, uDust*0.04);
   outColor = vec4(col, 0.93);
 }`,
     uniforms: ['uVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uLightVP','uShadowMap','uSceneTex','uReflectTex','uResolution','uWaveAmp','uDust'],
@@ -501,13 +502,13 @@ void main(){
   vec2 cp = d.xz/(max(d.y,0.07)+0.28)*1.15;
   float c = fbm2(cp*0.55+vec2(uTime*0.004,0.0));
   c = smoothstep(0.50,0.78,c)*smoothstep(0.02,0.24,d.y);
-  col = mix(col, mix(uFogCol,vec3(1.0),0.62+uSunCol.r*0.2), c*uCloud*0.46);
+  col = mix(col, mix(uFogCol,vec3(1.0),0.62+uSunCol.r*0.2), c*uCloud*0.22);
   // Stars at night.
   float night = clamp(1.0-uSunCol.r*1.2,0.0,1.0);
   float star = step(0.9988, hash21(floor(d.xz*760.0+d.y*330.0)))*smoothstep(0.05,0.5,d.y);
   col += vec3(0.8,0.86,1.0)*star*night*0.55;
   // ชั่วโมงทอง: ขอบฟ้าส้ม + พายุฝุ่นกลืนท้องฟ้า (ตาโดรนยังรอดผ่านบลูม)
-  col = mix(col, uFogCol*(0.90+0.16*uDust), uDust*0.88);
+  col = mix(col, uFogCol*(0.90+0.16*uDust), uDust*0.05);
   outColor = vec4(col,1.0);
 }`,
     uniforms: ['uVP','uCamPos','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uLightVP','uShadowMap','uSkyTop','uSkyHorizon','uCloud','uDust'],
@@ -531,9 +532,9 @@ in vec3 vWorld;
 out vec4 outColor;
 void main(){
   float h = clamp(vWorld.y/150.0,0.0,1.0);
-  vec3 col = mix(vCol*0.82,uFogCol,0.62-h*0.18);
+  vec3 col = mix(vCol*0.96,uFogCol,0.14-h*0.05);
   col += uSunCol*h*0.035;
-  col = mix(col, uFogCol*(0.86+0.20*uDust), uDust*0.92);
+  col = mix(col, uFogCol*(0.86+0.20*uDust), uDust*0.05);
   outColor = vec4(col,1.0);
 }`,
     uniforms: ['uVP','uTime','uSunDir','uSunCol','uAmbient','uFogCol','uFogDensity','uCamPos','uLightVP','uShadowMap','uDust'],
@@ -666,10 +667,10 @@ void main(){
   vec3 scene = texture(uScene,vUV).rgb;
   float swirl = fbm2(vUV*3.2 + vec2(uTime*0.05,-uTime*0.03));
   vec3 dustCol = vec3(0.72,0.44,0.25)*mix(0.86,1.16,swirl);
-  float veil = clamp(uDust*(0.86+0.10*swirl),0.0,0.97);
+  float veil = clamp(uDust*(0.05+0.02*swirl),0.0,0.06);
   scene = mix(scene, dustCol, veil);
   vec3 bloom = texture(uBloom,vUV).rgb;
-  vec3 c = scene + bloom*uBloomAmt*(1.0+uDust*2.1);
+  vec3 c = scene + bloom*uBloomAmt*(1.0+uDust*0.2);
   c *= uExposure;
   c = acesTone(c);
   // ACES ให้ค่า linear display-referred: ต้องผ่าน sRGB OETF ก่อนส่งจอ

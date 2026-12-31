@@ -130,8 +130,8 @@ check(has(shaderSrc, 'pbrSpec') && has(shaderSrc, 'triplanarPBR') && has(shaderS
   'เชเดอร์ใช้ normal + roughness จริง (PBR)');
 check(has(glAll, 'planarReflection') && has(shaderSrc, 'uReflectTex') && has(mainAll, 'R.planarReflection'),
   'planar reflections: วาดฉากสะท้อนกระจกน้ำ');
-check(has(shaderSrc, 'vParams.x*1.9') && has(glAll, 'threshold: 0.62') && has(mainAll, 'uBloomAmt: 1.08'),
-  'emissive bloom: วัสดุเรืองแสงเข้า pass บลูม');
+check(has(shaderSrc, 'vParams.x*1.9') && has(glAll, 'threshold: 1.05') && has(mainAll, 'uBloomAmt: 0.30'),
+  'emissive bloom: วัสดุเรืองแสงเข้า pass บลูม (เกณฑ์สูงขึ้น → ไม่ฟุ้ง)');
 check(has(readFileSync(root + 'src/js/55_game.js', 'utf8'), "time: 17.15") && has(shaderSrc, 'smoothstep(0.99935, 0.99980, sun)') && has(mainAll, 'shadowSize: QUALITY_PRESETS[1].shadow'),
   'ชั่วโมงทอง + ดวงอาทิตย์ + เงาคมขึ้นตามพรีเซต');
 // ---- รอบที่ 6: ฟีเจอร์แคนยอน --------------------------------------------
@@ -145,7 +145,7 @@ check(has(shaderSrc, 'layeredAtlas') && has(shaderSrc, 'atlasPBR') && has(shader
   'วัสดุชั้นซ้อน: รอยแตกหิน / ริ้วทราย / สีลอกขอบ จาก atlas 4 พรีเซต');
 check(has(shaderSrc, 'uGolden') && has(shaderSrc, 'uDust') && has(shaderSrc, 'uFogHeight')
   && has(shaderSrc, 'volumetricVeil'), 'แสงชั่วโมงทองส้ม + ฝุ่นเชิงปริมาตร + หมอกตามความสูง');
-check(has(shaderSrc, 'float eye =') && has(shaderSrc, 'uDust*2.1'), 'ตาแดงโดรนรอดพายุฝุ่นผ่านบลูม');
+check(has(shaderSrc, 'float eye =') && has(shaderSrc, 'uDust*0.2'), 'ตาแดงโดรนยังเรืองผ่านบลูมแบบใส');
 check(has(gl6, 'drawCharacters(') && has(shaderSrc, 'textureSize(uShadowMap,0)')
   && has(main6, 'const SHADOW_BATCHES'), 'ตัวละครไม่หาย + เงา PCF 9 tap ไม่มีเงาลอย');
 check(has(part6, 'DEBRIS: 14, EMBER: 15') && has(part6, 'PK.FIRE') && has(part6, 'PK.SPARK'),
@@ -205,4 +205,23 @@ const preview = execFileSync('node', ['tools/preview.mjs', 'view', '0', '46', '0
 check(preview.length > 500, 'พรีวิวเรขาคณิตแบบ ASCII ทำงาน', `${preview.length} ตัวอักษร`);
 
 console.log(`\n=== สรุป: ${failed === 0 ? 'ผ่านทุกขั้น ไม่มีบั๊ก' : failed + ' ข้อล้มเหลว'} · index.html ${(statSync(root + 'index.html').size / 1024).toFixed(1)} KB ===`);
-process.exit(failed ? 1 : 0);
+process.exit(failed ? 1 : 0);console.log('=== รอบที่ 7: โมเดลซามูไร / แอนิเมชัน / ปุ่มวิ่ง / ฟิสิกส์ / ลบหมอก ===');
+const ents7 = readFileSync(root + 'src/js/40_entities.js', 'utf8');
+const phys7 = readFileSync(root + 'src/js/15_physics.js', 'utf8');
+const mesh7 = readFileSync(root + 'src/js/20_mesh.js', 'utf8');
+check(has(ents7, 'SAMURAI_PARTS') && has(ents7, 'SAMURAI_PALETTE') && has(ents7, "this.model = 'samurai'")
+  && has(mesh7, 'buildKatanaMesh') && has(mesh7, 'buildHairMesh') && has(mesh7, 'buildBeardMesh')
+  && has(mesh7, 'buildHaoriMesh'), 'โมเดลซามูไรชายใหม่: คาตานะ/ผมยาว/เครา/ฮาโอริ');
+check(has(glAll, "'katana', 'hair', 'beard', 'haori'") && has(mainAll, "'katana', 'hair', 'beard', 'haori'")
+  && has(mainAll, "'katana','hair','beard','haori'"), 'เมชใหม่รีเซ็ต/อัปโหลด/ลงเงาทุกเฟรม');
+check(has(ents7, "case 'jog': case 'run1': case 'run2': case 'run3'") && has(ents7, 'SKILL_POSE_DUR')
+  && has(ents7, 'sampleSkill(') && has(gameSrc, "p.skillAnim = key; p.state = 'skill'"),
+  'แอนิเมชันใช้สกิล / เดิน / จ๊อกกิ้ง / วิ่ง 3 ช่วง / สกิลแต่ละวิชา');
+check(has(phys7, 'RUN_STAGES') && has(phys7, 'class GamePhysics') && has(gameSrc, 'this.physics = new GamePhysics(')
+  && has(gameSrc, 'ph.step(dt,') && has(readFileSync(root + 'tools/build.mjs', 'utf8'), "'15_physics.js'"), 'ระบบฟิสิกส์ถูกรวมเข้าการเคลื่อนที่จริง');
+check(has(uiAll, 'data-act="run"') && has(uiAll, '.hud-run .run-btn') && has(mainAll, "case 'KeyQ': g.toggleRun()")
+  && has(gameSrc, 'toggleRun(') && has(uiAll, 'data-act="jog"'), 'มีปุ่มวิ่ง (3 ช่วง) และปุ่มจ๊อกกิ้ง');
+check(has(gameSrc, 's.fogDensity = 0.00004') && has(mainAll, 'uFogHeight: 0.000015')
+  && has(shaderSrc, 'clamp(f*0.16,0.0,0.12)') && has(mainAll, 'uExposure: 1.42'),
+  'ลบหมอก/ลดบลูม · สว่างขึ้น ดู realistic ขึ้น');
+

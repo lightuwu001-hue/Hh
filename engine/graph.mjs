@@ -27,7 +27,7 @@ export const PASS_GRAPH = [
     textures: ['uSceneTex', 'uReflectTex'], needs: ['refraction', 'planar'] },
   { id: 'particles', target: 'hdr', program: 'part', cull: false, depth: false, needs: ['water'] },
   { id: 'bright', target: 'bloomA', program: 'blur', cull: false, depth: false,
-    needs: ['particles'], reads: 'hdr', threshold: 0.62 },
+    needs: ['particles'], reads: 'hdr', threshold: 1.05 },
   { id: 'blur-h', target: 'bloomB', program: 'blur', cull: false, depth: false, needs: ['bright'], reads: 'bloomA' },
   { id: 'blur-v', target: 'bloomA', program: 'blur', cull: false, depth: false, needs: ['blur-h'], reads: 'bloomB' },
   { id: 'composite', target: 'screen', program: 'composite', cull: false, depth: false,
@@ -62,7 +62,7 @@ export function assertMatchesGame({ glSrc, mainSrc, shaderSrc }) {
     ['shadow pass คูล BACK', glSrc.includes('gl.enable(gl.CULL_FACE);\n    gl.cullFace(gl.BACK);\n    const p = this.progs.shadow.use()')],
     ['ตัวละครสองด้าน', glSrc.includes('drawCharacters(') && glSrc.includes('DYNAMIC_BATCHES')],
     ['planar reflection กลับด้านคูล', glSrc.includes('gl.cullFace(gl.FRONT);')],
-    ['บลูม threshold 0.62', glSrc.includes('threshold: 0.62')],
+    ['บลูม threshold 1.05 (ภาพไม่ฟุ้ง)', glSrc.includes('threshold: 1.05')],
     ['composite ใช้โปรแกรมก่อน uniform', glSrc.includes('const p = this.progs.composite.use();\n    this.applyCommon(p);')],
     ['ลำดับเฟรมครบ', ['shadowPass', 'beginScene', 'drawSky', 'drawFar', 'drawTerrain', 'drawBatches',
       'drawCharacters', 'planarReflection', 'captureRefraction', 'drawWater', 'drawParticles', 'post']

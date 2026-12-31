@@ -61,6 +61,47 @@ const PARTS = [
   [B.HEAD, 'blob', [0, 0.34, -0.10], [0, 0, 0], [0.18, 0.28, 0.16], 3, 'ears', 4],
 ];
 
+/* ------------------------------------------------------------
+ * โมเดลใหม่: ซามูไรชาย ผมยาว เครา ชุดฮาโอริสีดำ ถือดาบคาตานะ
+ * (อ้างอิงภาพตัวอย่าง) แยกจาก PARTS เดิมของ NPC/ศัตรู
+ * ชิ้นส่วน: [bone, geometry, offset, rotation, scale, colour, tag, material]
+ * ---------------------------------------------------------- */
+const SAMURAI_PALETTE = [
+  [0.80, 0.68, 0.56], // 0 ผิวสว่าง
+  [0.105, 0.105, 0.118], // 1 ผ้าฮาโอริ/กิโมโนดำ
+  [0.72, 0.60, 0.50], // 2 ผิว
+  [0.085, 0.075, 0.070], // 3 ผม/เครา
+  [0.15, 0.15, 0.17], // 4 แขนเสื้อ/ฮากามะ
+  [0.70, 0.56, 0.30], // 5 สายโอบิ/ทอง
+  [0.13, 0.12, 0.12], // 6 รองเท้า/ตา
+  [0.86, 0.90, 0.94], // 7 ใบดาบ
+];
+const SAMURAI_PARTS = [
+  [B.HIPS, 'box', [0, 0, 0], [0, 0, 0], [0.42, 0.26, 0.28], 1, '', 0],
+  [B.TORSO, 'box', [0, 0.20, 0], [0, 0, 0], [0.54, 0.58, 0.32], 1, '', 0],
+  [B.TORSO, 'haori', [0, 0.16, 0], [0, 0, 0], [1, 1, 1], 1, 'robe', 0],
+  [B.TORSO, 'box', [0, 0.02, 0], [0, 0, 0], [0.64, 0.12, 0.38], 5, '', 0],
+  [B.TORSO, 'box', [0, 0.44, 0], [0, 0, 0], [0.60, 0.10, 0.34], 5, '', 0],
+  [B.HEAD, 'blob', [0, 0.12, 0], [0, 0, 0], [0.36, 0.40, 0.34], 2, '', 0],
+  [B.HEAD, 'box', [0, 0.10, 0.155], [0, 0, 0], [0.24, 0.045, 0.06], 6, '', 0],
+  [B.HAIR, 'hair', [0, 0.02, -0.02], [0, 0, 0], [1, 1, 1], 3, 'topknot', 4],
+  [B.HEAD, 'beard', [0, 0.02, 0.10], [0, 0, 0], [1, 1, 1], 3, 'topknot', 4],
+  [B.ARML, 'cyl', [0, -0.18, 0], [0, 0, 0], [0.23, 0.42, 0.23], 4, '', 0],
+  [B.FOREL, 'cyl', [0, -0.17, 0], [0, 0, 0], [0.18, 0.38, 0.18], 1, '', 0],
+  [B.HANDL, 'blob', [0, -0.03, 0], [0, 0, 0], [0.13, 0.14, 0.13], 2, '', 0],
+  [B.ARMR, 'cyl', [0, -0.18, 0], [0, 0, 0], [0.23, 0.42, 0.23], 4, '', 0],
+  [B.FORER, 'cyl', [0, -0.17, 0], [0, 0, 0], [0.18, 0.38, 0.18], 1, '', 0],
+  [B.HANDR, 'blob', [0, -0.03, 0], [0, 0, 0], [0.13, 0.14, 0.13], 2, '', 0],
+  [B.LEGL, 'cyl', [0, -0.22, 0], [0, 0, 0], [0.26, 0.48, 0.26], 4, '', 0],
+  [B.SHINL, 'cyl', [0, -0.21, 0], [0, 0, 0], [0.21, 0.46, 0.21], 1, '', 0],
+  [B.FOOTL, 'box', [0, -0.02, 0.08], [0, 0, 0], [0.24, 0.13, 0.38], 6, '', 0],
+  [B.LEGR, 'cyl', [0, -0.22, 0], [0, 0, 0], [0.26, 0.48, 0.26], 4, '', 0],
+  [B.SHINR, 'cyl', [0, -0.21, 0], [0, 0, 0], [0.21, 0.46, 0.21], 1, '', 0],
+  [B.FOOTR, 'box', [0, -0.02, 0.08], [0, 0, 0], [0.24, 0.13, 0.38], 6, '', 0],
+  [B.ROBE, 'cyl', [0, -0.20, 0], [0, 0, 0], [0.66, 0.56, 0.66], 4, 'robe', 0],
+  [B.SWORD, 'katana', [0, 0, 0], [0, 0, 0], [1, 1, 1], 7, 'sword', 7],
+];
+
 const DEFAULT_PALETTE = [
   [0.82, 0.78, 0.68], // 0 skin/light
   [0.30, 0.42, 0.52], // 1 robe main
@@ -123,7 +164,8 @@ class Character {
     const em = opts.emissive === undefined ? this.emissive : opts.emissive;
     this.computeBones();
     const flash = this.hitFlash > 0 ? Math.min(1, this.hitFlash * 4) : 0;
-    for (const part of PARTS) {
+    const parts = this.model === 'samurai' ? SAMURAI_PARTS : PARTS;
+    for (const part of parts) {
       if (part[6] && !this.tags[part[6]]) continue;
       const [bone, g, off, rot, sc, ci] = part;
       const batch = batches[g];
@@ -181,6 +223,32 @@ function sampleAnim(ch, state, t, speed = 1) {
       ch.poseSet(B.ARML, -Math.sin(f) * amp * 0.85, 0, 0.09);
       ch.poseSet(B.ARMR, Math.sin(f) * amp * 0.85, 0, -0.09);
       ch.poseSet(B.FOREL, -0.25, 0, 0); ch.poseSet(B.FORER, -0.25, 0, 0);
+      break;
+    }
+    // ---- เดิน / จ๊อกกิ้ง / วิ่ง 3 ช่วง (เร่งตัว · ทรงตัว · พุ่งตัว) ----
+    case 'jog': case 'run1': case 'run2': case 'run3': {
+      const cfg = { jog: { f: 8.0, amp: 0.62, lean: 0.07, arm: 0.70, bob: 0.030 },
+        run1: { f: 8.4, amp: 0.72, lean: 0.10, arm: 0.80, bob: 0.038 },
+        run2: { f: 11.0, amp: 0.85, lean: 0.18, arm: 0.95, bob: 0.048 },
+        run3: { f: 13.6, amp: 1.02, lean: 0.30, arm: 1.12, bob: 0.058 } }[state];
+      const f = w * cfg.f;
+      const step = Math.sin(f), lift = Math.max(0, -step);
+      ch.poseSet(B.HIPS, cfg.lean, 0.045 * Math.sin(f), 0.055 * Math.sin(f));
+      ch.poseSet(B.TORSO, cfg.lean * 1.15, -0.09 * step, 0);
+      ch.poseSet(B.HEAD, -cfg.lean * 0.75, 0.03 * Math.sin(f * 0.5), 0);
+      ch.poseSet(B.LEGL, step * cfg.amp, 0, 0.04);
+      ch.poseSet(B.LEGR, -step * cfg.amp, 0, -0.04);
+      ch.poseSet(B.SHINL, Math.max(0, -step) * cfg.amp * 0.95, 0, 0);
+      ch.poseSet(B.SHINR, Math.max(0, step) * cfg.amp * 0.95, 0, 0);
+      ch.poseSet(B.FOOTL, -lift * 0.25, 0, 0); ch.poseSet(B.FOOTR, -Math.max(0, step) * 0.25, 0, 0);
+      ch.poseSet(B.ARML, -step * cfg.arm, 0, 0.14);
+      ch.poseSet(B.ARMR, step * cfg.arm, 0, -0.14);
+      ch.poseSet(B.FOREL, -0.55 - 0.12 * lift, 0, 0);
+      ch.poseSet(B.FORER, -0.55 - 0.12 * Math.max(0, step), 0, 0);
+      ch.poseSet(B.HAIR, -cfg.lean * 0.55, 0.10 * Math.sin(f * 0.5), 0);
+      ch.poseSet(B.ROBE, cfg.lean * 0.4, 0, 0.05 * step);
+      // มือขวากำดาบคาตานะไว้ตลอดช่วงวิ่ง
+      ch.poseSet(B.SWORD, -0.35 - cfg.lean * 0.3, 0.10, 0.12);
       break;
     }
     case 'air': {
@@ -300,10 +368,80 @@ function sampleAttack(ch, key, t) {
   ch.poseAdd(B.LEGL, 0.16, 0, 0.05); ch.poseAdd(B.LEGR, -0.16, 0, -0.05);
 }
 
+/* ------------------------------------------------------- skill poses ---- */
+// แอนิเมชันเฉพาะวิชาแต่ละวิชา (แยกจาก sampleAttack เพื่อให้สกิลมีท่าของตัวเอง)
+const SKILL_POSE_DUR = { wave: 0.62, dash: 0.44, palm: 0.68, heal: 1.10 };
+function sampleSkill(ch, key, t) {
+  const d = SKILL_POSE_DUR[key] || 0.6;
+  const u = clamp01(t / d);
+  const wind = easeOutCubic(clamp01(u / 0.28));
+  const strike = clamp01((u - 0.22) / 0.34);
+  const fade = easeOutCubic(clamp01((u - 0.60) / 0.40));
+  const sw = Math.sin(strike * PI);
+  ch.clearPose();
+  switch (key) {
+    case 'wave': { // ฟันคลื่นดาบ: จับดาบสองมือแล้วปัดออกด้านหน้า
+      ch.poseSet(B.HIPS, 0.10, -0.35 * wind + 0.55 * strike, 0);
+      ch.poseSet(B.TORSO, 0.12 - 0.25 * sw, -0.40 * wind + 0.80 * strike, 0);
+      ch.poseSet(B.ARMR, -1.75 * wind + 1.45 * strike, 0, -0.30);
+      ch.poseSet(B.FORER, -0.85 + 0.55 * strike, 0, 0);
+      ch.poseSet(B.ARML, -1.30 * wind + 0.90 * strike, 0, 0.42);
+      ch.poseSet(B.FOREL, -0.70, 0, 0);
+      ch.poseSet(B.SWORD, -0.20 + 1.15 * strike, 0, -0.15 * sw);
+      ch.poseSet(B.LEGL, -0.30 * sw, 0, 0); ch.poseSet(B.LEGR, 0.28 * sw, 0, 0);
+      break;
+    }
+    case 'dash': { // พุ่งตัวต่ำ ดาบชี้ไปข้างหลัง
+      const k = Math.sin(u * PI);
+      ch.poseSet(B.HIPS, 0.70 * k, 0, 0);
+      ch.poseSet(B.TORSO, 0.75 * k, 0.18 * k, 0);
+      ch.poseSet(B.ARMR, -0.30 - 1.20 * k, 0, -0.55);
+      ch.poseSet(B.FORER, -1.10, 0, 0);
+      ch.poseSet(B.ARML, 0.90 * k, 0, 0.60);
+      ch.poseSet(B.SWORD, 1.20 * k, 0, 0);
+      ch.poseSet(B.LEGL, -0.85 * k, 0, 0); ch.poseSet(B.LEGR, 0.80 * k, 0, 0);
+      ch.poseSet(B.SHINL, 0.65 * k, 0, 0); ch.poseSet(B.SHINR, 0.50 * k, 0, 0);
+      ch.poseSet(B.HAIR, -0.55 * k, 0, 0);
+      break;
+    }
+    case 'palm': { // ฝ่ามือสะบัดชี่: มือซ้ายยื่น ขวากุมดาบต่ำ
+      ch.poseSet(B.HIPS, 0.06, 0, 0.04 * Math.sin(u * PI * 3));
+      ch.poseSet(B.TORSO, -0.15 + 0.12 * sw, -0.18 * wind + 0.25 * strike, 0);
+      ch.poseSet(B.ARML, -1.85 * wind + 0.95 * strike, 0, 0.28);
+      ch.poseSet(B.FOREL, -1.35 * wind + 1.15 * strike, 0, 0);
+      ch.poseSet(B.HANDL, -0.25, 0.30 * Math.sin(u * PI), 0);
+      ch.poseSet(B.ARMR, -0.45, 0, -0.35);
+      ch.poseSet(B.FORER, -0.80, 0, 0);
+      ch.poseSet(B.SWORD, 0.55, 0, 0.25);
+      ch.poseSet(B.LEGL, -0.22, 0, 0.10); ch.poseSet(B.LEGR, 0.18, 0, -0.10);
+      break;
+    }
+    case 'heal': { // นั่งสมาธิ ชักดาบปักพื้น ดึงชี่เข้าลำตัว
+      const k = Math.min(1, u * 4);
+      ch.poseSet(B.HIPS, 0, 0, 0);
+      ch.poseSet(B.LEGL, -1.30 * k, 0, 0.68 * k); ch.poseSet(B.LEGR, -1.30 * k, 0, -0.68 * k);
+      ch.poseSet(B.SHINL, 2.0 * k, 0, 0); ch.poseSet(B.SHINR, 2.0 * k, 0, 0);
+      ch.poseSet(B.ARMR, -1.25, 0, -0.30);
+      ch.poseSet(B.FORER, -1.0, 0, 0);
+      ch.poseSet(B.ARML, -1.10, 0, 0.45);
+      ch.poseSet(B.FOREL, -1.35 + 0.25 * Math.sin(u * PI * 4), 0, 0);
+      ch.poseSet(B.TORSO, -0.06 + 0.03 * Math.sin(u * PI * 3), 0, 0);
+      ch.poseSet(B.SWORD, 0.85, 0, -0.10);
+      break;
+    }
+    default: sampleAttack(ch, 'cast', t);
+  }
+  ch.poseAdd(B.ROBE, 0, 0, 0.04 * Math.sin(u * PI * 2));
+}
+
 /* ------------------------------------------------------------ Player ---- */
 class Player extends Character {
   constructor(opts = {}) {
     super({ ...opts, tags: { robe: true, topknot: true, sword: true, cape: false }, hp: 120 });
+    this.model = 'samurai';
+    this.palette = SAMURAI_PALETTE.map((c) => c.slice());
+    this.gait = 'idle'; this.runStage = 0; this.runTime = 0;
+    this.skillAnim = null; this.runHeld = false;
     this.stamina = 100; this.maxStamina = 100;
     this.qi = 60; this.maxQi = 60;
     this.coin = 80; this.level = 1; this.xp = 0;
@@ -330,7 +468,7 @@ class Player extends Character {
     if (this.comboT === 0) this.combo = 0;
     for (const k in this.skillCD) this.skillCD[k] = Math.max(0, this.skillCD[k] - dt);
     // Regen
-    const idleRegen = this.state === 'idle' || this.state === 'walk';
+    const idleRegen = (this.state === 'idle' || this.state === 'walk') && !this.sprinting;
     this.stamina = clamp(this.stamina + dt * (idleRegen ? 19 : 8), 0, this.maxStamina);
     this.qi = clamp(this.qi + dt * (this.state === 'meditate' ? 9 : 1.7), 0, this.maxQi);
 
@@ -350,9 +488,9 @@ class Player extends Character {
     } else if (this.state === 'hit') {
       sampleAnim(this, 'hit', this.stateT, 1);
       if (this.stateT > 0.32) this.state = 'idle';
-    } else if (this.state === 'cast') {
-      sampleAnim(this, 'cast', this.stateT, 1);
-      if (this.stateT > 0.72) this.state = 'idle';
+    } else if (this.state === 'cast' || this.state === 'skill') {
+      sampleSkill(this, this.skillAnim || 'wave', this.stateT);
+      if (this.stateT > (SKILL_POSE_DUR[this.skillAnim] || 0.72)) { this.state = 'idle'; this.stateT = 0; }
     } else if (this.state === 'meditate') {
       sampleAnim(this, 'meditate', this.animT, 1);
     } else if (this.state === 'dead') {
@@ -360,7 +498,8 @@ class Player extends Character {
     } else if (this.airborne) {
       sampleAnim(this, 'air', this.animT, 1);
     } else {
-      sampleAnim(this, this.moving ? (this.sprinting ? 'run' : 'walk') : 'idle', this.animT, this.sprinting ? 1 : 1);
+      const gait = this.moving ? (this.gait || (this.sprinting ? 'run2' : 'walk')) : 'idle';
+      sampleAnim(this, gait, this.animT, 1);
     }
   }
   canAct() { return !this.dead && this.state !== 'attack' && this.state !== 'dodge' && this.state !== 'hit' && this.gcd <= 0; }

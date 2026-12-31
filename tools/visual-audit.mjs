@@ -106,8 +106,8 @@ check(vals.ผนังถูกแดด - vals.เงา > 0.25, 'แสง/�
 check(vals.ดวงอาทิตย์ > 0.98, 'ดวงอาทิตย์สว่างจนเข้าบลูม');
 check(has(shader, 'smoothstep(0.99935, 0.99980, sun)') && has(shader, 'pow(sun, 420.0)'),
   'มีจานดวงอาทิตย์ + ฮาโล 3 ชั้น');
-check(has(gameSrc, 'lerp(0.36, 1.42, day)') && has(gameSrc, 'lerp(0.20, 0.34, day)'),
-  'แดดแรงกว่าแอมเบียนต์ตอนกลางวัน');
+check(has(gameSrc, 'lerp(0.36, 1.42, day)') && has(gameSrc, 'lerp(0.28, 0.52, day)'),
+  'แดดแรงกว่าแอมเบียนต์ตอนกลางวัน · แอมเบียนต์สว่างขึ้น');
 
 /* --------------------------------------------- 3. render passes ---------- */
 console.log('=== 3 · โครงสร้าง pass ===');
@@ -118,7 +118,8 @@ check(has(glSrc, 'gl.enable(gl.CULL_FACE);\n    gl.cullFace(gl.BACK);\n    const
   'shadow pass คูลเหมือน pass หลัก → ไม่มีเงาที่สร้างขึ้นมาเองจากด้านหลัง');
 check(has(glSrc, 'gl.cullFace(gl.FRONT);          // mirrored geometry reverses winding'),
   'planar reflection กลับด้านคูลให้ตรงกระจก');
-check(has(mainSrc, 'uBloomAmt: 1.08'), 'emissive bloom แรงขึ้น');
+check(has(mainSrc, 'uBloomAmt: 0.30') && has(glSrc, 'threshold: 1.05'),
+  'ลดบลูม/เกณฑ์แสง → ภาพไม่ฟุ้ง แต่ยังมีไฮไลต์');
 check(has(shader, 'vec3 refl = mix(mix(sceneRefl, skyRefl, 0.58), mix(planar, skyRefl, 0.12), 0.90);'),
   'น้ำใช้ภาพสะท้อนจริงเป็นหลัก');
 check(has(gameSrc, 'bufferSkill') && has(read('src/js/60_ui.js'), 'g.bufferSkill(act)'),
@@ -162,8 +163,9 @@ check(has(gameSrc, 'time: 17.15') && has(gameSrc, 'golden: 0.92') && has(shader,
 check(has(shader, 'float eye = smoothstep(1.8,2.8,vCol.r)') && has(shader, 'uDust')
   && has(shader, 'volumetricVeil') && has(shader, 'uFogHeight'),
   'พายุฝุ่นเชิงปริมาตร + หมอกตามความสูง · ตาแดงโดรนรอด');
-check(has(shader, 'vec3 dustCol = vec3(0.72,0.44,0.25)') && has(shader, 'bloom*uBloomAmt*(1.0+uDust*2.1)'),
-  'ฝุ่นกลืนภาพ แต่บลูมตาโดรนยังเห็น');
+check(has(shader, 'vec3 dustCol = vec3(0.72,0.44,0.25)') && has(shader, 'bloom*uBloomAmt*(1.0+uDust*0.2)')
+  && has(shader, 'veil = clamp(uDust*(0.05+0.02*swirl),0.0,0.06)'),
+  'ลบหมอก/ฝุ่นทึบ แต่ยังมีอนุภาคฝุ่น + ตาแดงโดรนเรือง');
 check(has(partSrc, 'DEBRIS: 14, EMBER: 15') && has(partSrc, 'PK.DEBRIS'),
   'ไฟ / ประกายไฟ / เศษหินปลิว');
 check(has(main2, 'ATMOS, MAPSYNTH_PRESETS, SETTS') && has(read('tools/build.mjs'), 'atmosphereIndex')
@@ -186,6 +188,70 @@ check(S.includes('cliff') && S.includes('drone') && S.includes('rifle') && S.inc
   'โมเดลใหม่ลงเงาด้วย');
 check(has(glSrc, 'DYNAMIC_BATCHES') && has(main2, "B.rifle.addTRS(pl.pos.x"),
   'ปืนสลักหลัง + ตัวละครอัปโหลดเองทุกเฟรม');
+
+/* ---- 7. โมเดลซามูไรใหม่ + แอนิเมชัน + วิ่ง 3 ช่วง + ฟิสิกส์จริง ---- */
+console.log('=== 7 · ซามูไรถือคาตานะ / แอนิเมชัน / ปุ่มวิ่ง / ฟิสิกส์ ===');
+const ents = read('src/js/40_entities.js'), ui = read('src/js/60_ui.js');
+check(C.SAMURAI_PARTS.length >= 20 && C.SAMURAI_PARTS.some((x) => x[1] === 'katana')
+  && C.SAMURAI_PARTS.some((x) => x[1] === 'hair') && C.SAMURAI_PARTS.some((x) => x[1] === 'haori')
+  && C.SAMURAI_PARTS.some((x) => x[1] === 'beard'),
+  `โมเดลซามูไรใหม่ ${C.SAMURAI_PARTS.length} ชิ้น · คาตานะ/ผมยาว/เครา/ฮาโอริ`);
+const geos = ['katana', 'hair', 'beard', 'haori'];
+check(geos.every((g) => world.partGeos[g] && world.partGeos[g].i.length > 600)
+  && geos.every((g) => has(read('src/js/25_layout.js'), g + ': build'))
+  && geos.every((g) => has(glSrc, g + ': M(world.partGeos.')) && geos.every((g) => has(glSrc, "'" + g + "'")),
+  '4 เมชใหม่ถูกสร้าง/อัปโหลด/อยู่ใน DYNAMIC_BATCHES จริง');
+const tri = Object.fromEntries(geos.map((g) => [g, world.partGeos[g].i.length / 3]));
+console.log(`       คาตานะ ${tri.katana} · ผม ${tri.hair} · เครา ${tri.beard} · ฮาโอริ ${tri.haori} สามเหลี่ยม`);
+check(has(ents, "this.model = 'samurai'") && has(ents, 'SAMURAI_PALETTE')
+  && has(ents, "const parts = this.model === 'samurai' ? SAMURAI_PARTS : PARTS;"),
+  'Player ใช้โมเดลใหม่ (NPC/ศัตรูยังใช้โมเดลเดิม)');
+// ตัวอย่างท่าทางจริง: pose finite และต่างกันในแต่ละแอนิเมชัน
+const dummy = new C.Character({ x: 0, y: 0, z: 0, tags: { robe: 1, topknot: 1, sword: 1 } });
+const gaits = ['idle', 'walk', 'jog', 'run1', 'run2', 'run3'];
+const sigs = {};
+for (const g of gaits) {
+  C.sampleAnim(dummy, g, 0.37, 1);
+  sigs[g] = Array.from(dummy.pose).map((x) => Math.round(x * 1000) / 1000).join(',');
+  check(Array.from(dummy.pose).every(Number.isFinite), `ท่า ${g}: ไม่มี NaN`);
+}
+check(new Set(gaits.map((g) => sigs[g])).size === gaits.length, 'เดิน/จ๊อกกิ้ง/วิ่ง 3 ช่วง มีท่าต่างกันจริง');
+const skillKeys = Object.keys(C.SKILL_POSE_DUR);
+const ssigs = skillKeys.map((k) => { C.sampleSkill(dummy, k, 0.22); return Array.from(dummy.pose).join(','); });
+check(ssigs.every((x) => x.split(',').every((v) => Number.isFinite(+v))), 'ท่าสกิลทุกวิชาไม่มี NaN');
+check(new Set(ssigs).size === skillKeys.length, `แอนิเมชันสกิล ${skillKeys.length} วิชาแตกต่างกัน`);
+check(has(gameSrc, "p.skillAnim = key; p.state = 'skill'") && has(ents, "this.state === 'skill'")
+  && has(ui, 'g.useSkill(act)'), 'ใช้สกิลแล้วเรียก sampleSkill จริง (ผสานสกิลกับโมเดล)');
+check(C.RUN_STAGES.length === 3 && C.RUN_STAGES.every((x, i, a) => i === 0 || x.speed > a[i - 1].speed)
+  && C.runStageFor(0.2).id === 1 && C.runStageFor(1.2).id === 2 && C.runStageFor(4).id === 3,
+  'วิ่ง 3 ช่วง: เร่งตัว → ทรงตัว → พุ่งตัว (ความเร็วเพิ่มตามลำดับ)');
+check(has(gameSrc, 'toggleRun(') && has(ui, 'data-act="run"') && has(ui, '.hud-run .run-btn')
+  && has(mainSrc, "case 'KeyQ': g.toggleRun()") && has(ui, "case 'run': g.toggleRun()"),
+  'มีปุ่มวิ่งบน HUD + จอสัมผัส + คีย์ Q (และ Shift เดิม)');
+check(has(gameSrc, 'toggleJog(') && has(ui, 'data-act="jog"') && has(ents, "case 'jog':"),
+  'มีปุ่ม/ท่าเดินแบบจ๊อกกิ้ง');
+// ฟิสิกส์: gravity/ชน/พื้น/raycast ทำงานกับตัวเลขจริง
+const phys = new C.GamePhysics({ terrain: () => 0, gravity: 20, substeps: 3 });
+phys.addObstacle(2, 0, 0.8, 0, 3);
+const body = phys.addBody({ x: 0, y: 4, z: 0, radius: 0.4 });
+for (let k = 0; k < 20; k++) phys.step(0.05, (b) => { b.vx = 0; b.vz = 0; });
+check(Math.abs(body.y) < 0.01 && body.grounded, `แรงโน้มถ่วง + ชนพื้น (y=${body.y.toFixed(3)})`);
+check(phys.jump(body, 7.6) && body.vy > 0, 'กระโดดส่งแรงเข้า physics');
+for (let k = 0; k < 2; k++) phys.step(0.05, () => {});
+check(body.y > 0 && !body.grounded, 'ลอยตัวจริงหลังกระโดด');
+const rb = phys.addBody({ x: 0, y: 0, z: 0, radius: 0.4 });
+for (let k = 0; k < 10; k++) phys.step(0.05, (b) => { if (b === rb) { b.vx = 8; b.vz = 0; } });
+check(rb.x <= 2 - 0.8 - 0.4 + 0.02, `ชนทรงกระบอกไม่ทะลุ (x=${rb.x.toFixed(2)})`);
+check(!!phys.raycast({ x: 0, y: 8, z: 0 }, { x: 0, y: -1, z: 0 }, 30), 'raycast หาพื้นได้');
+check(has(gameSrc, 'this.physics = new GamePhysics(') && has(gameSrc, 'ph.step(dt,')
+  && has(gameSrc, 'p.pos.x = b.x') && has(read('tools/build.mjs'), "'15_physics.js'"),
+  'Game.update เรียกระบบฟิสิกส์ทุกเฟรมจริง (ไม่ใช่มีแค่โมดูล)');
+// ลบหมอก / สว่าง / realism
+check(has(gameSrc, 's.fogDensity = 0.00004') && has(shader, 'clamp(f*0.16,0.0,0.12)')
+  && has(mainSrc, 'uFogHeight: 0.000015') && has(glSrc, 'threshold: 1.05'),
+  'ลบหมอก + ลด height fog + ลดบลูม → ภาพคมชัด');
+check(has(gameSrc, 'lerp(0.28, 0.52, day)') && has(mainSrc, 'uExposure: 1.42')
+  && has(mainSrc, 'uVignette: 0.18'), 'สว่างขึ้น / ขอบมืดลดลง / ยังผ่าน ACES+sRGB');
 
 console.log(`\n=== สรุป audit ภาพ: ${failed ? failed + ' ข้อล้มเหลว' : 'ผ่านทุกข้อ'} ===`);
 process.exit(failed ? 1 : 0);

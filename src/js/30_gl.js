@@ -181,7 +181,7 @@ class PBatch {
   }
 }
 
-const DYNAMIC_BATCHES = ['box', 'blob', 'cyl', 'sword', 'drone', 'rifle'];
+const DYNAMIC_BATCHES = ['box', 'blob', 'cyl', 'sword', 'katana', 'hair', 'beard', 'haori', 'drone', 'rifle'];
 
 const INST_ATTRS = [
   [4, 4, 0], [5, 4, 4], [6, 4, 8], [7, 4, 12], [8, 3, 16], [9, 3, 19],
@@ -267,6 +267,8 @@ class Renderer {
       blob: M(world.partGeos.blob, true),
       cyl: M(world.partGeos.cyl, true),
       sword: M(world.partGeos.sword, true),
+      katana: M(world.partGeos.katana, true), hair: M(world.partGeos.hair, true),
+      beard: M(world.partGeos.beard, true), haori: M(world.partGeos.haori, true),
       cliff: M(buildCliffCubeMesh(14), true),
       drone: M(buildDroneMesh(), true),
       rifle: M(buildRifleMesh(), true),
@@ -295,13 +297,13 @@ class Renderer {
 
     this.common = {
       uSunDir: [0.4, 0.8, 0.3], uSunCol: [1.0, 0.92, 0.78], uAmbient: [0.36, 0.40, 0.46],
-      uFogCol: [0.62, 0.68, 0.70], uFogDensity: 0.0016, uTime: 0,
+      uFogCol: [0.86, 0.88, 0.90], uFogDensity: 0.00004, uTime: 0,
       uCamPos: [0, 20, 50], uVP: m4(), uLightVP: m4(),
       uSkyTop: [0.18, 0.32, 0.48], uSkyHorizon: [0.72, 0.76, 0.74], uCloud: 0.65,
-      uExposure: 1.12, uBloomAmt: 0.72, uVignette: 0.85, uTint: [1, 1, 1], uNearFade: 0.4,
+      uExposure: 1.42, uBloomAmt: 0.30, uVignette: 0.18, uTint: [1, 1, 1], uNearFade: 0.4,
       uCamRight: [1, 0, 0], uCamUp: [0, 1, 0],
       uDetail: 0.85, uSSS: 1, uResolution: [1280, 720], uWaveAmp: 1,
-      uFogHeight: 0.0022,
+      uFogHeight: 0.000015,
     };
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
@@ -581,7 +583,7 @@ class Renderer {
   post() {
     const gl = this.gl, bw = this.bloomA.w, bh = this.bloomA.h;
     // Bright extract + first blur
-    this.drawQuad(this.bloomA, this.hdr.tex, { dir: [1 / bw, 0], threshold: 0.62 });
+    this.drawQuad(this.bloomA, this.hdr.tex, { dir: [1 / bw, 0], threshold: 1.05 });
     this.drawQuad(this.bloomB, this.bloomA.tex, { dir: [1.4 / bw, 0], threshold: 0 });
     this.drawQuad(this.bloomA, this.bloomB.tex, { dir: [0, 1.4 / bh], threshold: 0 });
     // Final composite to screen

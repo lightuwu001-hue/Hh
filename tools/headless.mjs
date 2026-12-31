@@ -187,7 +187,7 @@ check(X.game.player.state === 'attack', 'mobile attack button triggers attack');
 const exposure = compositeUniform('uExposure');
 check(typeof exposure === 'number' && exposure > 0, 'composite uExposure is actually uploaded (not black screen)',
   `uExposure=${exposure}`);
-check(JSON.stringify(compositeUniform('uTint')) === '[1.04,1.01,0.98]', 'composite uTint uploaded (daylight warmth)');
+check(JSON.stringify(compositeUniform('uTint')) === '[1.02,1.01,1]', 'composite uTint uploaded (clear daylight)');
 // ---- ตรวจโครงสร้างจริงของแต่ละ pass ----
 const R = X.R;
 check(fbInfo.get(R.reflect.fb) && !!fbInfo.get(R.reflect.fb).depth,
@@ -214,8 +214,10 @@ check(Number.isFinite(X.game.state.golden) && Number.isFinite(X.game.state.dust)
   'golden-hour / volumetric dust / height-fog uniforms uploaded');
 check(X.ATMOS.length >= 50 && X.MAPSYNTH_PRESETS.length >= 100 && X.SETTS.length >= 100,
   '54 atmosphere techniques, MapSynth presets and stone trace are embedded and exposed');
-check(B.box.n > 0 && B.blob.n > 0 && B.cyl.n > 0 && B.sword.n > 0,
-  'player model emits box/blob/cyl/sword parts', `box=${B.box.n} blob=${B.blob.n} cyl=${B.cyl.n} sword=${B.sword.n}`);
+check(B.box.n > 0 && B.blob.n > 0 && B.cyl.n > 0 && B.katana.n > 0 && B.hair.n > 0
+  && B.beard.n > 0 && B.haori.n > 0,
+  'new samurai model emits box/blob/cyl/katana/hair/beard/haori parts',
+  `box=${B.box.n} blob=${B.blob.n} cyl=${B.cyl.n} katana=${B.katana.n} hair=${B.hair.n} beard=${B.beard.n} haori=${B.haori.n}`);
 // ---- เอฟเฟกต์สกิล: กดปุ่ม MOBA แล้วต้องมีอนุภาคจริง ----
 const p0 = X.game.particles.n;
 w.document.querySelector('.t-skill').dispatchEvent(new w.Event('pointerdown', { bubbles: true, cancelable: true }));
@@ -382,6 +384,67 @@ check(p.hp >= 1 && p.hp <= p.maxHp && p.qi >= 0 && p.coin === 0 && p.maxHp === 1
 check(Object.values(p.skillCD).every((v) => v === 0) && p.gcd === 0, 'load resets cooldowns');
 p.skillCD.wave = 7; g.respawn();
 check(p.skillCD.wave === 0 && p.gcd === 0, 'respawn resets cooldowns');
+
+// ---- ตรวจการใช้งานจริงหลัง build: ปุ่มวิ่ง 3 ช่วง / จ๊อกกิ้ง / สกิล / ฟิสิกส์ / หมอก ----
+g.state.paused = false; g.state.dead = false;
+p.dead = false; p.hp = p.maxHp; p.stamina = 100; p.qi = 60;
+p.state = 'idle'; p.stateT = 0; p.gcd = 0; p.invuln = 0; p.runTime = 0;
+for (const k in p.skillCD) p.skillCD[k] = 0;
+g.runToggle = false; g.jogToggle = false;
+const runBtn = w.document.querySelector('.hud-run .run-btn');
+const jogBtn = w.document.querySelector('.hud-run .jog-btn');
+const tRun = w.document.querySelector('.t-run');
+check(!!runBtn && !!jogBtn && !!tRun, 'run/jog buttons exist in the built HTML');
+runBtn.dispatchEvent(new w.Event('click', { bubbles: true }));
+check(g.runToggle === true, 'HUD run button actually enables the run system');
+key('KeyW');
+await frames(12);
+const pose1 = Array.from(p.pose).join(',');
+check(p.sprinting && p.runStage === 1 && p.gait === 'run1', 'run stage 1 (เร่งตัว) while moving',
+  `stage=${p.runStage} gait=${p.gait}`);
+await frames(55);
+const pose2 = Array.from(p.pose).join(',');
+check(p.runStage === 2 && p.gait === 'run2', 'run stage 2 (ทรงตัว)', `stage=${p.runStage} gait=${p.gait}`);
+await frames(160);
+const pose3 = Array.from(p.pose).join(',');
+check(p.runStage === 3 && p.gait === 'run3', 'run stage 3 (พุ่งตัว)', `stage=${p.runStage} gait=${p.gait}`);
+console.log(`run poses (HIPS lean): ${[pose1,pose2,pose3].map(x=>x.split(',')[3]).join(' / ')} · runTime=${p.runTime.toFixed(2)}s`);
+check(new Set([pose1, pose2, pose3]).size === 3
+  && [pose1, pose2, pose3].every((x) => x.split(',').every((v) => Number.isFinite(+v))),
+  'all 3 run phases produce distinct finite skeletal poses');
+check(p.stamina < 100, 'running consumes stamina', `stamina=${p.stamina.toFixed(1)}`);
+const runBtnLabel = runBtn.querySelector('.run-stage');
+check(runBtn.classList.contains('on') && runBtnLabel && /ช่วง 3/.test(runBtnLabel.textContent),
+  'run button shows active state and live phase', runBtnLabel ? runBtnLabel.textContent : '-');
+tRun.dispatchEvent(new w.Event('pointerdown', { bubbles: true, cancelable: true }));
+check(g.runToggle === false, 'touch run button toggles the run system off');
+key('KeyW', false); await frames(2);
+jogBtn.dispatchEvent(new w.Event('click', { bubbles: true }));
+key('KeyW'); await frames(10);
+check(g.jogToggle && !p.sprinting && p.gait === 'jog', 'jog button produces the jog animation',
+  `gait=${p.gait}`);
+key('KeyW', false); jogBtn.dispatchEvent(new w.Event('click', { bubbles: true }));
+// สกิลแต่ละวิชาต้องมีแอนิเมชันของตัวเองจริง ๆ ขณะเล่น
+const skillPose = {};
+for (const k of ['wave', 'dash', 'palm', 'heal']) {
+  p.state = 'idle'; p.stateT = 0; p.gcd = 0; p.qi = 60; p.skillCD[k] = 0;
+  check(g.useSkill(k) === true, `skill ${k} fires from the built game`);
+  await frames(4);
+  skillPose[k] = Array.from(p.pose).join(',');
+  check(p.state === 'skill' && p.skillAnim === k && p.skillCD[k] > 0,
+    `skill ${k} drives its own animation state`, `state=${p.state} anim=${p.skillAnim}`);
+}
+await frames(60);
+check(new Set(Object.values(skillPose)).size === 4
+  && Object.values(skillPose).every((x) => x.split(',').every((v) => Number.isFinite(+v))),
+  '4 different skill animations, all finite');
+check(g.physics.steps > 0 && g.body && Number.isFinite(g.body.y) && g.body.grounded,
+  'physics world steps and grounds the player every frame', `steps=${g.physics.steps} y=${g.body.y.toFixed(2)}`);
+check(!!g.physics.raycast({ x: p.pos.x, y: p.pos.y + 10, z: p.pos.z }, { x: 0, y: -1, z: 0 }, 30),
+  'physics raycast usable in the running game');
+check(g.state.fogDensity < 0.0002 && X.R.common.uBloomAmt < 0.5 && X.R.common.uVignette < 0.3
+  && X.R.common.uExposure > 1.3, 'fog/haze removed, bright realistic composite in the built game',
+  `fog=${g.state.fogDensity.toFixed(6)} bloom=${X.R.common.uBloomAmt} exposure=${X.R.common.uExposure}`);
 
 console.log(`=== errors: ${errors.length} / failed checks: ${failed.length} ===`);
 if (failed.length) console.log('FAILED: ' + failed.join(', '));

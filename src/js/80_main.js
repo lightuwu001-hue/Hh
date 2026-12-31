@@ -199,7 +199,7 @@
 
   function gatherChars(g, R) {
     const B = R.batches;
-    for (const k of ['box', 'blob', 'cyl', 'sword']) B[k].reset();
+    for (const k of ['box', 'blob', 'cyl', 'sword', 'katana', 'hair', 'beard', 'haori']) B[k].reset();
     const cp = g.camera.pos;
     // Player
     g.player.emit(B, { tint: 1, alpha: 1, emissive: 0 });
@@ -244,11 +244,12 @@
   }
 
   const ALL_BATCHES = ['static','cliff','sett','trees','trees1','trees2','rocks','rocks1','lanterns',
-    'grass','grass1','grass2','flower','flower1','chest','bird','box','blob','cyl','sword','drone','rifle'];
+    'grass','grass1','grass2','flower','flower1','chest','bird','box','blob','cyl','sword',
+    'katana','hair','beard','haori','drone','rifle'];
   // Small or translucent detail need not cast shadows.
   // เงาเฉพาะจากรูปทรงทึบที่มองเห็นจริง: ไม่เอาโคมลอย/ใบดาบบาง ๆ ที่สร้างเงาลอย
   const SHADOW_BATCHES = ['static','cliff','sett','trees','trees1','trees2','rocks','rocks1',
-    'chest','box','blob','cyl','drone','rifle'];
+    'chest','box','blob','cyl','katana','hair','beard','haori','drone','rifle'];
 
   function setupCommon(g, R) {
     const s = g.state, cam = g.camera;
@@ -271,10 +272,10 @@
       uSkyTop: s.skyTop, uSkyHorizon: s.skyHorizon, uCloud: s.cloud,
       uResolution: [R.w, R.h], uWaveAmp: s.weather === 'rain' ? 1.5 : 1.0,
       uDetail: QUALITY_PRESETS[clamp(APP.quality | 0, 0, 2)].detail,
-      uSSS: 1, uFogHeight: 0.0017 + s.dust * 0.0011,
+      uSSS: 1, uFogHeight: 0.000015 + s.dust * 0.00002,
       uGolden: s.golden, uDust: s.dust,
-      uExposure: 1.62 + s.night * 0.18, uBloomAmt: 1.08 + s.night * 0.35,
-      uVignette: 0.46, uTint: [1.04, 1.01, 0.98], uNearFade: 0.4,
+      uExposure: 1.42 + s.night * 0.10, uBloomAmt: 0.30 + s.night * 0.12,
+      uVignette: 0.18, uTint: [1.02, 1.01, 1.00], uNearFade: 0.4,
     });
   }
 
@@ -344,6 +345,8 @@
         case 'Digit2': g.useSkill('dash'); break;
         case 'Digit3': g.useSkill('palm'); break;
         case 'Digit4': g.useSkill('heal'); break;
+        case 'KeyQ': g.toggleRun(); break;
+        case 'KeyC': g.toggleJog(); break;
         case 'KeyH':
           A.hudHidden = !A.hudHidden;
           ui.hud.style.display = A.hudHidden ? 'none' : '';

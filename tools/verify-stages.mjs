@@ -204,8 +204,7 @@ check(/ผ่านทุกข้อ/.test(editorSmoke) && /แสดงกร�
 const preview = execFileSync('node', ['tools/preview.mjs', 'view', '0', '46', '0', '0.10', '62', '-m'], { cwd: root, encoding: 'utf8' });
 check(preview.length > 500, 'พรีวิวเรขาคณิตแบบ ASCII ทำงาน', `${preview.length} ตัวอักษร`);
 
-console.log(`\n=== สรุป: ${failed === 0 ? 'ผ่านทุกขั้น ไม่มีบั๊ก' : failed + ' ข้อล้มเหลว'} · index.html ${(statSync(root + 'index.html').size / 1024).toFixed(1)} KB ===`);
-process.exit(failed ? 1 : 0);console.log('=== รอบที่ 7: โมเดลซามูไร / แอนิเมชัน / ปุ่มวิ่ง / ฟิสิกส์ / ลบหมอก ===');
+console.log('=== รอบที่ 7: โมเดลซามูไร / แอนิเมชัน / ปุ่มวิ่ง / ฟิสิกส์ / ลบหมอก ===');
 const ents7 = readFileSync(root + 'src/js/40_entities.js', 'utf8');
 const phys7 = readFileSync(root + 'src/js/15_physics.js', 'utf8');
 const mesh7 = readFileSync(root + 'src/js/20_mesh.js', 'utf8');
@@ -232,3 +231,25 @@ check(has(gameSrc, 's.fogDensity = 0.00004') && has(mainAll, 'uFogHeight: 0.0000
   && has(shaderSrc, 'clamp(f*0.16,0.0,0.12)') && has(mainAll, 'uExposure: 1.42'),
   'ลบหมอก/ลดบลูม · สว่างขึ้น ดู realistic ขึ้น');
 
+/* ---- รอบที่ 8: โหลดเดอร์กันจอดำ + โมเดลบ้าน + เลย์เอาต์ ---- */
+console.log('=== รอบที่ 8: กันจอดำ Vercel loader / หลังคาบ้าน / UI ===');
+const loader = readFileSync(root + 'tools/vercel-loader.html', 'utf8');
+check(has(loader, 'id="boot"') && has(loader, 'กำลังเปิดยุทธภพ') && has(loader, 'id="direct"'),
+  'โหลดเดอร์มีหน้าโหลดแสดงผลทันที + ลิงก์เปิดเอง (ไม่มีจอเปล่าอีกต่อไป)');
+check(has(loader, 'AbortController') && has(loader, 'ctl.abort()') && has(loader, 'html.length < 100000')
+  && has(loader, 'nav(branch)') && has(loader, 'if (!window.__wuxia) nav(primary)'),
+  'กันจอดำ 4 ชั้น: timeout fetch / ตรวจขนาด / fallback navigation / watchdog');
+const sha = (loader.match(/var SHA = '([0-9a-f]{40})'/) || [])[1];
+check(!!sha && has(loader, "'https://cdn.jsdelivr.net/gh/lightuwu001-hue/Hh@' + SHA + '/game.html'")
+  && has(loader, "cache: 'reload'"), 'CDN ตรึงคอมมิต 40 ตัวอักษร + cache reload', sha || '-');
+check(has(mesh7, 'const curl = Math.pow(au, 3) * Math.pow(av, 3) * upturn * 1.35')
+  && has(mesh7, 'const Q = (x, y, z) =>') && has(mesh7, 'cy + h * (1 - au) + curl'),
+  'หลังคาติดผนัง + cap ของ cyl เอียงตามแกน (ไม่มีแผ่นลอย)');
+const loaderSmoke = execFileSync('node', ['tools/loader-smoke.mjs'], { cwd: root, encoding: 'utf8' });
+check(/ผ่านทุกข้อ/.test(loaderSmoke) && !/FAIL/.test(loaderSmoke)
+  && /watchdog 18s เปิด CDN ตรง/.test(loaderSmoke),
+  'รันโหลดเดอร์จริง 5 เส้นทาง: สำเร็จ / fetch พัง / error page / ค้าง / write ถูกข้าม');
+
+console.log(`
+=== สรุป: ${failed === 0 ? 'ผ่านทุกขั้น ไม่มีบั๊ก' : failed + ' ข้อล้มเหลว'} · index.html ${(statSync(root + 'index.html').size / 1024).toFixed(1)} KB ===`);
+process.exit(failed ? 1 : 0);

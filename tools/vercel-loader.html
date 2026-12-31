@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="th-TH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1113">
+<title>ยุทธ์ · วู่เซี่ย — โลกเปิดยุทธภพ</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1113;color:#e8dfc8;
+  font-family:"Noto Sans Thai","Leelawadee UI","Sarabun",Tahoma,sans-serif}
+#boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;text-align:center;padding:20px;box-sizing:border-box}
+#seal{font-size:38px;letter-spacing:.45em;color:#e6c98c;text-shadow:0 0 24px rgba(201,164,92,.5)}
+#txt{font-size:14px;letter-spacing:.18em}
+#bar{width:220px;height:2px;background:rgba(232,223,200,.18);overflow:hidden}
+#bar i{display:block;height:100%;width:30%;background:linear-gradient(90deg,#c9a45c,#e6c98c);
+  animation:slide 1.2s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(330%)}}
+#msg{font-size:11px;color:rgba(232,223,200,.6);letter-spacing:.06em;max-width:92vw;line-height:1.6}
+.links{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.links a{color:#e6c98c;font-size:12px;letter-spacing:.08em}
+</style>
+</head>
+<body>
+<div id="boot">
+  <div id="seal">ยุทธ์</div>
+  <div id="txt">กำลังเปิดยุทธภพ…</div>
+  <div id="bar"><i></i></div>
+  <div id="msg">กำลังโหลดไฟล์เกมจาก CDN ที่ตรึงคอมมิต</div>
+  <div class="links">
+    <a id="direct" href="#">เปิดเกมโดยตรง</a>
+    <a id="branch" href="#">ใช้ลิงก์สำรอง (สาขา)</a>
+    <a id="raw" href="#">ใช้ลิงก์สำรอง (GitHub)</a>
+  </div>
+</div>
+<noscript>ต้องเปิดใช้งาน JavaScript จึงจะเล่นเกมนี้ได้</noscript>
+<script>
+/*
+ * โหลดเดอร์ Vercel → jsDelivr (ไฟล์เดียว 7.6 MB)
+ *
+ * สาเหตุ «เข้าเกมแล้วจอดำ»: โหลดเดอร์เดิมใช้ fetch() แล้ว document.write()
+ * จากใน Promise โดยไม่มี UI ระหว่างโหลดและไม่มีทางออก ถ้า CDN ค้าง / แคช
+ * คอมมิตใหม่ยังเย็น / Chrome ข้าม document.write() จากบริบทแบบอะซิงโครนัส → เหลือแค่
+ * body สี #0b1113 (จอดำสนิท ไม่มี HUD ไม่มีหน้าโหลด ไม่มีข้อความ error)
+ *
+ * โหลดเดอร์นี้กันจอดำ 4 ชั้น:
+ *   1. หน้าโหลดแสดงผลทันที (ไม่มีทางได้จอเปล่า)
+ *   2. fetch มี timeout 9 วินาที + ตรวจความยาวไฟล์
+ *   3. error/timeout → location.replace() ไปลิงก์ตรง (native parse ไม่พึ่ง document.write)
+ *   4. watchdog 18 วินาที: ถ้า window.__wuxia ยังไม่ถูกตั้ง → ไปลิงก์ตรงทันที
+ *      (ใช้ได้แม้ document.open/write ถูกข้ามเพราะ Window object ยังอยู่)
+ * ลิงก์สำรองให้ผู้ใช้กดเองได้ด้วย
+ */
+(function () {
+  var SHA = '51526c781ff66881dca9035553641b4bf973f08f';
+  var primary = 'https://cdn.jsdelivr.net/gh/lightuwu001-hue/Hh@' + SHA + '/game.html';
+  var branch = 'https://cdn.jsdelivr.net/gh/lightuwu001-hue/Hh@arena/e13e410a-hh/game.html';
+  var raw = 'https://raw.githubusercontent.com/lightuwu001-hue/Hh/' + SHA + '/game.html';
+  document.getElementById('direct').href = primary;
+  document.getElementById('branch').href = branch;
+  document.getElementById('raw').href = raw;
+  var msg = document.getElementById('msg');
+  var settled = false;
+  function nav(u) { if (settled) return; settled = true; location.replace(u); }
+  // ชั้น 4: ถ้าเขียนแล้วแต่เกมไม่บูต (หรือ document.write ถูกข้าม) ให้เดินทางตรงไป CDN
+  setTimeout(function () { if (!window.__wuxia) nav(primary); }, 18000);
+  // ชั้น 2: จำกัดเวลา fetch ไม่ให้ค้างเป็นจอดำ
+  var ctl = ('AbortController' in window) ? new AbortController() : null;
+  var opts = { cache: 'reload' };
+  if (ctl) opts.signal = ctl.signal;
+  var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 9000);
+  fetch(primary, opts).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.text();
+  }).then(function (html) {
+    clearTimeout(timer);
+    if (!html || html.length < 100000) throw new Error('ไฟล์เกมสั้นเกินไป');
+    msg.textContent = 'ได้รับไฟล์เกมแล้ว · กำลังเริ่มยุทธภพ…';
+    // document.open() ล้างเฉพาะ Document, Window/timer/watchdog ยังอยู่
+    document.open(); document.write(html); document.close();
+  }).catch(function (e) {
+    clearTimeout(timer);
+    // ชั้น 3: ใช้ native navigation (parser ของเบราว์เซอร์) แทน document.write
+    msg.textContent = 'CDN ไม่ตอบ (' + (e && e.message ? e.message : 'error') + ') · กำลังเปิดลิงก์ตรง';
+    nav(branch);
+  });
+})();
+</script>
+</body>
+</html>

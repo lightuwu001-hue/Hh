@@ -24,7 +24,11 @@
 - พอร์ต 8000 / 8080 / 8081 ตอบ 200 พร้อมไฟล์เกม, 8082 editor.html 200
 
 ## ลิงก์เล่นได้ทันที (ใช้ฟังก์ชันดีพลอยของแอพ ไม่ใช่รายงาน)
-- **https://yuthaphop-round7.vercel.app/** และ `/game.html` — Vercel deployment ล่าสุด `dpl_Bhe27L6xNLgfAqjiF2jAq7u2b287` สถานะ READY/PROMOTED alias `yuthaphop-round7.vercel.app` (ตรึงรหัสเกมที่คอมมิต `51526c7`)
+- **https://yuthaphop-round7.vercel.app/** และ `/game.html` — Vercel deployment ล่าสุด `dpl_G2ee8hCjd3DbpkdzvxtAh9fvE8cx` สถานะ READY/PROMOTED alias `yuthaphop-round7.vercel.app` (ตรึงรหัสเกมที่คอมมิต `51526c7`)
+- **แก้จอดำรอบที่ 8**: โหลดเดอร์เดิม `fetch()` + `document.write()` ใน Promise ไม่มีหน้าโหลด/timeout/ทางออก →
+  จอ `#0b1113` สนิทเมื่อ CDN ค้างหรือ Chrome ข้าม `document.write()`; โหลดเดอร์ใหม่ `tools/vercel-loader.html`
+  มีหน้าโหลด, timeout 9s, ตรวจขนาดไฟล์, ลิงก์สำรอง 3 เส้นทาง, `location.replace()` fallback และ watchdog 18s
+  (`node tools/loader-smoke.mjs` ผ่าน 8 ข้อ) — ไม่ใช่บั๊ก WebGL/เชเดอร์
 - กลไก: `create_deployment` แบบ `files` ส่ง `index.html`/`game.html` ขนาดเล็กที่ `fetch()` ไฟล์เกมจริงจาก `https://cdn.jsdelivr.net/gh/lightuwu001-hue/Hh@51526c781ff66881dca9035553641b4bf973f08f/game.html` (ตรึงคอมมิต + `cache:'reload'` กันแคชสาขา) แล้ว `document.write` ลงหน้า → เปิดลิงก์แล้วเจอ HUD/ภารกิจ/วิชา/ข้อความ «ยุทธภพเปิดแล้ว เชิญเข้าสู่…» ทันที ไม่มีหน้าเริ่มเกม; ตรวจ DOM ภายนอก sandbox แล้วเห็นแถบ «ยุทธ์นิรนามขั้น 1» และข้อความ HUD ครบ
 - ตรวจจากภายนอก sandbox แล้วว่าเพจโหลดจริง (ไม่ใช่แค่ audit เชิงตัวเลข): title «ยุทธ์ · วู่เซี่ย — โลกเปิดยุทธภพ» + ข้อความ HUD ครบ
 - ข้อจำกัด: Vercel บัญชีนี้ยังไม่มี **Login Connection** กับ GitHub จึงดีพลอยจาก `git_source` ไม่ได้ (`git_info_fail`) และ GitHub Pages API ตอบ 403 `Resource not accessible by integration`; หากเพิ่ม Login Connection จะดีพลอยจากสาขาได้โดยตรงโดยไม่ผ่าน CDN

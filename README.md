@@ -6,9 +6,10 @@
 
 ## เล่น (กดลิงก์แล้วเล่นได้ทันที)
 **https://yuthaphop-round7.vercel.app/** — หรือ https://yuthaphop-round7.vercel.app/game.html
-(ดีพลอยจาก Vercel โปรเจกต์ `yuthaphop-round7` deployment `dpl_Bhe27L6xNLgfAqjiF2jAq7u2b287` ตรวจแล้ว READY/PROMOTED
-ลิงก์นี้โหลด `game.html` จาก CDN ที่ตรึงคอมมิต `51526c7` พร้อม `cache:'reload'` แล้วเขียนลงหน้าโดยตรง
-→ ได้บิลด์รอบที่ 8 (จัด UI ใหม่ + วิ่งอัตโนมัติ + แก้หลังคาบ้าน) เสมอ ไม่ติดแคชของสาขา)
+(ดีพลอยจาก Vercel โปรเจกต์ `yuthaphop-round7` deployment `dpl_G2ee8hCjd3DbpkdzvxtAh9fvE8cx` ตรวจแล้ว READY/PROMOTED
+โหลดเดอร์ `tools/vercel-loader.html` แสดงหน้า «กำลังเปิดยุทธภพ…» ทันที แล้วโหลด `game.html`
+จาก CDN ที่ตรึงคอมมิต `51526c7` พร้อม `cache:'reload'`; มี timeout 9s, ลิงก์สำรอง (สาขา / GitHub)
+และ watchdog 18s ที่เดินทางไป CDN ตรง ๆ หาก `document.write` ถูกข้าม → ไม่มีจอดำอีกต่อไป
 
 เปิด `index.html` ด้วยเบราว์เซอร์ที่รองรับ WebGL2 (Chrome / Edge / Firefox รุ่นใหม่)
 หรือวางบนเซิร์ฟเวอร์ไฟล์นิ่ง **ไม่มีหน้าเริ่มเกม / ไม่ต้องกดปุ่มใด ๆ** จะเข้าสู่โลกทันทีหลัง
@@ -60,6 +61,7 @@
 node tools/build.mjs            # รวม 14 โมดูล + CSS + เชลล์ → index.html ไฟล์เดียว
 node tools/check-shaders.mjs    # ตรวจ GLSL 10 โปรแกรม
 node tools/headless.mjs         # JSDOM + จำลอง WebGL2: บูต, คอมแบต, ภารกิจ, แผง, เซฟ/โหลด, ซัก 60 fps
+node tools/loader-smoke.mjs     # รันโหลดเดอร์ Vercel จริง 5 เส้นทาง กันจอดำ
 node tools/preview.mjs map      # แผนที่ ASCII
 node tools/verify-stages.mjs    # ตรวจ 5 ขั้นทีละขั้น + ถอดรหัส PNG + ฮาร์เนสจริง
 ```
@@ -79,6 +81,21 @@ node tools/verify-stages.mjs    # ตรวจ 5 ขั้นทีละขั�
   ทำให้หลังคาทุกหลังลอยเหนือผนัง ~1.7 หน่วย เห็นเป็น «แผ่นสีเข้มลอยได้» บนท้องฟ้า
   ตอนนี้ `yAt = cy + h*(1-|2u-1|) + curl` (curl เฉพาะมุม) → ชายคาติดคานผนัง สันหลังคายังสูงเท่าเดิม
   ใช้กับบ้าน ประตูหมู่บ้าน โคม หีบ ศาล และเจดีย์ด้วย ตรวจด้วย `node tools/visual-audit.mjs`
+
+### ไล่บั๊ก «เข้าเกมแล้วจอดำ» (รอบที่ 8 · โหลดเดอร์)
+หลักฐานภาพจอ: ทั้งจอเป็นสี `#0b1113` (วัดพิกเซลจริง 11,16,19 ตั้งแต่ y=300 ถึง y=2200)
+ไม่มี HUD ไม่มีหน้าโหลด ไม่มีข้อความ error → **ไม่ใช่บั๊ก WebGL/เชเดอร์/โมเดล** (ถ้า WebGL พัง
+`bootGame` จะโชว์ «ต้องใช้เบราว์เซอร์ที่รองรับ WebGL2…» และถ้า JS เกมพังก็ยังมีหน้าโหลด «ยุทธ์»)
+สาเหตุอยู่ที่ **โหลดเดอร์ Vercel → jsDelivr**: หน้า Vercel เป็นแค่ `<body style="background:#0b1113">`
++ `fetch()` 7.6 MB แล้ว `document.write()` ใน Promise ไม่มี UI ระหว่างโหลด ไม่มี timeout ไม่มีทางออก
+เมื่อ CDN edge ของคอมมิตใหม่ยังเย็น / เครือข่ายมือถือค้าง / Chrome ข้าม `document.write()` จากบริบท
+แบบอะซิงโครนัส ก็เหลือจอสีเดียวกับ body ตลอดไป
+แก้ใน `tools/vercel-loader.html` 4 ชั้น: (1) หน้าโหลด + 3 ลิงก์สำรองแสดงทันที,
+(2) `AbortController` timeout 9 วินาที + ตรวจ `html.length >= 100000` กันหน้า error ของ CDN,
+(3) error/timeout → `location.replace()` ไปลิงก์ตรงให้ parser ของเบราว์เซอร์โหลดเอง (ไม่พึ่ง `document.write`),
+(4) watchdog 18 วินาทีเช็ค `window.__wuxia` แล้วไป CDN ตรง (Window/timer ยังอยู่หลัง `document.open()`)
+ทดสอบด้วย `node tools/loader-smoke.mjs` → 8 ข้อ ผ่านทุกข้อ ครบ 5 เส้นทาง
+(สำเร็จ / fetch พัง / error page สั้น / fetch ค้าง / `document.write` ถูกข้าม) และ `verify-stages` เรียกใช้อยู่ใน pipeline
 
 ### ไล่บั๊ก «โมเดลตัวละครหายบนมือถือ» (รอบที่ 7)
 จากภาพจอ Android Chrome เห็นภูมิประเทศ/บ้าน/HUD/ปุ่ม Q-C แต่ไม่เห็นซามูไร ไล่ตามสาย `renderFrame → gatherChars → drawCharacters` แล้วพบ:

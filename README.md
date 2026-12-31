@@ -6,8 +6,9 @@
 
 ## เล่น (กดลิงก์แล้วเล่นได้ทันที)
 **https://yuthaphop-round7.vercel.app/** — หรือ https://yuthaphop-round7.vercel.app/game.html
-(ดีพลอยจาก Vercel โปรเจกต์ `yuthaphop-round7` deployment `dpl_9meCjznN5ujTS4myqYZSvKSQ8Bf8` ตรวจแล้ว READY/PROMOTED
-ลิงก์นี้โหลด `game.html` จาก CDN ของสาขา `arena/e13e410a-hh` แล้วเขียนลงหน้าโดยตรง)
+(ดีพลอยจาก Vercel โปรเจกต์ `yuthaphop-round7` deployment `dpl_DKMreoZeyaLPTZzy9VmA5uurPzHm` ตรวจแล้ว READY/PROMOTED
+ลิงก์นี้โหลด `game.html` จาก CDN ที่ตรึงคอมมิต `d21ef63` พร้อม `cache:'reload'` แล้วเขียนลงหน้าโดยตรง
+→ ได้บิลด์ที่แก้บั๊กโมเดลหายบน Android Chrome เสมอ ไม่ติดแคชของสาขา)
 
 เปิด `index.html` ด้วยเบราว์เซอร์ที่รองรับ WebGL2 (Chrome / Edge / Firefox รุ่นใหม่)
 หรือวางบนเซิร์ฟเวอร์ไฟล์นิ่ง **ไม่มีหน้าเริ่มเกม / ไม่ต้องกดปุ่มใด ๆ** จะเข้าสู่โลกทันทีหลัง

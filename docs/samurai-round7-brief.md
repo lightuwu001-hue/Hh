@@ -19,8 +19,8 @@
 - พอร์ต 8000 / 8080 / 8081 ตอบ 200 พร้อมไฟล์เกม, 8082 editor.html 200
 
 ## ลิงก์เล่นได้ทันที (ใช้ฟังก์ชันดีพลอยของแอพ ไม่ใช่รายงาน)
-- **https://yuthaphop-round7.vercel.app/** และ `/game.html` — Vercel deployment `dpl_9meCjznN5ujTS4myqYZSvKSQ8Bf8` สถานะ READY/PROMOTED alias `yuthaphop-round7.vercel.app`
-- กลไก: `create_deployment` แบบ `files` ส่ง `index.html`/`game.html` ขนาดเล็กที่ `fetch()` ไฟล์เกมจริงจาก `https://cdn.jsdelivr.net/gh/lightuwu001-hue/Hh@arena/e13e410a-hh/game.html` แล้ว `document.write` ลงหน้า → เปิดลิงก์แล้วเจอ HUD/ภารกิจ/วิชา/ข้อความ «ยุทธภพเปิดแล้ว เชิญเข้าสู่…» ทันที ไม่มีหน้าเริ่มเกม
+- **https://yuthaphop-round7.vercel.app/** และ `/game.html` — Vercel deployment ล่าสุด `dpl_DKMreoZeyaLPTZzy9VmA5uurPzHm` สถานะ READY/PROMOTED alias `yuthaphop-round7.vercel.app`
+- กลไก: `create_deployment` แบบ `files` ส่ง `index.html`/`game.html` ขนาดเล็กที่ `fetch()` ไฟล์เกมจริงจาก `https://cdn.jsdelivr.net/gh/lightuwu001-hue/Hh@d21ef63535833ae80a647306ac1f23d053467c21/game.html` (ตรึงคอมมิต + `cache:'reload'` กันแคชสาขา) แล้ว `document.write` ลงหน้า → เปิดลิงก์แล้วเจอ HUD/ภารกิจ/วิชา/ข้อความ «ยุทธภพเปิดแล้ว เชิญเข้าสู่…» ทันที ไม่มีหน้าเริ่มเกม
 - ตรวจจากภายนอก sandbox แล้วว่าเพจโหลดจริง (ไม่ใช่แค่ audit เชิงตัวเลข): title «ยุทธ์ · วู่เซี่ย — โลกเปิดยุทธภพ» + ข้อความ HUD ครบ
 - ข้อจำกัด: Vercel บัญชีนี้ยังไม่มี **Login Connection** กับ GitHub จึงดีพลอยจาก `git_source` ไม่ได้ (`git_info_fail`) และ GitHub Pages API ตอบ 403 `Resource not accessible by integration`; หากเพิ่ม Login Connection จะดีพลอยจากสาขาได้โดยตรงโดยไม่ผ่าน CDN
 

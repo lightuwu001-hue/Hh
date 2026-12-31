@@ -290,7 +290,7 @@ display-referred → สีที่แต่งไว้ถูกบีบใ�
 ## รอบที่ 11 — ใส่โมเดลบนตัวละครหลัก · แก้จอสั่นตอนเดิน · บั๊ก model object บ้าน · หลังคาลอย · ตรวจโค้ดทุกบรรทัด
 
 **คำสั่งผู้ใช้**: ตรวจสอบโค้ดแก้บัคทั้งหมด «ย้ำไม่มีการข้ามแต่ละบรรทัด» + ใช้เครื่องมือทั้งหมด + รายงานว่าทำอะไร/แก้ตรงไหนบ้าง
-→ เพิ่ม `tools/static-audit.mjs` (acorn AST parse 18 ไฟล์ **7,477 บรรทัด / 63,048 โหนด** ตามลำดับ bundle จริง) และ `tools/r11-audit.mjs` (JSDOM + mock WebGL2 รัน bundle จริง 28 ข้อตรวจ)
+→ เพิ่ม `tools/static-audit.mjs` (acorn AST parse 18 ไฟล์ **7,488 บรรทัด / 63,094 โหนด** ตามลำดับ bundle จริง) และ `tools/r11-audit.mjs` (JSDOM + mock WebGL2 รัน bundle จริง 28 ข้อตรวจ)
 
 ### 1) นำโมเดล anime-pilot ไปใส่กับตัวละครหลัก
 - `src/js/08_locomotion.js:382–425` เพิ่ม `PILOT_SPRINGS` (ผม stiff 17 / ฮาโอริ 9 / คาตานะ 12, damping .60 ตาม `body.md` ของ anime-pilot), `springStep()`, `applyPilotSprings()` → ขยับกระดูก `HAIR`/`ROBE`/`SWORD` ด้วย **เฟสเดียวกับ IK/FK** (`poseAdd` ไม่ทำลายเท้าที่ล็อก) และมี `window.__wuxia.PILOT_SPRINGS` + `LOCOMOTION_API.springs()`
@@ -318,7 +318,7 @@ display-referred → สีที่แต่งไว้ถูกบีบใ�
 - `tools/static-audit.mjs`: ไม่มีชื่อซ้ำ/ตัวแปรไม่ประกาศ/global leak/`==` หลวม/NaN/catch เงียบ = ผ่านทุกข้อ
 
 ### 6) ผลตรวจรอบที่ 11
-`build` 18 ไฟล์ → `index.html` = `game.html` 7,615.4 KB · `dist/core.mjs` 195.4 KB · `cmp` เท่ากัน · `check-shaders` 10/0/0 · `headless` 0/0 · `visual-audit` ผ่านทุกข้อ · `locomotion-audit` ผ่านทุกข้อ (5/5 ทุกจังหวะ) · `static-audit` ผ่านทุกข้อ · `r11-audit` 28 ข้อ errors 0/failed 0 · `verify-stages` ผ่านทุกขั้น · loader/engine/editor-smoke 8/8 · `install-upstream` 800/800 · 4 พอร์ตพรีวิว 200
+`build` 18 ไฟล์ → `index.html` = `game.html` 7,616.9 KB · `dist/core.mjs` 195.4 KB · `cmp` เท่ากัน · `check-shaders` 10/0/0 · `headless` 0/0 · `visual-audit` ผ่านทุกข้อ · `locomotion-audit` ผ่านทุกข้อ (5/5 ทุกจังหวะ) · `static-audit` ผ่านทุกข้อ · `r11-audit` 28 ข้อ errors 0/failed 0 · `verify-stages` ผ่านทุกขั้น · loader/engine/editor-smoke 8/8 · `install-upstream` 800/800 · 4 พอร์ตพรีวิว 200
 
 ### 7) ส่งมอบรอบที่ 11
 - คอมมิตโค้ด `0001ed14a6bc737d78b212a146ef06c082ebd30b` · พินโหลดเดอร์ `8a5f832` บน `arena/e13e410a-hh` (PR #1 ยังเปิด) · push `529d738..8a5f832`

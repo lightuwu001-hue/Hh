@@ -192,6 +192,10 @@ const harness = execFileSync('node', ['tools/headless.mjs'], { cwd: root, encodi
 console.log(harness.split('\n').filter((l) => l.startsWith('stage ')).join('\n'));
 check(/=== errors: 0 \/ failed checks: 0 ===/.test(harness), 'harness: ไม่มี error / ไม่มีข้อตรวจล้มเหลว');
 check(/fps 6[0-9]/.test(harness), 'เฟรมเรตคงที่ ~60 fps');
+const engineSmoke = execFileSync('node', ['tools/engine-smoke.mjs'], { cwd: root, encoding: 'utf8' });
+console.log(engineSmoke.split('\n').filter((l) => l.includes('=== เอนจิน') || l.includes('=== สรุปเอนจิน')).join('\n'));
+check(/ผ่านทุกข้อ/.test(engineSmoke) && /15 passes/.test(engineSmoke),
+  'เอนจินเขียนเอง: ECS/fixed-step/กราฟ 15 pass ตรงโค้ดเกมจริง');
 const preview = execFileSync('node', ['tools/preview.mjs', 'view', '0', '46', '0', '0.10', '62', '-m'], { cwd: root, encoding: 'utf8' });
 check(preview.length > 500, 'พรีวิวเรขาคณิตแบบ ASCII ทำงาน', `${preview.length} ตัวอักษร`);
 

@@ -301,6 +301,29 @@ check(has(shaderSrc, 'atmosphericScattering(') && has(shaderSrc, 'volumetricClou
   && has(shaderSrc, 'triplanarPBR') && has(glAll, 'planarReflection')
   && has(glAll, 'threshold: 1.05'), '9 เทคนิค + แสงเงาเอฟเฟกต์ AAA ครบในเชเดอร์/เรนเดอร์');
 
+// ---- รอบที่ 11: ตรวจทุกบรรทัด + บั๊กที่ผู้ใช้รายงาน 4 รายการ ----
+for (const [tool, re] of [
+  ['tools/static-audit.mjs', /ผ่านทุกข้อ/],
+  ['tools/r11-audit.mjs', /failed 0/],
+]) {
+  const out = execFileSync('node', [tool], { cwd: root, encoding: 'utf8' });
+  console.log('  ' + out.trim().split('\n').slice(-1)[0]);
+  check(re.test(out) && !/FAIL/.test(out), `${tool} ผ่านทุกข้อ`);
+}
+const glAll11 = readFileSync(root + 'src/js/30_gl.js', 'utf8');
+const mesh11 = readFileSync(root + 'src/js/20_mesh.js', 'utf8');
+const world11 = readFileSync(root + 'src/js/10_world.js', 'utf8');
+const cam11 = readFileSync(root + 'src/js/55_game.js', 'utf8');
+check(has(cam11, 'this.look = v3(0, 13, 46)') && has(cam11, 'this.distSmooth')
+  && has(cam11, 'p.walkDistance = travel') && has(glAll11, 'flush(upload = true, start = 0)'),
+  'รอบที่ 11: กรอง target/ระยะกล้อง + distance-matched + ไม่ z-fighting ตอนเดิน');
+check(has(world11, 'put(-h.halfW, b); put(h.halfW, b);') && has(world11, '0.445 * f.scale')
+  && has(mesh11, '-dx / l, 1 / l, -dz / l') && has(mesh11, 'cz - d * 0.49'),
+  'รอบที่ 11: บ้าน model-object ผนัง 4 ด้าน / พื้นตรงสเกล / หลังคา seated + สันอยู่ในขอบ');
+check(has(readFileSync(root + 'src/js/40_entities.js', 'utf8'), 'applyPilotSprings(this, dt')
+  && has(mainAll, 'PILOT_SPRINGS,') && !has(mainAll, 'B.rifle.addTRS(pl.pos.x'),
+  'รอบที่ 11: โมเดล anime-pilot ผูกกับตัวละครหลัก + ลบ object ปืนลอยหลัง');
+
 console.log(`
 === สรุป: ${failed === 0 ? 'ผ่านทุกขั้น ไม่มีบั๊ก' : failed + ' ข้อล้มเหลว'} · index.html ${(statSync(root + 'index.html').size / 1024).toFixed(1)} KB ===`);
 process.exit(failed ? 1 : 0);

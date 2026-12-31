@@ -108,7 +108,11 @@ class AudioEngine {
     const lfoG = c.createGain(); lfoG.gain.value = 220;
     lfo.connect(lfoG); lfoG.connect(f.frequency);
     src.connect(f); f.connect(g); g.connect(this.ambGain);
-    try { src.start(); lfo.start(); } catch (e) {}
+    try { src.start(); lfo.start(); } catch (e) {
+      // WebAudio ถูกบล็อกก่อน user gesture: อย่าปล่อย gain ลอยไว้แล้วให้ ambienceTick
+      // พยายามปรับโหนดที่ไม่ได้ start (บางเบราว์เซอร์ throw) → ปิดเสียงลมไปก่อน
+      this.windGain = null; this.windFilter = null; return;
+    }
     this.windGain = g;
     this.windFilter = f;
   }

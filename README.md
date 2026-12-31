@@ -285,3 +285,37 @@ display-referred → สีที่แต่งไว้ถูกบีบใ�
 - ดีพลอย `dpl_C5YqijXnLxiLag3xjPFLLbkzWbEb` READY/PROMOTED · alias `https://yuthaphop-round7.vercel.app/` · `aliasAssigned=true` · timeToReady 3,107 ms
 - ตรวจจากภายนอก: หน้า alias แสดง «กล้องตามตัว» และแท็บ วิชา/ภารกิจ/แผนที่/ร้านค้า/ตั้งค่า/คู่มือ **ไม่มี «ถุงผ้า» อีกต่อไป** (เทียบรอบ 9 ที่ยังมีถุงผ้า)
 - โหลดเดอร์ตรึง SHA `34eef5d874343a1b66c7fb18e9c61b158b3ff4a0`; jsDelivr ที่ SHA นี้ตอบ `game.html` 971 ชังก์; `tools/loader-smoke.mjs` 8/8; 4 พอร์ตพรีวิว 200
+
+
+## รอบที่ 11 — ใส่โมเดลบนตัวละครหลัก · แก้จอสั่นตอนเดิน · บั๊ก model object บ้าน · หลังคาลอย · ตรวจโค้ดทุกบรรทัด
+
+**คำสั่งผู้ใช้**: ตรวจสอบโค้ดแก้บัคทั้งหมด «ย้ำไม่มีการข้ามแต่ละบรรทัด» + ใช้เครื่องมือทั้งหมด + รายงานว่าทำอะไร/แก้ตรงไหนบ้าง
+→ เพิ่ม `tools/static-audit.mjs` (acorn AST parse 18 ไฟล์ **7,477 บรรทัด / 63,048 โหนด** ตามลำดับ bundle จริง) และ `tools/r11-audit.mjs` (JSDOM + mock WebGL2 รัน bundle จริง 28 ข้อตรวจ)
+
+### 1) นำโมเดล anime-pilot ไปใส่กับตัวละครหลัก
+- `src/js/08_locomotion.js:382–425` เพิ่ม `PILOT_SPRINGS` (ผม stiff 17 / ฮาโอริ 9 / คาตานะ 12, damping .60 ตาม `body.md` ของ anime-pilot), `springStep()`, `applyPilotSprings()` → ขยับกระดูก `HAIR`/`ROBE`/`SWORD` ด้วย **เฟสเดียวกับ IK/FK** (`poseAdd` ไม่ทำลายเท้าที่ล็อก) และมี `window.__wuxia.PILOT_SPRINGS` + `LOCOMOTION_API.springs()`
+- `src/js/40_entities.js:525` เรียกสปริงทุกเฟรม; `src/js/80_main.js:207–209,222–223,309–311` ข้าม instance ของผู้เล่นใน `drawCharacters` (เก็บไว้เฉพาะ shadow pass) + **ลบ `B.rifle.addTRS(pl.pos.x…)` ปืนลอยหลังซามูไร**; โมเดล 23 ชิ้น (`katana/hair/beard/haori/box/blob/cyl`) วาดด้วย solid pass **ครั้งเดียว** → ไม่ z-fighting
+- `src/js/30_gl.js:168–175` `Batch.flush(upload, start)` รองรับการข้ามเฉพาะ instance ของผู้เล่น
+
+### 2) แก้บั๊กเดินแล้วหน้าจอสั่น
+- `src/js/55_game.js:84–86,149–183` `Camera.look` กรองเป้าหมาย (แกน X/Z 20/s, Y 10/s), `distSmooth` + `distHit` จำกัดอัตรา 6 หน่วย/s, ray-march ละเอียด 0.12 (เดิม 0.35 → ระยะกล้องกระโดดทีละ 0.35 เมื่อเฉียดบ้าน), sync เฟรมแรก/teleport ไม่ให้กล้องวิ่งจากค่าเริ่มต้น
+- `src/js/55_game.js:400–407` `p.speedActual` วัดจาก**ระยะจริงก่อน/หลัง `ph.step`** (ไม่ใช่ความเร็วหลัง friction) + `p.walkDistance`; `src/js/40_entities.js:508–521` ส่งระยะจริงเข้า `LocomotionController` → ชนกำแพง/หยุดแล้วไม่เดินอยู่กับที่ (เดิม fallback `this.speed`=4.7 ทำให้ IK/FK ยังเดินต่อ 106 เฟรม)
+- `src/js/08_locomotion.js:293–381` `blendPoseAngles`/`mixLocomotionPoses`/`applyPoseAngles` ผสมท่ายืน↔IK/FK (เข้า 10/s ออก 22/s), hysteresis เปลี่ยนจังหวะ, cross-fade 0.16 s → ไม่สแนปข้อต่อ; `src/js/40_entities.js:481,512–525` เคลียร์ `rootOffset`/`locoPose` เมื่อเปลี่ยนท่าโจมตี/หลบ/วิชา
+- ผลวัด 180 เฟรม: ขยับกล้องสูงสุด 0.1558/เฟรม, กระโดด target 0.1669 (= ระยะวิ่งจริงต่อเฟรม), ΔY 0.0449, `cam.shake=0` ทุกเฟรม, อัตราดึงกล้อง 0.0000/เฟรม
+
+### 3) แก้บั๊ก model object บ้าน
+- `src/js/10_world.js:314–335` `houseColliders()` เดิม `put(i<0?-halfW:halfW, …)` ทำให้ผนังซ้ายมีแค่ครึ่งเดียว/ผนังขวามีแค่ครึ่งเดียว + เจาะประตูทั้ง +Z และ −Z → เดินทะลุบ้าน; ใหม่เป็น **4 ด้านจริง** ระยะ 0.95 < 2r (1.24) และประตูเฉพาะ +Z → **471 colliders**
+- `src/js/10_world.js:318–319` ความสูง collider = `6.05*scale − 0.445*scale` (พื้นเดิน → สันหลังคา) ไม่ใช่ 4.0 คงที่; `src/js/10_world.js:351–354` `h.floor = f.high + 0.445*f.scale` ให้พื้นฟิสิกส์ตรง **บนฐานหินของโมเดลทุกสเกล** (เดิมตรึง +0.45 → บ้านสเกลใหญ่ผู้เล่นจมในฐานหิน)
+- ตรวจ 24 จุด/หลัง × 11 หลัง: รูทะลุ 0 หลัง, ประตู +Z เปิดจริง, ตกจาก +6 แล้วหยุดบนพื้น `y=12.302`
+
+### 4) แก้บั๊กหลังคาลอย
+- `src/js/20_mesh.js:208–211` ridge `tilt=PI/2` หมุนแกน Y→+Z แต่เดิมเริ่มที่ `cz` → สันโผล่ครึ่งเดียวเลยขอบหลังคา; ย้ายเริ่ม `cz − d*0.49`, ลด `+0.12`→`+0.06` ให้สันนั่งบนสันหลังคา (z −4.10..4.10 ภายใน ±4.3, max y 6.25)
+- `src/js/20_mesh.js:190–193` normal ของพื้นผิว y=f(x,z) ต้องเป็น `(−dy/dx, 1, −dy/dz)` เดิมใช้เครื่องหมายบวก → แสง/เงาหลังคาสลับทิศและ `build()` ตัดสิน winding ผิด; ชายคาอยู่ `y=4.05` เสมอยอดคาน 4.03 → ไม่ลอย
+
+### 5) บั๊กอื่นที่เจอจากการตรวจทุกบรรทัด
+- `src/js/70_audio.js:111–115` catch ว่างของ `src.start()/lfo.start()` → เคลียร์ `windGain/windFilter` เมื่อ WebAudio ถูกบล็อก (ไม่ให้ `ambienceTick` แตะโหนดที่ไม่ได้ start)
+- `src/js/80_main.js:20,397–399` catch ว่างของ `exitPointerLock`/`requestPointerLock` → เคลียร์ `input.locked` และใส่คำอธิบาย (กันสถานะล็อกค้าง)
+- `tools/static-audit.mjs`: ไม่มีชื่อซ้ำ/ตัวแปรไม่ประกาศ/global leak/`==` หลวม/NaN/catch เงียบ = ผ่านทุกข้อ
+
+### 6) ผลตรวจรอบที่ 11
+`build` 18 ไฟล์ → `index.html` = `game.html` 7,615.4 KB · `dist/core.mjs` 195.4 KB · `cmp` เท่ากัน · `check-shaders` 10/0/0 · `headless` 0/0 · `visual-audit` ผ่านทุกข้อ · `locomotion-audit` ผ่านทุกข้อ (5/5 ทุกจังหวะ) · `static-audit` ผ่านทุกข้อ · `r11-audit` 28 ข้อ errors 0/failed 0 · `verify-stages` ผ่านทุกขั้น · loader/engine/editor-smoke 8/8 · `install-upstream` 800/800 · 4 พอร์ตพรีวิว 200

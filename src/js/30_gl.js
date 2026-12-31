@@ -164,9 +164,13 @@ class Batch {
     m4compose(m, x, y, z, rx, ry, rz, sx, sy, sz);
     return this.add(m, col, emissive, alpha, tint);
   }
-  flush(upload = true) {
-    if (!this.n) return;
-    if (upload) this.mesh.upload(this.data, this.n);
+  // start>0 = ข้าม instance ของผู้เล่น (วาดแล้วด้วย solid pass) แต่ยังเก็บไว้ให้ shadow pass
+  flush(upload = true, start = 0) {
+    if (!this.n || start >= this.n) return;
+    if (upload) {
+      const view = start ? this.data.subarray(start * INST_FLOATS, this.n * INST_FLOATS) : this.data;
+      this.mesh.upload(view, this.n - start);
+    }
     this.mesh.bind().draw();
   }
 }
@@ -557,13 +561,13 @@ class Renderer {
   }
   // ตัวละคร = ส่วนที่ผู้ใช้รายงานว่าหายไป วาดแบบสองด้าน + อัปโหลดเองทุกเฟรม
   // (ไม่พึ่ง shadow pass, ไม่สนทิศทาง winding ของกระดูกที่หมุน/สเกลไม่สม่ำเสมอ)
-  drawCharacters(upload = true) {
+  drawCharacters(upload = true, startMap = null) {
     const gl = this.gl;
     const p = this.progs.main.use(); this.applyCommon(p); this.bindTextures(p);
     gl.disable(gl.CULL_FACE);
     for (const n of DYNAMIC_BATCHES) {
       const b = this.batches[n];
-      if (b) b.flush(upload);
+      if (b) b.flush(upload, (startMap && startMap[n]) || 0);
     }
     gl.enable(gl.CULL_FACE);
     gl.cullFace(gl.BACK);

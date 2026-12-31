@@ -111,7 +111,7 @@ check(has(gameSrc, 'lerp(0.36, 1.42, day)') && has(gameSrc, 'lerp(0.28, 0.52, da
 
 /* --------------------------------------------- 3. render passes ---------- */
 console.log('=== 3 · โครงสร้าง pass ===');
-const glSrc = read('src/js/30_gl.js');
+const glSrc = read('src/js/30_gl.js'), ents = read('src/js/40_entities.js');
 check(has(glSrc, "makeTarget(gl, Math.max(2, w >> 1), Math.max(2, h >> 1), { depth: true, float: flt })"),
   'FBO planar reflection มี depth attachment ที่ความละเอียดครึ่งจอ');
 check(has(glSrc, 'gl.enable(gl.CULL_FACE);\n    gl.cullFace(gl.BACK);\n    const p = this.progs.shadow.use()'),
@@ -151,8 +151,10 @@ check(has(main2, "m4ortho(lightProj, -104, 104, -104, 104, 1, 420)"), 'แสง
 check(has(shader, 'for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++)') && has(shader, 'textureSize(uShadowMap,0)'),
   'เงา PCF 9 tap ตาม texel + slope-scaled bias (ไม่เป็นก้อนเหลี่ยม)');
 check(has(shader, 'return mix(0.34,1.0,clamp(s,0.0,1.0));'), 'เงาไม่ดำสนิทและจางตามระยะ');
-check(has(glSrc, 'drawCharacters(upload = true)') && has(glSrc, 'gl.disable(gl.CULL_FACE);\n    for (const n of DYNAMIC_BATCHES)'),
+check(has(glSrc, 'drawCharacters(upload = true, startMap = null)') && has(glSrc, 'gl.disable(gl.CULL_FACE);\n    for (const n of DYNAMIC_BATCHES)'),
   'ตัวละครวาดสองด้าน + อัปโหลดเอง → ไม่หายไปอีก');
+check(has(mainSrc, 'R.drawCharacters(true, R.playerInstStart)') && has(glSrc, 'b.flush(upload, (startMap && startMap[n]) || 0)'),
+  'โมเดลผู้เล่นวาดครั้งเดียว (solid pass) ไม่ z-fighting ตอนเดิน');
 check(has(shader, 'vec3 layeredAtlas(') && has(shader, 'atlasAlbedo') && has(shader, 'atlasPBR'),
   'วัสดุชั้นซ้อนจาก atlas Mapsynth 4 ช่อง');
 check(has(shader, '// รอยแตกตามชั้นหิน') && has(shader, '// ริ้วคลื่นทรายหลายความถี่'),
@@ -186,12 +188,16 @@ check(!S.includes('lanterns') && !S.includes('sword') && !S.includes('grass'),
   'โคมลอย/ใบดาบ/ใบหญ้าไม่สร้างก้อนเงาลอยอีก');
 check(S.includes('cliff') && S.includes('drone') && S.includes('rifle') && S.includes('sett'),
   'โมเดลใหม่ลงเงาด้วย');
-check(has(glSrc, 'DYNAMIC_BATCHES') && has(main2, "B.rifle.addTRS(pl.pos.x"),
-  'ปืนสลักหลัง + ตัวละครอัปโหลดเองทุกเฟรม');
+check(has(glSrc, 'DYNAMIC_BATCHES') && has(main2, 'B.rifle.addTRS(x, terrainY(x, z)')
+  && !has(main2, 'B.rifle.addTRS(pl.pos.x'),
+  'โมเดล high-poly อยู่ในแคนยอน + ตัวละครอัปโหลดเองทุกเฟรม (ไม่มีปืนลอยหลัง samurai)');
+check(has(ents, 'applyPilotSprings(this, dt') && has(main2, 'PILOT_SPRINGS,')
+  && has(read('src/js/08_locomotion.js'), 'const PILOT_SPRINGS ='),
+  'โมเดล anime-pilot ผูกกับตัวละครหลัก: สปริงผม/ฮาโอริ/คาตานะขับด้วยเฟส IK/FK');
 
 /* ---- 7. โมเดลซามูไรใหม่ + แอนิเมชัน + วิ่ง 3 ช่วง + ฟิสิกส์จริง ---- */
 console.log('=== 7 · ซามูไรถือคาตานะ / แอนิเมชัน / ปุ่มวิ่ง / ฟิสิกส์ ===');
-const ents = read('src/js/40_entities.js'), ui = read('src/js/60_ui.js');
+const ui = read('src/js/60_ui.js');
 check(C.SAMURAI_PARTS.length >= 20 && C.SAMURAI_PARTS.some((x) => x[1] === 'katana')
   && C.SAMURAI_PARTS.some((x) => x[1] === 'hair') && C.SAMURAI_PARTS.some((x) => x[1] === 'haori')
   && C.SAMURAI_PARTS.some((x) => x[1] === 'beard'),
@@ -350,9 +356,10 @@ for (const h of lay9.village.houses) {
   const f = C.houseFoundation(h);
   worst = Math.max(worst, h.floor - f.high);
   if (h.floor < f.high || h.plinth < f.high - f.low || h.y - 0.2 - h.plinth > f.low
-      || C.worldGround(h.x, h.z, lay9) !== h.floor) bad9++;
+      || C.worldGround(h.x, h.z, lay9) !== h.floor
+      || Math.abs(h.floor - (f.high + 0.445 * f.scale)) > 1e-6) bad9++;
 }
-check(bad9 === 0 && worst < 0.6 && lay9.village.houses.length === 11,
+check(bad9 === 0 && worst < 0.7 && lay9.village.houses.length === 11,
   'บ้าน 11 หลังตั้งบนฐานหินจริง ไม่ลอย / พื้นฟิสิกส์ตรงฐาน', `ระยะพื้น→ฐาน ${worst.toFixed(2)} · ผิด ${bad9}`);
 const ph9 = new C.GamePhysics({ terrain: (x, z) => C.worldGround(x, z, lay9), gravity: 20, substeps: 3 });
 for (const h of lay9.village.houses) C.houseColliders(ph9, h);

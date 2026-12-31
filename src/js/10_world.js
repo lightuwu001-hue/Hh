@@ -315,15 +315,22 @@ function houseColliders(ph, h) {
   const c = Math.cos(h.rot), sn = Math.sin(h.rot);
   const put = (a, b) => {
     const x = h.x + (a * c - b * sn), z = h.z + (a * sn + b * c);
-    ph.addObstacle(x, z, 0.62, h.floor, 4.0);
+    // ความสูงผนัง = จากพื้นเดินถึงสันหลังคา (roof cy=4.05*scale + h=2.0*scale)
+    ph.addObstacle(x, z, 0.62, h.floor, 6.05 * (h.scale || 1) - 0.445 * (h.scale || 1));
   };
-  const nx = Math.max(2, Math.round(h.halfW / 1.15)), nz = Math.max(2, Math.round(h.halfD / 1.15));
+  // เดิม loop ด้านข้างใช้ i<0 ? -halfW : +halfW → ผนังซ้ายมีแค่ครึ่งเดียว,
+  // ผนังขวามีแค่ครึ่งเดียว และประตูถูกเจาะทั้งหน้า+หลัง = เดินทะลุบ้านได้
+  // ใหม่: วางทุกด้านจริง ระยะห่าง < 2*r (=1.24) จึงเป็นผนังต่อเนื่อง เจาะประตูด้าน +Z only
+  const nx = Math.max(2, Math.ceil(h.halfW / 0.95)), nz = Math.max(2, Math.ceil(h.halfD / 0.95));
   for (let i = -nx; i <= nx; i++) {
     const a = i * h.halfW / nx;
-    if (Math.abs(a) < 1.0) continue;   // ประตูด้าน +Z
-    put(a, h.halfD); put(a, -h.halfD);
+    if (Math.abs(a) >= 1.0) put(a, h.halfD);   // ประตูกว้าง 2.0 เฉพาะด้าน +Z
+    put(a, -h.halfD);
   }
-  for (let i = -nz; i <= nz; i++) put(i < 0 ? -h.halfW : h.halfW, i * h.halfD / nz);
+  for (let i = -nz; i <= nz; i++) {
+    const b = i * h.halfD / nz;
+    put(-h.halfW, b); put(h.halfW, b);
+  }
 }
 
 function buildVillage() {
@@ -341,7 +348,9 @@ function buildVillage() {
     // ยืดฐานหินลงถึงจุดต่ำสุด → ไม่มีบ้านลอย / ไม่มีพื้นทะลุผนัง
     const f = houseFoundation(h);
     h.y = f.high + 0.20;          // ใต้ฐานหิน = h.y-0.2 = จุดสูงสุดของพื้น
-    h.floor = f.high + 0.45;      // พื้นเดินได้ = บนฐานหิน
+    // พื้นเดินต้องตรงกับ "บนฐานหินของโมเดล" (box สูง 0.45*scale ที่ y=0.22*scale)
+    // เดิมตรึง +0.45 ไม่สน scale → บ้านใหญ่ผู้เล่นจมลงในโมเดลฐานหิน
+    h.floor = f.high + 0.445 * f.scale;
     h.groundLow = f.low;
     h.plinth = f.high - f.low + 0.50;
     h.halfW = f.halfW; h.halfD = f.halfD; h.scale = f.scale;

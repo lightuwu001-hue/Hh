@@ -1055,47 +1055,145 @@ function locomotionPose(id, phase) {
     ride: ride(g, p), sway: g.sway * once(0.26) };
 }
 /* ใช้ B ของ 40_entities.js ตอนรันจริง (โมดูลนี้โหลดก่อนจึงอ้างในฟังก์ชันเท่านั้น) */
-function applyLocomotion(ch, id, phase) {
-  const pose = locomotionPose(id, phase);
-  ch.clearPose();
+/* ผสมท่า IK/FK กับท่ายืนและท่าจังหวะก่อนหน้า → เริ่ม/หยุด/เปลี่ยนจังหวะไม่กระตุก */
+function blendPoseAngles(A, B, k) {
+  const out = {};
+  for (const key of Object.keys(A)) out[key] = A[key].map((v, i) => v + (B[key][i] - v) * k);
+  return out;
+}
+function mixLocomotionPoses(a, b, k) {
+  const mix = (x, y) => x + (y - x) * k;
+  const pose = { ...b,
+    angles: blendPoseAngles(a.angles, b.angles, k),
+    ride: mix(a.ride, b.ride, k),
+    headStabilization: mix(a.headStabilization, b.headStabilization, k),
+    counterRotation: { pelvis: mix(a.counterRotation.pelvis, b.counterRotation.pelvis, k),
+      torso: mix(a.counterRotation.torso, b.counterRotation.torso, k) },
+    feet: { left: { ...b.feet.left, position: a.feet.left.position.map((v, i) => mix(v, b.feet.left.position[i], k)) },
+      right: { ...b.feet.right, position: a.feet.right.position.map((v, i) => mix(v, b.feet.right.position[i], k)) } },
+  };
+  return pose;
+}
+function applyPoseAngles(ch, pose, blend = 1) {
+  const W = Math.max(0, Math.min(1, blend));
   const A = pose.angles;
   const BB = typeof B !== 'undefined' ? B : null; // 40_entities.js ประกาศ B ไว้ในสโคปเดียวกัน
-  const set = (name, v) => { if (BB && BB[name] !== undefined) ch.poseSet(BB[name], v[0], v[1], v[2]); };
-  if (ch.rootOffset) { ch.rootOffset.x = 0; ch.rootOffset.y = pose.ride; ch.rootOffset.z = 0; }
-  set('HIPS', A.hips); set('TORSO', A.torso); set('HEAD', A.head);
-  set('LEGL', A.legL); set('SHINL', A.shinL); set('FOOTL', A.footL);
-  set('LEGR', A.legR); set('SHINR', A.shinR); set('FOOTR', A.footR);
-  set('ARML', A.armL); set('FOREL', A.foreL); set('HANDL', A.handL);
-  set('ARMR', A.armR); set('FORER', A.foreR); set('HANDR', A.handR);
-  set('HAIR', A.hair); set('ROBE', A.robe); set('SWORD', A.sword);
-  ch.locoPose = pose; // metadata (ห้ามทับ this.locomotion = controller)
+  // ท่ายืน (หายใจ/กะพริบตา) ผสมเข้า W=0 → 100% IK/FK ที่ W=1
+  ch.clearPose();
+  if (W < 0.999 && typeof sampleAnim === 'function') sampleAnim(ch, 'idle', ch.animT, 1);
+  for (let i = 0; i < ch.pose.length; i++) ch.pose[i] *= 1 - W;
+  const add = (name, v) => { if (BB && BB[name] !== undefined) ch.poseAdd(BB[name], v[0] * W, v[1] * W, v[2] * W); };
+  add('HIPS', A.hips); add('TORSO', A.torso); add('HEAD', A.head);
+  add('LEGL', A.legL); add('SHINL', A.shinL); add('FOOTL', A.footL);
+  add('LEGR', A.legR); add('SHINR', A.shinR); add('FOOTR', A.footR);
+  add('ARML', A.armL); add('FOREL', A.foreL); add('HANDL', A.handL);
+  add('ARMR', A.armR); add('FORER', A.foreR); add('HANDR', A.handR);
+  add('HAIR', A.hair); add('ROBE', A.robe); add('SWORD', A.sword);
+  if (ch.rootOffset) { ch.rootOffset.x = 0; ch.rootOffset.y = pose.ride * W; ch.rootOffset.z = 0; }
+  pose.blend = W;
+  ch.locoPose = W > 0.001 ? pose : null; // metadata (ห้ามทับ this.locomotion = controller)
   return pose;
+}
+function applyLocomotion(ch, id, phase, blend = 1) {
+  return applyPoseAngles(ch, locomotionPose(id, phase), blend);
 }
 
 /* phase มาจากระยะทางจริง → ตีนเหยียบไม่มีทางลื่นแม้เร่ง/เบา/หยุดกะทันหัน */
 class LocomotionController {
-  constructor() { this.phase = START; this.gait = 'idle'; this.speed = 0; this.distance = 0; this.steps = 0; }
-  advance(dt, speed) {
+  constructor() {
+    this.phase = START; this.gait = 'idle'; this.speed = 0; this.distance = 0; this.steps = 0;
+    this.blend = 0; this.prevGait = null; this.mix = 1;
+  }
+  advance(dt, speed, distance) {
     this.speed = Math.max(0, speed || 0);
-    this.gait = this.speed > 0.02 ? gaitForSpeed(this.speed) : 'idle';
-    if (this.gait === 'idle') return this.phase;
-    const d = this.speed * Math.max(0, dt);
+    const d = distance !== undefined ? Math.max(0, distance) : this.speed * Math.max(0, dt);
+    let next = d > 1e-5 ? gaitForSpeed(this.speed) : 'idle';
+    // hysteresis: อย่าเปลี่ยนจังหวะกลับไปมาทุกเฟรมเมื่อความเร็วแกว่งรอบขอบ
+    if (next !== 'idle' && this.gait !== 'idle' && next !== this.gait) {
+      const order = (id) => GAITS.findIndex((g) => g.id === id);
+      const up = order(next) > order(this.gait), mps = this.speed / LOCO_UNITS_PER_METRE;
+      if (up ? mps < gaitSpec(next).speed * 1.06 : mps > gaitSpec(this.gait).speed * 0.74) next = this.gait;
+    }
+    if (next !== this.gait) {
+      this.prevGait = this.gait === 'idle' ? null : this.gait;
+      this.mix = 0; this.gait = next;
+    }
+    this.mix = Math.min(1, this.mix + Math.max(0, dt) / 0.16);
+    const wantBlend = d > 1e-5 ? 1 : 0;
+    // หยุดแล้วให้เข้าท่ายืนเร็ว (22/s) แต่เริ่มเดินค่อย ๆ เข้า (10/s) → ไม่สะบัด
+    this.blend = damp(this.blend, wantBlend, wantBlend > this.blend ? 10 : 22, dt);
     this.distance += d;
+    if (this.gait === 'idle') return this.phase;
     const g = gaitSpec(this.gait);
     this.steps += d / (g.gameStride / 2);
     this.phase = (this.phase + d / g.gameStride) % 1;
     return this.phase;
   }
-  apply(ch, dt, speed) {
-    this.advance(dt, speed);
-    if (this.gait === 'idle') { ch.locoPose = null; return null; }
-    return applyLocomotion(ch, this.gait, this.phase);
+  apply(ch, dt, speed, distance) {
+    this.advance(dt, speed, distance);
+    if (this.gait === 'idle' || this.blend <= 0.001) {
+      if (this.blend <= 0.001) {
+        ch.locoPose = null;
+        if (ch.rootOffset) ch.rootOffset.y = 0;
+        if (typeof sampleAnim === 'function') sampleAnim(ch, 'idle', ch.animT, 1);
+      }
+      return null;
+    }
+    let pose = locomotionPose(this.gait, this.phase);
+    if (this.prevGait && this.mix < 1) pose = mixLocomotionPoses(locomotionPose(this.prevGait, this.phase), pose, this.mix * this.mix * (3 - 2 * this.mix));
+    return applyPoseAngles(ch, pose, this.blend);
   }
   summary() {
     return { gait: this.gait, phase: this.phase, speed: this.speed, distance: this.distance,
-      steps: this.steps, unitsPerMetre: LOCO_UNITS_PER_METRE };
+      steps: this.steps, blend: this.blend, prevGait: this.prevGait, mix: this.mix,
+      unitsPerMetre: LOCO_UNITS_PER_METRE };
   }
 }
+
+/* ------------------------------------------------------------------
+ * โมเดล anime-pilot บนตัวละครหลัก: ผม/ชุด/ดาบเป็น spring ตามสกิล
+ * (stiff 17 / 9, damping .60) ขับด้วยเฟสเดียวกับ IK/FK → โมเดลกับ
+ * แอนิเมชันทำงานร่วมกัน 100% ไม่ใช่ของแข็งติดหลังตัวละคร
+ * ---------------------------------------------------------------- */
+const PILOT_SPRINGS = {
+  hair: { stiff: 17, damping: 0.60, limit: 0.22 },
+  coat: { stiff: 9, damping: 0.60, limit: 0.30 },
+  sword: { stiff: 12, damping: 0.65, limit: 0.10 },
+};
+function springStep(state, target, cfg, dt) {
+  const step = Math.max(0, Math.min(dt || 0, 1 / 30));
+  const c = 2 * cfg.damping * Math.sqrt(cfg.stiff);
+  state.v += (cfg.stiff * (target - state.x) - c * state.v) * step;
+  state.x = Math.max(-cfg.limit, Math.min(cfg.limit, state.x + state.v * step));
+  return state.x;
+}
+function applyPilotSprings(ch, dt, speed = 0) {
+  const BB = typeof B !== 'undefined' ? B : null;
+  if (!BB) return null;
+  if (!ch.pilotSprings) ch.pilotSprings = {
+    hair: { x: 0, v: 0 }, coat: { x: 0, v: 0 }, sword: { x: 0, v: 0 },
+  };
+  const st = ch.pilotSprings, ctrl = ch.locomotion;
+  const gait = ctrl ? ctrl.gait : 'idle', phase = ctrl ? ctrl.phase : 0;
+  const v = Math.max(0, speed || 0);
+  const drive = Math.min(1, v / (4 * LOCO_UNITS_PER_METRE));
+  const wave = Math.sin(phase * TAU2);
+  // เป้าหมายจากจังหวะก้าว + ความเฉื่อย (หยุด → ค่อย ๆ หยุด ไม่กระตุก)
+  const targets = {
+    hair: drive * (0.16 * wave + 0.06 * Math.sin(phase * 2 * TAU2 + 0.8)),
+    coat: drive * (0.24 * wave + 0.05),
+    sword: drive * 0.07 * Math.sin(phase * TAU2 + 1.1),
+  };
+  const out = {};
+  for (const k of Object.keys(st)) out[k] = springStep(st[k], targets[k], PILOT_SPRINGS[k], dt);
+  // ใส่เพิ่มบนโพส IK/FK (poseAdd) → ไม่ทำลายตำแหน่งเท้า/กระดูกที่ล็อกไว้
+  ch.poseAdd(BB.HAIR, out.hair * 0.55, out.hair * 0.30, out.hair);
+  ch.poseAdd(BB.ROBE, out.coat * 0.20, 0, out.coat);
+  ch.poseAdd(BB.SWORD, out.sword, 0, out.sword * 0.5);
+  ch.pilotPose = { gait, phase, drive, ...out };
+  return ch.pilotPose;
+}
+const TAU2 = Math.PI * 2;
 
 /* ส่งออกคลิปตามฟอร์แมตของสกิล → ใช้กับ check_locomotion.py ได้เลย */
 function exportLocomotionClip(id, fpsWanted = 30) {
@@ -1440,15 +1538,22 @@ function houseColliders(ph, h) {
   const c = Math.cos(h.rot), sn = Math.sin(h.rot);
   const put = (a, b) => {
     const x = h.x + (a * c - b * sn), z = h.z + (a * sn + b * c);
-    ph.addObstacle(x, z, 0.62, h.floor, 4.0);
+    // ความสูงผนัง = จากพื้นเดินถึงสันหลังคา (roof cy=4.05*scale + h=2.0*scale)
+    ph.addObstacle(x, z, 0.62, h.floor, 6.05 * (h.scale || 1) - 0.445 * (h.scale || 1));
   };
-  const nx = Math.max(2, Math.round(h.halfW / 1.15)), nz = Math.max(2, Math.round(h.halfD / 1.15));
+  // เดิม loop ด้านข้างใช้ i<0 ? -halfW : +halfW → ผนังซ้ายมีแค่ครึ่งเดียว,
+  // ผนังขวามีแค่ครึ่งเดียว และประตูถูกเจาะทั้งหน้า+หลัง = เดินทะลุบ้านได้
+  // ใหม่: วางทุกด้านจริง ระยะห่าง < 2*r (=1.24) จึงเป็นผนังต่อเนื่อง เจาะประตูด้าน +Z only
+  const nx = Math.max(2, Math.ceil(h.halfW / 0.95)), nz = Math.max(2, Math.ceil(h.halfD / 0.95));
   for (let i = -nx; i <= nx; i++) {
     const a = i * h.halfW / nx;
-    if (Math.abs(a) < 1.0) continue;   // ประตูด้าน +Z
-    put(a, h.halfD); put(a, -h.halfD);
+    if (Math.abs(a) >= 1.0) put(a, h.halfD);   // ประตูกว้าง 2.0 เฉพาะด้าน +Z
+    put(a, -h.halfD);
   }
-  for (let i = -nz; i <= nz; i++) put(i < 0 ? -h.halfW : h.halfW, i * h.halfD / nz);
+  for (let i = -nz; i <= nz; i++) {
+    const b = i * h.halfD / nz;
+    put(-h.halfW, b); put(h.halfW, b);
+  }
 }
 
 function buildVillage() {
@@ -1466,7 +1571,9 @@ function buildVillage() {
     // ยืดฐานหินลงถึงจุดต่ำสุด → ไม่มีบ้านลอย / ไม่มีพื้นทะลุผนัง
     const f = houseFoundation(h);
     h.y = f.high + 0.20;          // ใต้ฐานหิน = h.y-0.2 = จุดสูงสุดของพื้น
-    h.floor = f.high + 0.45;      // พื้นเดินได้ = บนฐานหิน
+    // พื้นเดินต้องตรงกับ "บนฐานหินของโมเดล" (box สูง 0.45*scale ที่ y=0.22*scale)
+    // เดิมตรึง +0.45 ไม่สน scale → บ้านใหญ่ผู้เล่นจมลงในโมเดลฐานหิน
+    h.floor = f.high + 0.445 * f.scale;
     h.groundLow = f.low;
     h.plinth = f.high - f.low + 0.50;
     h.halfW = f.halfW; h.halfD = f.halfD; h.scale = f.scale;
@@ -1971,7 +2078,9 @@ class MeshBuilder {
         const dz = (yAt(u, Math.min(1, v + 0.02)) - yAt(u, Math.max(0, v - 0.02))) / (d * 0.04 + 1e-6);
         const l = Math.hypot(dx, 1, dz);
         const c = shadeColor(col, 0.82 + 0.22 * (1 - Math.abs(u - 0.5) * 2) + 0.06 * ((j + k) % 2));
-        row.push(this.vert(x, y, z, dx / l, 1 / l, dz / l, c, u, v));
+        // สำหรับพื้นผิว y=f(x,z) นอร์มอลคือ (-dy/dx, 1, -dy/dz)
+        // เดิมใช้เครื่องหมายบวก → แสง/เงาหลังคาสลับทิศ และ winding ถูกตัดสินผิด
+        row.push(this.vert(x, y, z, -dx / l, 1 / l, -dz / l, c, u, v));
       }
       rows.push(row);
     }
@@ -1987,7 +2096,10 @@ class MeshBuilder {
       }
       this.quad(ii, ii + 3, ii + 2, ii + 1);
     }
-    if (ridge) this.cyl(cx, cy + h + 0.12, cz, 0.16, 0.16, d * 0.98, 6, shadeColor(col, 1.15), { tilt: PI / 2 });
+    // tilt=PI/2 หมุนแกน Y ไป +Z: จุดเริ่มต้นคือ cz เดิม → สันหลังคาเคยโผล่
+    // ครึ่งเดียวเลยขอบหลังคา (= หลังคาลอย) ต้องเริ่มที่ cz - d*0.49
+    if (ridge) this.cyl(cx, cy + h + 0.06, cz - d * 0.49, 0.16, 0.16, d * 0.98, 6,
+      shadeColor(col, 1.15), { tilt: PI / 2 });
     return this;
   }
 
@@ -3835,9 +3947,13 @@ class Batch {
     m4compose(m, x, y, z, rx, ry, rz, sx, sy, sz);
     return this.add(m, col, emissive, alpha, tint);
   }
-  flush(upload = true) {
-    if (!this.n) return;
-    if (upload) this.mesh.upload(this.data, this.n);
+  // start>0 = ข้าม instance ของผู้เล่น (วาดแล้วด้วย solid pass) แต่ยังเก็บไว้ให้ shadow pass
+  flush(upload = true, start = 0) {
+    if (!this.n || start >= this.n) return;
+    if (upload) {
+      const view = start ? this.data.subarray(start * INST_FLOATS, this.n * INST_FLOATS) : this.data;
+      this.mesh.upload(view, this.n - start);
+    }
     this.mesh.bind().draw();
   }
 }
@@ -4228,13 +4344,13 @@ class Renderer {
   }
   // ตัวละคร = ส่วนที่ผู้ใช้รายงานว่าหายไป วาดแบบสองด้าน + อัปโหลดเองทุกเฟรม
   // (ไม่พึ่ง shadow pass, ไม่สนทิศทาง winding ของกระดูกที่หมุน/สเกลไม่สม่ำเสมอ)
-  drawCharacters(upload = true) {
+  drawCharacters(upload = true, startMap = null) {
     const gl = this.gl;
     const p = this.progs.main.use(); this.applyCommon(p); this.bindTextures(p);
     gl.disable(gl.CULL_FACE);
     for (const n of DYNAMIC_BATCHES) {
       const b = this.batches[n];
-      if (b) b.flush(upload);
+      if (b) b.flush(upload, (startMap && startMap[n]) || 0);
     }
     gl.enable(gl.CULL_FACE);
     gl.cullFace(gl.BACK);
@@ -4827,6 +4943,7 @@ class Player extends Character {
     this.qi = clamp(this.qi + dt * (this.state === 'meditate' ? 9 : 1.7), 0, this.maxQi);
 
     if (this.dead) { sampleAnim(this, 'dead', this.stateT, 1); return; }
+    let usingLocomotion = false;
     if (this.state === 'attack') {
       this.attackT += dt;
       sampleAttack(this, this.attackKey, this.attackT);
@@ -4853,14 +4970,24 @@ class Player extends Character {
       sampleAnim(this, 'air', this.animT, 1);
     } else {
       const l = this.locomotion;
-      const spd = this.moving ? (this.speedActual || this.speed) : 0;
-      const pose = l.apply(this, dt, spd);
-      if (!pose) {
-        // หยุดนิ่ง: คืน rootOffset แล้วใช้ท่า idle เดิม (หายใจ/กะพริบตา)
+      // ใช้ระยะทางจริงของเฟรมนี้เท่านั้น: ถ้าชนกำแพงแล้วหยุด ต้องไม่เดินอยู่กับที่
+      const spd = this.moving ? (this.speedActual || 0) : 0;
+      const dist = this.moving ? (this.walkDistance || 0) : 0;
+      usingLocomotion = true;
+      l.apply(this, dt, spd, dist);
+    }
+    // ท่าอื่น (โจมตี/หลบ/โดน/วิชา/ลอยตัว) ต้องไม่ทิ้ง rootOffset คอมจากท่าเดินค้างไว้
+    // → ตัวโมเดลกระโดด/สั่นตอนเปลี่ยนท่า และ locomotion กลับมาแบบสแนป
+    if (!usingLocomotion) {
+      this.locomotion.advance(dt, 0, 0);
+      if (this.locomotion.blend <= 0.001) {
         this.rootOffset.x = this.rootOffset.y = this.rootOffset.z = 0;
-        sampleAnim(this, 'idle', this.animT, 1);
+        this.locoPose = null;
       }
     }
+    // โมเดล anime-pilot (ผม/ฮาโอริ/คาตานะ) ขยับตามสปริงของจังหวะเดียวกับ IK/FK
+    if (typeof applyPilotSprings === 'function')
+      applyPilotSprings(this, dt, this.moving ? (this.speedActual || 0) : 0);
   }
   canAct() { return !this.dead && this.state !== 'attack' && this.state !== 'dodge' && this.state !== 'hit' && this.gcd <= 0; }
   attack(key = null) {
@@ -5380,6 +5507,11 @@ class Camera {
     this.tmp = m4();
     this.shake = 0; this.shakeT = 0;
     this.smooth = v3(0, 20, 56);
+    // จุดเล็งที่กรองแล้ว + ระยะกล้องที่กรองแล้ว: กันจอสั่นตอนเดินบนพื้นลาด/ขอบบ้าน
+    this.look = v3(0, 13, 46);
+    this.distSmooth = this.dist;
+    this.distHit = this.dist;
+    this.ready = false;
     // Roblox-like third-person: follow (default), shift lock, short steady hold.
     this.mode = 'follow'; this.shiftLock = false; this.holdT = 0;
     this.steady = v3(0, 20, 56); this.steadyTarget = v3(0, 13, 46);
@@ -5441,21 +5573,42 @@ class Camera {
       this.shake = 0;      // ล็อกสั้น = กล้องอยู่นิ่งจริง ไม่มีสั่น
     } else {
       const pp = player.pos;
-      const look = v3(pp.x, pp.y + 1.35, pp.z);
+      // เป้าหมายดิบจากฟิสิกส์อาจกระโดดเมื่อข้ามขอบฐานบ้าน/พื้นลาด → กรองก่อนใช้
+      const wantLook = v3(pp.x, pp.y + 1.35, pp.z);
+      const kLook = 1 - Math.exp(-20 * dt), kLookY = 1 - Math.exp(-10 * dt);
+      this.look.x = lerp(this.look.x, wantLook.x, kLook);
+      this.look.y = lerp(this.look.y, wantLook.y, kLookY);
+      this.look.z = lerp(this.look.z, wantLook.z, kLook);
+      const look = this.look;
       const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
       const dx = Math.sin(this.yaw) * cp, dyv = sp, dz = Math.cos(this.yaw) * cp;
-      let dist = this.dist;
-      // Ray-march from the look point: terrain + real physics obstacles (บ้าน/ต้นไม้)
-      for (let t = 0.4; t <= dist; t += 0.35) {
+      // Ray-march ละเอียด + กรองระยะ: เดิมขั้น 0.35 ทำให้ dist กระโดดทีละ 0.35
+      // เมื่อกล้องเฉียดบ้าน → อยากได้กล้องที่สั่นทุกเฟรมขณะเดิน
+      let hit = this.dist;
+      for (let t = 0.4; t <= this.dist; t += 0.12) {
         const x = look.x + dx * t, y = look.y + dyv * t, z = look.z + dz * t;
-        if (terrainY(x, z) > y - 0.35 || this.collideAt(x, y, z)) { dist = Math.max(1.4, t - 0.45); break; }
+        if (terrainY(x, z) > y - 0.35 || this.collideAt(x, y, z)) { hit = Math.max(1.4, t - 0.35); break; }
       }
-      const want = v3(look.x + dx * dist, look.y + dyv * dist, look.z + dz * dist);
-      const k = 1 - Math.exp(-13 * dt);
-      this.smooth.x = lerp(this.smooth.x, want.x, k);
-      this.smooth.y = lerp(this.smooth.y, want.y, k);
-      this.smooth.z = lerp(this.smooth.z, want.z, k);
-      vcopy(this.target, look);
+      this.distHit = hit;
+      // เฟรมแรก / teleport: ตั้งตรงตำแหน่งจริงเลย ไม่ให้กล้องวิ่ง/กระตุกจากค่าเริ่มต้น
+      const jump = !this.ready || Math.hypot(wantLook.x - this.look.x, wantLook.y - this.look.y,
+        wantLook.z - this.look.z) > 2.5;
+      if (jump) { this.ready = true; this.distSmooth = hit; vcopy(this.look, wantLook); }
+      else {
+        // จำกัดอัตราดึง/ดันกล้องกันกระตุกตอนเดินเฉียดมุมบ้าน
+        const wanted = damp(this.distSmooth, hit, 14, dt), rate = 6 * dt;
+        this.distSmooth = clamp(wanted, this.distSmooth - rate, this.distSmooth + rate);
+      }
+      const dist = this.distSmooth;
+      const want = v3(this.look.x + dx * dist, this.look.y + dyv * dist, this.look.z + dz * dist);
+      if (jump) vcopy(this.smooth, want);
+      else {
+        const k = 1 - Math.exp(-13 * dt);
+        this.smooth.x = lerp(this.smooth.x, want.x, k);
+        this.smooth.y = lerp(this.smooth.y, want.y, k);
+        this.smooth.z = lerp(this.smooth.z, want.z, k);
+      }
+      vcopy(this.target, this.look);
     }
     if (this.shake > 0) {
       this.shakeT += dt * 42;
@@ -5671,10 +5824,14 @@ class Game {
     // กระโดดที่กดจาก Player.jump() แปลเป็นแรงใน PhysicsWorld
     if (p.airborne && b.grounded && p.jumpV > 0) ph.jump(b, p.jumpV);
     const wasAir = !b.grounded;
+    // วัดระยะจริงจากตำแหน่งก่อน/หลัง step (ไม่ใช่ความเร็วที่ถูก friction ลดทอน)
+    const bx0 = b.x, bz0 = b.z;
     ph.step(dt, (body) => { body.vx = vx; body.vz = vz; });
+    const ddx = b.x - bx0, ddz = b.z - bz0, travel = Math.hypot(ddx, ddz);
     p.pos.x = b.x; p.pos.y = b.y; p.pos.z = b.z;
-    // ความเร็วจริงของ physics body → ระบบ IK/FK เดินตามระยะทาง (ไม่ใช่ตามเวลา)
-    p.speedActual = Math.hypot(b.vx || 0, b.vz || 0);
+    // ระบบ IK/FK เดินตามระยะทางจริง → ชนกำแพง/หยุดแล้วไม่เดินอยู่กับที่
+    p.speedActual = travel / Math.max(dt, 1e-4);
+    p.walkDistance = travel;
     p.airborne = !b.grounded; p.jumpV = b.vy;
     if (wasAir && b.grounded && b.impact > 2) {
       this.particles.burst(PK.DUST, p.pos.x, p.pos.y + 0.1, p.pos.z, 8, { speed: 1.9, size: 0.18, life: 0.5 });
@@ -7005,7 +7162,11 @@ class AudioEngine {
     const lfoG = c.createGain(); lfoG.gain.value = 220;
     lfo.connect(lfoG); lfoG.connect(f.frequency);
     src.connect(f); f.connect(g); g.connect(this.ambGain);
-    try { src.start(); lfo.start(); } catch (e) {}
+    try { src.start(); lfo.start(); } catch (e) {
+      // WebAudio ถูกบล็อกก่อน user gesture: อย่าปล่อย gain ลอยไว้แล้วให้ ambienceTick
+      // พยายามปรับโหนดที่ไม่ได้ start (บางเบราว์เซอร์ throw) → ปิดเสียงลมไปก่อน
+      this.windGain = null; this.windFilter = null; return;
+    }
     this.windGain = g;
     this.windFilter = f;
   }
@@ -7124,7 +7285,7 @@ class AudioEngine {
     dragging: false,
     exitLock() {
       this.locked = false;
-      try { if (document.exitPointerLock) document.exitPointerLock(); } catch (e) {}
+      try { if (document.exitPointerLock) document.exitPointerLock(); } catch (e) { /* ไม่รองรับ API: ใช้โหมดลากธรรมดา */ }
     },
     onQuality(q) {
       APP.quality = clamp(q | 0, 0, QUALITY_PRESETS.length - 1);
@@ -7310,7 +7471,10 @@ class AudioEngine {
     const cp = g.camera.pos;
     // Player: instanced batch (เดิม) + บันทึกชิ้นส่วนสำหรับ solid pass
     // ที่ไม่พึ่ง instance attribute → การันตีว่าโมเดลไม่หายบน Android Chrome
-    g.player.emit(B, { tint: 1, alpha: 1, emissive: 0 });
+    g.player.emit(B, { tint: 1, alpha: 1, emissive: 0 }); // เก็บไว้เฉพาะ shadow pass
+    R.playerInstStart = {};
+    for (const k of ['box', 'blob', 'cyl', 'sword', 'katana', 'hair', 'beard', 'haori'])
+      R.playerInstStart[k] = B[k].n;
     R.playerParts.length = 0;
     g.player.emit(R.playerRec, { tint: 1, alpha: 1, emissive: 0 });
     for (const n of g.npcs) {
@@ -7323,11 +7487,8 @@ class AudioEngine {
       if (fade <= 0) continue;
       e.emit(B, { emissive: e.type === 'shade' ? 0.16 : 0, alpha: fade });
     }
-    // ปืนไรเฟิลสลักหลังผู้เล่น (โมเดล high-poly ไม่ใช่ลูกเต๋า)
-    const pl = g.player;
-    B.rifle.addTRS(pl.pos.x - Math.sin(pl.yaw) * 0.22, pl.pos.y + 1.06,
-      pl.pos.z - Math.cos(pl.yaw) * 0.22, 0.28, pl.yaw + 0.55, 0.22,
-      0.92, 0.92, 0.92, [1, 0.96, 0.90], 0, 1, 7, tmpM);
+    // เอา "ปืนไรเฟิลลอยหลังผู้เล่น" ออก: ตัวละครหลักคือโมเดลซามูไร anime-pilot
+    // (คาตานะ/ผมยาว/เครา/ฮาโอริ 23 ชิ้น) ตามภาพอ้างอิง ไม่มี object แปลกปลอมสลักหลัง
     // Projectiles: a small blade-like quad for arrows and a glowing wave
     for (const p of g.projectiles) {
       if (p.friendly) {
@@ -7413,8 +7574,9 @@ class AudioEngine {
     R.drawTerrain();
     R.drawBatches(ALL_BATCHES);
     // ตัวละคร/โดรน/ปืน: วาดสองด้านและอัปโหลดเอง → ไม่มีทางหายจากการคูล
-    R.drawCharacters(true);
-    // วาดโมเดลผู้เล่นซ้ำแบบไม่ใช้ instancing (drawElements + uniform mat4)
+    // ข้าม instance ของผู้เล่น: กันวาดโมเดลซ้ำ 2 รอบ (z-fighting → จอสั่น/กะพริบตอนเดิน)
+    R.drawCharacters(true, R.playerInstStart);
+    // วาดโมเดลผู้เล่นครั้งเดียวแบบไม่ใช้ instancing (drawElements + uniform mat4)
     R.drawPlayerSolid(R.playerParts);
     // Planar reflection at half resolution (middle/high quality only).
     if (APP.quality >= 1) R.planarReflection(['static','cliff','sett','trees','rocks','rocks1','lanterns','chest']);
@@ -7500,7 +7662,9 @@ class AudioEngine {
         if (g.dialogue) { g.advanceDialogue(); return; }
         if (g.player.attack('heavy')) A.audio.play('heavy');
         if (!input.locked && canvasEl.requestPointerLock) {
-          try { const pr = canvasEl.requestPointerLock(); if (pr && pr.catch) pr.catch(() => {}); } catch (err) {}
+          // ปฏิเสธ pointer lock นอก user gesture → เคลียร์สถานะ ไม่ให้ค้าง "ล็อก" ค้าง
+          try { const pr = canvasEl.requestPointerLock(); if (pr && pr.catch) pr.catch(() => { input.locked = false; }); }
+          catch (err) { input.locked = false; /* เบราว์เซอร์ไม่รองรับ: ใช้โหมดลาก */ }
         }
       } else if (e.button === 0) {
         if (g.dialogue) { g.advanceDialogue(); return; }
@@ -7637,9 +7801,10 @@ class AudioEngine {
       game: g, ui, R, world, audio, input, keys: input.keys,
       SKILLS: skillSummary(), STAGES, QUALITY_PRESETS, ATMOS, MAPSYNTH_PRESETS, SETTS,
       UPSTREAM, GDT, GDT_RECIPES, GDT_COMPOUNDS, GDT_ERGONOMICS, RENDER_TECHNIQUES,
-      ANIME_PILOT, GAITS, JOINT_LIMITS,
+      ANIME_PILOT, GAITS, JOINT_LIMITS, PILOT_SPRINGS,
       LOCOMOTION_API: { summary: locomotionSummary, gait: gaitSpec, gaitForSpeed, pose: locomotionPose,
-        clip: exportLocomotionClip, limits: JOINT_LIMITS, controller: () => g.player.locomotion.summary() },
+        clip: exportLocomotionClip, limits: JOINT_LIMITS, springs: () => g.player.pilotPose,
+        controller: () => g.player.locomotion.summary() },
       UPSTREAM_API: { has: upstreamHas, file: upstreamFile, files: upstreamFiles, summary: upstreamSummary,
         token: designToken, recipe: designRecipe },
       get fps() { return APP.fps; },

@@ -79,3 +79,14 @@
 `tools/locomotion-audit.mjs` ตรวจ 5/5 ทุกจังหวะและกระดูกตรงแอนิเมชัน 100 %
 
 ดีพลอยรอบ 10: `dpl_C5YqijXnLxiLag3xjPFLLbkzWbEb` · `https://yuthaphop-round7.vercel.app/` · พิน `34eef5d874343a1b66c7fb18e9c61b158b3ff4a0`
+
+
+## ภาคผนวก · รอบที่ 11 (โมเดลบนตัวละครหลัก / จอสั่น / บ้าน / หลังคา / ตรวจทุกบรรทัด)
+
+- ตรวจ AST ทุกบรรทัดด้วย `tools/static-audit.mjs`: 18 ไฟล์ · 7,477 บรรทัด · 63,048 โหนด · ไม่มีชื่อซ้ำ/global leak/NaN/catch เงียบ; ตรวจพฤติกรรมจริงด้วย `tools/r11-audit.mjs` (JSDOM + mock WebGL2 · 28 ข้อ errors 0/failed 0)
+- โมเดล: `PILOT_SPRINGS` (17/9/12, damping .60) ผูกผม/ฮาโอริ/คาตานะกับเฟส IK/FK ใน `08_locomotion.js`; ผู้เล่นวาด **ครั้งเดียว** 23 ชิ้นด้วย solid pass (`30_gl.js` `flush(upload,start)` + `80_main.js` `R.playerInstStart`); ลบปืนลอยหลังตัวละคร; ยังมีปืน high-poly ในแคนยอนตามสเปก AAA เดิม
+- จอสั่น: กรอง `Camera.look`/`distSmooth`, ray-march 0.12, จำกัดอัตรา 6/s; `p.speedActual` จากระยะจริง + `p.walkDistance`; blend เข้า/ออกท่า + hysteresis + cross-fade จังหวะ; เคลียร์ `rootOffset` เมื่อเปลี่ยนท่า → 180 เฟรมไม่มี `camera.shake` และไม่มี IK/FK เดินอยู่กับที่
+- บ้าน: ผนัง 4 ด้านต่อเนื่อง (ประตู +Z only), 471 colliders สูงถึงสันหลังคา, พื้นฟิสิกส์ `f.high + 0.445*scale` ตรงฐานหินโมเดล, ฐานยืดถึงจุดต่ำสุด; ตัวละครตกแล้วหยุดบนพื้น `y=12.302`
+- หลังคา: ridge เริ่ม `cz − d*0.49` (ไม่โผล่ครึ่งเดียว), normal `(−dy/dx,1,−dy/dz)`, ชายคา `y=4.05` เสมอยอดคาน 4.03, max y 6.25 (ไม่มีชิ้นลอย)
+- บั๊กอื่น: WebAudio/pointer-lock catch ว่างได้รับการจัดการสถานะจริง (`70_audio.js`, `80_main.js`)
+- ดูตารางเส้น/บรรทัดและตัวเลข audit ทั้งหมดใน README หัวข้อ «รอบที่ 11»

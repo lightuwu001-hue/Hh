@@ -478,6 +478,7 @@ class Player extends Character {
     this.qi = clamp(this.qi + dt * (this.state === 'meditate' ? 9 : 1.7), 0, this.maxQi);
 
     if (this.dead) { sampleAnim(this, 'dead', this.stateT, 1); return; }
+    let usingLocomotion = false;
     if (this.state === 'attack') {
       this.attackT += dt;
       sampleAttack(this, this.attackKey, this.attackT);
@@ -504,14 +505,24 @@ class Player extends Character {
       sampleAnim(this, 'air', this.animT, 1);
     } else {
       const l = this.locomotion;
-      const spd = this.moving ? (this.speedActual || this.speed) : 0;
-      const pose = l.apply(this, dt, spd);
-      if (!pose) {
-        // หยุดนิ่ง: คืน rootOffset แล้วใช้ท่า idle เดิม (หายใจ/กะพริบตา)
+      // ใช้ระยะทางจริงของเฟรมนี้เท่านั้น: ถ้าชนกำแพงแล้วหยุด ต้องไม่เดินอยู่กับที่
+      const spd = this.moving ? (this.speedActual || 0) : 0;
+      const dist = this.moving ? (this.walkDistance || 0) : 0;
+      usingLocomotion = true;
+      l.apply(this, dt, spd, dist);
+    }
+    // ท่าอื่น (โจมตี/หลบ/โดน/วิชา/ลอยตัว) ต้องไม่ทิ้ง rootOffset คอมจากท่าเดินค้างไว้
+    // → ตัวโมเดลกระโดด/สั่นตอนเปลี่ยนท่า และ locomotion กลับมาแบบสแนป
+    if (!usingLocomotion) {
+      this.locomotion.advance(dt, 0, 0);
+      if (this.locomotion.blend <= 0.001) {
         this.rootOffset.x = this.rootOffset.y = this.rootOffset.z = 0;
-        sampleAnim(this, 'idle', this.animT, 1);
+        this.locoPose = null;
       }
     }
+    // โมเดล anime-pilot (ผม/ฮาโอริ/คาตานะ) ขยับตามสปริงของจังหวะเดียวกับ IK/FK
+    if (typeof applyPilotSprings === 'function')
+      applyPilotSprings(this, dt, this.moving ? (this.speedActual || 0) : 0);
   }
   canAct() { return !this.dead && this.state !== 'attack' && this.state !== 'dodge' && this.state !== 'hit' && this.gcd <= 0; }
   attack(key = null) {

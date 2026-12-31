@@ -284,47 +284,145 @@ function locomotionPose(id, phase) {
     ride: ride(g, p), sway: g.sway * once(0.26) };
 }
 /* ใช้ B ของ 40_entities.js ตอนรันจริง (โมดูลนี้โหลดก่อนจึงอ้างในฟังก์ชันเท่านั้น) */
-function applyLocomotion(ch, id, phase) {
-  const pose = locomotionPose(id, phase);
-  ch.clearPose();
+/* ผสมท่า IK/FK กับท่ายืนและท่าจังหวะก่อนหน้า → เริ่ม/หยุด/เปลี่ยนจังหวะไม่กระตุก */
+function blendPoseAngles(A, B, k) {
+  const out = {};
+  for (const key of Object.keys(A)) out[key] = A[key].map((v, i) => v + (B[key][i] - v) * k);
+  return out;
+}
+function mixLocomotionPoses(a, b, k) {
+  const mix = (x, y) => x + (y - x) * k;
+  const pose = { ...b,
+    angles: blendPoseAngles(a.angles, b.angles, k),
+    ride: mix(a.ride, b.ride, k),
+    headStabilization: mix(a.headStabilization, b.headStabilization, k),
+    counterRotation: { pelvis: mix(a.counterRotation.pelvis, b.counterRotation.pelvis, k),
+      torso: mix(a.counterRotation.torso, b.counterRotation.torso, k) },
+    feet: { left: { ...b.feet.left, position: a.feet.left.position.map((v, i) => mix(v, b.feet.left.position[i], k)) },
+      right: { ...b.feet.right, position: a.feet.right.position.map((v, i) => mix(v, b.feet.right.position[i], k)) } },
+  };
+  return pose;
+}
+function applyPoseAngles(ch, pose, blend = 1) {
+  const W = Math.max(0, Math.min(1, blend));
   const A = pose.angles;
   const BB = typeof B !== 'undefined' ? B : null; // 40_entities.js ประกาศ B ไว้ในสโคปเดียวกัน
-  const set = (name, v) => { if (BB && BB[name] !== undefined) ch.poseSet(BB[name], v[0], v[1], v[2]); };
-  if (ch.rootOffset) { ch.rootOffset.x = 0; ch.rootOffset.y = pose.ride; ch.rootOffset.z = 0; }
-  set('HIPS', A.hips); set('TORSO', A.torso); set('HEAD', A.head);
-  set('LEGL', A.legL); set('SHINL', A.shinL); set('FOOTL', A.footL);
-  set('LEGR', A.legR); set('SHINR', A.shinR); set('FOOTR', A.footR);
-  set('ARML', A.armL); set('FOREL', A.foreL); set('HANDL', A.handL);
-  set('ARMR', A.armR); set('FORER', A.foreR); set('HANDR', A.handR);
-  set('HAIR', A.hair); set('ROBE', A.robe); set('SWORD', A.sword);
-  ch.locoPose = pose; // metadata (ห้ามทับ this.locomotion = controller)
+  // ท่ายืน (หายใจ/กะพริบตา) ผสมเข้า W=0 → 100% IK/FK ที่ W=1
+  ch.clearPose();
+  if (W < 0.999 && typeof sampleAnim === 'function') sampleAnim(ch, 'idle', ch.animT, 1);
+  for (let i = 0; i < ch.pose.length; i++) ch.pose[i] *= 1 - W;
+  const add = (name, v) => { if (BB && BB[name] !== undefined) ch.poseAdd(BB[name], v[0] * W, v[1] * W, v[2] * W); };
+  add('HIPS', A.hips); add('TORSO', A.torso); add('HEAD', A.head);
+  add('LEGL', A.legL); add('SHINL', A.shinL); add('FOOTL', A.footL);
+  add('LEGR', A.legR); add('SHINR', A.shinR); add('FOOTR', A.footR);
+  add('ARML', A.armL); add('FOREL', A.foreL); add('HANDL', A.handL);
+  add('ARMR', A.armR); add('FORER', A.foreR); add('HANDR', A.handR);
+  add('HAIR', A.hair); add('ROBE', A.robe); add('SWORD', A.sword);
+  if (ch.rootOffset) { ch.rootOffset.x = 0; ch.rootOffset.y = pose.ride * W; ch.rootOffset.z = 0; }
+  pose.blend = W;
+  ch.locoPose = W > 0.001 ? pose : null; // metadata (ห้ามทับ this.locomotion = controller)
   return pose;
+}
+function applyLocomotion(ch, id, phase, blend = 1) {
+  return applyPoseAngles(ch, locomotionPose(id, phase), blend);
 }
 
 /* phase มาจากระยะทางจริง → ตีนเหยียบไม่มีทางลื่นแม้เร่ง/เบา/หยุดกะทันหัน */
 class LocomotionController {
-  constructor() { this.phase = START; this.gait = 'idle'; this.speed = 0; this.distance = 0; this.steps = 0; }
-  advance(dt, speed) {
+  constructor() {
+    this.phase = START; this.gait = 'idle'; this.speed = 0; this.distance = 0; this.steps = 0;
+    this.blend = 0; this.prevGait = null; this.mix = 1;
+  }
+  advance(dt, speed, distance) {
     this.speed = Math.max(0, speed || 0);
-    this.gait = this.speed > 0.02 ? gaitForSpeed(this.speed) : 'idle';
-    if (this.gait === 'idle') return this.phase;
-    const d = this.speed * Math.max(0, dt);
+    const d = distance !== undefined ? Math.max(0, distance) : this.speed * Math.max(0, dt);
+    let next = d > 1e-5 ? gaitForSpeed(this.speed) : 'idle';
+    // hysteresis: อย่าเปลี่ยนจังหวะกลับไปมาทุกเฟรมเมื่อความเร็วแกว่งรอบขอบ
+    if (next !== 'idle' && this.gait !== 'idle' && next !== this.gait) {
+      const order = (id) => GAITS.findIndex((g) => g.id === id);
+      const up = order(next) > order(this.gait), mps = this.speed / LOCO_UNITS_PER_METRE;
+      if (up ? mps < gaitSpec(next).speed * 1.06 : mps > gaitSpec(this.gait).speed * 0.74) next = this.gait;
+    }
+    if (next !== this.gait) {
+      this.prevGait = this.gait === 'idle' ? null : this.gait;
+      this.mix = 0; this.gait = next;
+    }
+    this.mix = Math.min(1, this.mix + Math.max(0, dt) / 0.16);
+    const wantBlend = d > 1e-5 ? 1 : 0;
+    // หยุดแล้วให้เข้าท่ายืนเร็ว (22/s) แต่เริ่มเดินค่อย ๆ เข้า (10/s) → ไม่สะบัด
+    this.blend = damp(this.blend, wantBlend, wantBlend > this.blend ? 10 : 22, dt);
     this.distance += d;
+    if (this.gait === 'idle') return this.phase;
     const g = gaitSpec(this.gait);
     this.steps += d / (g.gameStride / 2);
     this.phase = (this.phase + d / g.gameStride) % 1;
     return this.phase;
   }
-  apply(ch, dt, speed) {
-    this.advance(dt, speed);
-    if (this.gait === 'idle') { ch.locoPose = null; return null; }
-    return applyLocomotion(ch, this.gait, this.phase);
+  apply(ch, dt, speed, distance) {
+    this.advance(dt, speed, distance);
+    if (this.gait === 'idle' || this.blend <= 0.001) {
+      if (this.blend <= 0.001) {
+        ch.locoPose = null;
+        if (ch.rootOffset) ch.rootOffset.y = 0;
+        if (typeof sampleAnim === 'function') sampleAnim(ch, 'idle', ch.animT, 1);
+      }
+      return null;
+    }
+    let pose = locomotionPose(this.gait, this.phase);
+    if (this.prevGait && this.mix < 1) pose = mixLocomotionPoses(locomotionPose(this.prevGait, this.phase), pose, this.mix * this.mix * (3 - 2 * this.mix));
+    return applyPoseAngles(ch, pose, this.blend);
   }
   summary() {
     return { gait: this.gait, phase: this.phase, speed: this.speed, distance: this.distance,
-      steps: this.steps, unitsPerMetre: LOCO_UNITS_PER_METRE };
+      steps: this.steps, blend: this.blend, prevGait: this.prevGait, mix: this.mix,
+      unitsPerMetre: LOCO_UNITS_PER_METRE };
   }
 }
+
+/* ------------------------------------------------------------------
+ * โมเดล anime-pilot บนตัวละครหลัก: ผม/ชุด/ดาบเป็น spring ตามสกิล
+ * (stiff 17 / 9, damping .60) ขับด้วยเฟสเดียวกับ IK/FK → โมเดลกับ
+ * แอนิเมชันทำงานร่วมกัน 100% ไม่ใช่ของแข็งติดหลังตัวละคร
+ * ---------------------------------------------------------------- */
+const PILOT_SPRINGS = {
+  hair: { stiff: 17, damping: 0.60, limit: 0.22 },
+  coat: { stiff: 9, damping: 0.60, limit: 0.30 },
+  sword: { stiff: 12, damping: 0.65, limit: 0.10 },
+};
+function springStep(state, target, cfg, dt) {
+  const step = Math.max(0, Math.min(dt || 0, 1 / 30));
+  const c = 2 * cfg.damping * Math.sqrt(cfg.stiff);
+  state.v += (cfg.stiff * (target - state.x) - c * state.v) * step;
+  state.x = Math.max(-cfg.limit, Math.min(cfg.limit, state.x + state.v * step));
+  return state.x;
+}
+function applyPilotSprings(ch, dt, speed = 0) {
+  const BB = typeof B !== 'undefined' ? B : null;
+  if (!BB) return null;
+  if (!ch.pilotSprings) ch.pilotSprings = {
+    hair: { x: 0, v: 0 }, coat: { x: 0, v: 0 }, sword: { x: 0, v: 0 },
+  };
+  const st = ch.pilotSprings, ctrl = ch.locomotion;
+  const gait = ctrl ? ctrl.gait : 'idle', phase = ctrl ? ctrl.phase : 0;
+  const v = Math.max(0, speed || 0);
+  const drive = Math.min(1, v / (4 * LOCO_UNITS_PER_METRE));
+  const wave = Math.sin(phase * TAU2);
+  // เป้าหมายจากจังหวะก้าว + ความเฉื่อย (หยุด → ค่อย ๆ หยุด ไม่กระตุก)
+  const targets = {
+    hair: drive * (0.16 * wave + 0.06 * Math.sin(phase * 2 * TAU2 + 0.8)),
+    coat: drive * (0.24 * wave + 0.05),
+    sword: drive * 0.07 * Math.sin(phase * TAU2 + 1.1),
+  };
+  const out = {};
+  for (const k of Object.keys(st)) out[k] = springStep(st[k], targets[k], PILOT_SPRINGS[k], dt);
+  // ใส่เพิ่มบนโพส IK/FK (poseAdd) → ไม่ทำลายตำแหน่งเท้า/กระดูกที่ล็อกไว้
+  ch.poseAdd(BB.HAIR, out.hair * 0.55, out.hair * 0.30, out.hair);
+  ch.poseAdd(BB.ROBE, out.coat * 0.20, 0, out.coat);
+  ch.poseAdd(BB.SWORD, out.sword, 0, out.sword * 0.5);
+  ch.pilotPose = { gait, phase, drive, ...out };
+  return ch.pilotPose;
+}
+const TAU2 = Math.PI * 2;
 
 /* ส่งออกคลิปตามฟอร์แมตของสกิล → ใช้กับ check_locomotion.py ได้เลย */
 function exportLocomotionClip(id, fpsWanted = 30) {

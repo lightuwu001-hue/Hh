@@ -80,6 +80,11 @@ class Camera {
     this.tmp = m4();
     this.shake = 0; this.shakeT = 0;
     this.smooth = v3(0, 20, 56);
+    // จุดเล็งที่กรองแล้ว + ระยะกล้องที่กรองแล้ว: กันจอสั่นตอนเดินบนพื้นลาด/ขอบบ้าน
+    this.look = v3(0, 13, 46);
+    this.distSmooth = this.dist;
+    this.distHit = this.dist;
+    this.ready = false;
     // Roblox-like third-person: follow (default), shift lock, short steady hold.
     this.mode = 'follow'; this.shiftLock = false; this.holdT = 0;
     this.steady = v3(0, 20, 56); this.steadyTarget = v3(0, 13, 46);
@@ -141,21 +146,42 @@ class Camera {
       this.shake = 0;      // ล็อกสั้น = กล้องอยู่นิ่งจริง ไม่มีสั่น
     } else {
       const pp = player.pos;
-      const look = v3(pp.x, pp.y + 1.35, pp.z);
+      // เป้าหมายดิบจากฟิสิกส์อาจกระโดดเมื่อข้ามขอบฐานบ้าน/พื้นลาด → กรองก่อนใช้
+      const wantLook = v3(pp.x, pp.y + 1.35, pp.z);
+      const kLook = 1 - Math.exp(-20 * dt), kLookY = 1 - Math.exp(-10 * dt);
+      this.look.x = lerp(this.look.x, wantLook.x, kLook);
+      this.look.y = lerp(this.look.y, wantLook.y, kLookY);
+      this.look.z = lerp(this.look.z, wantLook.z, kLook);
+      const look = this.look;
       const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
       const dx = Math.sin(this.yaw) * cp, dyv = sp, dz = Math.cos(this.yaw) * cp;
-      let dist = this.dist;
-      // Ray-march from the look point: terrain + real physics obstacles (บ้าน/ต้นไม้)
-      for (let t = 0.4; t <= dist; t += 0.35) {
+      // Ray-march ละเอียด + กรองระยะ: เดิมขั้น 0.35 ทำให้ dist กระโดดทีละ 0.35
+      // เมื่อกล้องเฉียดบ้าน → อยากได้กล้องที่สั่นทุกเฟรมขณะเดิน
+      let hit = this.dist;
+      for (let t = 0.4; t <= this.dist; t += 0.12) {
         const x = look.x + dx * t, y = look.y + dyv * t, z = look.z + dz * t;
-        if (terrainY(x, z) > y - 0.35 || this.collideAt(x, y, z)) { dist = Math.max(1.4, t - 0.45); break; }
+        if (terrainY(x, z) > y - 0.35 || this.collideAt(x, y, z)) { hit = Math.max(1.4, t - 0.35); break; }
       }
-      const want = v3(look.x + dx * dist, look.y + dyv * dist, look.z + dz * dist);
-      const k = 1 - Math.exp(-13 * dt);
-      this.smooth.x = lerp(this.smooth.x, want.x, k);
-      this.smooth.y = lerp(this.smooth.y, want.y, k);
-      this.smooth.z = lerp(this.smooth.z, want.z, k);
-      vcopy(this.target, look);
+      this.distHit = hit;
+      // เฟรมแรก / teleport: ตั้งตรงตำแหน่งจริงเลย ไม่ให้กล้องวิ่ง/กระตุกจากค่าเริ่มต้น
+      const jump = !this.ready || Math.hypot(wantLook.x - this.look.x, wantLook.y - this.look.y,
+        wantLook.z - this.look.z) > 2.5;
+      if (jump) { this.ready = true; this.distSmooth = hit; vcopy(this.look, wantLook); }
+      else {
+        // จำกัดอัตราดึง/ดันกล้องกันกระตุกตอนเดินเฉียดมุมบ้าน
+        const wanted = damp(this.distSmooth, hit, 14, dt), rate = 6 * dt;
+        this.distSmooth = clamp(wanted, this.distSmooth - rate, this.distSmooth + rate);
+      }
+      const dist = this.distSmooth;
+      const want = v3(this.look.x + dx * dist, this.look.y + dyv * dist, this.look.z + dz * dist);
+      if (jump) vcopy(this.smooth, want);
+      else {
+        const k = 1 - Math.exp(-13 * dt);
+        this.smooth.x = lerp(this.smooth.x, want.x, k);
+        this.smooth.y = lerp(this.smooth.y, want.y, k);
+        this.smooth.z = lerp(this.smooth.z, want.z, k);
+      }
+      vcopy(this.target, this.look);
     }
     if (this.shake > 0) {
       this.shakeT += dt * 42;
@@ -371,10 +397,14 @@ class Game {
     // กระโดดที่กดจาก Player.jump() แปลเป็นแรงใน PhysicsWorld
     if (p.airborne && b.grounded && p.jumpV > 0) ph.jump(b, p.jumpV);
     const wasAir = !b.grounded;
+    // วัดระยะจริงจากตำแหน่งก่อน/หลัง step (ไม่ใช่ความเร็วที่ถูก friction ลดทอน)
+    const bx0 = b.x, bz0 = b.z;
     ph.step(dt, (body) => { body.vx = vx; body.vz = vz; });
+    const ddx = b.x - bx0, ddz = b.z - bz0, travel = Math.hypot(ddx, ddz);
     p.pos.x = b.x; p.pos.y = b.y; p.pos.z = b.z;
-    // ความเร็วจริงของ physics body → ระบบ IK/FK เดินตามระยะทาง (ไม่ใช่ตามเวลา)
-    p.speedActual = Math.hypot(b.vx || 0, b.vz || 0);
+    // ระบบ IK/FK เดินตามระยะทางจริง → ชนกำแพง/หยุดแล้วไม่เดินอยู่กับที่
+    p.speedActual = travel / Math.max(dt, 1e-4);
+    p.walkDistance = travel;
     p.airborne = !b.grounded; p.jumpV = b.vy;
     if (wasAir && b.grounded && b.impact > 2) {
       this.particles.burst(PK.DUST, p.pos.x, p.pos.y + 0.1, p.pos.z, 8, { speed: 1.9, size: 0.18, life: 0.5 });

@@ -187,7 +187,9 @@ class MeshBuilder {
         const dz = (yAt(u, Math.min(1, v + 0.02)) - yAt(u, Math.max(0, v - 0.02))) / (d * 0.04 + 1e-6);
         const l = Math.hypot(dx, 1, dz);
         const c = shadeColor(col, 0.82 + 0.22 * (1 - Math.abs(u - 0.5) * 2) + 0.06 * ((j + k) % 2));
-        row.push(this.vert(x, y, z, dx / l, 1 / l, dz / l, c, u, v));
+        // สำหรับพื้นผิว y=f(x,z) นอร์มอลคือ (-dy/dx, 1, -dy/dz)
+        // เดิมใช้เครื่องหมายบวก → แสง/เงาหลังคาสลับทิศ และ winding ถูกตัดสินผิด
+        row.push(this.vert(x, y, z, -dx / l, 1 / l, -dz / l, c, u, v));
       }
       rows.push(row);
     }
@@ -203,7 +205,10 @@ class MeshBuilder {
       }
       this.quad(ii, ii + 3, ii + 2, ii + 1);
     }
-    if (ridge) this.cyl(cx, cy + h + 0.12, cz, 0.16, 0.16, d * 0.98, 6, shadeColor(col, 1.15), { tilt: PI / 2 });
+    // tilt=PI/2 หมุนแกน Y ไป +Z: จุดเริ่มต้นคือ cz เดิม → สันหลังคาเคยโผล่
+    // ครึ่งเดียวเลยขอบหลังคา (= หลังคาลอย) ต้องเริ่มที่ cz - d*0.49
+    if (ridge) this.cyl(cx, cy + h + 0.06, cz - d * 0.49, 0.16, 0.16, d * 0.98, 6,
+      shadeColor(col, 1.15), { tilt: PI / 2 });
     return this;
   }
 

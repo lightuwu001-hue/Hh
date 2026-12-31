@@ -17,7 +17,7 @@
     dragging: false,
     exitLock() {
       this.locked = false;
-      try { if (document.exitPointerLock) document.exitPointerLock(); } catch (e) {}
+      try { if (document.exitPointerLock) document.exitPointerLock(); } catch (e) { /* ไม่รองรับ API: ใช้โหมดลากธรรมดา */ }
     },
     onQuality(q) {
       APP.quality = clamp(q | 0, 0, QUALITY_PRESETS.length - 1);
@@ -203,7 +203,10 @@
     const cp = g.camera.pos;
     // Player: instanced batch (เดิม) + บันทึกชิ้นส่วนสำหรับ solid pass
     // ที่ไม่พึ่ง instance attribute → การันตีว่าโมเดลไม่หายบน Android Chrome
-    g.player.emit(B, { tint: 1, alpha: 1, emissive: 0 });
+    g.player.emit(B, { tint: 1, alpha: 1, emissive: 0 }); // เก็บไว้เฉพาะ shadow pass
+    R.playerInstStart = {};
+    for (const k of ['box', 'blob', 'cyl', 'sword', 'katana', 'hair', 'beard', 'haori'])
+      R.playerInstStart[k] = B[k].n;
     R.playerParts.length = 0;
     g.player.emit(R.playerRec, { tint: 1, alpha: 1, emissive: 0 });
     for (const n of g.npcs) {
@@ -216,11 +219,8 @@
       if (fade <= 0) continue;
       e.emit(B, { emissive: e.type === 'shade' ? 0.16 : 0, alpha: fade });
     }
-    // ปืนไรเฟิลสลักหลังผู้เล่น (โมเดล high-poly ไม่ใช่ลูกเต๋า)
-    const pl = g.player;
-    B.rifle.addTRS(pl.pos.x - Math.sin(pl.yaw) * 0.22, pl.pos.y + 1.06,
-      pl.pos.z - Math.cos(pl.yaw) * 0.22, 0.28, pl.yaw + 0.55, 0.22,
-      0.92, 0.92, 0.92, [1, 0.96, 0.90], 0, 1, 7, tmpM);
+    // เอา "ปืนไรเฟิลลอยหลังผู้เล่น" ออก: ตัวละครหลักคือโมเดลซามูไร anime-pilot
+    // (คาตานะ/ผมยาว/เครา/ฮาโอริ 23 ชิ้น) ตามภาพอ้างอิง ไม่มี object แปลกปลอมสลักหลัง
     // Projectiles: a small blade-like quad for arrows and a glowing wave
     for (const p of g.projectiles) {
       if (p.friendly) {
@@ -306,8 +306,9 @@
     R.drawTerrain();
     R.drawBatches(ALL_BATCHES);
     // ตัวละคร/โดรน/ปืน: วาดสองด้านและอัปโหลดเอง → ไม่มีทางหายจากการคูล
-    R.drawCharacters(true);
-    // วาดโมเดลผู้เล่นซ้ำแบบไม่ใช้ instancing (drawElements + uniform mat4)
+    // ข้าม instance ของผู้เล่น: กันวาดโมเดลซ้ำ 2 รอบ (z-fighting → จอสั่น/กะพริบตอนเดิน)
+    R.drawCharacters(true, R.playerInstStart);
+    // วาดโมเดลผู้เล่นครั้งเดียวแบบไม่ใช้ instancing (drawElements + uniform mat4)
     R.drawPlayerSolid(R.playerParts);
     // Planar reflection at half resolution (middle/high quality only).
     if (APP.quality >= 1) R.planarReflection(['static','cliff','sett','trees','rocks','rocks1','lanterns','chest']);
@@ -393,7 +394,9 @@
         if (g.dialogue) { g.advanceDialogue(); return; }
         if (g.player.attack('heavy')) A.audio.play('heavy');
         if (!input.locked && canvasEl.requestPointerLock) {
-          try { const pr = canvasEl.requestPointerLock(); if (pr && pr.catch) pr.catch(() => {}); } catch (err) {}
+          // ปฏิเสธ pointer lock นอก user gesture → เคลียร์สถานะ ไม่ให้ค้าง "ล็อก" ค้าง
+          try { const pr = canvasEl.requestPointerLock(); if (pr && pr.catch) pr.catch(() => { input.locked = false; }); }
+          catch (err) { input.locked = false; /* เบราว์เซอร์ไม่รองรับ: ใช้โหมดลาก */ }
         }
       } else if (e.button === 0) {
         if (g.dialogue) { g.advanceDialogue(); return; }
@@ -530,9 +533,10 @@
       game: g, ui, R, world, audio, input, keys: input.keys,
       SKILLS: skillSummary(), STAGES, QUALITY_PRESETS, ATMOS, MAPSYNTH_PRESETS, SETTS,
       UPSTREAM, GDT, GDT_RECIPES, GDT_COMPOUNDS, GDT_ERGONOMICS, RENDER_TECHNIQUES,
-      ANIME_PILOT, GAITS, JOINT_LIMITS,
+      ANIME_PILOT, GAITS, JOINT_LIMITS, PILOT_SPRINGS,
       LOCOMOTION_API: { summary: locomotionSummary, gait: gaitSpec, gaitForSpeed, pose: locomotionPose,
-        clip: exportLocomotionClip, limits: JOINT_LIMITS, controller: () => g.player.locomotion.summary() },
+        clip: exportLocomotionClip, limits: JOINT_LIMITS, springs: () => g.player.pilotPose,
+        controller: () => g.player.locomotion.summary() },
       UPSTREAM_API: { has: upstreamHas, file: upstreamFile, files: upstreamFiles, summary: upstreamSummary,
         token: designToken, recipe: designRecipe },
       get fps() { return APP.fps; },

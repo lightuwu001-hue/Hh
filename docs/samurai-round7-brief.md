@@ -77,3 +77,5 @@
 ติดตั้ง `andrewtdiz/anime-pilot` ครบ 80 ไฟล์ + สกิล `character-locomotion-setup` 11 ไฟล์; วิจัยท่าเดิน/วิ่งก่อน posing;
 `08_locomotion.js` ใช้ IK ล็อกเท้า + FK นำสะโพก + สวนrotation เชิงกราน/อก + ศีรษะนิ่ง + หน่วงไหล่/ข้อศอก/ข้อมือ;
 `tools/locomotion-audit.mjs` ตรวจ 5/5 ทุกจังหวะและกระดูกตรงแอนิเมชัน 100 %
+
+ดีพลอยรอบ 10: `dpl_C5YqijXnLxiLag3xjPFLLbkzWbEb` · `https://yuthaphop-round7.vercel.app/` · พิน `34eef5d874343a1b66c7fb18e9c61b158b3ff4a0`

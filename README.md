@@ -278,3 +278,10 @@ display-referred → สีที่แต่งไว้ถูกบีบใ�
 `tools/headless.mjs` ตรวจ DOM ไม่มี `arm-bag`/`arm-core`/`data-act="inv"`/`inv-tokens`/แท็บ inv, `Tab` ไม่เปิดแผง, 80 ไฟล์ anime-pilot + 6 จังหวะ, `LOCOMOTION_API`, และ controller ขยับตามระยะทาง; `tools/visual-audit.mjs` + `tools/verify-stages.mjs` ตรวจซ้ำทุกชั้น
 
 คำสั่งตรวจเพิ่มรอบ 10: `node tools/install-clay-engine.mjs` (ต้องมี archive ทางการ) · `node tools/locomotion-audit.mjs` · `python3 skills/character-locomotion-setup/scripts/check_locomotion.py tests/clips/walk.json`
+
+
+### 6) ส่งมอบรอบที่ 10
+- คอมมิตโค้ด `34eef5d874343a1b66c7fb18e9c61b158b3ff4a0` · โหลดเดอร์/พิน `1e1dda2` บน `arena/e13e410a-hh` (PR #1 ยังเปิด)
+- ดีพลอย `dpl_C5YqijXnLxiLag3xjPFLLbkzWbEb` READY/PROMOTED · alias `https://yuthaphop-round7.vercel.app/` · `aliasAssigned=true` · timeToReady 3,107 ms
+- ตรวจจากภายนอก: หน้า alias แสดง «กล้องตามตัว» และแท็บ วิชา/ภารกิจ/แผนที่/ร้านค้า/ตั้งค่า/คู่มือ **ไม่มี «ถุงผ้า» อีกต่อไป** (เทียบรอบ 9 ที่ยังมีถุงผ้า)
+- โหลดเดอร์ตรึง SHA `34eef5d874343a1b66c7fb18e9c61b158b3ff4a0`; jsDelivr ที่ SHA นี้ตอบ `game.html` 971 ชังก์; `tools/loader-smoke.mjs` 8/8; 4 พอร์ตพรีวิว 200

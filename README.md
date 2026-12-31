@@ -333,3 +333,10 @@ display-referred → สีที่แต่งไว้ถูกบีบใ�
 - โค้ดเกม 18 โมดูล + CSS + โมเดลซามูไร 23 ชิ้น + ระบบแอนิเมชัน/IK/FK + texture PNG 5 รายการฝัง base64 อยู่ในไฟล์เดียวแล้ว; ไม่มี `fetch`/`import`/script src/link href/URL ภายนอกขณะเล่น
 - ไฟล์ต้นฉบับทั้งหมด (รวม `tests/clips/`, `assets/references/`, `vendor/anime-pilot/`, `skills/`, `engine/`, `tools/` และ `vendor/upstream/`) มีบัญชีอยู่ใน `tools/project-inventory.json`; หน้า download แสดงบัญชีและลิงก์บัญชีเต็ม
 - สร้าง/ตรวจหน้าปุ่ม: `node tools/make-download-page.mjs` → `node tools/download-smoke.mjs` (10/10) · พรีวิวดาวน์โหลด: `python3 tools/serve-download.py 8081` → `/download.html` และ `/index.html` (header `Content-Disposition: attachment; filename="index.html"`)
+
+## Compact core 100 KB สำหรับให้ AI สร้างเกมใหม่
+
+- ไฟล์ `compact/index.html` เป็น **data-only / no UI** ขนาด **92,401 ไบต์ (92.40 KB decimal)** · SHA-256 `c34ecd1c80036a3d3fa6a8a65dcc5286ab2ffa89ceee5dbf9e18a2a285c5981a`
+- ไม่ใช่การบีบไฟล์เกมเต็ม 7.44 MB ให้เหลือ 100 KB แบบไม่สูญเสีย; ไฟล์นี้ดึงและ minify เฉพาะ pure core: math/RNG, anime-pilot gait metadata, IK/FK locomotion, terrain/world, physics, procedural meshes/layout, samurai rig, animations และ NPC/enemy AI
+- ตัด UI/HUD/CSS, WebGL renderer, audio, particles, texture PNG และ upstream indexes ออกแล้ว; ไฟล์เกมสเต็ม `index.html` ยังไม่ถูกเปลี่ยน
+- สร้างใหม่ด้วย `node tools/make-core-100kb.mjs` (ต้องการ `npx terser@5.39.0`) และตรวจขนาดไม่เกิน 100,000 ไบต์อัตโนมัติ

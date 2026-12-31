@@ -1,0 +1,10 @@
+{
+  "scan_bytes": 26980591,
+  "scan_path": ".cache/setts_scan.png",
+  "trace_bytes": 25119,
+  "stones": 115,
+  "rays": 64,
+  "mesh": 12,
+  "ratio": 1074.1,
+  "within_85kb": true
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Level Atmosphere"
+  short_description: "Compose detailed, lived-in 2D and 3D game spaces"
+  default_prompt: "Use $level-atmosphere to give this space a distinctive mood. Dress it generously with varied groups, carefully finished details and a life of its own. Keep play readable."

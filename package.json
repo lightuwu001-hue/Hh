@@ -1,0 +1,29 @@
+{
+  "name": "hh",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lightuwu001-hue/Hh.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/lightuwu001-hue/Hh/issues"
+  },
+  "homepage": "https://github.com/lightuwu001-hue/Hh#readme",
+  "devDependencies": {
+    "@shaderfrog/glsl-parser": "^7.0.1",
+    "acorn": "^8.19.2",
+    "acorn-walk": "^8.3.5",
+    "jsdom": "^31.3.0"
+  }
+}

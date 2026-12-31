@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เอดิเตอร์ฉาก · ยุทธภพ Engine</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111514;color:#f0e6cd;font:15px/1.5 serif}
+header{padding:14px 20px;border-bottom:1px solid #4a4030;background:#1b211f}
+h1{margin:0;font-size:20px;color:#e4c07a;letter-spacing:.5px}
+.sub{font-size:13px;color:#a9a08a}
+.wrap{display:flex;gap:18px;padding:18px;align-items:flex-start;flex-wrap:wrap}
+.panel{background:#1c2321;border:1px solid #4a4030;border-radius:10px;padding:14px;width:330px}
+.panel h2{margin:0 0 10px;font-size:16px;color:#e4c07a}
+button{background:#26302c;color:#f0e6cd;border:1px solid #6a5c40;border-radius:7px;padding:8px 10px;font:inherit;cursor:pointer;margin:3px 2px}
+button:hover{background:#37453e}button:disabled{opacity:.45;cursor:default}
+.item{display:block;width:100%;text-align:left;margin:4px 0}
+.item.on{border-color:#e4c07a;background:#3b3a2c;color:#ffe4a6}
+.row{display:flex;align-items:center;gap:6px;margin:5px 0;font-size:13px}
+.row label{width:34px;color:#c9ba97}
+input[type=number]{width:82px;background:#141a18;color:#f0e6cd;border:1px solid #5b503a;border-radius:5px;padding:5px;font:inherit}
+textarea{width:100%;height:130px;background:#141a18;color:#d8cba7;border:1px solid #5b503a;border-radius:6px;font:12px monospace}
+#view{background:#171b1a;border:1px solid #4a4030;border-radius:10px;max-width:100%;touch-action:none}
+#status{margin:10px 0;color:#c9ba97;font-size:13px}
+.passes{columns:2;font-size:12px;color:#b9ac8c;padding-left:18px}
+footer{padding:10px 20px;color:#8f8772;font-size:12px;border-top:1px solid #3a3428}
+</style></head>
+<body>
+<header><h1>เอดิเตอร์ฉาก · ยุทธภพ WebGL2 Engine v1.1.0</h1>
+<div class="sub">เอนจินเขียนเอง · แก้ไขฉากได้จริง · ย้อนกลับ/ทำซ้ำ · ฟิสิกส์ · เสียง · ไม่มีลิงก์ภายนอก</div></header>
+<div class="wrap">
+  <div class="panel">
+    <h2>คำสั่ง</h2>
+    <button id="add">สร้างวัตถุ</button><button id="dup">ทำสำเนา</button><button id="del">ลบ</button>
+    <button id="undo">ย้อนกลับ</button><button id="redo">ทำซ้ำ</button>
+    <button id="sfx">เล่นเสียง</button><button id="phys">จำลองฟิสิกส์</button>
+    <h2 style="margin-top:14px">วัตถุในฉาก</h2><div id="list"></div>
+    <h2 style="margin-top:14px">ตำแหน่งและขนาด</h2>
+    <div class="row"><label>x</label><input type="number" id="fx" step="0.5"><label>z</label><input type="number" id="fz" step="0.5"></div>
+    <div class="row"><label>y</label><input type="number" id="fy" step="0.5"></div>
+    <div class="row"><label>sx</label><input type="number" id="fsx" step="0.2"><label>sz</label><input type="number" id="fsz" step="0.2"></div>
+    <div class="row"><label>sy</label><input type="number" id="fsy" step="0.2"></div>
+    <h2 style="margin-top:14px">ข้อมูลฉาก</h2>
+    <textarea id="json" spellcheck="false"></textarea>
+    <button id="export">ส่งออก</button><button id="import">นำเข้า</button>
+  </div>
+  <div>
+    <canvas id="view" width="900" height="640"></canvas>
+    <div id="status"></div>
+  </div>
+  <div class="panel">
+    <h2>กราฟเรนเดอร์ 15 pass</h2>
+    <ul class="passes"><li>01 · shadow → shadow · shadow</li>
+<li>02 · scene-clear → hdr</li>
+<li>03 · sky → hdr · sky</li>
+<li>04 · far → hdr · far</li>
+<li>05 · terrain → hdr · terrain</li>
+<li>06 · batches → hdr · main</li>
+<li>07 · characters → hdr · main</li>
+<li>08 · planar → reflect · main</li>
+<li>09 · refraction → refract · blur</li>
+<li>10 · water → hdr · water</li>
+<li>11 · particles → hdr · part</li>
+<li>12 · bright → bloomA · blur</li>
+<li>13 · blur-h → bloomB · blur</li>
+<li>14 · blur-v → bloomA · blur</li>
+<li>15 · composite → screen · composite</li></ul>
+    <h2 style="margin-top:12px">ชั้นเอนจิน</h2>
+    <div class="sub">core: ECS + fixed-step 60 Hz · graph: 15 pass · backend: WebGL2 แยกไฟล์ ·
+    physics: spatial hash + raycast · audio: มิกเซอร์ PCM · editor: document/undo/redo ·
+    assets: atlas 4 พรีเซต · worldgen: ทำซ้ำได้ตาม seed</div>
+  </div>
+</div>
+<footer>ไฟล์เดียว สร้างโดย tools/build-editor.mjs จาก engine/* · ทดสอบด้วย node tools/engine-smoke.mjs</footer>
+<script>
+(function(){
+
+/* ===== core.mjs ===== */
+/* ============================================================================
+ * core.mjs — เอนจินเกมเขียนเอง: เคอร์เนลบริสุทธิ์ (ไม่มี DOM / ไม่มี WebGL)
+ * ใช้ซ้ำได้กับเกมอื่น แยกจาก src/js/* ของเกมเดี่ยว game.html
+ * โครงสร้าง: ECS แบบกะทัดรัด · fixed-step scheduler · event bus · resource table
+ * ==========================================================================*/
+'use strict';
+
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a || 1), 0, 1); return t * t * (3 - 2 * t); };
+function mulberry32(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s + 0x6D2B79F5) | 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+/** ระบบ: ประมวลผลเอนทิตี้ที่มีคอมโพเนนต์ตามชุดที่ระบุ */
+class System {
+  constructor(name, { priority = 0, components = [], update = null, init = null } = {}) {
+    this.name = name; this.priority = priority; this.components = components.slice();
+    this._update = update; this._init = init; this.enabled = true;
+  }
+  init(engine) { if (this._init) this._init(engine, this); }
+  update(dt, engine) { if (this._update) this._update(dt, engine, this); }
+  *query(engine) {
+    if (!this.components.length) { yield* engine.entities.values(); return; }
+    for (const e of engine.entities.values()) if (this.components.every((c) => c in e)) yield e;
+  }
+}
+
+class EventBus {
+  constructor() { this.map = new Map(); }
+  on(type, fn) { if (!this.map.has(type)) this.map.set(type, []); this.map.get(type).push(fn); return () => this.off(type, fn); }
+  off(type, fn) { const a = this.map.get(type); if (a) this.map.set(type, a.filter((f) => f !== fn)); }
+  emit(type, payload) { const a = this.map.get(type); if (!a) return 0; for (const f of a.slice()) f(payload, type); return a.length; }
+  clear() { this.map.clear(); }
+}
+
+/** ตารางทรัพยากร: เก็บวัตถุตามชื่อ พร้อมนับอ้างอิงและ dispose อัตโนมัติ */
+class ResourceTable {
+  constructor() { this.map = new Map(); }
+  set(name, value, dispose = null) { this.map.set(name, { value, dispose, refs: 1 }); return value; }
+  get(name) { const r = this.map.get(name); if (r) r.refs++; return r ? r.value : undefined; }
+  has(name) { return this.map.has(name); }
+  release(name) {
+    const r = this.map.get(name); if (!r) return false;
+    if (--r.refs <= 0) { if (r.dispose) r.dispose(r.value); this.map.delete(name); return true; }
+    return false;
+  }
+  dispose() { for (const [k, r] of this.map) if (r.dispose) r.dispose(r.value); this.map.clear(); }
+}
+
+/** ECS + ลูปเวลาคงที่ (accumulator) + ระบบเรียงตาม priority */
+class Engine {
+  constructor(opts = {}) {
+    this.step = 1 / (opts.hz || 60);
+    this.maxSubSteps = opts.maxSubSteps || 5;
+    this.time = 0; this.frames = 0; this.acc = 0; this.running = false;
+    this.nextId = 1; this.entities = new Map();
+    this.systems = []; this.events = new EventBus(); this.resources = new ResourceTable();
+    this.seed = opts.seed === undefined ? 20240229 : opts.seed;
+    this.random = mulberry32(this.seed);
+    this.stats = { ticks: 0, created: 0, destroyed: 0 };
+  }
+  addSystem(s) { this.systems.push(s); this.systems.sort((a, b) => a.priority - b.priority); s.init(this); return s; }
+  removeSystem(name) { const i = this.systems.findIndex((s) => s.name === name); if (i >= 0) return this.systems.splice(i, 1)[0]; return null; }
+  create(components = {}) {
+    const id = this.nextId++; const e = { id, ...components };
+    this.entities.set(id, e); this.stats.created++;
+    this.events.emit('entity:create', e);
+    return e;
+  }
+  destroy(id) { const ok = this.entities.delete(id); if (ok) { this.stats.destroyed++; this.events.emit('entity:destroy', id); } return ok; }
+  tag(name) { return this.resources.get(name); }
+  /** ป้อนเวลาจริง (วินาที) → คืนจำนวน tick ที่รันและ alpha สำหรับ interpolation */
+  advance(dt) {
+    if (!this.running) return { ticks: 0, alpha: 0 };
+    dt = clamp(dt, 0, 0.25); this.acc += dt;
+    let ticks = 0;
+    while (this.acc >= this.step && ticks < this.maxSubSteps) {
+      this.tick(this.step); this.acc -= this.step; ticks++;
+    }
+    if (ticks === this.maxSubSteps) this.acc = 0; // กัน spiral of death
+    return { ticks, alpha: this.acc / this.step };
+  }
+  tick(dt = this.step) {
+    this.time += dt; this.frames++; this.stats.ticks++;
+    this.events.emit('tick:before', dt);
+    for (const s of this.systems) if (s.enabled) s.update(dt, this);
+    this.events.emit('tick:after', dt);
+  }
+  start() { if (!this.running) { this.running = true; this.events.emit('engine:start'); } return this; }
+  stop() { if (this.running) { this.running = false; this.events.emit('engine:stop'); } return this; }
+  dispose() { this.stop(); this.resources.dispose(); this.events.clear(); this.entities.clear(); }
+}
+
+/* ===== graph.mjs ===== */
+/* ============================================================================
+ * graph.mjs — กราฟ pass ของเรนเดอเรอร์ (declarative render graph)
+ * เป็นพิมพ์เขียวของ Renderer ใน src/js/30_gl.js + ลำดับใน src/js/80_main.js
+ * ตรวจได้โดยไม่ต้องมี GPU: ลำดับ, เป้าหมาย FBO, การพึ่งพา texture, สถานะ GL
+ * ==========================================================================*/
+'use strict';
+
+/** target: 'shadow' | 'hdr' | 'reflect' | 'refract' | 'bloomA' | 'bloomB' | 'screen' */
+const PASS_GRAPH = [
+  { id: 'shadow', target: 'shadow', program: 'shadow', cull: 'BACK', depth: true,
+    batches: 'SHADOW_BATCHES', needs: [], clear: 'DEPTH' },
+  { id: 'scene-clear', target: 'hdr', program: null, cull: 'BACK', depth: true,
+    batches: null, needs: ['shadow'], clear: 'COLOR|DEPTH' },
+  { id: 'sky', target: 'hdr', program: 'sky', cull: false, depth: false, needs: ['scene-clear'] },
+  { id: 'far', target: 'hdr', program: 'far', cull: 'BACK', depth: true, needs: ['sky'] },
+  { id: 'terrain', target: 'hdr', program: 'terrain', cull: 'BACK', depth: true,
+    textures: ['uStoneTex', 'uPBRTex', 'uAtlasTex', 'uAtlasPBR'], needs: ['far'] },
+  { id: 'batches', target: 'hdr', program: 'main', cull: 'BACK', depth: true,
+    batches: 'ALL_BATCHES', textures: ['uBarkTex', 'uStoneTex', 'uPBRTex', 'uAtlasTex', 'uAtlasPBR'], needs: ['terrain'] },
+  { id: 'characters', target: 'hdr', program: 'main', cull: false, depth: true,
+    batches: 'DYNAMIC_BATCHES', needs: ['batches'] },
+  { id: 'planar', target: 'reflect', program: 'main', cull: 'FRONT', depth: true,
+    batches: 'REFLECT_BATCHES', needs: ['characters'], clear: 'COLOR|DEPTH' },
+  { id: 'refraction', target: 'refract', program: 'blur', cull: false, depth: false,
+    textures: ['uSceneTex'], needs: ['planar'], reads: 'hdr' },
+  { id: 'water', target: 'hdr', program: 'water', cull: 'BACK', depth: false,
+    textures: ['uSceneTex', 'uReflectTex'], needs: ['refraction', 'planar'] },
+  { id: 'particles', target: 'hdr', program: 'part', cull: false, depth: false, needs: ['water'] },
+  { id: 'bright', target: 'bloomA', program: 'blur', cull: false, depth: false,
+    needs: ['particles'], reads: 'hdr', threshold: 1.05 },
+  { id: 'blur-h', target: 'bloomB', program: 'blur', cull: false, depth: false, needs: ['bright'], reads: 'bloomA' },
+  { id: 'blur-v', target: 'bloomA', program: 'blur', cull: false, depth: false, needs: ['blur-h'], reads: 'bloomB' },
+  { id: 'composite', target: 'screen', program: 'composite', cull: false, depth: false,
+    textures: ['uScene', 'uBloom'], needs: ['blur-v', 'water'], reads: ['hdr', 'bloomA'] },
+];
+
+/** ตรวจกราฟ: ไม่มี pass ที่อ่าน target ก่อนถูกเขียน, dependency มีอยู่จริง, ไม่มีวงจร */
+function validatePassGraph(graph = PASS_GRAPH) {
+  const errs = [];
+  const ids = new Set(graph.map((p) => p.id));
+  const written = new Set();
+  const targets = new Set(['shadow', 'hdr', 'reflect', 'refract', 'bloomA', 'bloomB', 'screen']);
+  for (const p of graph) {
+    if (!targets.has(p.target)) errs.push(`${p.id}: target ไม่รู้จัก ${p.target}`);
+    for (const n of p.needs || []) if (!ids.has(n)) errs.push(`${p.id}: พึ่งพา ${n} ที่ไม่มี`);
+    for (const n of p.needs || []) if (!written.has(n)) errs.push(`${p.id}: พึ่งพา ${n} ก่อนลำดับ`);
+    const reads = p.reads ? (Array.isArray(p.reads) ? p.reads : [p.reads]) : [];
+    for (const r of reads) {
+      if (!targets.has(r)) errs.push(`${p.id}: อ่าน target ไม่รู้จัก ${r}`);
+      if (r !== 'shadow' && !graph.slice(0, graph.indexOf(p)).some((q) => q.target === r))
+        errs.push(`${p.id}: อ่าน ${r} ก่อนมีคนเขียน`);
+    }
+    written.add(p.id);
+  }
+  if (!graph.some((p) => p.target === 'screen')) errs.push('ไม่มี pass ส่งภาพออกจอ');
+  return { ok: errs.length === 0, errors: errs, passes: graph.length };
+}
+
+/** เปรียบเทียบกับโค้ดจริงของเกม เพื่อไม่ให้เอกสาร/เอนจินหลุดจากของจริง */
+function assertMatchesGame({ glSrc, mainSrc, shaderSrc }) {
+  const checks = [
+    ['shadow pass คูล BACK', glSrc.includes('gl.enable(gl.CULL_FACE);\n    gl.cullFace(gl.BACK);\n    const p = this.progs.shadow.use()')],
+    ['ตัวละครสองด้าน', glSrc.includes('drawCharacters(') && glSrc.includes('DYNAMIC_BATCHES')],
+    ['planar reflection กลับด้านคูล', glSrc.includes('gl.cullFace(gl.FRONT);')],
+    ['บลูม threshold 1.05 (ภาพไม่ฟุ้ง)', glSrc.includes('threshold: 1.05')],
+    ['composite ใช้โปรแกรมก่อน uniform', glSrc.includes('const p = this.progs.composite.use();\n    this.applyCommon(p);')],
+    ['ลำดับเฟรมครบ', ['shadowPass', 'beginScene', 'drawSky', 'drawFar', 'drawTerrain', 'drawBatches',
+      'drawCharacters', 'planarReflection', 'captureRefraction', 'drawWater', 'drawParticles', 'post']
+      .every((k, i, a) => mainSrc.indexOf(k) > 0 && (i === 0 || mainSrc.indexOf(k) > mainSrc.indexOf(a[i - 1])))],
+    ['9 โปรแกรม GLSL', (shaderSrc.match(/^\s{2}\w+: \{$/gm) || []).length >= 9],
+  ];
+  return { ok: checks.every((c) => c[1]), checks };
+}
+
+/* ===== assets.mjs ===== */
+/* ============================================================================
+ * assets.mjs — ตัวจัดการ atlas/ทรัพยากรแบบเดียวกับเชเดอร์เกม (pure JS)
+ * ==========================================================================*/
+'use strict';
+
+/** 4 ช่อง 1024² บน atlas 2048² จากพรีเซต Mapsynth จริง */
+const ATLAS_QUADRANTS = [
+  { q: 0, preset: 'pine_bark', engine: 'bark', use: 'เปลือกสน/ต้นไม้' },
+  { q: 1, preset: 'rock_face', engine: 'rock', use: 'รอยแตกหน้าผา' },
+  { q: 2, preset: 'coast_sand_01', engine: 'ground', use: 'ริ้วคลื่นทราย' },
+  { q: 3, preset: 'worn_asphalt', engine: 'masonry', use: 'สีลอกเห็นโลหะ' },
+];
+
+/** เหมือน atlasUV() ใน 28_shaders.js: uv โลก → uv ในช่อง atlas */
+function atlasUV(u, v, q) {
+  const qq = clamp(Math.floor(q), 0, 3);
+  return [(qq % 2) * 0.5 + (u - Math.floor(u)) * 0.5,
+    Math.floor(qq / 2) * 0.5 + (v - Math.floor(v)) * 0.5];
+}
+
+/** ทะเบียนทรัพยากรฝังในตัว (ไม่มี URL ภายนอก) */
+class AssetRegistry {
+  constructor() { this.items = new Map(); }
+  add(name, { type, size, bytes, source }) {
+    this.items.set(name, { type, size, bytes, source }); return this;
+  }
+  get(name) { return this.items.get(name); }
+  totalBytes() { let n = 0; for (const a of this.items.values()) n += a.bytes || 0; return n; }
+  byType(type) { return [...this.items.entries()].filter(([, a]) => a.type === type); }
+}
+
+/** ทะเบียนจริงของเกม (อ่านจาก build log ของ tools/build.mjs) */
+function gameAssets() {
+  return new AssetRegistry()
+    .add('pine_bark.png', { type: 'albedo', size: 2048, bytes: 1571238, source: 'vendor/mapsynth/presets/pine_bark.preset' })
+    .add('stone_ground_512.png', { type: 'albedo', size: 512, bytes: 177898, source: 'tools/make-textures.py' })
+    .add('pbr_512.png', { type: 'normal+roughness', size: 512, bytes: 380595, source: 'tools/make-textures.py' })
+    .add('atlas_albedo_2048.png', { type: 'albedo-atlas', size: 2048, bytes: 1333098, source: 'tools/make-atlas.py' })
+    .add('atlas_pbr_2048.png', { type: 'normal+roughness-atlas', size: 2048, bytes: 2019924, source: 'tools/make-atlas.py' })
+    .add('setts.trace', { type: 'trace', size: 115, bytes: 25119, source: 'tools/mapsynth_trace.py' });
+}
+
+/* ===== worldgen.mjs ===== */
+/* ============================================================================
+ * worldgen.mjs — พิมพ์เขียวสร้างโลกแบบกำหนดได้ซ้ำ (deterministic)
+ * ไม่ขึ้นกับ DOM: ใช้วางผัง heightfield → biome → instance → LOD → batch
+ * ==========================================================================*/
+'use strict';
+
+function buildWorldPlan(opts = {}) {
+  const seed = opts.seed === undefined ? 20240229 : opts.seed;
+  const radius = opts.radius || 700, step = opts.step || 4;
+  const rnd = mulberry32(seed);
+  const n = Math.round(radius * 2 / step);
+  const tiles = [], instances = [], lods = [];
+  for (let k = 0; k <= n; k += 16) for (let j = 0; j <= n; j += 16) {
+    const x = -radius + j * step, z = -radius + k * step;
+    const h = smoothstep(-1, 1, Math.sin(x * 0.004) * 0.5 + Math.cos(z * 0.005) * 0.5) * 70;
+    const b = h > 45 ? 'rock' : (h > 12 ? 'forest' : 'sand');
+    tiles.push({ x, z, h, biome: b });
+  }
+  for (let i = 0; i < (opts.instances || 2600); i++) {
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * radius;
+    instances.push({ x: Math.cos(a) * r, z: Math.sin(a) * r,
+      kind: (rnd() * 5) | 0, scale: lerp(0.72, 1.47, rnd()), rot: rnd() * Math.PI * 2 });
+  }
+  for (const [band, dist, tris] of [['near', 85, 2640], ['mid', 190, 750], ['far', 400, 220]])
+    lods.push({ band, dist, tris });
+  return {
+    seed, radius, step, triangles: n * n * 2,
+    biomeTiles: tiles.length, instances: instances.length,
+    biomes: [...new Set(tiles.map((t) => t.biome))],
+    lods, sample: { tiles: tiles.slice(0, 4), instances: instances.slice(0, 3) },
+    digest: Math.floor(rnd() * 4294967295),
+  };
+}
+
+/** ยืนยันว่า seed เดียวกันให้โลกเดียวกันเสมอ (กันบั๊กสุ่มเพี้ยนในเซฟ/โหลด) */
+function deterministic(opts, runs = 3) {
+  const base = buildWorldPlan(opts);
+  for (let i = 1; i < runs; i++) {
+    const p = buildWorldPlan(opts);
+    if (p.digest !== base.digest || p.triangles !== base.triangles || p.instances !== base.instances) return false;
+  }
+  return true;
+}
+
+/* ===== backend.mjs ===== */
+/* ============================================================================
+ * backend.mjs — GPU backend แยกไฟล์ ใช้ซ้ำได้จริง (WebGL2)
+ * ไม่พึ่งโกลบอลของเกม: รับ gl context ธรรมดา + กราฟ pass จาก graph.mjs
+ * จัดการ program / mesh / instanced batch / FBO / state และรันกราฟตามลำดับ
+ * ==========================================================================*/
+'use strict';
+
+const INST_FLOATS = 22;
+
+class GLBackend {
+  constructor(gl, opts = {}) {
+    this.gl = gl; this.programs = new Map(); this.meshes = new Map(); this.targets = new Map();
+    this.handlers = new Map(); this.common = {}; this.textureUnits = new Map();
+    this.passLog = []; this.errors = [];
+    this.floatOK = !!gl.getExtension('EXT_color_buffer_float');
+    this.w = 0; this.h = 0;
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+    gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.frontFace(gl.CCW);
+    if (opts.width) this.resize(opts.width, opts.height || opts.width, opts.dpr || 1);
+  }
+  /* ---- shader programs ---- */
+  program(name, def) {
+    const gl = this.gl;
+    const p = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, def.vert], [gl.FRAGMENT_SHADER, def.frag]]) {
+      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) this.errors.push(`${name}: ${gl.getShaderInfoLog(s)}`);
+      gl.attachShader(p, s);
+    }
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) this.errors.push(`${name} link: ${gl.getProgramInfoLog(p)}`);
+    const u = {};
+    for (const n of def.uniforms || []) u[n] = gl.getUniformLocation(p, n);
+    const obj = { name, p, u, def };
+    this.programs.set(name, obj); return obj;
+  }
+  use(name) { const o = this.programs.get(name); if (o) this.gl.useProgram(o.p); return o; }
+  setCommon(obj) { Object.assign(this.common, obj); }
+  applyCommon(prog) {
+    if (typeof prog === 'string') prog = this.programs.get(prog);
+    if (!prog) return;
+    for (const n of Object.keys(prog.u)) {
+      const loc = prog.u[n], v = this.common[n];
+      if (!loc || v === undefined || n === 'uShadowMap') continue;
+      const gl = this.gl;
+      if (typeof v === 'number') gl.uniform1f(loc, v);
+      else if (Array.isArray(v) || v instanceof Float32Array) {
+        if (v.length === 2) gl.uniform2fv(loc, v);
+        else if (v.length === 3) gl.uniform3fv(loc, v);
+        else if (v.length === 4) gl.uniform4fv(loc, v);
+        else if (v.length === 16) gl.uniformMatrix4fv(loc, false, v);
+      }
+    }
+  }
+  tex(progName, uniform, unit, tex) {
+    const p = this.programs.get(progName), gl = this.gl;
+    if (!p || !p.u[uniform]) return;
+    gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.uniform1i(p.u[uniform], unit); this.textureUnits.set(uniform, unit);
+  }
+  /* ---- geometry ---- */
+  mesh(name, geom, opts = {}) {
+    const gl = this.gl;
+    const m = { name, count: geom.i.length, vao: gl.createVertexArray(), instanced: !!opts.instanced,
+      stride: opts.stride || INST_FLOATS, attrs: opts.attrs || [], instances: 0, capacity: 4 };
+    gl.bindVertexArray(m.vao);
+    m.vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.vbo); gl.bufferData(gl.ARRAY_BUFFER, geom.v, gl.STATIC_DRAW);
+    const S = (opts.vertFloats || 11) * 4;
+    for (const [loc, size, off] of [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 2, 36]]) {
+      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, S, off);
+    }
+    m.ebo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ebo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geom.i, gl.STATIC_DRAW);
+    if (m.instanced) {
+      m.ibo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.ibo);
+      gl.bufferData(gl.ARRAY_BUFFER, m.stride * 4 * 4, gl.DYNAMIC_DRAW);
+      for (const [loc, size, off] of m.attrs) {
+        gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, m.stride * 4, off * 4);
+        gl.vertexAttribDivisor(loc, 1);
+      }
+    }
+    gl.bindVertexArray(null);
+    this.meshes.set(name, m); return m;
+  }
+  upload(name, data, count) {
+    const m = this.meshes.get(name), gl = this.gl;
+    if (!m || !m.instanced || !count) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.ibo);
+    if (count > m.capacity) {
+      m.capacity = Math.max(count, m.capacity * 2);
+      gl.bufferData(gl.ARRAY_BUFFER, m.capacity * m.stride * 4, gl.DYNAMIC_DRAW);
+    }
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, count * m.stride);
+    m.instances = count;
+  }
+  draw(name) {
+    const m = this.meshes.get(name), gl = this.gl;
+    if (!m) { this.errors.push(`draw: ไม่มี mesh ${name}`); return; }
+    if (m.instanced && m.instances === 0) return;
+    gl.bindVertexArray(m.vao);
+    if (m.instanced) gl.drawElementsInstanced(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0, m.instances);
+    else gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0);
+  }
+  /* ---- render targets ---- */
+  target(name, w, h, opts = {}) {
+    const gl = this.gl, { depth = false, float = false, filter = gl.LINEAR } = opts;
+    const fb = gl.createFramebuffer(), tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, float ? gl.RGBA16F : gl.RGBA8, w, h, 0, gl.RGBA,
+      float ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    let rb = null;
+    if (depth) {
+      rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+    }
+    const complete = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (!complete) {
+      // ถอยกลับเหมือนเกมจริง: RGBA16F → RGBA8 → ไม่มี depth
+      gl.deleteFramebuffer(fb); gl.deleteTexture(tex); if (rb) gl.deleteRenderbuffer(rb);
+      if (float) return this.target(name, w, h, { ...opts, float: false });
+      if (depth) return this.target(name, w, h, { ...opts, depth: false });
+    }
+    const o = { name, fb, tex, rb, w, h, float, depth };
+    this.targets.set(name, o); return o;
+  }
+  resize(w, h, dpr = 1) {
+    const gl = this.gl; dpr = clamp(dpr, 0.5, 2);
+    this.w = Math.max(2, Math.floor(w * dpr)); this.h = Math.max(2, Math.floor(h * dpr));
+    const f = this.floatOK, W = this.w, H = this.h;
+    this.target('hdr', W, H, { depth: true, float: f });
+    this.target('bloomA', Math.max(2, W >> 2), Math.max(2, H >> 2), { float: f });
+    this.target('bloomB', Math.max(2, W >> 2), Math.max(2, H >> 2), { float: f });
+    this.target('refract', Math.max(2, Math.floor(W * 0.75)), Math.max(2, Math.floor(H * 0.75)), { float: f });
+    this.target('reflect', Math.max(2, W >> 1), Math.max(2, H >> 1), { depth: true, float: f });
+    const s = Math.max(256, Math.min(4096, W > 1800 ? 4096 : 2048));
+    const st = gl.createFramebuffer(), stex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, stex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, s, s, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, st);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, stex, 0);
+    gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+    gl.checkFramebufferStatus(gl.FRAMEBUFFER); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    this.targets.set('shadow', { name: 'shadow', fb: st, tex: stex, w: s, h: s, depth: true });
+    this.targets.set('screen', { name: 'screen', fb: null, tex: null, w: W, h: H });
+  }
+  /* ---- pass graph execution ---- */
+  onPass(id, fn) { this.handlers.set(id, fn); return this; }
+  execute(graph = PASS_GRAPH) {
+    const v = validatePassGraph(graph);
+    if (!v.ok) { this.errors.push(...v.errors); return this.passLog; }
+    const gl = this.gl;
+    this.passLog.length = 0;
+    for (const p of graph) {
+      const t = this.targets.get(p.target);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, t ? t.fb : null);
+      gl.viewport(0, 0, t ? t.w : this.w, t ? t.h : this.h);
+      if (p.cull) { gl.enable(gl.CULL_FACE); gl.cullFace(p.cull === 'FRONT' ? gl.FRONT : gl.BACK); }
+      else gl.disable(gl.CULL_FACE);
+      if (p.depth) gl.enable(gl.DEPTH_TEST); else gl.disable(gl.DEPTH_TEST);
+      if (p.clear) {
+        const mask = p.clear === 'COLOR|DEPTH' ? gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT
+          : (p.clear === 'DEPTH' ? gl.DEPTH_BUFFER_BIT : gl.COLOR_BUFFER_BIT);
+        gl.clear(mask);
+      }
+      if (p.program) { const prog = this.use(p.program); if (prog) this.applyCommon(prog); }
+      const h = this.handlers.get(p.id);
+      if (h) h(this, p);
+      this.passLog.push({ id: p.id, target: p.target, program: p.program || null, cull: p.cull || false });
+    }
+    return this.passLog;
+  }
+}
+
+/* ===== mockgl.mjs ===== */
+/* ============================================================================
+ * mockgl.mjs — WebGL2 จำลองสำหรับทดสอบ backend โดยไม่ต้องมี GPU/เบราว์เซอร์
+ * จำลองกฎจริง: uniform ใช้ได้เฉพาะโปรแกรมที่ผูกอยู่, FBO completeness, state
+ * ==========================================================================*/
+'use strict';
+
+const GL_CONST = {
+  VERTEX_SHADER: 0x8B31, FRAGMENT_SHADER: 0x8B30, COMPILE_STATUS: 0x8B81, LINK_STATUS: 0x8B82,
+  ARRAY_BUFFER: 0x8892, ELEMENT_ARRAY_BUFFER: 0x8893, STATIC_DRAW: 0x88E4, DYNAMIC_DRAW: 0x88E8,
+  FLOAT: 0x1406, UNSIGNED_INT: 0x1405, UNSIGNED_BYTE: 0x1401, TRIANGLES: 4, TEXTURE_2D: 0x0DE1,
+  TEXTURE0: 0x84C0, RGBA: 0x1908, RGBA8: 0x8058, RGBA16F: 0x881A, HALF_FLOAT: 0x140B,
+  DEPTH_COMPONENT: 0x1902, DEPTH_COMPONENT24: 0x81A6, DEPTH_ATTACHMENT: 0x8D00,
+  COLOR_ATTACHMENT0: 0x8CE0, FRAMEBUFFER: 0x8D40, FRAMEBUFFER_COMPLETE: 0x8CD5, RENDERBUFFER: 0x8D41, NONE: 0,
+  TEXTURE_MIN_FILTER: 0x2801, TEXTURE_MAG_FILTER: 0x2800, LINEAR: 0x2601, NEAREST: 0x2600,
+  TEXTURE_WRAP_S: 0x2802, TEXTURE_WRAP_T: 0x2803, CLAMP_TO_EDGE: 0x812F, REPEAT: 0x2901,
+  DEPTH_TEST: 0x0B71, CULL_FACE: 0x0B44, BLEND: 0x0BE2, LEQUAL: 0x0203, BACK: 0x0405,
+  FRONT: 0x0404, FRONT_AND_BACK: 0x0408, CCW: 0x0901, COLOR_BUFFER_BIT: 0x4000, DEPTH_BUFFER_BIT: 0x100,
+  SRC_ALPHA: 0x0302, ONE_MINUS_SRC_ALPHA: 0x0303, ONE: 1,
+};
+
+function createMockGL() {
+  const t = {};
+  const log = { draws: [], clears: [], errors: [], uniforms: [], programs: [], targets: new Map() };
+  let boundFb = null, currentProgram = null, cull = true, cullMode = GL_CONST.BACK;
+  let depth = true, blend = false, depthMask = true, viewport = [0, 0, 0, 0];
+  t.bindFramebuffer = (_t, fb) => { boundFb = fb; };
+  t.framebufferTexture2D = (_t, att, _tt, tex) => {
+    if (!boundFb) return; const f = log.targets.get(boundFb) || {}; f.color = tex; log.targets.set(boundFb, f);
+  };
+  t.framebufferRenderbuffer = (_t, att, _tt, rb) => {
+    if (!boundFb) return; const f = log.targets.get(boundFb) || {}; f.depth = rb; log.targets.set(boundFb, f);
+  };
+  t.enable = (cap) => { if (cap === GL_CONST.CULL_FACE) cull = true; if (cap === GL_CONST.DEPTH_TEST) depth = true; if (cap === GL_CONST.BLEND) blend = true; };
+  t.disable = (cap) => { if (cap === GL_CONST.CULL_FACE) cull = false; if (cap === GL_CONST.DEPTH_TEST) depth = false; if (cap === GL_CONST.BLEND) blend = false; };
+  t.cullFace = (m) => { cullMode = m; };
+  t.frontFace = () => {};
+  t.depthMask = (v) => { depthMask = v; };
+  t.viewport = (...a) => { viewport = a; };
+  t.clear = (mask) => log.clears.push({ fb: boundFb, mask });
+  t.clearColor = () => {};
+  t.createProgram = () => { const p = { id: 'program', uniforms: {} }; log.programs.push(p); return p; };
+  t.useProgram = (p) => { currentProgram = p; };
+  t.getUniformLocation = (p, name) => {
+    const loc = { id: 'uniform', program: p, name, value: null };
+    if (p && p.uniforms) p.uniforms[name] = loc;
+    return loc;
+  };
+  for (const fn of ['uniform1f', 'uniform1i', 'uniform2fv', 'uniform3fv', 'uniform4fv', 'uniformMatrix4fv']) {
+    t[fn] = (loc, ...args) => {
+      if (loc && loc.program !== currentProgram) { log.errors.push(`INVALID_OPERATION ${fn} ${loc.name}`); return; }
+      if (loc) { loc.value = args.length === 1 ? args[0] : args; log.uniforms.push({ name: loc.name, value: loc.value }); }
+    };
+  }
+  t.checkFramebufferStatus = () => GL_CONST.FRAMEBUFFER_COMPLETE;
+  t.drawElements = t.drawArrays = t.drawElementsInstanced = function () {
+    log.draws.push({ fb: boundFb, program: currentProgram, cull, cullMode, depth, blend, viewport: viewport.slice() });
+  };
+  const gl = new Proxy(t, {
+    get(tt, k) {
+      if (k in GL_CONST) return GL_CONST[k];
+      if (k in tt) return tt[k];
+      const fn = (...args) => {
+        switch (k) {
+          case 'createShader': case 'createBuffer': case 'createVertexArray':
+          case 'createFramebuffer': case 'createTexture': case 'createRenderbuffer': return { id: k };
+          case 'getShaderParameter': case 'getProgramParameter': return true;
+          case 'getShaderInfoLog': case 'getProgramInfoLog': return '';
+          case 'getExtension': return {};
+          case 'getParameter': return 4096;
+          case 'getError': return 0;
+          default: return undefined;
+        }
+      };
+      tt[k] = fn; return fn;
+    },
+    set(tt, k, v) { tt[k] = v; return true; },
+  });
+  return { gl, log, state: () => ({ boundFb, currentProgram, cull, cullMode, depth, blend, depthMask }) };
+}
+
+/* ===== physics.mjs ===== */
+/* ============================================================================
+ * physics.mjs — ฟิสิกส์กำหนดได้ซ้ำ (deterministic) สำหรับเอนจิน
+ * แรงโน้มถ่วง · broadphase spatial hash · ชนทรงกลม/AABB · พื้นสูงต่ำ · raycast
+ * เป็นบริสุทธิ์: ไม่มี DOM/WebGL และต่อเข้ากับ ECS ผ่าน asSystem()
+ * ==========================================================================*/
+'use strict';
+
+const key = (x, z, c) => `${Math.floor(x / c)},${Math.floor(z / c)}`;
+
+class PhysicsWorld {
+  constructor(opts = {}) {
+    this.gravity = opts.gravity === undefined ? -24 : opts.gravity;
+    this.terrain = opts.terrain || null;       // (x,z) => ความสูงพื้น
+    this.cell = opts.cell || 4;
+    this.substeps = opts.substeps || 2;
+    this.restitution = opts.restitution || 0.22;
+    this.friction = opts.friction || 0.86;
+    this.bodies = new Map(); this.nextId = 1;
+    this.contacts = 0; this.time = 0;
+  }
+  add(b = {}) {
+    const id = this.nextId++;
+    const body = { id, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0,
+      r: 0.5, mass: 1, static: false, grounded: false, ...b };
+    body.invMass = body.static ? 0 : 1 / Math.max(0.001, body.mass);
+    this.bodies.set(id, body); return body;
+  }
+  remove(id) { return this.bodies.delete(id); }
+  ground(id) { const b = this.bodies.get(id); return b; }
+  step(dt) {
+    dt = clamp(dt, 0, 0.1);
+    const h = dt / this.substeps;
+    for (let s = 0; s < this.substeps; s++) {
+      this.time += h;
+      for (const b of this.bodies.values()) {
+        if (b.static) continue;
+        b.vy += this.gravity * h;
+        b.x += b.vx * h; b.y += b.vy * h; b.z += b.vz * h;
+        if (this.terrain) {
+          const gy = this.terrain(b.x, b.z) + b.r;
+          if (b.y < gy) {
+            b.y = gy;
+            if (b.vy < 0) b.vy = -b.vy * this.restitution;
+            b.vx *= this.friction; b.vz *= this.friction;
+            b.grounded = true;
+          } else b.grounded = false;
+        }
+      }
+      this.collide();
+    }
+    return this.bodies;
+  }
+  collide() {
+    this.contacts = 0;
+    const grid = new Map();
+    for (const b of this.bodies.values()) {
+      const k = key(b.x, b.z, this.cell);
+      if (!grid.has(k)) grid.set(k, []);
+      grid.get(k).push(b);
+    }
+    const seen = new Set();
+    for (const [k, list] of grid) {
+      const [cx, cz] = k.split(',').map(Number);
+      const near = [];
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+        const a = grid.get(`${cx + dx},${cz + dz}`); if (a) near.push(...a);
+      }
+      for (const a of list) for (const b of near) {
+        if (a.id >= b.id) continue;
+        const pk = a.id * 1000000 + b.id;
+        if (seen.has(pk)) continue; seen.add(pk);
+        const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+        const rr = a.r + b.r, d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 >= rr * rr || d2 < 1e-9) continue;
+        const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, nz = dz / d;
+        const inv = a.invMass + b.invMass; if (inv <= 0) continue;
+        const pen = rr - d, corr = pen / inv * 0.65;
+        a.x -= nx * corr * a.invMass; a.y -= ny * corr * a.invMass; a.z -= nz * corr * a.invMass;
+        b.x += nx * corr * b.invMass; b.y += ny * corr * b.invMass; b.z += nz * corr * b.invMass;
+        const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny + (b.vz - a.vz) * nz;
+        if (rv < 0) {
+          const j = -(1 + this.restitution) * rv / inv;
+          a.vx -= j * nx * a.invMass; a.vy -= j * ny * a.invMass; a.vz -= j * nz * a.invMass;
+          b.vx += j * nx * b.invMass; b.vy += j * ny * b.invMass; b.vz += j * nz * b.invMass;
+        }
+        this.contacts++;
+      }
+    }
+    return this.contacts;
+  }
+  /** ยิงรังสีหาทรงกลมตัวแรกที่โดน (ใช้กับ editor picking / การโจมตี) */
+  raycast(ox, oy, oz, dx, dy, dz, maxDist = 200) {
+    const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l;
+    let best = null, bt = maxDist;
+    for (const b of this.bodies.values()) {
+      const px = b.x - ox, py = b.y - oy, pz = b.z - oz;
+      const t = px * dx + py * dy + pz * dz;
+      if (t < 0 || t > bt) continue;
+      const d2 = px * px + py * py + pz * pz - t * t;
+      if (d2 > b.r * b.r) continue;
+      const hit = t - Math.sqrt(Math.max(0, b.r * b.r - d2));
+      if (hit >= 0 && hit < bt) { bt = hit; best = b; }
+    }
+    return best ? { body: best, t: bt, point: [ox + dx * bt, oy + dy * bt, oz + dz * bt] } : null;
+  }
+  /** ระบบ ECS: body ที่เก็บในเอนทิตี้ถูกผูกกับ world อัตโนมัติ */
+  asSystem(priority = 0) {
+    const world = this;
+    return new System('physics', { priority, components: ['body'],
+      init(_e, self) { self.linked = new Set(); },
+      update(dt, e, self) {
+        for (const ent of self.query(e)) {
+          if (!self.linked.has(ent.id)) { world.bodies.set(ent.body.id, ent.body); self.linked.add(ent.id); }
+        }
+        world.step(dt);
+      },
+    });
+  }
+}
+
+/* ===== audio.mjs ===== */
+/* ============================================================================
+ * audio.mjs — มิกเซอร์เสียงสังเคราะห์แบบบริสุทธิ์ (ไม่มี WebAudio จนกว่าจะ attach)
+ * ให้ PCM Float32Array ที่กำหนดได้ซ้ำ → ใช้ทดสอบ/ออฟไลน์ได้ และต่อ AudioContext ได้
+ * ==========================================================================*/
+'use strict';
+
+const SFX = {
+  hit: { freq: 180, dur: 0.16, type: 'noise', gain: 0.55 },
+  sword: { freq: 720, dur: 0.12, type: 'triangle', gain: 0.35 },
+  skill: { freq: 420, dur: 0.34, type: 'sine', gain: 0.42 },
+  pickup: { freq: 880, dur: 0.18, type: 'sine', gain: 0.30 },
+  step: { freq: 110, dur: 0.08, type: 'noise', gain: 0.22 },
+  drone: { freq: 62, dur: 1.20, type: 'saw', gain: 0.16 },
+};
+
+class AudioBus {
+  constructor(opts = {}) {
+    this.sampleRate = opts.sampleRate || 22050;
+    this.master = opts.master === undefined ? 0.7 : opts.master;
+    this.voices = []; this.nextId = 1; this.time = 0;
+    this.rnd = mulberry32(opts.seed === undefined ? 4242 : opts.seed);
+    this.played = 0;
+  }
+  play(name, opts = {}) {
+    const p = { ...(typeof name === 'string' ? (SFX[name] || {}) : name), ...opts };
+    const v = { id: this.nextId++, freq: 220, dur: 0.2, type: 'sine', gain: 0.4,
+      attack: 0.008, release: 0.10, t: 0, ...p };
+    this.voices.push(v); this.played++; return v;
+  }
+  osc(v, t) {
+    const ph = t * v.freq;
+    switch (v.type) {
+      case 'square': return (ph % 1) < 0.5 ? 1 : -1;
+      case 'saw': return 2 * (ph % 1) - 1;
+      case 'triangle': return 1 - 4 * Math.abs((ph % 1) - 0.5);
+      case 'noise': return this.rnd() * 2 - 1;
+      default: return Math.sin(ph * Math.PI * 2);
+    }
+  }
+  env(v, t) {
+    const a = Math.min(1, t / Math.max(1e-4, v.attack));
+    const r = Math.min(1, Math.max(0, (v.dur - t) / Math.max(1e-4, v.release)));
+    return a * r;
+  }
+  /** เรนเดอร์ PCM ช่วงเวลาหนึ่ง (mono) และปลด voice ที่หมดอายุ */
+  render(seconds = 0.1) {
+    const n = Math.max(1, Math.round(seconds * this.sampleRate));
+    const out = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      let s = 0;
+      for (const v of this.voices) {
+        const t = v.t + i / this.sampleRate;
+        if (t <= v.dur) s += this.osc(v, t) * this.env(v, t) * v.gain;
+      }
+      out[i] = clamp(s * this.master, -1, 1);
+    }
+    this.time += seconds;
+    for (const v of this.voices) v.t += seconds;
+    this.voices = this.voices.filter((v) => v.t < v.dur);
+    return out;
+  }
+  rms(buf) { let s = 0; for (const x of buf) s += x * x; return Math.sqrt(s / Math.max(1, buf.length)); }
+  stop() { const n = this.voices.length; this.voices.length = 0; return n; }
+}
+
+/** อะแดปเตอร์ออกจริง: รับ AudioContext ของเบราว์เซอร์เมื่อมี (ทางเลือก) */
+class WebAudioOutput {
+  constructor(bus, ctx) { this.bus = bus; this.ctx = ctx; }
+  play(name, opts) {
+    const bus = this.bus, v = bus.play(name, opts);
+    if (!this.ctx || !this.ctx.createOscillator) return v;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = v.type === 'noise' ? 'square' : (v.type === 'saw' ? 'sawtooth' : v.type);
+    o.frequency.value = v.freq;
+    g.gain.value = v.gain * bus.master;
+    o.connect(g); g.connect(this.ctx.destination);
+    o.start(); o.stop(this.ctx.currentTime + v.dur);
+    return v;
+  }
+}
+
+/* ===== editor.mjs ===== */
+/* ============================================================================
+ * editor.mjs — แกนเอดิเตอร์ฉาก (headless ได้) : document · command/undo/redo
+ * selection · transform · serialize · ray picking · ซิงก์เข้า ECS
+ * ==========================================================================*/
+'use strict';
+
+class SceneDocument {
+  constructor(opts = {}) {
+    this.nextId = 1; this.entities = new Map();
+    this.selection = []; this.undoStack = []; this.redoStack = [];
+    this.listeners = []; this.limit = opts.limit || 200;
+    this.name = opts.name || 'ฉากใหม่';
+  }
+  onChange(fn) { this.listeners.push(fn); return () => { this.listeners = this.listeners.filter((f) => f !== fn); }; }
+  emit(action) { for (const f of this.listeners) f(action, this); }
+  /** ทุกการแก้ไขผ่านคำสั่งเดียวกัน → undo/redo ใช้ได้กับทุกอย่าง */
+  command(label, redo, undo) {
+    redo(); this.undoStack.push({ label, redo, undo });
+    if (this.undoStack.length > this.limit) this.undoStack.shift();
+    this.redoStack.length = 0; this.emit(label); return true;
+  }
+  undo() {
+    const c = this.undoStack.pop(); if (!c) return false;
+    c.undo(); this.redoStack.push(c); this.emit('ย้อนกลับ'); return true;
+  }
+  redo() {
+    const c = this.redoStack.pop(); if (!c) return false;
+    c.redo(); this.undoStack.push(c); this.emit('ทำซ้ำ'); return true;
+  }
+  create(name = 'วัตถุ', t = {}) {
+    const id = this.nextId++;
+    const ent = { name, x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0,
+      sx: 1, sy: 1, sz: 1, color: '#d9b579', kind: 'box', ...t, id };
+    this.command('สร้างวัตถุ', () => this.entities.set(id, ent), () => this.entities.delete(id));
+    this.select([id]); return ent;
+  }
+  duplicate(id) {
+    const src = this.entities.get(id); if (!src) return null;
+    const c = this.create(src.name + ' (สำเนา)', { ...src, x: src.x + 2, z: src.z + 2 });
+    return c;
+  }
+  remove(id) {
+    const e = this.entities.get(id); if (!e) return false;
+    this.command('ลบวัตถุ', () => this.entities.delete(id), () => this.entities.set(id, e));
+    this.select(this.selection.filter((x) => x !== id)); return true;
+  }
+  setTransform(id, patch) {
+    const e = this.entities.get(id); if (!e) return false;
+    const before = {}; for (const k of Object.keys(patch)) before[k] = e[k];
+    const redo = () => Object.assign(e, patch), undo = () => Object.assign(e, before);
+    return this.command('แก้ตำแหน่ง', redo, undo);
+  }
+  select(ids) { this.selection = (Array.isArray(ids) ? ids : [ids]).filter((x) => this.entities.has(x)); this.emit('เลือก'); return this.selection; }
+  /** ray-AABB อย่างง่ายบนทรงกล่องรายตัว (ใช้คลิกเลือกใน viewport) */
+  pick(ox, oy, oz, dx, dy, dz, maxDist = 2000) {
+    const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l;
+    let best = null, bt = maxDist;
+    const inv = (v) => 1 / (Math.abs(v) < 1e-8 ? (v < 0 ? -1e-8 : 1e-8) : v);
+    const ix = inv(dx), iy = inv(dy), iz = inv(dz);
+    for (const e of this.entities.values()) {
+      const hx = Math.max(0.2, Math.abs(e.sx)), hy = Math.max(0.2, Math.abs(e.sy)), hz = Math.max(0.2, Math.abs(e.sz));
+      const t1 = ((e.x - hx) - ox) * ix, t2 = ((e.x + hx) - ox) * ix;
+      const u1 = ((e.y - hy) - oy) * iy, u2 = ((e.y + hy) - oy) * iy;
+      const v1 = ((e.z - hz) - oz) * iz, v2 = ((e.z + hz) - oz) * iz;
+      const tmin = Math.max(Math.min(t1, t2), Math.min(u1, u2), Math.min(v1, v2));
+      const tmax = Math.min(Math.max(t1, t2), Math.max(u1, u2), Math.max(v1, v2));
+      if (tmax < Math.max(0, tmin) || tmin > bt || tmin < 0) continue;
+      if (tmin < bt) { bt = tmin; best = e; }
+    }
+    return best;
+  }
+  toJSON() { return { name: this.name, nextId: this.nextId, entities: [...this.entities.values()] }; }
+  static fromJSON(j) {
+    const d = new SceneDocument({ name: j.name || 'ฉากใหม่' });
+    for (const e of j.entities || []) d.entities.set(e.id, { ...e });
+    d.nextId = Math.max(1, j.nextId || 1, ...[...d.entities.keys()].map((x) => x + 1));
+    return d;
+  }
+  /** ส่งเอนทิตี้เข้า Engine (ECS) เพื่อให้ระบบของเอนจินประมวลผลได้จริง */
+  applyTo(engine, prefix = 'editor:') {
+    const made = [];
+    for (const e of this.entities.values()) {
+      const ent = engine.create({ name: e.name, pos: { x: e.x, y: e.y, z: e.z },
+        scale: { x: e.sx, y: e.sy, z: e.sz }, tag: prefix + e.id });
+      made.push(ent);
+    }
+    return made;
+  }
+}
+
+/* ===== editor-ui.js ===== */
+/* ============================================================================
+ * editor-ui.js — UI ของเอดิเตอร์ (ใช้ใน editor.html ที่สร้างโดย build-editor.mjs)
+ * ภาษาไทยอย่างเดียว · ไม่มีลิงก์ภายนอก · วาด viewport ด้วย canvas 2D
+ * ==========================================================================*/
+'use strict';
+(function () {
+  const doc = new SceneDocument({ name: 'แคนยอนชั่วโมงทอง' });
+  const bus = new AudioBus({ seed: 4242 });
+  const phys = new PhysicsWorld({ terrain: () => 0, gravity: -20 });
+  let audioCtx = null, out = null;
+  const $ = (id) => document.getElementById(id);
+  const view = $('view'), ctx = view.getContext('2d');
+  const SCALE = 6;                       // พิกเซลต่อ 1 หน่วยโลก
+  let drag = null, status = 'พร้อมทำงาน';
+
+  const seed = () => {
+    doc.create('หน้าผา', { x: -14, z: -8, sx: 5, sy: 7, sz: 4, color: '#a8643a', kind: 'cliff' });
+    doc.create('โดรน', { x: 9, z: -5, sx: 1.4, sy: 1, sz: 1.4, color: '#c94b3a', kind: 'drone' });
+    doc.create('ปืนไรเฟิล', { x: 2, z: 10, sx: 2, sy: 0.6, sz: 0.7, color: '#8a8f96', kind: 'rifle' });
+    doc.create('แผ่นหิน', { x: -3, z: 3, sx: 2, sy: 0.4, sz: 2, color: '#b9a482', kind: 'sett' });
+    doc.undoStack.length = 0; doc.redoStack.length = 0;
+  };
+  seed();
+
+  const toScreen = (x, z) => [view.width / 2 + x * SCALE, view.height / 2 + z * SCALE];
+  const toWorld = (px, py) => [(px - view.width / 2) / SCALE, (py - view.height / 2) / SCALE];
+
+  function drawView() {
+    ctx.fillStyle = '#171b1a'; ctx.fillRect(0, 0, view.width, view.height);
+    ctx.strokeStyle = 'rgba(226,204,152,0.10)'; ctx.lineWidth = 1;
+    for (let i = -70; i <= 70; i += 5) {
+      const [gx] = toScreen(i, 0), [, gy] = toScreen(0, i);
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, view.height); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(view.width, gy); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(226,204,152,0.35)';
+    ctx.beginPath(); ctx.moveTo(view.width / 2, 0); ctx.lineTo(view.width / 2, view.height);
+    ctx.moveTo(0, view.height / 2); ctx.lineTo(view.width, view.height / 2); ctx.stroke();
+    for (const e of doc.entities.values()) {
+      const [sx, sy] = toScreen(e.x, e.z);
+      const w = Math.max(6, Math.abs(e.sx) * SCALE), h = Math.max(6, Math.abs(e.sz) * SCALE);
+      ctx.fillStyle = e.color; ctx.globalAlpha = doc.selection.includes(e.id) ? 0.95 : 0.72;
+      ctx.fillRect(sx - w / 2, sy - h / 2, w, h);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = doc.selection.includes(e.id) ? '#ffe4a6' : 'rgba(240,225,190,0.35)';
+      ctx.lineWidth = doc.selection.includes(e.id) ? 3 : 1;
+      ctx.strokeRect(sx - w / 2, sy - h / 2, w, h);
+      ctx.fillStyle = '#f3e7ca'; ctx.font = '13px serif'; ctx.textAlign = 'center';
+      ctx.fillText(e.name, sx, sy - h / 2 - 6);
+    }
+    ctx.fillStyle = '#e4c07a'; ctx.font = '14px serif'; ctx.textAlign = 'left';
+    ctx.fillText('มุมมองบนลงล่าง · คลิกเลือก · ลากเพื่อย้าย', 14, 24);
+  }
+
+  function renderList() {
+    const box = $('list'); box.innerHTML = '';
+    for (const e of doc.entities.values()) {
+      const b = document.createElement('button');
+      b.className = 'item' + (doc.selection.includes(e.id) ? ' on' : '');
+      b.textContent = e.name + ' · ' + e.id;
+      b.onclick = () => { doc.select([e.id]); renderAll(); play('pickup'); };
+      box.appendChild(b);
+    }
+    for (const k of ['x', 'y', 'z', 'sx', 'sy', 'sz']) {
+      const el = $('f' + k), ent = doc.entities.get(doc.selection[0]);
+      el.value = ent ? ent[k] : 0; el.disabled = !ent;
+    }
+    $('status').textContent = status + ' · วัตถุ ' + doc.entities.size +
+      ' · ย้อนกลับได้ ' + doc.undoStack.length + ' · ทำซ้ำได้ ' + doc.redoStack.length +
+      ' · ฟิสิกส์ ' + phys.bodies.size + ' วัตถุ · เอนจิน v1.1.0';
+    $('json').value = JSON.stringify(doc.toJSON(), null, 1);
+    drawView();
+  }
+  const renderAll = () => renderList();
+
+  function play(name) {
+    try {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext))
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!out) out = new WebAudioOutput(bus, audioCtx);
+      out.play(name);
+    } catch (e) { bus.play(name); }
+    status = 'เล่นเสียง: ' + name;
+  }
+
+  $('add').onclick = () => { doc.create('วัตถุใหม่', { x: 0, z: 0, sx: 2, sy: 2, sz: 2 }); play('sword'); renderAll(); };
+  $('dup').onclick = () => { const id = doc.selection[0]; if (id) { doc.duplicate(id); play('pickup'); } renderAll(); };
+  $('del').onclick = () => { const id = doc.selection[0]; if (id) { doc.remove(id); play('hit'); } renderAll(); };
+  $('undo').onclick = () => { doc.undo(); status = 'ย้อนกลับ'; renderAll(); };
+  $('redo').onclick = () => { doc.redo(); status = 'ทำซ้ำ'; renderAll(); };
+  $('sfx').onclick = () => { play('skill'); renderAll(); };
+  $('phys').onclick = () => {
+    for (const e of doc.entities.values()) phys.add({ x: e.x * 0.4, y: 6 + e.y, z: e.z * 0.4, r: 0.6 });
+    for (let i = 0; i < 120; i++) phys.step(1 / 60);
+    status = 'จำลองฟิสิกส์ 120 เฟรม · การชน ' + phys.contacts;
+    renderAll();
+  };
+  $('export').onclick = () => { $('json').value = JSON.stringify(doc.toJSON(), null, 1); status = 'ส่งออกฉากแล้ว'; renderAll(); };
+  $('import').onclick = () => {
+    try {
+      const j = JSON.parse($('json').value);
+      const d = SceneDocument.fromJSON(j);
+      doc.entities = d.entities; doc.nextId = d.nextId; doc.name = d.name;
+      doc.selection = []; doc.undoStack.length = 0; doc.redoStack.length = 0;
+      status = 'นำเข้าฉากสำเร็จ';
+    } catch (e) { status = 'นำเข้าไม่สำเร็จ: รูปแบบไม่ถูกต้อง'; }
+    renderAll();
+  };
+  for (const k of ['x', 'y', 'z', 'sx', 'sy', 'sz']) {
+    $('f' + k).onchange = (ev) => {
+      const id = doc.selection[0]; if (!id) return;
+      doc.setTransform(id, { [k]: Number(ev.target.value) || 0 });
+      status = 'แก้' + k; renderAll();
+    };
+  }
+  view.addEventListener('pointerdown', (ev) => {
+    const r = view.getBoundingClientRect();
+    const px = (ev.clientX - r.left) * (view.width / r.width), py = (ev.clientY - r.top) * (view.height / r.height);
+    const [wx, wz] = toWorld(px, py);
+    const hit = doc.pick(wx, 60, wz, 0, -1, 0, 200);
+    if (hit) { doc.select([hit.id]); drag = { id: hit.id, x: wx, z: wz, ox: hit.x, oz: hit.z, patch: {} }; play('step'); }
+    else { doc.select([]); drag = null; }
+    renderAll();
+  });
+  view.addEventListener('pointermove', (ev) => {
+    if (!drag) return;
+    const r = view.getBoundingClientRect();
+    const px = (ev.clientX - r.left) * (view.width / r.width), py = (ev.clientY - r.top) * (view.height / r.height);
+    const [wx, wz] = toWorld(px, py), e = doc.entities.get(drag.id);
+    if (!e) return;
+    drag.patch = { x: Math.round((wx - drag.x + drag.ox) * 10) / 10, z: Math.round((wz - drag.z + drag.oz) * 10) / 10 };
+    e.x = drag.patch.x; e.z = drag.patch.z;   // พรีวิวชั่วคราว
+    drawView();
+  });
+  view.addEventListener('pointerup', () => {
+    if (drag && Object.keys(drag.patch).length) {
+      const e = doc.entities.get(drag.id), p = drag.patch;
+      e.x = drag.ox; e.z = drag.oz;   // คืนค่าก่อน แล้วใส่เป็นคำสั่งเดียวใน undo stack
+      doc.setTransform(drag.id, p);
+      status = 'ย้ายวัตถุ';
+    }
+    drag = null; renderAll();
+  });
+  doc.onChange(() => { /* renderList ถูกเรียกจากทุกปุ่มแล้ว */ });
+  renderAll();
+})();
+
+const ENGINE_VERSION = "1.1.0";
+
+})();
+</script>
+</body></html>

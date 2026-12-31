@@ -1,0 +1,52 @@
+# ยุทธภพ · รอบที่ 7 — โมเดลซามูไรใหม่ + ระบบวิ่ง + ลบหมอก
+
+> **อัปเดตรอบที่ 8 (ปัจจุบัน)**: ระบบควบคุมแบบเดิมในเอกสารนี้ (ปุ่ม «วิ่ง» Q/Shift, ปุ่ม «จ๊อกกิ้ง» C, วิ่ง 3 ช่วงแบบสะสมเวลา) ถูกแทนที่แล้ว
+> ตอนนี้ **ไม่มีปุ่มวิ่ง** ดันจอย/W ไปข้างหน้า = วิ่ง «พุ่งตัว» ทันที, มินิแม็ปอยู่ซ้ายบน, แถบพลังอยู่ล่างกลางจอ,
+> ปุ่มตี/วิชา/dash เป็นวงโค้งมุมขวาล่างตามภาพอ้างอิง «where winds meet mobile», มีแถบเปลี่ยนอาวุธ,
+> และ `MeshBuilder.roof()` แก้แล้วให้ชายคาติดผนัง (ไม่มีแผ่นหลังคาลอย) — รายละเอียดใน `README.md` หัวข้อ «รอบที่ 8»
+
+## สิ่งที่ส่งมอบ
+- โมเดลผู้เล่นใหม่ `SAMURAI_PARTS` 23 ชิ้น: ผมยาว 14 เส้น + เครา + ฮาโอริคลุมไหล่ + ดาบคาตานะโค้ง (ใบดาบ 3 ชั้น, ฮามอน, สึบะ, ด้ามพันเชือก)
+- เมชใหม่ 4 ตัว: คาตานะ 462 / ผม 1276 / เครา 244 / ฮาโอริ 234 สามเหลี่ยม อัปโหลดเป็น dynamic batches และลงเงาทุกเฟรม
+- แอนิเมชัน: ใช้สกิล (wave/dash/palm/heal แยกท่า), เดิน, จ๊อกกิ้ง, วิ่ง 3 ช่วง (เร่งตัว 6.4 / ทรงตัว 8.2 / พุ่งตัว 10.4), กระโดด, หลบ, ตี, พูด, นั่งสมาธิ
+- ผสานสกิล: `useSkill` ตั้ง `state='skill'` + `skillAnim` → `sampleSkill` ทุกวิชา + อนุภาค + เสียง + คูลดาวน์ + บัฟเฟอร์คำสั่ง
+- ปุ่มวิ่งบน HUD (`Q` / Shift) + ปุ่มจ๊อกกิ้ง (`C`) + ปุ่มบนจอสัมผัส แสดงช่วงวิ่งสด ๆ **(ประวัติรอบ 7 · ยกเลิกในรอบ 8)**
+- ระบบฟิสิกส์ `src/js/15_physics.js`: แรงโน้มถ่วง 20, fixed substeps 3, ชนทรงกระบอกจากต้นไม้/หิน/ไผ่/โคม, ground snap, raycast, sync ตอนเทเลพอร์ต/ก้าวลม/คืนชีพ
+- ลบหมอก: fogDensity 0.0016 → 0.00004, height fog 0.000015, bloom threshold 0.62 → 1.05, bloom 1.08 → 0.30, vignette 0.46 → 0.18, ambient สว่างขึ้น, exposure 1.42
+
+## ผลตรวจสอบ
+- `node tools/build.mjs` → 16 โมดูล, index.html/game.html 7,671,398 ไบต์เท่ากัน
+- `node tools/check-shaders.mjs` → 10 โปรแกรม 0 error 0 warning
+- `node tools/visual-audit.mjs` → ผ่านทุกข้อ (รวม section 7 ใหม่)
+- `node tools/headless.mjs` → 0 errors / 0 failed checks; ทดสอบวิ่งอัตโนมัติจากคีย์/จอย + ไม่มีปุ่มวิ่ง, สกิล 4 วิชา, ฟิสิกส์, ค่าหมอก
+- `node tools/engine-smoke.mjs`, `tools/editor-smoke.mjs` → ผ่านทุกข้อ
+- `timeout 700 node tools/verify-stages.mjs` → `ผ่านทุกขั้น ไม่มีบั๊ก · index.html 7491.6 KB`
+- พอร์ต 8000 / 8080 / 8081 ตอบ 200 พร้อมไฟล์เกม, 8082 editor.html 200
+
+## ลิงก์เล่นได้ทันที (ใช้ฟังก์ชันดีพลอยของแอพ ไม่ใช่รายงาน)
+- **https://yuthaphop-round7.vercel.app/** และ `/game.html` — Vercel deployment ล่าสุด `dpl_Bhe27L6xNLgfAqjiF2jAq7u2b287` สถานะ READY/PROMOTED alias `yuthaphop-round7.vercel.app` (ตรึงรหัสเกมที่คอมมิต `51526c7`)
+- กลไก: `create_deployment` แบบ `files` ส่ง `index.html`/`game.html` ขนาดเล็กที่ `fetch()` ไฟล์เกมจริงจาก `https://cdn.jsdelivr.net/gh/lightuwu001-hue/Hh@51526c781ff66881dca9035553641b4bf973f08f/game.html` (ตรึงคอมมิต + `cache:'reload'` กันแคชสาขา) แล้ว `document.write` ลงหน้า → เปิดลิงก์แล้วเจอ HUD/ภารกิจ/วิชา/ข้อความ «ยุทธภพเปิดแล้ว เชิญเข้าสู่…» ทันที ไม่มีหน้าเริ่มเกม; ตรวจ DOM ภายนอก sandbox แล้วเห็นแถบ «ยุทธ์นิรนามขั้น 1» และข้อความ HUD ครบ
+- ตรวจจากภายนอก sandbox แล้วว่าเพจโหลดจริง (ไม่ใช่แค่ audit เชิงตัวเลข): title «ยุทธ์ · วู่เซี่ย — โลกเปิดยุทธภพ» + ข้อความ HUD ครบ
+- ข้อจำกัด: Vercel บัญชีนี้ยังไม่มี **Login Connection** กับ GitHub จึงดีพลอยจาก `git_source` ไม่ได้ (`git_info_fail`) และ GitHub Pages API ตอบ 403 `Resource not accessible by integration`; หากเพิ่ม Login Connection จะดีพลอยจากสาขาได้โดยตรงโดยไม่ผ่าน CDN
+
+## ไล่บั๊ก «ยังคงไม่เห็นโมเดล» บน Android Chrome
+หลักฐานจากภาพจอ: เห็น terrain / บ้าน / โคม / HUD / ปุ่ม «วิ่ง Q» «จ๊อกกิ้ง C» แต่ไม่มีตัวละครและไม่มีต้นไม้/หญ้า (สิ่งที่เป็น instanced batch) → แปลว่าโหลดเดอร์, DOM, shader `main` และ `static` ทำงานปกติ ขณะที่ข้อมูล instance ของ batch อื่นเสียระหว่างอัปโหลด
+- ไล่ `80_main.js: gatherChars → ALL_BATCHES/SHADOW_BATCHES → R.drawCharacters(true)` → `30_gl.js: Batch.flush → Mesh.upload → Mesh.draw` → `28_shaders.js: main VS iM0..iM3`
+- ตรวจด้วย mock WebGL2 แบบจำลอง VAO/บัฟเฟอร์: เมทริกซ์ 23 ชิ้น finite, projection อยู่กลางจอ (ndc y −0.27…+0.14), terrain อยู่หลังตัวละคร (depth ผ่าน) → **ไม่ใช่** winding / คูล / กล้อง / ฟิสิกส์ / alpha
+- สาเหตุ: `Mesh.upload()` ใช้ `gl.bufferData` ขยาย instance buffer หลัง VAO ผูก `vertexAttribPointer(4..9)` แล้ว และใช้ `bufferSubData(target,off,src,srcOffset,length)` แบบ 5 อาร์กิวเมนต์ → ไดรเวอร์ ANGLE/Adreno บน Android Chrome ทำให้ attrib หลุด/อ่านศูนย์ → `mat4(iM0..iM3)` เป็นศูนย์ → `gl_Position` ถูกตัดทิ้งทั้ง batch; `static` มี 1 instance (ไม่ต้องขยายบัฟเฟอร์) จึงรอด
+- แก้: `bindInstanceAttribs()` ผูก attrib+divisor ใหม่หลัง reallocate ทุกครั้ง, เปลี่ยนเป็น `bufferSubData` 3 อาร์กิวเมนต์ + `subarray(0,count*stride)`, และเพิ่มโปรแกรม `solid` ที่วาดผู้เล่น 23 ชิ้นด้วย `uniform uModel` + `drawElements` (ไม่พึ่ง instancing) ใน pass หลัก/สะท้อน
+- ผลตรวจเพิ่มใน `tools/headless.mjs`: 23 parts, 138 solid draws, 25 reallocs, 420 rebinds, `0 errors / 0 failed checks`; `check-shaders` 10 โปรแกรม 0 error 0 warning; visual-audit / verify-stages / engine / editor ผ่านทุกข้อ
+
+## งานฝั่งแอพทั้ง 9 ตัว
+- **Linear** — issue `WUX-2` ทีม Wuxia (priority 2 / Backlog) <https://linear.app/wuxiadkkxkq/issue/WUX-2/>
+- **Google Docs** — รายงานไทย <https://docs.google.com/document/d/1d6hiyG_iZdHbFxdBXw8GP8kejKNSNzGz3Inxdn-I43A/edit>
+- **Google Drive** — อัปโหลดบทสรุปนี้ `ยุทธภพ-รอบ7-รายงาน.md` (3,268 B) + คอมเมนต์ตรวจสอบ <https://docs.google.com/document/d/1LUpjkgRP8D5Bfe8sU8FNYXMJn6Fk8ITC/edit>
+- **Google Sheets** — ชีตผล audit 2 แท็บ + chart <https://docs.google.com/spreadsheets/d/1pqGc9J5j0qp0gqpER9pENPYvtC7Y2RDiBJDuzgwzRos/edit>
+- **Google Slides** — พรีเซนเทชัน 2 สไลด์ <https://docs.google.com/presentation/d/1uBFylGo35p-YS9PU9S50pxnRgP1hHfdNZIyhmlVzGF4/edit>
+- **Notion** — หน้าสรุปและเช็กลิสต์ <https://app.notion.com/p/7-3-4478c28c408e816e99b4d64a93be11ef>
+- **Canva** — ดีไซน์พรีเซนเทชัน `DAHfQ52jr50` «ยุทธภพ รอบที่ 7 — โมเดลซามูไร + วิ่ง 3 ช่วง»
+- **Supabase** — โปรเจกต์ `yuthaphop-round7` (free / ap-southeast-1) + migration `round7_verification_checks` ตาราง `public.round7_checks` 8 แถวผลตรวจ พร้อม RLS
+- **Vercel** — โปรเจกต์ `yuthaphop-round7` (`prj_pIVRtvPP6RjzT29mAuyEz4i4WEuE`) + env `ROUND7_AUDIT` ทุก environment
+
+## หมายเหตุ
+ไม่มีเบราว์เซอร์/ GPU จริงใน sandbox จึงพิสูจน์พิกเซลด้วย mock WebGL2 + JSDOM ไม่ได้ — การยืนยันเป็น audit เชิงตัวเลข + รันโค้ดจริงใน harness

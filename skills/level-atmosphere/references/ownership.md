@@ -1,0 +1,33 @@
+# Decide by the intended effect
+
+Compare the same route and camera with the decorative layer bypassed. If the fault survives, check its actual owner. A surface can participate in several systems. Assign one owner per change. The names below describe responsibilities even when a companion is unavailable. First column IDs belong to this skill.
+
+| IDs | Companion | Atmosphere decision | Handoff |
+| --- | --- | --- | --- |
+| 01–08, 12 | set-dressing, prop-artist | Decide what the objects imply about work, occupants or history. Compare what players infer at game scale. | Narrative clusters, wear placement and density already exist in set-dressing. Use it for the Blender pass. Use prop-artist to build the object. |
+| 01–19, 30–33 | environment-artist, biome-worlds, create-game-assets | Define which local variations identify a place or time within the project’s art direction. | The art team owns the visual style, modular kits, terrain, sprites and asset production. |
+| 04–07, 09–18, 20, 32, 38 | level-design-techniques | Convey what happened, perceived scale or local climate on a fixed route. | If a mark reveals a secret, a light identifies a landing or moving birds point to an exit, use route guidance 22–27, secret clue 30 or views 36–44. Layout, placement of objectives and encounter timing stay there. |
+| 09–12, 15, 18, 19, 41 | camera-techniques, camera-systems | Adjust the opacity, detail or placement of purely decorative scenery under the existing view. | Camera collision, obstruction handling, silhouette reveals and obstruction fading belong to camera-techniques 13–16. The rig and follow implementation stay with the camera owner. |
+| 10, 19–27, 38 | speed-in-motion | Show depth at ordinary traversal speed or motion from a world process, including wind while the player waits. | Foreground speed cues 06, object wake 07, relative velocity 18 and oncoming traffic 19 stay there. A blade bent by a passing player is an existing wake. |
+| 19–29, 39, 48 | movement-physics, dash-mechanics, game-feel | Depict weather, resident awareness and material identity using existing game events. | Controller forces, water drag, traction and collision are mechanical. Dash phases and afterimages stay with dash-mechanics. Action emphasis, impact feedback and hit stop belong to game-feel. |
+| 12–19, 34–39, 42–48 | enemy-telegraphs, game-ui-ux | Remove distracting ambient motion or sound when it masks an existing cue. | Attack language and urgency belong to enemy-telegraphs 10–14 and 20–22. Prompts and HUD signals belong to game-ui-ux. Preserve their timing and meaning. |
+| 13–19, 24–31 | lighting, materials, vfx-fx | Specify the source, affected area, world state and expected appearance in play. | Use specialists for light rigs, shader graphs, particle systems and render settings. One lamp, a dozen lamp shaders and a sprite lamp share one source relationship. |
+| 20–23, 30–33, 38–41 | vegetation-artist, animation, lod-pipeline | Choose which motion should read at each distance and which motions share a cause. | Plant construction, pivots, animation clips, rigs and mesh detail levels are production tasks. |
+| 32–41 | game-ai, save-systems | Describe the visible routine, response and expected state when players return. | Decision logic, perception, flocking and pathfinding belong to game-ai. Persistent storage and migration belong to save-systems. Use an existing schedule or a staged example when testing. |
+| 42–48 | game-feel, enemy-telegraphs | Give a place a sound identity and relate audible changes to visible events. | A sound that confirms an action or gives an attack deadline belongs to its feedback owner. Engine routing, recording and mixing are separate production tasks. |
+| 49 | game-ai, animation, prop-artist | Make the transfer and its effect on the next task readable. | Job assignment, inventory, routing, inverse kinematics and rigging stay with the relevant systems. |
+| 50 | set-dressing, level-design-techniques, materials | Explain residue and clean space through local activity. | Layout, route affordances, collision, mesh scatter and shaders stay with their owners. |
+| 51 | game-ai, save-systems, movement-physics | Show availability and the dependent response. | Resource simulation, persistence, creature logic and physical forces remain separate. |
+| 52 | prop-artist, environment-artist, animation | Choose the visible connection that explains assembly at the current distance. | Mesh construction, material authoring, rigging and mechanical simulation stay with production. |
+| 53 | set-dressing, materials, level-design-techniques | Decide how an existing edge joins the place without changing its affordance. | Surface shaders, meshes, tile production and collision stay with their owners. |
+| 54 | vegetation-artist, environment-artist, procedural-gen | Choose the invariant family trait, local reason for variation and visible result. | Variant modeling, scatter algorithms and streaming remain production decisions. |
+
+## Cases that share a visible result
+
+A single surface can look unfinished even with convincing borders. Inspect its internal rhythm under 12. Use 09 for the apparent size of an area, 13 for local color roles, 52 for assembly, 53 for its boundary and 54 for differences across peers. Classify by the inference a viewer can make. A tiled image can describe a single field. A combined mesh can still describe distinct objects. Keep texture authoring, UVs, mesh construction and renderer settings with production. Route width and traversal belong to level-design-techniques. Camera framing and obstruction handling belong to camera-techniques.
+
+A supply in reach (01) may require a visible load. Its changing amount is still visual evidence until a process depends on availability (51). Inventory and production quantities stay with the existing game. Use 54 for differences between peers. An incidental action needs no simulation unless the user requests behavior that depends on world state.
+
+For the unnumbered travel experiment, a fixed observer should be able to infer a connection between distant places. Local movement, camera parallax (10), persistence (40) and crowd detail (41) can all stay unchanged. Use speed-in-motion for relative speed or approaching clearance, level-design-techniques for navigable routes, camera-techniques for view behavior and game-ai for actual navigation. Preserve enemy, quest and interaction language.
+
+For a tree hiding the player, bypass only branches. Thin high-contrast decorative foliage here if that solves it. A wall blocking the route is layout. Camera obstruction handling belongs to camera-techniques. Retest the entire approach after combining authorized changes.

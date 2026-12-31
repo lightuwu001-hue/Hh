@@ -9,6 +9,7 @@ import { readFileSync } from 'fs';
 const root = new URL('..', import.meta.url).pathname;
 const loader = readFileSync(root + 'tools/vercel-loader.html', 'utf8');
 const script = (loader.match(/<script>([\s\S]*?)<\/script>/) || [])[1] || '';
+const SHA = (loader.match(/var SHA = '([0-9a-f]{40})'/) || [])[1] || '';
 let failed = 0;
 const check = (ok, label, detail = '') => {
   console.log(`  ${ok ? 'OK  ' : 'FAIL'}  ${label}${detail ? ' · ' + detail : ''}`);
@@ -94,7 +95,7 @@ const GAME = '<!DOCTYPE html><html><body>GAME' + 'x'.repeat(100100) + '</body></
   const h = await scenario('watchdog', () => Promise.resolve({ ok: true, text: () => Promise.resolve(GAME) }));
   h.fire(18000);
   // จำลองกรณีเขียนแล้วแต่เกมไม่บูต: __wuxia ยังไม่มี
-  check(h.location.calls.length === 1 && /@51526c781ff66881dca9035553641b4bf973f08f\/game\.html$/.test(h.location.calls[0]),
+  check(h.location.calls.length === 1 && new RegExp('@' + SHA + '\\/game\\.html$').test(h.location.calls[0]),
     'document.write ถูกข้าม/เกมไม่บูต → watchdog 18s เปิด CDN ตรง', h.location.calls[0] || '-');
   // และต้องไม่เดินทางซ้ำเมื่อบูตสำเร็จแล้ว
   h.window.__wuxia = {};

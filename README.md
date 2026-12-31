@@ -8,7 +8,7 @@
 **https://yuthaphop-round7.vercel.app/** — หรือ https://yuthaphop-round7.vercel.app/game.html
 (ดีพลอยจาก Vercel โปรเจกต์ `yuthaphop-round7` deployment `dpl_G2ee8hCjd3DbpkdzvxtAh9fvE8cx` ตรวจแล้ว READY/PROMOTED
 โหลดเดอร์ `tools/vercel-loader.html` แสดงหน้า «กำลังเปิดยุทธภพ…» ทันที แล้วโหลด `game.html`
-จาก CDN ที่ตรึงคอมมิต `51526c7` พร้อม `cache:'reload'`; มี timeout 9s, ลิงก์สำรอง (สาขา / GitHub)
+จาก CDN ที่ตรึงคอมมิต `9bcd549` พร้อม `cache:'reload'`; มี timeout 9s, ลิงก์สำรอง (สาขา / GitHub)
 และ watchdog 18s ที่เดินทางไป CDN ตรง ๆ หาก `document.write` ถูกข้าม → ไม่มีจอดำอีกต่อไป
 
 เปิด `index.html` ด้วยเบราว์เซอร์ที่รองรับ WebGL2 (Chrome / Edge / Firefox รุ่นใหม่)
@@ -239,5 +239,7 @@ display-referred → สีที่แต่งไว้ถูกบีบใ�
 ### 5) 9 เทคนิคเรนเดอร์ + แสงเงาเอฟเฟกต์ AAA
 `RENDER_TECHNIQUES` ผูกชื่อเทคนิคกับโค้ดที่รันจริง: Procedural geometry (`buildWorldData`), PBR textures (`triplanarPBR`, `uAtlasPBR`), **Atmospheric scattering** (`SCATTER_UTIL/atmosphericScattering` Rayleigh+Mie), **Volumetric clouds** (`volumetricClouds` 4 ชั้น March), **GPU particles** (flutter ใน `part.vert`/PBatch), **Color grading** (`gradeColor` lift/gamma/gain + ACES), Planar reflections (`planarReflection`), **Volumetric light** (`godRays` radial march + `uSunScreen` จาก VP), Emissive bloom (`post()` threshold 1.05)
 คงสเปกเดิมครบ: หน้าผา/โดรน/ปืน high-poly, รอยแตกหิน + ริ้วทราย + สีลอกเห็นโลหะ, แคนยอนชั่วโมงทองส้ม, พายุฝุ่นเชิงปริมาตรที่ตาแดงโดรนรอดผ่าน bloom, ไฟ/ประกาย/เศษหินปลิว, เงา PCF 9-tap และ SSS/SSS hair; โหลดเดอร์กันจอดำและเลย์เอาต์ HUD รอบ 7–8 ไม่เปลี่ยน
+
+ดีพลอยรอบที่ 9: `dpl_C3aaRXHuaCQco373DRyNrjZn55dV` (READY/PROMOTED · alias `https://yuthaphop-round7.vercel.app/`) โหลดเดอร์ตรึง SHA `9bcd549483b5c4c8bf0752e40dba9ef22c53b7df` ซึ่งเป็นคอมมิตเกมรอบ 9; ตรวจจากภายนอกแล้วเจอ «กล้องตามตัว» ใน DOM
 
 คำสั่งตรวจเพิ่ม: `node tools/install-upstream.mjs` · `node tools/build.mjs` · `node tools/check-shaders.mjs` · `node tools/visual-audit.mjs` · `node tools/headless.mjs` · `node tools/verify-stages.mjs` (รันโหลดเดอร์/เอนจิน/เอดิเตอร์/audit ทุกชุดด้วย)

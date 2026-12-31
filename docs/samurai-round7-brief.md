@@ -24,12 +24,12 @@
 - พอร์ต 8000 / 8080 / 8081 ตอบ 200 พร้อมไฟล์เกม, 8082 editor.html 200
 
 ## ลิงก์เล่นได้ทันที (ใช้ฟังก์ชันดีพลอยของแอพ ไม่ใช่รายงาน)
-- **https://yuthaphop-round7.vercel.app/** และ `/game.html` — Vercel deployment ล่าสุด `dpl_G2ee8hCjd3DbpkdzvxtAh9fvE8cx` สถานะ READY/PROMOTED alias `yuthaphop-round7.vercel.app` (ตรึงรหัสเกมที่คอมมิต `51526c7`)
+- **https://yuthaphop-round7.vercel.app/** และ `/game.html` — Vercel deployment ล่าสุด `dpl_C3aaRXHuaCQco373DRyNrjZn55dV` สถานะ READY/PROMOTED alias `yuthaphop-round7.vercel.app` (ตรึงรหัสเกมที่คอมมิต `9bcd549` = รอบที่ 9)
 - **แก้จอดำรอบที่ 8**: โหลดเดอร์เดิม `fetch()` + `document.write()` ใน Promise ไม่มีหน้าโหลด/timeout/ทางออก →
   จอ `#0b1113` สนิทเมื่อ CDN ค้างหรือ Chrome ข้าม `document.write()`; โหลดเดอร์ใหม่ `tools/vercel-loader.html`
   มีหน้าโหลด, timeout 9s, ตรวจขนาดไฟล์, ลิงก์สำรอง 3 เส้นทาง, `location.replace()` fallback และ watchdog 18s
   (`node tools/loader-smoke.mjs` ผ่าน 8 ข้อ) — ไม่ใช่บั๊ก WebGL/เชเดอร์
-- กลไก: `create_deployment` แบบ `files` ส่ง `index.html`/`game.html` ขนาดเล็กที่ `fetch()` ไฟล์เกมจริงจาก `https://cdn.jsdelivr.net/gh/lightuwu001-hue/Hh@51526c781ff66881dca9035553641b4bf973f08f/game.html` (ตรึงคอมมิต + `cache:'reload'` กันแคชสาขา) แล้ว `document.write` ลงหน้า → เปิดลิงก์แล้วเจอ HUD/ภารกิจ/วิชา/ข้อความ «ยุทธภพเปิดแล้ว เชิญเข้าสู่…» ทันที ไม่มีหน้าเริ่มเกม; ตรวจ DOM ภายนอก sandbox แล้วเห็นแถบ «ยุทธ์นิรนามขั้น 1» และข้อความ HUD ครบ
+- กลไก: `create_deployment` แบบ `files` ส่ง `index.html`/`game.html` ขนาดเล็กที่ `fetch()` ไฟล์เกมจริงจาก `https://cdn.jsdelivr.net/gh/lightuwu001-hue/Hh@9bcd549483b5c4c8bf0752e40dba9ef22c53b7df/game.html` (ตรึงคอมมิต + `cache:'reload'` กันแคชสาขา) แล้ว `document.write` ลงหน้า → เปิดลิงก์แล้วเจอ HUD/ภารกิจ/วิชา/ข้อความ «ยุทธภพเปิดแล้ว เชิญเข้าสู่…» ทันที ไม่มีหน้าเริ่มเกม; ตรวจ DOM ภายนอก sandbox แล้วเห็นแถบ «ยุทธ์นิรนามขั้น 1» และข้อความ HUD ครบ
 - ตรวจจากภายนอก sandbox แล้วว่าเพจโหลดจริง (ไม่ใช่แค่ audit เชิงตัวเลข): title «ยุทธ์ · วู่เซี่ย — โลกเปิดยุทธภพ» + ข้อความ HUD ครบ
 - ข้อจำกัด: Vercel บัญชีนี้ยังไม่มี **Login Connection** กับ GitHub จึงดีพลอยจาก `git_source` ไม่ได้ (`git_info_fail`) และ GitHub Pages API ตอบ 403 `Resource not accessible by integration`; หากเพิ่ม Login Connection จะดีพลอยจากสาขาได้โดยตรงโดยไม่ผ่าน CDN
 
@@ -51,6 +51,12 @@
 - **Canva** — ดีไซน์พรีเซนเทชัน `DAHfQ52jr50` «ยุทธภพ รอบที่ 7 — โมเดลซามูไร + วิ่ง 3 ช่วง»
 - **Supabase** — โปรเจกต์ `yuthaphop-round7` (free / ap-southeast-1) + migration `round7_verification_checks` ตาราง `public.round7_checks` 8 แถวผลตรวจ พร้อม RLS
 - **Vercel** — โปรเจกต์ `yuthaphop-round7` (`prj_pIVRtvPP6RjzT29mAuyEz4i4WEuE`) + env `ROUND7_AUDIT` ทุก environment
+
+## ดีพลอยรอบที่ 9
+- `dpl_C3aaRXHuaCQco373DRyNrjZn55dV` · READY/PROMOTED · `aliasAssigned=true` · timeToReady 3,168 ms · production/iad1
+- ตรึง SHA ใหม่ใน `tools/vercel-loader.html`; `fetch_page https://yuthaphop-round7.vercel.app/` เห็น «กล้องตามตัว» (ปุ่ม/กลุ่มล็อกกล้องใหม่) + HUD ภาษาไทยครบ → โหลดเดอร์พาไปไฟล์เกมรอบ 9 จริง
+- `fetch_page` jsDelivr@`9bcd549...` chunk 0 แสดง `#f2ecdd` (สีไอคอนใหม่) และ chunk 946 แสดง `planarReflection` → CDN ตรึงคอมมิตใหม่ถูกต้อง
+- `tools/loader-smoke.mjs` อ่าน SHA จากโหลดเดอร์เองแล้ว (ไม่ hardcode) → 8/8
 
 ## หมายเหตุ
 ไม่มีเบราว์เซอร์/ GPU จริงใน sandbox จึงพิสูจน์พิกเซลด้วย mock WebGL2 + JSDOM ไม่ได้ — การยืนยันเป็น audit เชิงตัวเลข + รันโค้ดจริงใน harness

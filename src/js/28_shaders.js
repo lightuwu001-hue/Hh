@@ -590,6 +590,58 @@ void main(){
     uniforms: ['uVP','uCamRight','uCamUp','uTime'],
   },
 
+  /* ---------------------------------------------- character solid ---- */
+  // โมเดลผู้เล่นแบบไม่พึ่ง instancing: uModel/uCol/uParams เป็น uniform
+  // ธรรมดา วาดทีละชิ้นด้วย drawElements → ไม่มีทางหายเพราะไดรเวอร์
+  // Android ทิ้ง vertexAttribDivisor / bufferSubData แบบ 5 อาร์กิวเมนต์
+  solid: {
+    vert: GLSL_HEAD + `
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNormal;
+layout(location=2) in vec3 aCol;
+layout(location=3) in vec2 aUV;
+uniform mat4 uVP;
+uniform mat4 uModel;
+uniform vec3 uCol;
+uniform vec3 uParams;
+out vec3 vWorld;
+out vec3 vNormal;
+out vec3 vCol;
+out vec3 vParams;
+void main(){
+  vec4 wp = uModel*vec4(aPos,1.0);
+  vWorld = wp.xyz;
+  vNormal = normalize(mat3(uModel)*aNormal);
+  vCol = aCol*uCol;
+  vParams = uParams;
+  gl_Position = uVP*wp;
+}`,
+    frag: GLSL_HEAD + `
+in vec3 vWorld;
+in vec3 vNormal;
+in vec3 vCol;
+in vec3 vParams;
+uniform vec3 uSunDir;
+uniform vec3 uSunCol;
+uniform vec3 uAmbient;
+uniform vec3 uFogCol;
+uniform vec3 uCamPos;
+out vec4 outColor;
+void main(){
+  vec3 n = normalize(vNormal);
+  float ndl = max(dot(n,uSunDir),0.0);
+  vec3 lit = vCol*(uAmbient + uSunCol*ndl*0.92);
+  vec3 V = normalize(uCamPos-vWorld);
+  float rim = pow(1.0-max(dot(n,V),0.0),2.5);
+  lit += uSunCol*rim*0.12;
+  lit += vCol*vParams.x*1.9;
+  float dist = length(uCamPos-vWorld);
+  lit = mix(lit, uFogCol, clamp(dist*0.00002,0.0,0.06));
+  outColor = vec4(lit,1.0);
+}`,
+    uniforms: ['uVP','uModel','uCol','uParams','uSunDir','uSunCol','uAmbient','uFogCol','uCamPos'],
+  },
+
   /* -------------------------------------------------------- shadow ---- */
   shadow: {
     vert: GLSL_HEAD + `
@@ -692,4 +744,4 @@ void main(){
   },
 };
 
-const SHADER_ORDER = ['main','terrain','water','sky','far','part','shadow','blur','composite'];
+const SHADER_ORDER = ['main','terrain','water','sky','far','part','solid','shadow','blur','composite'];

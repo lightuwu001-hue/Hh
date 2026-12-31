@@ -84,27 +84,45 @@ class Mesh {
     this.instanced = !!opts.instanced;
     if (this.instanced) {
       this.stride = opts.stride || INST_FLOATS;
+      this.instAttrs = opts.attrs || [];
       this.ibo = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, this.ibo);
       gl.bufferData(gl.ARRAY_BUFFER, this.stride * 4 * 4, gl.DYNAMIC_DRAW);
       this.capacity = 4;
-      for (const [loc, size, off] of (opts.attrs || [])) {
-        gl.enableVertexAttribArray(loc);
-        gl.vertexAttribPointer(loc, size, gl.FLOAT, false, this.stride * 4, off * 4);
-        gl.vertexAttribDivisor(loc, 1);
-      }
+      this.bindInstanceAttribs();
     }
     gl.bindVertexArray(null);
     this.instances = 0;
   }
+  // ANGLE/Adreno (Android Chrome) ทิ้งการผูก attrib ของ VAO เมื่อ buffer ที่
+  // vertexAttribPointer ชี้อยู่ถูก allocate ใหม่ด้วย bufferData → attribute อ่าน
+  // เป็นศูนย์ → mat4 ของ instance เป็นศูนย์ → gl_Position หายไปทั้ง batch
+  // (static มีแค่ 1 instance จึงไม่เคย reallocate และยังเห็นเสมอ) จึงต้อง
+  // ระบุ vertexAttribPointer + divisor ใหม่ทุกครั้งหลัง bufferData
+  bindInstanceAttribs() {
+    const gl = this.gl;
+    gl.bindVertexArray(this.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.ibo);
+    for (const [loc, size, off] of this.instAttrs) {
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, this.stride * 4, off * 4);
+      gl.vertexAttribDivisor(loc, 1);
+    }
+  }
   upload(data, count) {
     const gl = this.gl;
+    const len = count * this.stride;
+    // ใช้ overload 3 อาร์กิวเมนต์ (WebGL1-compatible) แทน
+    // bufferSubData(target,off,src,srcOffset,length) ที่ไดรเวอร์มือถือบางรุ่น
+    // ตีความ srcOffset/length เป็นไบต์ → อัปโหลดข้อมูล instance ไม่ครบ
+    const view = data.length === len ? data : data.subarray(0, len);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.ibo);
     if (count > this.capacity) {
       this.capacity = Math.max(count, this.capacity * 2);
       gl.bufferData(gl.ARRAY_BUFFER, this.capacity * this.stride * 4, gl.DYNAMIC_DRAW);
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, count * this.stride);
-    } else gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, count * this.stride);
+      this.bindInstanceAttribs();
+    }
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, view);
     this.instances = count;
   }
   bind() { this.gl.bindVertexArray(this.vao); return this; }
@@ -182,6 +200,8 @@ class PBatch {
 }
 
 const DYNAMIC_BATCHES = ['box', 'blob', 'cyl', 'sword', 'katana', 'hair', 'beard', 'haori', 'drone', 'rifle'];
+// ชิ้นส่วนโมเดลที่ผู้เล่นใช้จริง (วาดซ้ำด้วย pass ที่ไม่พึ่ง instancing)
+const CHAR_GEOS = ['box', 'blob', 'cyl', 'sword', 'katana', 'hair', 'beard', 'haori'];
 
 const INST_ATTRS = [
   [4, 4, 0], [5, 4, 4], [6, 4, 8], [7, 4, 12], [8, 3, 16], [9, 3, 19],
@@ -280,6 +300,19 @@ class Renderer {
     for (const [k, m] of Object.entries(this.meshes)) {
       if (Array.isArray(m)) this.batches[k] = m.map((x) => new Batch(x, 256));
       else if (m.instanced && k !== 'quad') this.batches[k] = new Batch(m, 512);
+    }
+    // VAO แบบไม่มี instance attribute สำหรับโมเดลผู้เล่น: ใช้ uniform mat4
+    // ทีละชิ้น → รอดแม้ drawElementsInstanced/vertexAttribDivisor ของไดรเวอร์พัง
+    this.solidMeshes = {};
+    for (const k of CHAR_GEOS) this.solidMeshes[k] = new Mesh(gl, world.partGeos[k]);
+    this.playerParts = [];
+    this.playerRec = {};
+    for (const k of CHAR_GEOS) {
+      this.playerRec[k] = {
+        add: (m, col, em, alpha, mat) => this.playerParts.push({
+          g: k, m: m.slice(), col: [col[0], col[1], col[2]], params: [em, alpha, mat],
+        }),
+      };
     }
     this.pbatch = new PBatch(this.meshes.quad, 3000);
 
@@ -439,6 +472,7 @@ class Renderer {
     this.drawTerrain();
     this.drawBatches(names);
     this.drawCharacters(false);
+    this.drawPlayerSolid(this.playerParts);
     gl.cullFace(gl.BACK);
     this.common.uVP = oldVP;
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.hdr.fb);
@@ -533,6 +567,21 @@ class Renderer {
     }
     gl.enable(gl.CULL_FACE);
     gl.cullFace(gl.BACK);
+  }
+  // โมเดลซามูไรผู้เล่น: วาดทีละชิ้น ไม่พึ่ง instance buffer / divisor เลย
+  drawPlayerSolid(parts) {
+    if (!parts || !parts.length) return;
+    const gl = this.gl;
+    const p = this.progs.solid.use();
+    this.applyCommon(p);
+    gl.disable(gl.CULL_FACE);
+    for (const q of parts) {
+      const m = this.solidMeshes[q.g];
+      if (!m) continue;
+      p.set('uModel', q.m).set('uCol', q.col).set('uParams', q.params);
+      m.bind().draw();
+    }
+    gl.enable(gl.CULL_FACE);
   }
   // Copy the opaque scene for the water's refraction/reflection lookups.
   captureRefraction() {

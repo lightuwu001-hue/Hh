@@ -201,8 +201,11 @@
     const B = R.batches;
     for (const k of ['box', 'blob', 'cyl', 'sword', 'katana', 'hair', 'beard', 'haori']) B[k].reset();
     const cp = g.camera.pos;
-    // Player
+    // Player: instanced batch (เดิม) + บันทึกชิ้นส่วนสำหรับ solid pass
+    // ที่ไม่พึ่ง instance attribute → การันตีว่าโมเดลไม่หายบน Android Chrome
     g.player.emit(B, { tint: 1, alpha: 1, emissive: 0 });
+    R.playerParts.length = 0;
+    g.player.emit(R.playerRec, { tint: 1, alpha: 1, emissive: 0 });
     for (const n of g.npcs) {
       if ((n.pos.x - cp.x) ** 2 + (n.pos.z - cp.z) ** 2 > 150 ** 2) continue;
       n.emit(B, { emissive: 0 });
@@ -292,6 +295,8 @@
     R.drawBatches(ALL_BATCHES);
     // ตัวละคร/โดรน/ปืน: วาดสองด้านและอัปโหลดเอง → ไม่มีทางหายจากการคูล
     R.drawCharacters(true);
+    // วาดโมเดลผู้เล่นซ้ำแบบไม่ใช้ instancing (drawElements + uniform mat4)
+    R.drawPlayerSolid(R.playerParts);
     // Planar reflection at half resolution (middle/high quality only).
     if (APP.quality >= 1) R.planarReflection(['static','cliff','sett','trees','rocks','rocks1','lanterns','chest']);
     R.captureRefraction();

@@ -58,13 +58,20 @@
 ## ตรวจสอบ
 ```
 node tools/build.mjs            # รวม 14 โมดูล + CSS + เชลล์ → index.html ไฟล์เดียว
-node tools/check-shaders.mjs    # ตรวจ GLSL 9 โปรแกรม
+node tools/check-shaders.mjs    # ตรวจ GLSL 10 โปรแกรม
 node tools/headless.mjs         # JSDOM + จำลอง WebGL2: บูต, คอมแบต, ภารกิจ, แผง, เซฟ/โหลด, ซัก 60 fps
 node tools/preview.mjs map      # แผนที่ ASCII
 node tools/verify-stages.mjs    # ตรวจ 5 ขั้นทีละขั้น + ถอดรหัส PNG + ฮาร์เนสจริง
 ```
-ผลลัพธ์ล่าสุด: `shaders: 9 programs, 0 errors, 0 warnings`,
+ผลลัพธ์ล่าสุด: `shaders: 10 programs, 0 errors, 0 warnings`,
 `=== errors: 0 / failed checks: 0 ===`, ผ่านทุกขั้น ไม่มีบั๊ก, ~60 fps
+
+### ไล่บั๊ก «โมเดลตัวละครหายบนมือถือ» (รอบที่ 7)
+จากภาพจอ Android Chrome เห็นภูมิประเทศ/บ้าน/HUD/ปุ่ม Q-C แต่ไม่เห็นซามูไร ไล่ตามสาย `renderFrame → gatherChars → drawCharacters` แล้วพบ:
+- ข้อมูลโมเดล **ถูกต้องแล้ว**: 23 ชิ้น, instance `box=55 / blob=37 / cyl=89 / katana=hair=beard=haori=1`, เมทริกซ์ finite, ตำแหน่ง NDC กลางจอ, ระยะใกล้กว่า terrain (ผ่าน depth test) → ไม่ใช่บั๊ก mesh/คูล/กล้อง/ฟิสิกส์
+- จุดผิดคือ **ฝั่งอัปโหลด instance ของ WebGL2 บนไดรเวอร์มือถือ**: `Mesh.upload()` เรียก `gl.bufferData` เพื่อขยาย `ibo` หลัง `vertexAttribPointer` ผูกไว้กับ VAO แล้ว (25 ครั้งต่อเฟรมแรก) + ใช้ `bufferSubData` แบบ 5 อาร์กิวเมนต์ → ANGLE/Adreno ทิ้งการผูก attrib ทำให้ `iM0..iM3` อ่านเป็นศูนย์และทั้ง batch หายไป เฉพาะ `static` (1 instance ไม่เคยขยายบัฟเฟอร์) จึงยังเห็นบ้าน/โคมฝังอยู่
+- แก้ 3 ชั้น: (1) `bindInstanceAttribs()` ระบุ pointer+divisor ใหม่หลัง `bufferData` ทุกครั้ง, (2) เปลี่ยนเป็น `bufferSubData` 3 อาร์กิวเมนต์ + `subarray`, (3) เพิ่มโปรแกรม `solid` + `drawPlayerSolid()` วาดซามูไร 23 ชิ้นด้วย `uniform mat4` + `drawElements` (ไม่พึ่ง instancing เลย) ทั้ง pass หลักและ pass สะท้อนน้ำ
+- ตรวจซ้ำใน `tools/headless.mjs`: 23 parts / 138 solid draws / 25 reallocs / 420 rebinds, 0 errors 0 failed checks
 
 ### ตรวจสอบและแก้บั๊กจอดำ (audit → fix)
 เรียงตามความรุนแรง:

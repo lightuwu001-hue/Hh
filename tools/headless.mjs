@@ -48,7 +48,21 @@ const drawLog = [];
 // ถ้าส่ง location ของโปรแกรมอื่นเข้าไป GL จะตอบ INVALID_OPERATION แล้วค่าไม่เปลี่ยน
 let currentProgram = null;
 const programs = [];
+// ---- ตรวจสถานะ VAO/บัฟเฟอร์แบบ WebGL2 (จับบั๊กมือถือที่ attrib หลุด) ----
+let boundVAO = null, boundAB = null, instReallocs = 0, instRebinds = 0;
+const instanceBufs = new Set(), attribBufs = new Map();
 const t = {};
+t.bindVertexArray = (v) => { boundVAO = v; };
+t.bindBuffer = (target, b) => { if (target === glConstants.ARRAY_BUFFER) boundAB = b; };
+t.vertexAttribPointer = (loc, size, type, norm, stride, off) => {
+  if (boundVAO && boundAB) {
+    attribBufs.set(boundVAO + ':' + loc, boundAB);
+    if (loc >= 4) { instanceBufs.add(boundAB); instRebinds++; }
+  }
+};
+t.bufferData = (target, dataOrSize) => {
+  if (target === glConstants.ARRAY_BUFFER && instanceBufs.has(boundAB)) instReallocs++;
+};
 t.bindFramebuffer = (_target, fb) => { boundFb = fb; };
 t.framebufferTexture2D = (_t, att, _tt, tex) => {
   if (!boundFb) return; const f = fbInfo.get(boundFb) || {}; f.color = tex; fbInfo.set(boundFb, f);
@@ -190,6 +204,17 @@ check(typeof exposure === 'number' && exposure > 0, 'composite uExposure is actu
 check(JSON.stringify(compositeUniform('uTint')) === '[1.02,1.01,1]', 'composite uTint uploaded (clear daylight)');
 // ---- ตรวจโครงสร้างจริงของแต่ละ pass ----
 const R = X.R;
+// ---- โมเดลผู้เล่นต้องถูกวาดจริงด้วย pass ที่ไม่พึ่ง instancing ----
+check(R.playerParts.length >= 20, 'player model parts recorded for the non-instanced solid pass',
+  `${R.playerParts.length} parts`);
+check(!!R.progs.solid && R.playerParts.every((q) => R.solidMeshes[q.g] && q.m.length === 16
+  && Number.isFinite(q.m[13])), 'solid program + per-part uniform matrices exist');
+const solidDraws = drawLog.filter((d) => d.program === R.progs.solid.p && d.fb === R.hdr.fb).length;
+check(solidDraws >= 20, 'solid pass actually issues drawElements for the samurai parts',
+  `${solidDraws} draws`);
+check(instRebinds >= instReallocs && instReallocs > 0,
+  'VAO instance attribs re-specified after every instance-buffer reallocation (mobile ANGLE fix)',
+  `reallocs=${instReallocs} rebinds=${instRebinds}`);
 check(fbInfo.get(R.reflect.fb) && !!fbInfo.get(R.reflect.fb).depth,
   'planar reflection FBO has a depth attachment');
 check(!!fbInfo.get(R.hdr.fb) && !!fbInfo.get(R.hdr.fb).depth, 'HDR scene FBO has depth');

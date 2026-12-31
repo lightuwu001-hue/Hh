@@ -90,6 +90,8 @@ const html = shell.replace('/*__CSS__*/', () => css).replace('/*__JS__*/', () =>
 
 mkdirSync(join(root, 'dist'), { recursive: true });
 writeFileSync(join(root, 'index.html'), html);
+// ชื่อไฟล์ที่ผู้ใช้ดาวน์โหลด: ต้องเป็นไบต์เดียวกับ index.html เสมอ
+writeFileSync(join(root, 'game.html'), html);
 
 const pureFiles = PURE.filter((f) => existsSync(join(jsDir, f)));
 const pureSrc = pureFiles.map((f) => `\n/* ===== ${f} ===== */\n` + readFileSync(join(jsDir, f), 'utf8')).join('\n');

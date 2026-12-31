@@ -199,16 +199,18 @@ class UI {
       <button class="t-btn t-bag" data-act="inv">${svgIcon('bag', 20)}</button>`;
     R.appendChild(touch);
     this.touch = touch;
-    let lastTouch = 0;
+    let lastTouch = 0, lastAct = '';
     const fire = (e) => {
       const b = e.target.closest('[data-act]');
       if (!b) return;
       if (e.preventDefault) e.preventDefault();
       if (e.stopPropagation) e.stopPropagation();
       const now = (window.performance && performance.now ? performance.now() : Date.now());
-      if (now - lastTouch < 90) return;   // กัน pointerdown + touchstart ซ้ำ
-      lastTouch = now;
-      this.touchAction(b.dataset.act);
+      // กันเฉพาะ pointerdown + touchstart ของปุ่มเดียวกัน (ไม่บล็อกการกดต่างปุ่มเร็ว ๆ)
+      const act = b.dataset.act;
+      if (act === lastAct && now - lastTouch < 90) return;
+      lastTouch = now; lastAct = act;
+      this.touchAction(act);
     };
     touch.addEventListener('pointerdown', fire);
     touch.addEventListener('touchstart', fire, { passive: false });
@@ -497,7 +499,7 @@ class UI {
       case 'jump': if (p.jump()) g.audio.play('jump'); break;
       case 'dodge': if (p.dodge()) { g.audio.play('dodge'); g.particles.burst(PK.DUST, p.pos.x, p.pos.y + 0.15, p.pos.z, 10, { speed: 2.6, size: 0.2, life: 0.55 }); } break;
       case 'interact': g.interact(); break;
-      default: if (SKILLS[act]) g.useSkill(act); break;
+      default: if (SKILLS[act] && !g.useSkill(act)) g.bufferSkill(act); break;
     }
   }
   updateTouch() {
@@ -674,14 +676,15 @@ class UI {
     const S = W / (R * 2);
     ctx.fillStyle = '#0e1618'; ctx.fillRect(0, 0, W, H);
     const img = ctx.createImageData ? ctx.createImageData(W, H) : null;
+    const STEP = 3;   // 57,600 จุดแทน 129,600 จุด → เปิดแผนที่เร็วขึ้นบนมือถือ
     if (img) {
-      for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
+      for (let y = 0; y < H; y += STEP) for (let x = 0; x < W; x += STEP) {
         const wx = (x / S) - R, wz = (y / S) - R;
         const h = terrainY(wx, wz);
         const col = biomeColor(wx, wz, h, biomeAt(wx, wz, h));
         const c2 = shadeColor(col, 0.75 + 0.35 * clamp01(h / 80));
         const r = Math.round(clamp01(c2[0]) * 255), g = Math.round(clamp01(c2[1]) * 255), b = Math.round(clamp01(c2[2]) * 255);
-        for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+        for (let dy = 0; dy < STEP; dy++) for (let dx = 0; dx < STEP; dx++) {
           const k = ((y + dy) * W + (x + dx)) * 4;
           if (k + 3 < img.data.length) { img.data[k] = r; img.data[k + 1] = g; img.data[k + 2] = b; img.data[k + 3] = 255; }
         }
@@ -689,11 +692,11 @@ class UI {
       ctx.putImageData(img, 0, 0);
     } else {
       // อุปกรณ์บางรุ่นไม่มี createImageData: วาดแผนที่เป็นช่องสีแทน
-      for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4) {
+      for (let y = 0; y < H; y += STEP) for (let x = 0; x < W; x += STEP) {
         const wx = (x / S) - R, wz = (y / S) - R;
         const col = biomeColor(wx, wz, terrainY(wx, wz), biomeAt(wx, wz, terrainY(wx, wz)));
         ctx.fillStyle = rgb2css(shadeColor(col, 0.8), 1);
-        ctx.fillRect(x, y, 4, 4);
+        ctx.fillRect(x, y, STEP, STEP);
       }
     }
     const P = (x, z) => [W / 2 + x * S, H / 2 + z * S];

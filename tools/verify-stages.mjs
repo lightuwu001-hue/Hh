@@ -130,13 +130,17 @@ check(has(shaderSrc, 'pbrSpec') && has(shaderSrc, 'triplanarPBR') && has(shaderS
   'เชเดอร์ใช้ normal + roughness จริง (PBR)');
 check(has(glAll, 'planarReflection') && has(shaderSrc, 'uReflectTex') && has(mainAll, 'R.planarReflection'),
   'planar reflections: วาดฉากสะท้อนกระจกน้ำ');
-check(has(shaderSrc, 'vParams.x*1.9') && has(glAll, 'threshold: 0.62') && has(mainAll, 'uBloomAmt: 0.95'),
+check(has(shaderSrc, 'vParams.x*1.9') && has(glAll, 'threshold: 0.62') && has(mainAll, 'uBloomAmt: 1.08'),
   'emissive bloom: วัสดุเรืองแสงเข้า pass บลูม');
-check(has(readFileSync(root + 'src/js/55_game.js', 'utf8'), "time: 11.0") && has(shaderSrc, 'pow(sun,2400.0)') && has(mainAll, 'shadowSize: 2048'),
+check(has(readFileSync(root + 'src/js/55_game.js', 'utf8'), "time: 11.0") && has(shaderSrc, 'smoothstep(0.99935, 0.99980, sun)') && has(mainAll, 'shadowSize: 2048'),
   'กลางวัน + ดวงอาทิตย์ + เงาคมขึ้น');
 check(has(uiAll, 'touchAction') && has(uiAll, 't-cluster') && has(htmlAll, 't-attack'),
   'ปุ่มมือถือแบบ MOBA ฝังในเกม');
 check(!has(htmlAll, 'class="hud-hint"'), 'ลบข้อความสอนเล่นด้านล่างแล้ว');
+check(has(readFileSync(root + 'src/js/20_mesh.js', 'utf8'), 'Canonical winding') && has(shaderSrc, '1.0/2.2'),
+  'แก้ทิศทางการวาดทั้งโลก + โทนแมป sRGB (บั๊กโหลด/ภาพมืด)');
+check(has(glAll, 'depth: true, float: flt })') && has(readFileSync(root + 'src/js/55_game.js', 'utf8'), 'bufferSkill'),
+  'FBO สะท้อนมี depth + บัฟเฟอร์คำสั่งสกิล');
 check(readFileSync(root + 'game.html', 'utf8') === htmlAll, 'game.html = ไฟล์เดียวกับ index.html');
 check(!/<(?:script|img|link)[^>]+(?:src|href)\s*=\s*["'](?!data:)/i.test(htmlAll) && !/https?:\/\//.test(htmlAll),
   'HTML ไฟล์เดียว ไม่มีลิงก์ไฟล์/URL ภายนอก');
@@ -157,6 +161,9 @@ check(has(gameSrc, "for (const k in p.skillCD) p.skillCD[k] = 0"), 'คูลด
 check(/\.portrait-seal\{font-size:19px/.test(css), 'ตราตัวละครภาษาไทยไม่ล้นกรอบ');
 
 console.log('=== การตรวจสอบแบบรันจริง ===');
+const visualAudit = execFileSync('node', ['tools/visual-audit.mjs'], { cwd: root, encoding: 'utf8' });
+console.log(visualAudit.split('\n').filter((l) => l.includes('OK    ทุก mesh') || l.includes('OK    กลางวัน') || l.includes('=== สรุป audit')).join('\n'));
+check(/ผ่านทุกข้อ/.test(visualAudit), 'audit ภาพแบบตัวเลข: winding / โทนแมป / pass / ไฟล์เดียว');
 const shaderCheck = execFileSync('node', ['tools/check-shaders.mjs'], { cwd: root, encoding: 'utf8' });
 console.log('  ' + shaderCheck.trim().split('\n').pop());
 check(/0 errors, 0 warnings/.test(shaderCheck), 'GLSL ทุกโปรแกรมผ่าน parser');

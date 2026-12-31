@@ -213,10 +213,11 @@ function makeTarget(gl, w, h, opts = {}) {
   // → จะได้จอดำเงียบ ๆ ตรวจสถานะแล้วถอยไปใช้ RGBA8 แทน
   const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  if (float && status !== gl.FRAMEBUFFER_COMPLETE) {
+  if (status !== gl.FRAMEBUFFER_COMPLETE) {
     gl.deleteFramebuffer(fb); gl.deleteTexture(tex);
     if (rb) gl.deleteRenderbuffer(rb);
-    return makeTarget(gl, w, h, { ...opts, float: false });
+    if (float) return makeTarget(gl, w, h, { ...opts, float: false });
+    if (depth) return makeTarget(gl, w, h, { ...opts, depth: false });
   }
   return { fb, tex, rb, w, h };
 }
@@ -356,7 +357,25 @@ class Renderer {
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tex, 0);
     gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+    // GPU มือถือบางรุ่นไม่รองรับ depth-only FBO ที่ DEPTH_COMPONENT24
+    const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (status !== gl.FRAMEBUFFER_COMPLETE) {
+      gl.deleteFramebuffer(fb); gl.deleteTexture(tex);
+      const s2 = Math.max(256, size >> 1);
+      const fb2 = gl.createFramebuffer(), tex2 = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex2);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT16, s2, s2, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_SHORT, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb2);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tex2, 0);
+      gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      return { fb: fb2, tex: tex2, size: s2 };
+    }
     return { fb, tex, size };
   }
 
@@ -378,7 +397,7 @@ class Renderer {
     if (this.refract) disposeTarget(gl, this.refract);
     this.refract = makeTarget(gl, Math.max(2, w >> 1), Math.max(2, h >> 1), { float: flt });
     if (this.reflect) disposeTarget(gl, this.reflect);
-    this.reflect = makeTarget(gl, Math.max(2, w >> 2), Math.max(2, h >> 2), { float: flt });
+    this.reflect = makeTarget(gl, Math.max(2, w >> 2), Math.max(2, h >> 2), { depth: true, float: flt });
     // เริ่มด้วยสีหมอก เพื่อให้เชเดอร์น้ำมีภาพสะท้อนที่ใช้ได้เสมอ
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.reflect.fb);
     gl.viewport(0, 0, this.reflect.w, this.reflect.h);
@@ -430,11 +449,12 @@ class Renderer {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
-    gl.enable(gl.CULL_FACE);
-    gl.cullFace(gl.FRONT);
+    // วางเงาจากทุกด้าน (รวมใบหญ้า/หลังคา/ผิวน้ำบาง ๆ) ไม่ต้องเดาทิศทางการคูล
+    gl.disable(gl.CULL_FACE);
     const p = this.progs.shadow.use();
     p.set('uLightVP', this.common.uLightVP);
     drawBatches(p, true);
+    gl.enable(gl.CULL_FACE);
     gl.cullFace(gl.BACK);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }

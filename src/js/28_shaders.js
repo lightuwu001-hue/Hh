@@ -158,7 +158,7 @@ float pbrSpec(vec3 n, vec4 pbr, vec3 wp){
   vec3 nn = normalize(n + (pbr.rgb*2.0-1.0)*0.42);
   vec3 H = normalize(uSunDir+V);
   float rough = clamp(0.18 + pbr.a*0.72, 0.18, 0.95);
-  return pow(max(dot(nn,H),0.0), mix(90.0, 7.0, rough)) * (1.0-rough) * 0.72;
+  return pow(max(dot(nn,H),0.0), mix(90.0, 7.0, rough)) * (1.0-rough) * 0.95;
 }
 void main(){
   vec3 n = normalize(vNormal);
@@ -265,7 +265,7 @@ void main(){
   vec3 nG = normalize(n + (pbrG.rgb*2.0-1.0)*0.30);
   vec3 H = normalize(uSunDir+V);
   float roughG = clamp(0.30 + pbrG.a*0.65, 0.25, 0.95);
-  lit += uSunCol*pow(max(dot(nG,H),0.0), mix(60.0,6.0,roughG))*(1.0-roughG)*0.30*sh;
+  lit += uSunCol*pow(max(dot(nG,H),0.0), mix(60.0,6.0,roughG))*(1.0-roughG)*0.48*sh;
   float dist = length(uCamPos-vWorld);
   lit = applyFog(lit,dist,uFogCol,uFogDensity*1.06);
   // Distance haze toward blue-grey, like washed ink.
@@ -355,7 +355,7 @@ void main(){
   // True planar reflection: mirrored scene rendered from the reflected camera.
   vec2 puv = clamp(uv + n.xz*0.038, 0.001, 0.999);
   vec3 planar = texture(uReflectTex, puv).rgb;
-  vec3 refl = mix(mix(sceneRefl, skyRefl, 0.58), mix(planar, skyRefl, 0.20), 0.78);
+  vec3 refl = mix(mix(sceneRefl, skyRefl, 0.58), mix(planar, skyRefl, 0.12), 0.90);
   vec3 H = normalize(uSunDir+V);
   float spec = pow(max(dot(n,H),0.0), 210.0)*1.7;
   float glint = pow(max(dot(reflect(-uSunDir,n),V),0.0), 64.0)*0.7;
@@ -399,15 +399,17 @@ void main(){
   float h = clamp(d.y,0.0,1.0);
   vec3 col = mix(uSkyHorizon,uSkyTop,pow(h,0.62));
   float sun = max(dot(d,normalize(uSunDir)),0.0);
-  col += uSunCol*pow(sun,2400.0)*3.4;   // ดวงอาทิตย์ชัดเจนตอนกลางวัน
-  col += uSunCol*pow(sun,900.0)*1.6;
-  col += uSunCol*pow(sun,26.0)*0.34;
-  col += uSunCol*pow(sun,4.0)*0.055;
+  // ดวงอาทิตย์: ขอบ smoothstep ทนต่อ dome ที่มีsegment หยาบ + ฮาโล 3 ชั้น
+  float disc = smoothstep(0.99935, 0.99980, sun);
+  col += uSunCol*disc*5.0*clamp(uSunDir.y*2.2,0.0,1.0);
+  col += uSunCol*pow(sun, 420.0)*0.95;
+  col += uSunCol*pow(sun, 34.0)*0.26;
+  col += uSunCol*pow(sun, 5.0)*0.075;
   // Layered procedural clouds (ink smears).
   vec2 cp = d.xz/(max(d.y,0.07)+0.28)*1.15;
   float c = fbm2(cp*0.55+vec2(uTime*0.004,0.0));
   c = smoothstep(0.50,0.78,c)*smoothstep(0.02,0.24,d.y);
-  col = mix(col, mix(uFogCol,vec3(1.0),0.55+uSunCol.r*0.2), c*uCloud*0.62);
+  col = mix(col, mix(uFogCol,vec3(1.0),0.62+uSunCol.r*0.2), c*uCloud*0.46);
   // Stars at night.
   float night = clamp(1.0-uSunCol.r*1.2,0.0,1.0);
   float star = step(0.9988, hash21(floor(d.xz*760.0+d.y*330.0)))*smoothstep(0.05,0.5,d.y);
@@ -564,11 +566,14 @@ void main(){
   vec3 c = texture(uScene,vUV).rgb + texture(uBloom,vUV).rgb*uBloomAmt;
   c *= uExposure;
   c = acesTone(c);
+  // ACES ให้ค่า linear display-referred: ต้องผ่าน sRGB OETF ก่อนส่งจอ
+  // (เดิมไม่มีขั้นตอนนี้ → สีที่แต่งไว้ถูกบีบให้มืด/เทาทั้งเกม)
+  c = pow(max(c,vec3(0.0)), vec3(1.0/2.2));
   c *= uTint;
-  // Subtle ink-paper grading + desaturated shadows.
+  // เพิ่มความอิ่มตัวเล็กน้อยให้แสงแดดกลางวัน ไม่ใช่ภาพหมึกซีด
   float lum = dot(c,vec3(0.299,0.587,0.114));
-  c = mix(vec3(lum),c,0.88);
-  c = pow(c, vec3(0.96,0.985,1.02));
+  c = mix(vec3(lum),c,1.06);
+  c = pow(c, vec3(0.98,1.0,1.02));
   vec2 q = vUV-0.5;
   float vig = 1.0-dot(q,q)*uVignette;
   c *= clamp(vig,0.0,1.0);

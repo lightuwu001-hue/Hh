@@ -1341,7 +1341,13 @@ class MeshBuilder {
       P(width * 0.55, len * 0.82, width * 0.18), P(-width * 0.55, len * 0.82, width * 0.18),
       P(0, len, 0),
     ];
-    for (const p of pts) this.vert(p[0], p[1], p[2], 0, 1, 0, bladeCol, 0, 0);
+    for (let j = 0; j < pts.length; j++) {
+      const p = pts[j];
+      // Radial normal of the diamond cross-section (tip points up).
+      const rx = p[0] - cx, rz = p[2] - cz, rl = Math.hypot(rx, rz) || 1;
+      this.vert(p[0], p[1], p[2], j === 8 ? 0 : rx / rl, j === 8 ? 1 : 0,
+        j === 8 ? 0 : rz / rl, bladeCol, 0, 0);
+    }
     const quads = [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]];
     for (const q of quads) this.quad(base + q[0], base + q[1], base + q[2], base + q[3]);
     for (let j = 0; j < 4; j++) this.tri(base + 4 + j, base + 4 + (j + 1) % 4, base + 8);
@@ -1372,8 +1378,41 @@ class MeshBuilder {
   mergeBuilt(built, opts) { return this.merge(built, opts); }
 
   build() {
-    return { v: new Float32Array(this.v), i: new Uint32Array(this.i),
-      verts: this.vertexCount, tris: this.triCount };
+    const v = new Float32Array(this.v), i = new Uint32Array(this.i);
+    // --- Canonical winding -------------------------------------------------
+    // WebGL2 uses frontFace(CCW) + cullFace(BACK): a triangle must be wound so
+    // its geometric normal (b-a)x(c-a) agrees with the stored vertex normals.
+    // Several primitives (cyl, roof, ribbon, terrain, water, far rings) were
+    // authored with the opposite order, so 94% of the world's triangles were
+    // silently culled on real GPUs: terrain/map, water, trees, limbs, roofs.
+    // Fix it once here, for every mesh at boot, instead of patching each one.
+    // Triangles emitted twice with opposite winding are deliberately two-sided
+    // (grass blades, bird wings); leave those pairs untouched.
+    const F = VERT_FLOATS;
+    const keys = new Array(i.length / 3);
+    const seen = new Map();
+    for (let t = 0; t < keys.length; t++) {
+      const a = i[t * 3], b = i[t * 3 + 1], c = i[t * 3 + 2];
+      const key = a < b ? (b < c ? `${a}_${b}_${c}` : (a < c ? `${a}_${c}_${b}` : `${c}_${a}_${b}`))
+        : (a < c ? `${b}_${a}_${c}` : (b < c ? `${b}_${c}_${a}` : `${c}_${b}_${a}`));
+      keys[t] = key;
+      seen.set(key, (seen.get(key) || 0) + 1);
+    }
+    for (let t = 0; t < keys.length; t++) {
+      if (seen.get(keys[t]) > 1) continue;           // two-sided pair
+      const k = t * 3, a = i[k] * F, b = i[k + 1] * F, c = i[k + 2] * F;
+      const e1x = v[b] - v[a], e1y = v[b + 1] - v[a + 1], e1z = v[b + 2] - v[a + 2];
+      const e2x = v[c] - v[a], e2y = v[c + 1] - v[a + 1], e2z = v[c + 2] - v[a + 2];
+      const nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x;
+      const nl = Math.hypot(nx, ny, nz);
+      if (nl < 1e-9) continue;                       // degenerate
+      const sx = (v[a + 3] + v[b + 3] + v[c + 3]) / 3;
+      const sy = (v[a + 4] + v[b + 4] + v[c + 4]) / 3;
+      const sz = (v[a + 5] + v[b + 5] + v[c + 5]) / 3;
+      const d = (nx * sx + ny * sy + nz * sz) / nl;
+      if (d < -0.02) { const tmp = i[k + 1]; i[k + 1] = i[k + 2]; i[k + 2] = tmp; }
+    }
+    return { v, i, verts: this.vertexCount, tris: this.triCount };
   }
 }
 
@@ -2124,7 +2163,7 @@ float pbrSpec(vec3 n, vec4 pbr, vec3 wp){
   vec3 nn = normalize(n + (pbr.rgb*2.0-1.0)*0.42);
   vec3 H = normalize(uSunDir+V);
   float rough = clamp(0.18 + pbr.a*0.72, 0.18, 0.95);
-  return pow(max(dot(nn,H),0.0), mix(90.0, 7.0, rough)) * (1.0-rough) * 0.72;
+  return pow(max(dot(nn,H),0.0), mix(90.0, 7.0, rough)) * (1.0-rough) * 0.95;
 }
 void main(){
   vec3 n = normalize(vNormal);
@@ -2231,7 +2270,7 @@ void main(){
   vec3 nG = normalize(n + (pbrG.rgb*2.0-1.0)*0.30);
   vec3 H = normalize(uSunDir+V);
   float roughG = clamp(0.30 + pbrG.a*0.65, 0.25, 0.95);
-  lit += uSunCol*pow(max(dot(nG,H),0.0), mix(60.0,6.0,roughG))*(1.0-roughG)*0.30*sh;
+  lit += uSunCol*pow(max(dot(nG,H),0.0), mix(60.0,6.0,roughG))*(1.0-roughG)*0.48*sh;
   float dist = length(uCamPos-vWorld);
   lit = applyFog(lit,dist,uFogCol,uFogDensity*1.06);
   // Distance haze toward blue-grey, like washed ink.
@@ -2321,7 +2360,7 @@ void main(){
   // True planar reflection: mirrored scene rendered from the reflected camera.
   vec2 puv = clamp(uv + n.xz*0.038, 0.001, 0.999);
   vec3 planar = texture(uReflectTex, puv).rgb;
-  vec3 refl = mix(mix(sceneRefl, skyRefl, 0.58), mix(planar, skyRefl, 0.20), 0.78);
+  vec3 refl = mix(mix(sceneRefl, skyRefl, 0.58), mix(planar, skyRefl, 0.12), 0.90);
   vec3 H = normalize(uSunDir+V);
   float spec = pow(max(dot(n,H),0.0), 210.0)*1.7;
   float glint = pow(max(dot(reflect(-uSunDir,n),V),0.0), 64.0)*0.7;
@@ -2365,15 +2404,17 @@ void main(){
   float h = clamp(d.y,0.0,1.0);
   vec3 col = mix(uSkyHorizon,uSkyTop,pow(h,0.62));
   float sun = max(dot(d,normalize(uSunDir)),0.0);
-  col += uSunCol*pow(sun,2400.0)*3.4;   // ดวงอาทิตย์ชัดเจนตอนกลางวัน
-  col += uSunCol*pow(sun,900.0)*1.6;
-  col += uSunCol*pow(sun,26.0)*0.34;
-  col += uSunCol*pow(sun,4.0)*0.055;
+  // ดวงอาทิตย์: ขอบ smoothstep ทนต่อ dome ที่มีsegment หยาบ + ฮาโล 3 ชั้น
+  float disc = smoothstep(0.99935, 0.99980, sun);
+  col += uSunCol*disc*5.0*clamp(uSunDir.y*2.2,0.0,1.0);
+  col += uSunCol*pow(sun, 420.0)*0.95;
+  col += uSunCol*pow(sun, 34.0)*0.26;
+  col += uSunCol*pow(sun, 5.0)*0.075;
   // Layered procedural clouds (ink smears).
   vec2 cp = d.xz/(max(d.y,0.07)+0.28)*1.15;
   float c = fbm2(cp*0.55+vec2(uTime*0.004,0.0));
   c = smoothstep(0.50,0.78,c)*smoothstep(0.02,0.24,d.y);
-  col = mix(col, mix(uFogCol,vec3(1.0),0.55+uSunCol.r*0.2), c*uCloud*0.62);
+  col = mix(col, mix(uFogCol,vec3(1.0),0.62+uSunCol.r*0.2), c*uCloud*0.46);
   // Stars at night.
   float night = clamp(1.0-uSunCol.r*1.2,0.0,1.0);
   float star = step(0.9988, hash21(floor(d.xz*760.0+d.y*330.0)))*smoothstep(0.05,0.5,d.y);
@@ -2530,11 +2571,14 @@ void main(){
   vec3 c = texture(uScene,vUV).rgb + texture(uBloom,vUV).rgb*uBloomAmt;
   c *= uExposure;
   c = acesTone(c);
+  // ACES ให้ค่า linear display-referred: ต้องผ่าน sRGB OETF ก่อนส่งจอ
+  // (เดิมไม่มีขั้นตอนนี้ → สีที่แต่งไว้ถูกบีบให้มืด/เทาทั้งเกม)
+  c = pow(max(c,vec3(0.0)), vec3(1.0/2.2));
   c *= uTint;
-  // Subtle ink-paper grading + desaturated shadows.
+  // เพิ่มความอิ่มตัวเล็กน้อยให้แสงแดดกลางวัน ไม่ใช่ภาพหมึกซีด
   float lum = dot(c,vec3(0.299,0.587,0.114));
-  c = mix(vec3(lum),c,0.88);
-  c = pow(c, vec3(0.96,0.985,1.02));
+  c = mix(vec3(lum),c,1.06);
+  c = pow(c, vec3(0.98,1.0,1.02));
   vec2 q = vUV-0.5;
   float vig = 1.0-dot(q,q)*uVignette;
   c *= clamp(vig,0.0,1.0);
@@ -2765,10 +2809,11 @@ function makeTarget(gl, w, h, opts = {}) {
   // → จะได้จอดำเงียบ ๆ ตรวจสถานะแล้วถอยไปใช้ RGBA8 แทน
   const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  if (float && status !== gl.FRAMEBUFFER_COMPLETE) {
+  if (status !== gl.FRAMEBUFFER_COMPLETE) {
     gl.deleteFramebuffer(fb); gl.deleteTexture(tex);
     if (rb) gl.deleteRenderbuffer(rb);
-    return makeTarget(gl, w, h, { ...opts, float: false });
+    if (float) return makeTarget(gl, w, h, { ...opts, float: false });
+    if (depth) return makeTarget(gl, w, h, { ...opts, depth: false });
   }
   return { fb, tex, rb, w, h };
 }
@@ -2908,7 +2953,25 @@ class Renderer {
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tex, 0);
     gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+    // GPU มือถือบางรุ่นไม่รองรับ depth-only FBO ที่ DEPTH_COMPONENT24
+    const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (status !== gl.FRAMEBUFFER_COMPLETE) {
+      gl.deleteFramebuffer(fb); gl.deleteTexture(tex);
+      const s2 = Math.max(256, size >> 1);
+      const fb2 = gl.createFramebuffer(), tex2 = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex2);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT16, s2, s2, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_SHORT, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb2);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tex2, 0);
+      gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      return { fb: fb2, tex: tex2, size: s2 };
+    }
     return { fb, tex, size };
   }
 
@@ -2930,7 +2993,7 @@ class Renderer {
     if (this.refract) disposeTarget(gl, this.refract);
     this.refract = makeTarget(gl, Math.max(2, w >> 1), Math.max(2, h >> 1), { float: flt });
     if (this.reflect) disposeTarget(gl, this.reflect);
-    this.reflect = makeTarget(gl, Math.max(2, w >> 2), Math.max(2, h >> 2), { float: flt });
+    this.reflect = makeTarget(gl, Math.max(2, w >> 2), Math.max(2, h >> 2), { depth: true, float: flt });
     // เริ่มด้วยสีหมอก เพื่อให้เชเดอร์น้ำมีภาพสะท้อนที่ใช้ได้เสมอ
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.reflect.fb);
     gl.viewport(0, 0, this.reflect.w, this.reflect.h);
@@ -2982,11 +3045,12 @@ class Renderer {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
-    gl.enable(gl.CULL_FACE);
-    gl.cullFace(gl.FRONT);
+    // วางเงาจากทุกด้าน (รวมใบหญ้า/หลังคา/ผิวน้ำบาง ๆ) ไม่ต้องเดาทิศทางการคูล
+    gl.disable(gl.CULL_FACE);
     const p = this.progs.shadow.use();
     p.set('uLightVP', this.common.uLightVP);
     drawBatches(p, true);
+    gl.enable(gl.CULL_FACE);
     gl.cullFace(gl.BACK);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
@@ -4082,6 +4146,8 @@ class Game {
     this.playTime = 0;
     this.autosaveT = 0;
     this.lastHitBy = null;
+    // บัฟเฟอร์คำสั่งวิชาสำหรับมือถือ: กดตอนกำลังตีแล้วไม่เงียบ/ไม่หาย
+    this.pendingSkill = null; this.pendingSkillT = 0;
     this.updateSky(0);
   }
 
@@ -4124,12 +4190,13 @@ class Game {
     const day = smoothstep(-0.12, 0.30, sy);
     s.night = 1 - day;
     const dawn = Math.exp(-Math.pow((h - 6.2) / 1.1, 2)) + Math.exp(-Math.pow((h - 18.0) / 1.1, 2));
-    s.sunCol = [lerp(0.36, 1.06, day) + dawn * 0.3, lerp(0.42, 0.94, day) + dawn * 0.02, lerp(0.72, 0.80, day) - dawn * 0.10];
-    s.ambient = [lerp(0.22, 0.58, day), lerp(0.25, 0.60, day), lerp(0.34, 0.62, day)];
-    s.skyTop = [lerp(0.035, 0.20, day), lerp(0.055, 0.36, day), lerp(0.13, 0.56, day)];
-    s.skyHorizon = [lerp(0.10, 0.76, day) + dawn * 0.28, lerp(0.13, 0.78, day) + dawn * 0.05, lerp(0.24, 0.78, day) - dawn * 0.06];
+    s.sunCol = [lerp(0.36, 1.42, day) + dawn * 0.3, lerp(0.42, 1.26, day) + dawn * 0.02, lerp(0.72, 1.02, day) - dawn * 0.10];
+    // แอมเบียนต์ต่ำกว่าแสงอาทิตย์มาก → เงามองเห็นชัดตอนกลางวัน
+    s.ambient = [lerp(0.20, 0.34, day), lerp(0.23, 0.38, day), lerp(0.32, 0.44, day)];
+    s.skyTop = [lerp(0.035, 0.26, day), lerp(0.055, 0.44, day), lerp(0.13, 0.70, day)];
+    s.skyHorizon = [lerp(0.10, 0.80, day) + dawn * 0.28, lerp(0.13, 0.85, day) + dawn * 0.05, lerp(0.24, 0.90, day) - dawn * 0.06];
     s.fogCol = [lerp(0.20, 0.78, day) + dawn * 0.14, lerp(0.24, 0.82, day) + dawn * 0.04, lerp(0.32, 0.84, day)];
-    s.cloud = 0.55 + 0.2 * Math.sin(s.t * 0.013);
+    s.cloud = 0.42 + 0.14 * Math.sin(s.t * 0.013);
     if (s.weather === 'rain') { s.fogDensity = 0.0030; s.cloud = 0.95; s.fogCol = shadeColor(s.fogCol, 0.78); }
     else if (s.weather === 'snow') { s.fogDensity = 0.0026; s.cloud = 0.9; s.fogCol = lerpColor(s.fogCol, [0.84, 0.87, 0.90], 0.35); }
     else s.fogDensity = 0.0012 + s.night * 0.0005;
@@ -4356,6 +4423,16 @@ class Game {
       this.healT = 3.0;
       this.particles.burst(PK.QI, p.pos.x, p.pos.y + 1, p.pos.z, 24, { speed: 2, size: 0.13, life: 1.5, col: [0.52, 0.94, 0.72] });
     }
+    return true;
+  }
+
+  // กันปุ่มสกิล "กดแล้วไม่มีอะไรเกิดขึ้น" ขณะตัวละครติดแอนิเมชันตี/หลบ
+  bufferSkill(key) {
+    if (!SKILLS[key] || this.player.dead || this.dialogue) return false;
+    const p = this.player;
+    this.pendingSkill = key; this.pendingSkillT = 0.90;
+    this.particles.burst(PK.QI, p.pos.x, p.pos.y + 1.0, p.pos.z, 10,
+      { speed: 3.2, size: 0.13, life: 0.45, col: [0.68, 0.95, 1.0] });
     return true;
   }
 
@@ -4587,6 +4664,12 @@ class Game {
     this.camera.update(dt, p, this.input);
     this.movePlayer(dt, this.input);
     p.update(dt, this);
+    if (this.pendingSkill) {
+      this.pendingSkillT -= dt;
+      if (p.canAct() || this.pendingSkill === 'dash') {
+        const k = this.pendingSkill; this.pendingSkill = null; this.useSkill(k);
+      } else if (this.pendingSkillT <= 0) this.pendingSkill = null;
+    }
     if (this.healT > 0) {
       this.healT -= dt;
       p.hp = Math.min(p.maxHp, p.hp + dt * 12);
@@ -4824,16 +4907,18 @@ class UI {
       <button class="t-btn t-bag" data-act="inv">${svgIcon('bag', 20)}</button>`;
     R.appendChild(touch);
     this.touch = touch;
-    let lastTouch = 0;
+    let lastTouch = 0, lastAct = '';
     const fire = (e) => {
       const b = e.target.closest('[data-act]');
       if (!b) return;
       if (e.preventDefault) e.preventDefault();
       if (e.stopPropagation) e.stopPropagation();
       const now = (window.performance && performance.now ? performance.now() : Date.now());
-      if (now - lastTouch < 90) return;   // กัน pointerdown + touchstart ซ้ำ
-      lastTouch = now;
-      this.touchAction(b.dataset.act);
+      // กันเฉพาะ pointerdown + touchstart ของปุ่มเดียวกัน (ไม่บล็อกการกดต่างปุ่มเร็ว ๆ)
+      const act = b.dataset.act;
+      if (act === lastAct && now - lastTouch < 90) return;
+      lastTouch = now; lastAct = act;
+      this.touchAction(act);
     };
     touch.addEventListener('pointerdown', fire);
     touch.addEventListener('touchstart', fire, { passive: false });
@@ -5122,7 +5207,7 @@ class UI {
       case 'jump': if (p.jump()) g.audio.play('jump'); break;
       case 'dodge': if (p.dodge()) { g.audio.play('dodge'); g.particles.burst(PK.DUST, p.pos.x, p.pos.y + 0.15, p.pos.z, 10, { speed: 2.6, size: 0.2, life: 0.55 }); } break;
       case 'interact': g.interact(); break;
-      default: if (SKILLS[act]) g.useSkill(act); break;
+      default: if (SKILLS[act] && !g.useSkill(act)) g.bufferSkill(act); break;
     }
   }
   updateTouch() {
@@ -5299,14 +5384,15 @@ class UI {
     const S = W / (R * 2);
     ctx.fillStyle = '#0e1618'; ctx.fillRect(0, 0, W, H);
     const img = ctx.createImageData ? ctx.createImageData(W, H) : null;
+    const STEP = 3;   // 57,600 จุดแทน 129,600 จุด → เปิดแผนที่เร็วขึ้นบนมือถือ
     if (img) {
-      for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
+      for (let y = 0; y < H; y += STEP) for (let x = 0; x < W; x += STEP) {
         const wx = (x / S) - R, wz = (y / S) - R;
         const h = terrainY(wx, wz);
         const col = biomeColor(wx, wz, h, biomeAt(wx, wz, h));
         const c2 = shadeColor(col, 0.75 + 0.35 * clamp01(h / 80));
         const r = Math.round(clamp01(c2[0]) * 255), g = Math.round(clamp01(c2[1]) * 255), b = Math.round(clamp01(c2[2]) * 255);
-        for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+        for (let dy = 0; dy < STEP; dy++) for (let dx = 0; dx < STEP; dx++) {
           const k = ((y + dy) * W + (x + dx)) * 4;
           if (k + 3 < img.data.length) { img.data[k] = r; img.data[k + 1] = g; img.data[k + 2] = b; img.data[k + 3] = 255; }
         }
@@ -5314,11 +5400,11 @@ class UI {
       ctx.putImageData(img, 0, 0);
     } else {
       // อุปกรณ์บางรุ่นไม่มี createImageData: วาดแผนที่เป็นช่องสีแทน
-      for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4) {
+      for (let y = 0; y < H; y += STEP) for (let x = 0; x < W; x += STEP) {
         const wx = (x / S) - R, wz = (y / S) - R;
         const col = biomeColor(wx, wz, terrainY(wx, wz), biomeAt(wx, wz, terrainY(wx, wz)));
         ctx.fillStyle = rgb2css(shadeColor(col, 0.8), 1);
-        ctx.fillRect(x, y, 4, 4);
+        ctx.fillRect(x, y, STEP, STEP);
       }
     }
     const P = (x, z) => [W / 2 + x * S, H / 2 + z * S];
@@ -5778,8 +5864,8 @@ class AudioEngine {
       uResolution: [R.w, R.h], uWaveAmp: s.weather === 'rain' ? 1.5 : 1.0,
       uDetail: QUALITY_PRESETS[clamp(APP.quality | 0, 0, 2)].detail,
       uSSS: 1, uFogHeight: 0.0022,
-      uExposure: 1.38 + s.night * 0.18, uBloomAmt: 0.95 + s.night * 0.35,
-      uVignette: 0.62, uTint: [1.03, 1.0, 0.97], uNearFade: 0.4,
+      uExposure: 1.62 + s.night * 0.18, uBloomAmt: 1.08 + s.night * 0.35,
+      uVignette: 0.46, uTint: [1.04, 1.01, 0.98], uNearFade: 0.4,
     });
   }
 

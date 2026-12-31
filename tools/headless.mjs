@@ -17,6 +17,9 @@ const dom = new JSDOM(html.replace(/<script>[\s\S]*?<\/script>/, '<script></scri
   runScripts: 'outside-only', pretendToBeVisual: false, url: 'https://local.test/',
 });
 const w = dom.window;
+// ทำให้การทดสอบทำซ้ำได้เสมอ (เดิม Math.random ทำให้บางครั้งผ่านบางครั้งไม่ผ่าน)
+let __seed = 20240229;
+w.Math.random = () => { __seed = (__seed + 0x6D2B79F5) | 0; let t = __seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 w.addEventListener('error', (e) => errors.push('window error: ' + (e.error?.stack || e.message)));
 const origErr = console.error;
 console.error = (...a) => { errors.push('console.error: ' + a.map(String).join(' ')); origErr(...a); };
@@ -37,11 +40,26 @@ const glConstants = {
   SRC_ALPHA: 0x0302, ONE_MINUS_SRC_ALPHA: 0x0303, ONE: 1,
 };
 let drawCalls = 0;
+// ติดตามสถานะ GL จริง เพื่อตรวจว่า pass แต่ละอันวาดลง FBO ที่ถูกต้องและมี depth
+const fbInfo = new Map();
+let boundFb = null, cullEnabled = true, cullMode = 0x0405;
+const drawLog = [];
 // จำลองกฎของ WebGL จริง: gl.uniform* ใช้ได้เฉพาะโปรแกรมที่ผูกอยู่ (useProgram)
 // ถ้าส่ง location ของโปรแกรมอื่นเข้าไป GL จะตอบ INVALID_OPERATION แล้วค่าไม่เปลี่ยน
 let currentProgram = null;
 const programs = [];
 const t = {};
+t.bindFramebuffer = (_target, fb) => { boundFb = fb; };
+t.framebufferTexture2D = (_t, att, _tt, tex) => {
+  if (!boundFb) return; const f = fbInfo.get(boundFb) || {}; f.color = tex; fbInfo.set(boundFb, f);
+};
+t.framebufferRenderbuffer = (_t, att, _tt, rb) => {
+  if (!boundFb) return; const f = fbInfo.get(boundFb) || {}; f.depth = rb; fbInfo.set(boundFb, f);
+};
+t.enable = (cap) => { if (cap === glConstants.CULL_FACE) cullEnabled = true; };
+t.disable = (cap) => { if (cap === glConstants.CULL_FACE) cullEnabled = false; };
+t.cullFace = (m) => { cullMode = m; };
+t.frontFace = () => {};
 t.createProgram = () => { const p = { id: 'program', uniforms: {} }; programs.push(p); return p; };
 t.useProgram = (p) => { currentProgram = p; };
 t.getUniformLocation = (p, name) => {
@@ -71,7 +89,10 @@ const gl = new Proxy(t, {
         case 'getExtension': return {};
         case 'checkFramebufferStatus': return glConstants.FRAMEBUFFER_COMPLETE;
         case 'getParameter': return 4096;
-        case 'drawElements': case 'drawElementsInstanced': case 'drawArrays': drawCalls++; return undefined;
+        case 'drawElements': case 'drawElementsInstanced': case 'drawArrays':
+          drawCalls++;
+          drawLog.push({ fb: boundFb, program: currentProgram, cull: cullEnabled, mode: cullMode });
+          return undefined;
         default: return undefined;
       }
     };
@@ -166,7 +187,34 @@ check(X.game.player.state === 'attack', 'mobile attack button triggers attack');
 const exposure = compositeUniform('uExposure');
 check(typeof exposure === 'number' && exposure > 0, 'composite uExposure is actually uploaded (not black screen)',
   `uExposure=${exposure}`);
-check(JSON.stringify(compositeUniform('uTint')) === '[1.03,1,0.97]', 'composite uTint uploaded (daylight warmth)');
+check(JSON.stringify(compositeUniform('uTint')) === '[1.04,1.01,0.98]', 'composite uTint uploaded (daylight warmth)');
+// ---- ตรวจโครงสร้างจริงของแต่ละ pass ----
+const R = X.R;
+check(fbInfo.get(R.reflect.fb) && !!fbInfo.get(R.reflect.fb).depth,
+  'planar reflection FBO has a depth attachment');
+check(!!fbInfo.get(R.hdr.fb) && !!fbInfo.get(R.hdr.fb).depth, 'HDR scene FBO has depth');
+const reflectionDraws = drawLog.filter((d) => d.fb === R.reflect.fb).length;
+const shadowDraws = drawLog.filter((d) => d.fb === R.shadow.fb).length;
+const sceneDraws = drawLog.filter((d) => d.fb === R.hdr.fb).length;
+check(reflectionDraws > 5, 'planar reflection actually renders mirrored geometry', `${reflectionDraws} draws`);
+check(shadowDraws > 5, 'shadow pass renders every batch', `${shadowDraws} draws`);
+check(sceneDraws > 20, 'main scene renders into HDR', `${sceneDraws} draws`);
+check(drawLog.filter((d) => d.fb === R.shadow.fb).every((d) => !d.cull),
+  'shadow pass draws both faces (thin geometry casts shadows)');
+// ---- โมเดลตัวละครถูกเติมลง batch จริง (ไม่ใช่แค่มีฟังก์ชัน) ----
+const B = R.batches;
+check(B.box.n > 0 && B.blob.n > 0 && B.cyl.n > 0 && B.sword.n > 0,
+  'player model emits box/blob/cyl/sword parts', `box=${B.box.n} blob=${B.blob.n} cyl=${B.cyl.n} sword=${B.sword.n}`);
+// ---- เอฟเฟกต์สกิล: กดปุ่ม MOBA แล้วต้องมีอนุภาคจริง ----
+const p0 = X.game.particles.n;
+w.document.querySelector('.t-skill').dispatchEvent(new w.Event('pointerdown', { bubbles: true, cancelable: true }));
+check(X.game.particles.n >= p0 + 8 || !!X.game.pendingSkill, 'mobile skill button spawns skill particles',
+  `${p0} -> ${X.game.particles.n} pending=${X.game.pendingSkill}`);
+await frames(45);
+check(Object.values(X.game.player.skillCD).some((v) => v > 0), 'buffered skill fires when the attack animation ends');
+await frames(2);
+check(R.pAdd && R.pAdd.n > 0, 'skill particles are uploaded to the additive draw batch',
+  `pAdd=${R.pAdd ? R.pAdd.n : -1}`);
 const uniformLeaks = errors.filter((e) => e.startsWith('gl.INVALID_OPERATION')).length;
 check(uniformLeaks === 0, 'no uniforms set on the wrong program', `${uniformLeaks} violations`);
 for (const sel of ['.panel-wrap', '.pause-screen', '.death-screen', '.dialogue']) {

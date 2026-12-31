@@ -166,6 +166,8 @@ class Game {
     this.playTime = 0;
     this.autosaveT = 0;
     this.lastHitBy = null;
+    // บัฟเฟอร์คำสั่งวิชาสำหรับมือถือ: กดตอนกำลังตีแล้วไม่เงียบ/ไม่หาย
+    this.pendingSkill = null; this.pendingSkillT = 0;
     this.updateSky(0);
   }
 
@@ -208,12 +210,13 @@ class Game {
     const day = smoothstep(-0.12, 0.30, sy);
     s.night = 1 - day;
     const dawn = Math.exp(-Math.pow((h - 6.2) / 1.1, 2)) + Math.exp(-Math.pow((h - 18.0) / 1.1, 2));
-    s.sunCol = [lerp(0.36, 1.06, day) + dawn * 0.3, lerp(0.42, 0.94, day) + dawn * 0.02, lerp(0.72, 0.80, day) - dawn * 0.10];
-    s.ambient = [lerp(0.22, 0.58, day), lerp(0.25, 0.60, day), lerp(0.34, 0.62, day)];
-    s.skyTop = [lerp(0.035, 0.20, day), lerp(0.055, 0.36, day), lerp(0.13, 0.56, day)];
-    s.skyHorizon = [lerp(0.10, 0.76, day) + dawn * 0.28, lerp(0.13, 0.78, day) + dawn * 0.05, lerp(0.24, 0.78, day) - dawn * 0.06];
+    s.sunCol = [lerp(0.36, 1.42, day) + dawn * 0.3, lerp(0.42, 1.26, day) + dawn * 0.02, lerp(0.72, 1.02, day) - dawn * 0.10];
+    // แอมเบียนต์ต่ำกว่าแสงอาทิตย์มาก → เงามองเห็นชัดตอนกลางวัน
+    s.ambient = [lerp(0.20, 0.34, day), lerp(0.23, 0.38, day), lerp(0.32, 0.44, day)];
+    s.skyTop = [lerp(0.035, 0.26, day), lerp(0.055, 0.44, day), lerp(0.13, 0.70, day)];
+    s.skyHorizon = [lerp(0.10, 0.80, day) + dawn * 0.28, lerp(0.13, 0.85, day) + dawn * 0.05, lerp(0.24, 0.90, day) - dawn * 0.06];
     s.fogCol = [lerp(0.20, 0.78, day) + dawn * 0.14, lerp(0.24, 0.82, day) + dawn * 0.04, lerp(0.32, 0.84, day)];
-    s.cloud = 0.55 + 0.2 * Math.sin(s.t * 0.013);
+    s.cloud = 0.42 + 0.14 * Math.sin(s.t * 0.013);
     if (s.weather === 'rain') { s.fogDensity = 0.0030; s.cloud = 0.95; s.fogCol = shadeColor(s.fogCol, 0.78); }
     else if (s.weather === 'snow') { s.fogDensity = 0.0026; s.cloud = 0.9; s.fogCol = lerpColor(s.fogCol, [0.84, 0.87, 0.90], 0.35); }
     else s.fogDensity = 0.0012 + s.night * 0.0005;
@@ -440,6 +443,16 @@ class Game {
       this.healT = 3.0;
       this.particles.burst(PK.QI, p.pos.x, p.pos.y + 1, p.pos.z, 24, { speed: 2, size: 0.13, life: 1.5, col: [0.52, 0.94, 0.72] });
     }
+    return true;
+  }
+
+  // กันปุ่มสกิล "กดแล้วไม่มีอะไรเกิดขึ้น" ขณะตัวละครติดแอนิเมชันตี/หลบ
+  bufferSkill(key) {
+    if (!SKILLS[key] || this.player.dead || this.dialogue) return false;
+    const p = this.player;
+    this.pendingSkill = key; this.pendingSkillT = 0.90;
+    this.particles.burst(PK.QI, p.pos.x, p.pos.y + 1.0, p.pos.z, 10,
+      { speed: 3.2, size: 0.13, life: 0.45, col: [0.68, 0.95, 1.0] });
     return true;
   }
 
@@ -671,6 +684,12 @@ class Game {
     this.camera.update(dt, p, this.input);
     this.movePlayer(dt, this.input);
     p.update(dt, this);
+    if (this.pendingSkill) {
+      this.pendingSkillT -= dt;
+      if (p.canAct() || this.pendingSkill === 'dash') {
+        const k = this.pendingSkill; this.pendingSkill = null; this.useSkill(k);
+      } else if (this.pendingSkillT <= 0) this.pendingSkill = null;
+    }
     if (this.healT > 0) {
       this.healT -= dt;
       p.hp = Math.min(p.maxHp, p.hp + dt * 12);

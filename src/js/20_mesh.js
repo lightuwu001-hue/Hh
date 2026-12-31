@@ -213,7 +213,13 @@ class MeshBuilder {
       P(width * 0.55, len * 0.82, width * 0.18), P(-width * 0.55, len * 0.82, width * 0.18),
       P(0, len, 0),
     ];
-    for (const p of pts) this.vert(p[0], p[1], p[2], 0, 1, 0, bladeCol, 0, 0);
+    for (let j = 0; j < pts.length; j++) {
+      const p = pts[j];
+      // Radial normal of the diamond cross-section (tip points up).
+      const rx = p[0] - cx, rz = p[2] - cz, rl = Math.hypot(rx, rz) || 1;
+      this.vert(p[0], p[1], p[2], j === 8 ? 0 : rx / rl, j === 8 ? 1 : 0,
+        j === 8 ? 0 : rz / rl, bladeCol, 0, 0);
+    }
     const quads = [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]];
     for (const q of quads) this.quad(base + q[0], base + q[1], base + q[2], base + q[3]);
     for (let j = 0; j < 4; j++) this.tri(base + 4 + j, base + 4 + (j + 1) % 4, base + 8);
@@ -244,8 +250,41 @@ class MeshBuilder {
   mergeBuilt(built, opts) { return this.merge(built, opts); }
 
   build() {
-    return { v: new Float32Array(this.v), i: new Uint32Array(this.i),
-      verts: this.vertexCount, tris: this.triCount };
+    const v = new Float32Array(this.v), i = new Uint32Array(this.i);
+    // --- Canonical winding -------------------------------------------------
+    // WebGL2 uses frontFace(CCW) + cullFace(BACK): a triangle must be wound so
+    // its geometric normal (b-a)x(c-a) agrees with the stored vertex normals.
+    // Several primitives (cyl, roof, ribbon, terrain, water, far rings) were
+    // authored with the opposite order, so 94% of the world's triangles were
+    // silently culled on real GPUs: terrain/map, water, trees, limbs, roofs.
+    // Fix it once here, for every mesh at boot, instead of patching each one.
+    // Triangles emitted twice with opposite winding are deliberately two-sided
+    // (grass blades, bird wings); leave those pairs untouched.
+    const F = VERT_FLOATS;
+    const keys = new Array(i.length / 3);
+    const seen = new Map();
+    for (let t = 0; t < keys.length; t++) {
+      const a = i[t * 3], b = i[t * 3 + 1], c = i[t * 3 + 2];
+      const key = a < b ? (b < c ? `${a}_${b}_${c}` : (a < c ? `${a}_${c}_${b}` : `${c}_${a}_${b}`))
+        : (a < c ? `${b}_${a}_${c}` : (b < c ? `${b}_${c}_${a}` : `${c}_${b}_${a}`));
+      keys[t] = key;
+      seen.set(key, (seen.get(key) || 0) + 1);
+    }
+    for (let t = 0; t < keys.length; t++) {
+      if (seen.get(keys[t]) > 1) continue;           // two-sided pair
+      const k = t * 3, a = i[k] * F, b = i[k + 1] * F, c = i[k + 2] * F;
+      const e1x = v[b] - v[a], e1y = v[b + 1] - v[a + 1], e1z = v[b + 2] - v[a + 2];
+      const e2x = v[c] - v[a], e2y = v[c + 1] - v[a + 1], e2z = v[c + 2] - v[a + 2];
+      const nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x;
+      const nl = Math.hypot(nx, ny, nz);
+      if (nl < 1e-9) continue;                       // degenerate
+      const sx = (v[a + 3] + v[b + 3] + v[c + 3]) / 3;
+      const sy = (v[a + 4] + v[b + 4] + v[c + 4]) / 3;
+      const sz = (v[a + 5] + v[b + 5] + v[c + 5]) / 3;
+      const d = (nx * sx + ny * sy + nz * sz) / nl;
+      if (d < -0.02) { const tmp = i[k + 1]; i[k + 1] = i[k + 2]; i[k + 2] = tmp; }
+    }
+    return { v, i, verts: this.vertexCount, tris: this.triCount };
   }
 }
 

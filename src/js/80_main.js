@@ -215,8 +215,8 @@
       uResolution: [R.w, R.h], uWaveAmp: s.weather === 'rain' ? 1.5 : 1.0,
       uDetail: QUALITY_PRESETS[clamp(APP.quality | 0, 0, 2)].detail,
       uSSS: 1, uFogHeight: 0.0022,
-      uExposure: 1.38 + s.night * 0.18, uBloomAmt: 0.95 + s.night * 0.35,
-      uVignette: 0.62, uTint: [1.03, 1.0, 0.97], uNearFade: 0.4,
+      uExposure: 1.62 + s.night * 0.18, uBloomAmt: 1.08 + s.night * 0.35,
+      uVignette: 0.46, uTint: [1.04, 1.01, 0.98], uNearFade: 0.4,
     });
   }
 

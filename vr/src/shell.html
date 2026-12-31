@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>ASTRAL BLADE — Original VR Combat Arena</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game-canvas" aria-label="ASTRAL BLADE 3D game canvas"></canvas>
+  <div class="screen-fx" aria-hidden="true"></div>
+  <div id="vr-frame" class="is-hidden" aria-hidden="true"><i></i><i></i><span>VR SIM // FIRST PERSON</span></div>
+
+  <section id="hud" class="is-hidden" aria-label="Game HUD">
+    <div class="hud-top">
+      <div class="player-card panel">
+        <div class="eyebrow">VANGUARD <b>// 01</b></div>
+        <div class="bar-label"><span>INTEGRITY</span><b id="hp-text">100</b></div>
+        <div class="meter hp"><i id="hp-fill"></i></div>
+        <div class="bar-label small"><span>ENERGY</span><b id="stamina-text">100</b></div>
+        <div class="meter stamina"><i id="stamina-fill"></i></div>
+      </div>
+      <div class="wave-card panel">
+        <div class="eyebrow">RIFT PROTOCOL</div>
+        <div id="wave-label">WAVE 01 / 03</div>
+        <div id="objective">PURGE THE SENTINELS</div>
+      </div>
+      <div class="score-card panel">
+        <div class="eyebrow">COMBAT SCORE</div>
+        <div id="score">000000</div>
+        <div class="high-score">BEST <span id="high-score">000000</span></div>
+      </div>
+    </div>
+    <div id="enemy-layer" aria-hidden="true"></div>
+    <div id="fx-layer" aria-hidden="true"></div>
+    <div id="lock-marker" class="is-hidden"><span></span><b>LOCK</b></div>
+    <div class="hud-bottom">
+      <div class="control-hint panel">
+        <span><kbd>WASD</kbd> MOVE</span><span><kbd>DRAG</kbd> LOOK</span><span><kbd>J / CLICK</kbd> ATTACK</span><span><kbd>SPACE</kbd> DODGE</span><span><kbd>TAB</kbd> LOCK</span>
+      </div>
+      <div class="ability-bar">
+        <button id="attack-btn" class="ability attack" type="button" aria-label="Attack"><span class="key">J</span><b>SLASH</b><small>COMBO ×3</small></button>
+        <button id="dodge-btn" class="ability" type="button" aria-label="Dodge"><span class="key">␣</span><b>DODGE</b><small>EVADE</small></button>
+        <button id="skill-btn" class="ability skill" type="button" aria-label="Arc skill"><span class="key">Q</span><b>ARC RUSH</b><small id="skill-cd">READY</small></button>
+        <button id="heal-btn" class="ability heal" type="button" aria-label="Heal"><span class="key">E</span><b>REPAIR</b><small id="heal-cd">2 CHARGES</small></button>
+      </div>
+    </div>
+    <div class="utility-bar">
+      <button id="view-btn" type="button">VR VIEW <kbd>V</kbd></button>
+      <button id="mute-btn" type="button">SOUND <kbd>M</kbd></button>
+      <button id="pause-btn" type="button">PAUSE <kbd>ESC</kbd></button>
+    </div>
+  </section>
+
+  <div id="touch-controls" class="is-hidden" aria-label="Touch controls">
+    <div id="joystick"><div id="stick"></div><span>MOVE</span></div>
+    <div class="touch-actions"><button id="touch-attack" type="button">SLASH</button><button id="touch-dodge" type="button">DODGE</button><button id="touch-skill" type="button">ARC</button><button id="touch-heal" type="button">REPAIR</button></div>
+  </div>
+
+  <section id="menu" class="screen menu-screen">
+    <div class="menu-grid"></div>
+    <div class="menu-content">
+      <div class="brand-mark"><span></span><b>ASTRAL//LINK</b><span></span></div>
+      <div class="menu-kicker">ORIGINAL VR COMBAT ARENA</div>
+      <h1>ASTRAL<br><em>BLADE</em></h1>
+      <p class="menu-lead">Enter a procedural rift arena. Read your opponent.<br>Chain the blade. Survive the protocol.</p>
+      <div class="menu-actions">
+        <button id="enter-btn" class="primary" type="button"><span>ENTER ARENA</span><small>CLICK TO INITIALIZE</small></button>
+        <button id="how-btn" class="secondary" type="button">HOW TO PLAY</button>
+      </div>
+      <div id="how-panel" class="how-panel is-hidden">
+        <div><kbd>WASD</kbd><span>Move / camera-relative</span></div>
+        <div><kbd>DRAG</kbd><span>Orbit camera · wheel to zoom</span></div>
+        <div><kbd>J / CLICK</kbd><span>Three-hit sword combo</span></div>
+        <div><kbd>SPACE</kbd><span>Dodge with invulnerability</span></div>
+        <div><kbd>Q</kbd><span>Arc Rush area attack</span></div>
+        <div><kbd>E</kbd><span>Repair / two charges</span></div>
+        <div><kbd>V</kbd><span>VR simulation first-person view</span></div>
+        <div><kbd>TAB</kbd><span>Lock nearest target</span></div>
+      </div>
+      <div class="menu-stats"><span><b>03</b> WAVES</span><span><b>03</b> COMBOS</span><span><b>∞</b> REPLAY</span></div>
+      <div class="menu-foot">PROCEDURAL WORLD · ORIGINAL CHARACTERS · NO EXTERNAL ASSETS</div>
+    </div>
+    <div class="menu-side">BUILD 01 // ASTRAL PROTOCOL<br><span>WEBGL2 · REAL-TIME 3D</span></div>
+  </section>
+
+  <section id="pause-screen" class="screen modal-screen is-hidden">
+    <div class="modal panel"><div class="eyebrow">SIMULATION SUSPENDED</div><h2>PAUSED</h2><p>The rift will wait.</p><button id="resume-btn" class="primary" type="button">RESUME</button><button id="restart-pause-btn" class="secondary" type="button">RESTART RUN</button></div>
+  </section>
+  <section id="gameover-screen" class="screen modal-screen is-hidden">
+    <div class="modal panel danger"><div class="eyebrow">SIGNAL LOST</div><h2>SYSTEM FAILURE</h2><p id="gameover-stats">WAVE 01 · SCORE 000000</p><button id="retry-btn" class="primary" type="button">REINITIALIZE</button><button id="menu-btn" class="secondary" type="button">RETURN TO LOBBY</button></div>
+  </section>
+  <section id="victory-screen" class="screen modal-screen is-hidden">
+    <div class="modal panel victory"><div class="eyebrow">RIFT PROTOCOL COMPLETE</div><h2>ARENA CLEARED</h2><p id="victory-stats">SCORE 000000</p><button id="again-btn" class="primary" type="button">RUN IT AGAIN</button><button id="victory-menu-btn" class="secondary" type="button">RETURN TO LOBBY</button></div>
+  </section>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="fallback" class="is-hidden"><div class="modal panel danger"><h2>WEBGL2 UNAVAILABLE</h2><p>This browser could not start the 3D renderer. Try a current Chrome, Edge, Firefox or Safari with hardware acceleration enabled.</p></div></div>
+  <noscript><div class="screen modal-screen"><div class="modal panel"><h2>JAVASCRIPT REQUIRED</h2><p>Enable JavaScript to enter the arena.</p></div></div></noscript>
+</div>
+<script>/*__JS__*/</script>
+</body>
+</html>

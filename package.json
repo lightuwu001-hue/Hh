@@ -7,7 +7,9 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:vr": "node tools/build-vr-arena.mjs",
+    "test:vr": "node --experimental-default-type=module tools/test-vr-logic.mjs && node tools/vr-arena-smoke.mjs"
   },
   "repository": {
     "type": "git",
@@ -24,6 +26,8 @@
     "@shaderfrog/glsl-parser": "^7.0.1",
     "acorn": "^8.19.2",
     "acorn-walk": "^8.3.5",
-    "jsdom": "^31.3.0"
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0",
+    "three": "^0.188.0"
   }
 }
